@@ -721,6 +721,21 @@ th.xlcol{background:#d3ebdc!important;color:#14532d!important;box-shadow:inset 0
 .brdhd .btn .si{width:15px;height:15px}
 .brdempty{padding:28px;text-align:center;color:var(--ink2)}
 .brdlist{display:flex;flex-direction:column;gap:8px}
+.brdtop{padding:14px 18px 10px;margin-bottom:18px;border-left:4px solid var(--acc)}
+.brdsec{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.brdsec h3{margin:0;font-size:16px;display:flex;align-items:center;gap:7px;color:#14201a}
+.brdsec h3 .si{width:19px;height:19px;color:var(--acc)}
+.brdsec .sp{flex:1}
+.brdsec .btn{display:inline-flex;align-items:center;gap:5px}
+.brdsec .btn .si{width:14px;height:14px}
+.brdtl{list-style:none;margin:0;padding:0}
+.brdtl li+li{border-top:1px solid var(--line)}
+.brdtl button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%;padding:8px 4px;font-size:14px}
+.brdtl button:hover b{color:var(--acc);text-decoration:underline}
+.brdtl b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.brdtl .brdtd{margin-left:auto;flex:none;color:var(--ink3);font-size:12px;padding-left:12px}
+.brdtl-empty{padding:8px 4px;font-size:13px}
+.brdfree{margin-top:4px}
 .brdrow{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:4px;background:#fff;border:1px solid var(--cardb,#e3e7e2);border-radius:10px;padding:12px 16px;box-shadow:var(--cards,none)}
 .brdrow:hover{border-color:var(--acc);background:#f8fcf9}
 .brdrow:focus-visible{outline:2px solid var(--acc)}
@@ -3236,7 +3251,7 @@ main.addEventListener('change',e=>{
   if(t.tagName==='SELECT'||t.type==='date'){ if(setVal(e)) commit(); }
 });
 document.addEventListener('click',e=>{
-  const v=e.target.closest('[data-view]'); if(v){ if(BRD[v.dataset.view]){ ui.brdPost=null; ui.brdEdit=null; } ui.view=v.dataset.view; ui.navM=false; render(); saveLocal(); main.scrollTop=0; return; }
+  const v=e.target.closest('[data-view]'); if(v){ if(BRD[v.dataset.view]){ ui.brdPost=null; ui.brdEdit=null; ui.brdFrom=null; ui.brdAllN=false; } ui.view=v.dataset.view; ui.navM=false; render(); saveLocal(); main.scrollTop=0; return; }
   const fi=e.target.closest('[data-feed]'); if(fi){ ui.feedId=fi.dataset.feed; render(); saveLocal(); return; }
   const pi=e.target.closest('[data-pm]'); if(pi){ ui.pmId=pi.dataset.pm; render(); saveLocal(); return; }
   const rv=e.target.closest('[data-rev]'); if(rv){ ui.revId=rv.dataset.rev; ui.revComment=''; render(); saveLocal(); return; }
@@ -3708,7 +3723,7 @@ async function brdLoad(kind){
   try{ brd.lists[kind]=await gas('psBoardList',{board:kind}); brd.err[kind]=''; }
   catch(e){ brd.err[kind]=brdMsg(e); if(!brd.lists[kind]) brd.lists[kind]={items:[],canPost:false}; }
   finally{ brd.loading[kind]=false; }
-  if(ui.view===kind&&!ui.brdPost&&!ui.brdEdit) render(); else brdNavBadge();
+  if((ui.view===kind||ui.view==='notice'&&kind==='free'&&!ui.brdAllN)&&!ui.brdPost&&!ui.brdEdit) render(); else brdNavBadge();
 }
 async function brdOpenPost(id){
   brd.postFor=id;
@@ -3728,17 +3743,30 @@ function viewBoard(kind){
   const L=brd.lists[kind];
   if(!L&&!brd.loading[kind]) setTimeout(()=>brdLoad(kind),0);
   if(kind==='notice'&&L){ brdMarkSeen(); setTimeout(brdNavBadge,0); }
+  /* V4.6: the Notices page shows the 5 latest notice titles, then the Free board right below */
+  if(kind==='notice'&&!ui.brdAllN) return brdCombined(L,head);
   const canPost=L&&L.canPost;
-  const btns=`<button class="btn" data-act="brdRefresh" title="Load the newest posts">↻ Refresh</button>${canPost?`<button class="btn pri" data-act="brdNew">${svgI('plus')} New ${kind==='notice'?'notice':'post'}</button>`:''}`;
-  let body;
-  if(!L) body='<div class="card brdempty">Loading…</div>';
-  else if(brd.err[kind]) body=`<div class="card brdempty neg">${esc(brd.err[kind])}</div>`;
-  else if(!L.items.length) body=`<div class="card brdempty">${kind==='notice'?'No notices yet.':'No posts yet. Be the first to write one.'}</div>`;
-  else body=`<div class="brdlist">${L.items.map(x=>`<button class="brdrow ${x.pinned?'pin':''}" data-act="brdOpen" data-id="${esc(x.id)}">
+  const btns=`${kind==='notice'?`<button class="btn" data-act="brdLess">← Back to board</button>`:''}<button class="btn" data-act="brdRefresh" title="Load the newest posts">↻ Refresh</button>${canPost?`<button class="btn pri" data-act="brdNew">${svgI('plus')} New ${kind==='notice'?'notice':'post'}</button>`:''}`;
+  return `<div class="brd">${head(btns)}${brdListBody(kind,L)}${!canPost&&L&&kind==='notice'?'<p class="muted small">Only the administrator writes notices.</p>':''}</div>`;
+}
+function brdListBody(kind,L){
+  if(!L) return '<div class="card brdempty">Loading…</div>';
+  if(brd.err[kind]) return `<div class="card brdempty neg">${esc(brd.err[kind])}</div>`;
+  if(!L.items.length) return `<div class="card brdempty">${kind==='notice'?'No notices yet.':'No posts yet. Be the first to write one.'}</div>`;
+  return `<div class="brdlist">${L.items.map(x=>`<button class="brdrow ${x.pinned?'pin':''}" data-act="brdOpen" data-kind="${kind}" data-id="${esc(x.id)}">
       <span class="brdt">${x.pinned?'<span class="brdpin" title="Pinned">📌</span>':''}<b>${esc(x.title)}</b>${x.comments?` <span class="brdcc" title="Comments">${svgI('chat')}${x.comments}</span>`:''}</span>
       <span class="brdp">${esc(x.preview)}</span>
       <span class="brdm">${brdBy(x)} · ${dtm(x.created)}</span></button>`).join('')}</div>`;
-  return `<div class="brd">${head(btns)}${body}${!canPost&&L&&kind==='notice'?'<p class="muted small">Only the administrator writes notices.</p>':''}</div>`;
+}
+function brdCombined(L,head){
+  const F=brd.lists.free; if(!F&&!brd.loading.free) setTimeout(()=>brdLoad('free'),0);
+  const newest=L&&!brd.err.notice?L.items.slice().sort((a,b)=>(b.created||0)-(a.created||0)).slice(0,5):[];
+  const nTop=!L?'<div class="brdtl-empty muted">Loading…</div>':brd.err.notice?`<div class="brdtl-empty neg">${esc(brd.err.notice)}</div>`:!newest.length?'<div class="brdtl-empty muted">No notices yet.</div>':
+    `<ul class="brdtl">${newest.map(x=>`<li><button data-act="brdOpen" data-kind="notice" data-id="${esc(x.id)}">${x.pinned?'<span class="brdpin" title="Pinned">📌</span>':''}<b>${esc(x.title)}</b>${x.comments?` <span class="brdcc" title="Comments">${svgI('chat')}${x.comments}</span>`:''}<span class="brdtd">${dtm(x.created)}</span></button></li>`).join('')}</ul>`;
+  const nBtns=`${L&&L.items.length>5?`<button class="btn sm" data-act="brdAllN">All notices (${L.items.length})</button>`:''}${L&&L.canPost?`<button class="btn sm pri" data-act="brdNew" data-kind="notice">${svgI('plus')} New notice</button>`:''}`;
+  const fB=BRD.free, fBtns=`<button class="btn" data-act="brdRefresh" title="Load the newest posts">↻ Refresh</button>${F&&F.canPost?`<button class="btn pri" data-act="brdNew" data-kind="free">${svgI('plus')} New post</button>`:''}`;
+  return `<div class="brd"><section class="card brdtop"><div class="brdsec"><h3>${svgI('megaphone')} Notices</h3><span class="muted small">Latest 5</span><span class="sp"></span>${nBtns}</div>${nTop}</section>
+    <div class="brdhd brdfree"><div><h2>${svgI(fB.ic)} ${fB.t}</h2><p class="muted">${fB.d}</p></div><span class="sp"></span>${fBtns}</div>${brdListBody('free',F)}</div>`;
 }
 function brdPostView(){
   const P=brd.post, id=ui.brdPost.id;
@@ -3767,16 +3795,21 @@ main.addEventListener('change',e=>{ if(e.target.id==='brdPin'&&ui.brdEdit) ui.br
 /* Ctrl+Z / Ctrl+Y in the board fields undo the typing, not the formula data */
 main.addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey)&&/^[zy]$/i.test(e.key)&&e.target.closest&&e.target.closest('.brd')) e.stopPropagation(); });
 async function brdAct(a,b){
-  const kind=BRD[ui.view]?ui.view:null; if(!kind) return;
+  if(a==='brdAllN'){ ui.brdAllN=true; render(); main.scrollTop=0; return; }
+  if(a==='brdLess'){ ui.brdAllN=false; render(); return; }
+  let kind=b&&b.dataset&&BRD[b.dataset.kind]?b.dataset.kind:BRD[ui.view]?ui.view:null; if(!kind) return;
+  /* V4.6: a free-board post opened from the Notices page opens in Free board; Back returns to where it was opened */
+  if((a==='brdOpen'||a==='brdNew')&&kind!==ui.view){ ui.brdFrom=ui.view; ui.view=kind; }
+  if(a==='brdRefresh'&&ui.view==='notice'&&!ui.brdAllN){ brd.lists.notice=null; brd.lists.free=null; render(); return; }
   const run=async(fn)=>{ if(brd.busy) return; brd.busy=true; b.disabled=true; try{ await fn(); }catch(e){ const er=document.getElementById('brdErr'); if(er&&ui.brdEdit) er.textContent=brdMsg(e); else infoBox('Could not save',esc(brdMsg(e))); } finally{ brd.busy=false; if(document.contains(b)) b.disabled=false; } };
   switch(a){
     case 'brdRefresh': brd.lists[kind]=null; render(); break;
     case 'brdNew': ui.brdEdit={board:kind,title:'',text:'',pinned:false}; render(); setTimeout(()=>document.getElementById('brdTitle')?.focus(),0); break;
     case 'brdOpen': ui.brdPost={kind,id:b.dataset.id}; ui.brdCmt=''; render(); main.scrollTop=0; break;
-    case 'brdBack': ui.brdPost=null; brd.post=null; brd.lists[kind]=null; render(); break;
+    case 'brdBack': ui.brdPost=null; brd.post=null; brd.lists[kind]=null; if(ui.brdFrom&&BRD[ui.brdFrom]){ ui.view=ui.brdFrom; } ui.brdFrom=null; render(); break;
     case 'brdEdit': if(brd.post){ const P=brd.post; ui.brdEdit={id:P.id,board:kind,title:P.title,text:P.text,pinned:P.pinned}; render(); } break;
     case 'brdCancel': { const E=ui.brdEdit; const P=E&&E.id&&brd.post; const changed=E&&(P?(E.title!==P.title||E.text!==P.text):((E.title||'').trim()||(E.text||'').trim()));
-      if(changed&&!confirm('Discard what you wrote?')) break; ui.brdEdit=null; render(); break; }
+      if(changed&&!confirm('Discard what you wrote?')) break; ui.brdEdit=null; if(!E||!E.id){ if(ui.brdFrom&&BRD[ui.brdFrom]) ui.view=ui.brdFrom; ui.brdFrom=null; } render(); break; }
     case 'brdSave': { const E=ui.brdEdit, er=document.getElementById('brdErr'); if(!E) break;
       const title=(E.title||'').trim(), text=(E.text||'').trim();
       if(!title){ er.textContent='Enter a title.'; document.getElementById('brdTitle').focus(); break; }

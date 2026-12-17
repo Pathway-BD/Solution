@@ -5,6 +5,7 @@
 Fixes from the QA pass by test account Test2, plus new features.
 
 - **Board**: Notices and Free board, with comments. Only admin writes notices; new notices show a badge.
+- **Board layout**: the Notices page shows the 5 latest notice titles at the top, with the Free board right below. "All notices (N)" opens the full notice list, and a post opened from there goes back to the same page.
 - **Account requests**: "Request an account" on the sign-in page. Requests go to a Google Sheet and to the admin by email; admin approves or declines them under Members.
 - **Nutrients**: K, Cl and Choline added, plus DEB (Na + K − Cl, mEq/kg), calculated and read-only. Salt has Cl 60.6. Choline Chloride 60% has Choline 522,000 mg/kg (an estimate).
 - **Amino acid basis**: a Settings option, Total or SID, which changes the amino acid labels. The default is Total.
