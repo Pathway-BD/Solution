@@ -168,6 +168,16 @@ tr.bal .auto{color:var(--acc);font-weight:600}
 .rawchip{display:inline-flex;align-items:baseline;gap:6px;background:#e8f0fb;border:1px solid #c5d8f3;color:#1a5fb4;border-radius:8px;padding:4px 10px;font-size:12.5px}
 .rawchip b{font-size:15px}
 .btn.dangerfill{background:var(--red);border-color:var(--red);color:#fff}
+/* Phones: a notice page instead of the app */
+#phoneGate{position:fixed;inset:0;z-index:200;background:linear-gradient(160deg,#f4f8f5 0%,#e3f1e7 100%);display:flex;align-items:center;justify-content:center;padding:24px;font-family:inherit}
+#phoneGate[hidden]{display:none}
+#phoneGate .pgbox{background:#fff;border-radius:18px;box-shadow:0 10px 40px rgba(0,0,0,.12);padding:30px 24px 26px;width:min(380px,100%);text-align:center}
+#phoneGate img{width:88px;height:88px;margin-bottom:14px}
+#phoneGate h2{margin:0 0 10px;font-size:20px;color:#14201a;line-height:1.3}
+#phoneGate p{margin:0 0 22px;color:#46514a;font-size:15px;line-height:1.5}
+#phoneGate button{width:100%;padding:13px 16px;border:0;border-radius:12px;background:#1d6b45;color:#fff;font-size:16px;font-weight:650;cursor:pointer}
+#phoneGate .pgdone{margin:14px 0 0;color:#5a645d;font-size:13.5px}
+html.phone #app,html.phone #psGate,html.phone #instBanner{display:none!important}
 #psGate{position:fixed;inset:0;background:#f4f6f3;display:none;align-items:flex-start;justify-content:center;z-index:80;overflow:auto;padding:8vh 12px 24px}
 #psGate.on{display:flex}
 #psGate .gbox{background:#fff;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.12);padding:26px 28px;width:min(420px,94vw)}
@@ -870,6 +880,25 @@ nav#nav .cnt{background:#f2c14e;color:#3b2a00}
 </style>
 </head>
 <body>
+<div id="phoneGate" hidden><div class="pgbox"><img src="icons/icon-192.png?v=3" alt="PathwaySolution">
+ <h2>Please use a desktop or tablet</h2>
+ <p>PathwaySolution is made for desktop and tablet screens. Please open it on a desktop computer or a tablet.</p>
+ <button type="button" id="phoneExit">Leave page</button><div class="pgdone" id="phoneDone" hidden>You can close this tab now.</div></div></div>
+<script>
+/* Smartphones get a notice page instead of the app. Tablets (iPad, Android tablets) and desktops open the app as usual. */
+(function(){
+  const ua=navigator.userAgent||'';
+  let small=false; try{ small=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600; }catch(e){}
+  const phone=!/iPad|Tablet/i.test(ua)&&(/iPhone|iPod|Windows Phone|BlackBerry|IEMobile|Opera Mini|Android.+Mobile|Mobi/i.test(ua)||small);
+  window.PS_PHONE=phone; if(!phone) return;
+  document.documentElement.classList.add('phone');
+  const g=document.getElementById('phoneGate'); g.hidden=false;
+  document.getElementById('phoneExit').onclick=function(){
+    try{ window.close(); }catch(e){}
+    setTimeout(function(){ if(window.closed) return; if(history.length>1){ history.back(); setTimeout(function(){ document.getElementById('phoneDone').hidden=false; },400); } else document.getElementById('phoneDone').hidden=false; },250);
+  };
+})();
+</script>
 <div id="app">
   <header class="xltitle">
     <div class="brand" title="PathwaySolution · feed formulation &amp; review · Pathway Intermediates"><span class="blogo"><img id="brandMark" alt="Pathway Intermediates"><i id="brandFlag" class="bflag" title="Pathway Intermediates Bangladesh"></i></span><span class="bfull">PathwaySolution</span></div>
@@ -3232,8 +3261,7 @@ ensureGuideStandards(S); applyDec();
 baseline=JSON.stringify(S);
 render(); saveLocal(); dirtySinceFile=false; renderSaveState();
 
-if(IS_GAS) psResume();
-instFirstVisit();
+if(!window.PS_PHONE){ if(IS_GAS) psResume(); instFirstVisit(); }
 (async()=>{ try{ const all=await idb.snaps(); lastSnap=all.reduce((m,x)=>Math.max(m,x.t),0); if(Date.now()-lastSnap>60*1000) snapshot('Program opened'); }catch(e){}
   try{ const h=await idb.get('fileHandle'); if(h){ savedHandle=h; if(await h.queryPermission({mode:'readwrite'})==='granted'){ fileHandle=h; } renderSaveState(); } }catch(e){} })();
 </script>
