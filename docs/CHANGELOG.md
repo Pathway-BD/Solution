@@ -5,11 +5,15 @@
 Fixes from the QA pass by test account Test2, plus new features.
 
 - **Board**: Notices and Free board, with comments. Only admin writes notices; new notices show a badge.
+- **Board layout**: the Notices page shows the 5 latest notice titles at the top, with the Free board right below. "All notices (N)" opens the full notice list, and a post opened from there goes back to the same page.
 - **Account requests**: "Request an account" on the sign-in page. Requests go to a Google Sheet and to the admin by email; admin approves or declines them under Members.
 - **Nutrients**: K, Cl and Choline added, plus DEB (Na + K − Cl, mEq/kg), calculated and read-only. Salt has Cl 60.6. Choline Chloride 60% has Choline 522,000 mg/kg (an estimate).
 - **Amino acid basis**: a Settings option, Total or SID, which changes the amino acid labels. The default is Total.
 - **Wheat bran AvP**: corrected to 0.29; the old value 1.12 was total P. The unusual-value check now flags AvP above 0.6 in plant grains and by-products.
 - **Matrix value at reference dose** (additives and enzymes): click **@** on the row in the RM Matrix. Enter the reference dose in g/t and what the product adds to the feed at that dose (e.g. ME +87 kcal/kg at 300 g/t). The effect scales with the actual dose and, by default, stops growing above the reference dose; the optimizer does not go above it. Old per-kg values keep working for the other nutrients.
+- **Source, note and estimate per ingredient**: a new Info column in the RM Matrix. Click **i** to enter the source of the values and a note, or to mark the values as an estimate (an **est.** tag appears). RM Matrix Excel export and import have optional Source, Note and Estimate columns.
+- **Import formulas from Excel** (Formulas page, under the formula list): reads a wide sheet, with ingredient names in one column and one column per phase (kg, or % that adds up to 100). Spec rows below the ingredients (CP, ME, Ca, AvP, …) can become a standard per phase with Min/Max = spec ± a tolerance. A preview shows the phases, the ingredients not in the RM Matrix (create, leave out or use an existing one) and the ignored cells, such as a stray number outside the phase columns. One formula is made per phase.
+- **One save status**: when signed in, the ribbon shows one status – *Saved to cloud HH:MM*, *Saving…*, *Offline – saved in browser*, *Not saved to cloud* or *Conflict*. Click it to save now or to see your cloud files. The old "☁ data ●" button, "Save to Drive", the file Save button with its orange dot and "Saved in browser" are gone. Ctrl+S saves to the cloud; backup files are under Settings → Data & backup.
 - **Missing prices**: a warning for used ingredients without a price, and the raw cost is marked "incomplete".
 - **Review import**: if the customer file has an empty Matrix sheet, no RM Matrix is created, and the check says the formula was calculated with our RM Matrix.
 - **Sign-in**:

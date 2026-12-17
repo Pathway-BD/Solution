@@ -62,7 +62,7 @@ main{overflow:auto;padding:16px 18px 40px}
 .card{min-width:0}
 .list{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;position:sticky;top:0;max-height:calc(100vh - 90px);overflow:auto}
 .list input.search{width:100%;padding:6px 9px;border:1px solid var(--line2);border-radius:7px;margin-bottom:8px}
-.list .row{display:flex;gap:6px;margin-bottom:8px}
+.list .row{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
 .list .item{padding:7px 9px;border-radius:7px;cursor:pointer;border:1px solid transparent}
 .list .item:hover{background:#f3f5f1}
 .list .item.on{background:var(--acc2);border-color:#c9e0d2}
@@ -632,6 +632,30 @@ th.xlcol{background:#d3ebdc!important;color:#14532d!important;box-shadow:inset 0
 .refb.on{color:#fff;background:#2f7d5a;border:1px solid #2f7d5a}
 .ingtable td.refc{color:#1d6b45;font-style:italic;cursor:pointer;background:#f1f8f3;white-space:nowrap}
 .ingtable td.refc sup{font-size:9px;color:#6b8f7a;margin-left:2px;font-style:normal}
+.ingtable td.srcc{white-space:nowrap;text-align:center;padding:0 4px}
+.ingtable th.srch{text-align:center}
+.infob{all:unset;cursor:pointer;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;font:italic 700 11px Georgia,serif;color:#9aa39d;border:1px solid #cfd6d1;vertical-align:middle}
+.infob:hover{color:var(--acc);border-color:var(--acc)}
+.infob.on{color:#fff;background:#4b7bb5;border-color:#4b7bb5}
+.estb{cursor:pointer;display:inline-block;margin-left:4px;padding:0 4px;border-radius:4px;font-size:10px;font-weight:700;color:#8a5a00;background:#fdf0d3;border:1px solid #f0d49a;vertical-align:middle}
+#modalBox .phtab{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}
+#modalBox .phtab th,#modalBox .phtab td{padding:5px 6px;border-bottom:1px solid var(--line2);text-align:left}
+#modalBox .phtab .n{text-align:right}
+#modalBox .phmap{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;max-height:180px;overflow:auto;font-size:12.5px}
+#modalBox .phmap label{display:grid;grid-template-columns:1fr 150px;gap:6px;align-items:center;margin:0}
+#modalBox .phmap span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#modalBox .phmap select{width:100%;font-size:12px;padding:3px}
+#modalBox .phign{background:#fff8e6;border:1px solid #f0d49a;border-radius:6px;padding:6px 8px}
+#modalBox .phopt{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px;flex-wrap:wrap}
+#modalBox .phopt label{display:flex;align-items:center;gap:6px;margin:0}
+#modalBox .phopt .field{width:auto}
+#modalBox .phopt.chk{justify-content:flex-start;gap:8px}
+#modalBox .phopt.chk input[type=checkbox]{width:auto;margin:0}
+#modalBox .refhd label,#modalBox .srcf.chk{justify-content:flex-start}
+#modalBox .srcf{display:block;margin:8px 0;font-size:13px;color:var(--ink2)}
+#modalBox .srcf .field{display:block;width:100%;box-sizing:border-box;margin-top:4px;font:inherit;font-size:14px}
+#modalBox .srcf.chk{display:flex;align-items:center;gap:8px}
+#modalBox .srcf.chk input{width:auto;margin:0}
 #modalBox .refhd{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin-bottom:10px;font-size:13px}
 #modalBox .refhd .cell{width:80px;border:1px solid var(--line2);border-radius:6px;padding:5px 7px}
 #modalBox .refhd label{margin:0;display:flex;align-items:center;gap:6px}
@@ -697,6 +721,21 @@ th.xlcol{background:#d3ebdc!important;color:#14532d!important;box-shadow:inset 0
 .brdhd .btn .si{width:15px;height:15px}
 .brdempty{padding:28px;text-align:center;color:var(--ink2)}
 .brdlist{display:flex;flex-direction:column;gap:8px}
+.brdtop{padding:14px 18px 10px;margin-bottom:18px;border-left:4px solid var(--acc)}
+.brdsec{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.brdsec h3{margin:0;font-size:16px;display:flex;align-items:center;gap:7px;color:#14201a}
+.brdsec h3 .si{width:19px;height:19px;color:var(--acc)}
+.brdsec .sp{flex:1}
+.brdsec .btn{display:inline-flex;align-items:center;gap:5px}
+.brdsec .btn .si{width:14px;height:14px}
+.brdtl{list-style:none;margin:0;padding:0}
+.brdtl li+li{border-top:1px solid var(--line)}
+.brdtl button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%;padding:8px 4px;font-size:14px}
+.brdtl button:hover b{color:var(--acc);text-decoration:underline}
+.brdtl b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.brdtl .brdtd{margin-left:auto;flex:none;color:var(--ink3);font-size:12px;padding-left:12px}
+.brdtl-empty{padding:8px 4px;font-size:13px}
+.brdfree{margin-top:4px}
 .brdrow{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:4px;background:#fff;border:1px solid var(--cardb,#e3e7e2);border-radius:10px;padding:12px 16px;box-shadow:var(--cards,none)}
 .brdrow:hover{border-color:var(--acc);background:#f8fcf9}
 .brdrow:focus-visible{outline:2px solid var(--acc)}
@@ -751,6 +790,13 @@ header.xltitle .bmini{display:none}
 .ribbon.cmp .rbtn.sec .rl{display:none}
 .rbtn.pri{background:var(--acc);color:#fff;border-color:var(--acc);margin-left:4px}
 .rbtn.pri:hover{background:#1a5c38;border-color:#1a5c38}
+.rbtn[hidden]{display:none!important}
+.ribbon .btn.savest{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 11px;font-size:12px;white-space:nowrap}
+.ribbon .btn.savest b{font-weight:700}
+.ribbon .btn.savest.ok{background:#eaf5ee;border-color:#cfe5d7;color:#1d6b45}
+.ribbon .btn.savest.busy{background:#f4f6f8;border-color:#dde2e7;color:#56606a}
+.ribbon .btn.savest.warn{background:#fff6e0;border-color:#f0d49a;color:#8a5a00}
+.ribbon .btn.savest.bad{background:#fdecea;border-color:#f3b8b2;color:#b3261e}
 .rbtn .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--amb);margin-left:2px}
 .rsp{flex:1;min-width:8px}
 .ribbon #psWho{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2);white-space:nowrap;padding:0 6px}
@@ -1017,6 +1063,7 @@ nav#nav .cnt{background:#f2c14e;color:#3b2a00}
 <input type="file" id="fileInput" accept=".json,application/json" hidden>
 <input type="file" id="xlsxInput" accept=".xlsx" hidden>
 <input type="file" id="mxInput" accept=".xlsx" hidden>
+<input type="file" id="phInput" accept=".xlsx" hidden>
 
 <script>
 /* V4.2: data server address (Google Apps Script web app). The page holds no prices; data comes from here after sign-in. */
@@ -1054,7 +1101,7 @@ const TRASH_DAYS=15;
 const APP_VERSION='4.6', APP_BUILD='2026-12-17', DATA_SCHEMA=2;
 const IS_GAS=(()=>{ try{ return !!(window.google&&google.script&&google.script.run); }catch(e){ return false; } })();
 if(IS_GAS) document.documentElement.classList.add('nosess');
-const psShell=()=>document.documentElement.classList.toggle('nosess',IS_GAS&&!psSess.no);
+const psShell=()=>{ document.documentElement.classList.toggle('nosess',IS_GAS&&!psSess.no); if(document.getElementById('saveState')) renderSaveState(); };
 const PS_LAST=LSKEY+'.lastLogin';
 const psLast=()=>{ try{ const v=JSON.parse(localStorage.getItem(PS_LAST)||'null'); return v&&v.id?v:null; }catch(e){ return null; } };
 const DEF_SET={nut:{aa:'total'},dec:{kg:2,pct:2,price:2,cost:2,amount:0,nut:3,matrix:2,energy:0},cur:{display:'BDT',rates:[{code:'USD',sym:'US$',rate:122.80,date:'2026-12-09'},{code:'KRW',sym:'₩',rate:0.0835,date:'2026-12-09'}]}};
@@ -1211,7 +1258,9 @@ function renderSaveState(){
   const el=document.getElementById('saveState');
   if(!storageOK){ el.className='warn'; el.textContent='Browser autosave unavailable · use Save to file'; }
   else if(staleTab){ el.className='warn'; el.textContent='Not saving – data changed in another window'; }
+  else if(IS_GAS&&psSess.no&&!fileHandle){ el.className=''; el.textContent=''; } /* V4.6: the cloud status in the ribbon is the one save status */
   else{ el.className=''; el.textContent=(lastSaved?'Saved in browser '+hm(lastSaved):'Autosave on')+(fileHandle?(ui.autoFile?' · auto-saving to '+fileHandle.name+(lastFileSave?' '+hm(lastFileSave):''):' · file '+fileHandle.name):''); }
+  document.getElementById('btnSaveFile').hidden=IS_GAS&&!!psSess.no;
   document.getElementById('btnSaveFile').innerHTML='<i>'+svgI('save')+'</i><span class="rl">Save</span>'+(dirtySinceFile&&!(fileHandle&&ui.autoFile)?'<span class="dot" title="Changes not yet saved to a file"></span>':'');
   document.getElementById('reconnect').innerHTML=savedHandle&&!fileHandle?`<button class="btn" data-act="reconnect" title="Reconnect to your data file to keep auto-saving to it">Reconnect ${esc(savedHandle.name)}</button>`:'';
 }
@@ -1318,16 +1367,23 @@ function driveSchedule(){ clearTimeout(drive.timer); drive.timer=null;
   if(!IS_GAS||!drive.ready||!drive.file||!ui.autoDrive||drive.conflict||!drive.dirty) return;
   drive.timer=setTimeout(()=>driveSave(false),4000); }
 function renderDrive(){ const el=document.getElementById('driveBar'); if(!el||!IS_GAS) return;
-  if(!drive.ready){ el.innerHTML=drive.err?'<span class="neg small" title="'+esc(drive.err)+'">Drive not available</span>':'<span class="muted small">Connecting to Drive…</span>'; return; }
-  const f=drive.file, st=drive.conflict?'bad':drive.err?'warn':'';
-  const tip=f?`${f.name} · last saved on Drive ${dtm(f.savedAt)}${f.savedBy?' by '+f.savedBy:''}${drive.dirty?' · changes not on Drive yet':''}${drive.err?' · '+drive.err:''}`:'No Drive file open – click to choose one';
-  el.innerHTML=`<button class="btn ${st}" data-act="driveShow" title="${esc(tip)}">☁ ${f?esc(f.name.replace(/\.json$/i,'')):'Drive files'}${drive.busy?' …':drive.conflict?' ⚠':drive.dirty?'<span class="dot"></span>':' ✓'}</button>`+
-   `<button class="btn" data-act="driveSave" ${drive.busy?'disabled':''} title="Save all data to the shared Drive file now (Ctrl+S)">Save to Drive</button>`;
+  /* V4.6: one save status – Saved to cloud / Saving… / Offline – saved in browser */
+  const f=drive.file, hhmm=t=>{ const x=new Date(t); return isNaN(x)?'':x.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}); };
+  const [cls,txt,act]=!drive.ready?(drive.err?['warn','Offline – saved in browser','click to try again']:['busy','Connecting…','']):
+    drive.conflict?['bad','Conflict – click to resolve','']:
+    drive.busy?['busy','Saving…','']:
+    drive.err?['warn','Offline – saved in browser','click to try again']:
+    !f?['warn','Choose a cloud file','click to choose']:
+    drive.dirty?(ui.autoDrive?['busy','Saving…','click to save now']:['warn','Not saved to cloud','click to save now (Ctrl+S)']):
+    ['ok','Saved to cloud'+(f.savedAt?' '+hhmm(f.savedAt):''),'click to see your cloud files'];
+  const tip=[f?`${f.name} · last saved ${dtm(f.savedAt)}${f.savedBy?' by '+f.savedBy:''}`:'',drive.err?'Problem: '+drive.err:'',drive.dirty?'Your latest changes are kept in this browser until they reach the cloud.':'',act?'– '+act:'','Backup file: Settings → Data & backup.'].filter(Boolean).join('\n');
+  const ic=cls==='ok'?'✓':cls==='busy'?'↻':'⚠';
+  el.innerHTML=`<button class="btn savest ${cls}" data-act="saveSt" title="${esc(tip)}"><b>${ic}</b> ${esc(txt)}</button>`;
 }
 async function driveInit(){
   renderDrive();
   try{ const info=await gas('psInfo'); drive.user=info.user||''; drive.folder=info.folder||''; drive.ready=true; drive.err=''; }
-  catch(e){ if(!psSess.token) return; drive.err=e.message; renderDrive(); infoBox('Google Drive not available','The shared Drive folder could not be reached: '+esc(e.message)+'<br>You can keep working: data is kept in this browser. Use <b>Save to file</b> as a backup.'); return; }
+  catch(e){ if(!psSess.token) return; drive.err=e.message; renderDrive(); infoBox('Google Drive not available','The shared Drive folder could not be reached: '+esc(e.message)+'<br>You can keep working: data is kept in this browser. For a backup file use <b>Settings → Data &amp; backup → Save to file</b>.'); return; }
   renderDrive();
   if(drive.file){
     // The data in memory belongs to this file only if it was opened or saved here for the same member
@@ -1541,6 +1597,7 @@ function shareCard(){
     <li>Tell your partner which file is the newest, so two people do not edit at the same time.</li></ol></div>`;
 }
 document.getElementById('fileInput').addEventListener('change',async e=>{const f=e.target.files[0]; if(f) loadData(await f.text()); e.target.value='';});
+document.getElementById('phInput').addEventListener('change',async e=>{const f=e.target.files[0]; e.target.value=''; if(f) await importPhaseFile(f);});
 document.getElementById('mxInput').addEventListener('change',async e=>{const f=e.target.files[0]; e.target.value=''; if(f) await importMatrixFile(f);});
 document.getElementById('xlsxInput').addEventListener('change',async e=>{const f=e.target.files[0]; e.target.value=''; if(f) await importExcel(f);});
 function toast(t){const el=document.getElementById('toast'); el.textContent=t; el.classList.remove('act'); el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),2200);}
@@ -2080,7 +2137,7 @@ function viewFeed(){
   const li=x=>`<div class="item ${f&&x.id===f.id?'on':''}" data-feed="${x.id}"><b>${esc(x.name)}</b><span>${esc(x.date||'')}${x.customer?' · '+esc(x.customer):''}${x.matrix&&mxById(x.matrix)?' · <i>own matrix</i>':''}${x.items.length?' · '+SYM()+' '+money(calcFeed(x).rawKg,'cost')+'/kg':''}</span></div>`;
   const list=`<aside class="list">
     <input class="search" placeholder="Search formulas" data-ui="q" value="${esc(ui.q)}" data-key="q">
-    <div class="row"><button class="btn sm pri" data-act="newFeed">New formula</button>${f?'<button class="btn sm" data-act="dupFeed">Duplicate</button>':''}</div>
+    <div class="row"><button class="btn sm pri" data-act="newFeed">New formula</button>${f?'<button class="btn sm" data-act="dupFeed">Duplicate</button>':''}<button class="btn sm" data-act="phImport" title="Import formulas from Excel: ingredient names in one column, one column per phase">Import Excel</button></div>
     ${rev.length?`<div class="sgrp s-rev"><div class="grp">● In review (${rev.length})</div>${rev.map(li).join('')}</div>`:''}<div class="sgrp s-act"><div class="grp">● Active (${act.length})</div>${act.map(li).join('')||'<div class="muted small">None</div>'}</div>
     <div class="sgrp s-arc"><div class="grp" style="cursor:pointer" data-act="toggleArc" title="Formulas whose status is Archived. Fixed copies saved with Save version are under Version history.">● Archived formulas (${arc.length}) ${ui.showArchive?'▾':'▸'}</div>
     ${ui.showArchive?arc.map(li).join(''):''}</div></aside>`;
@@ -2409,21 +2466,23 @@ function xlsxBlob(sheets){ // sheets: [{name, rows:[[...]], widths:[...], hidden
   return zipStore(files); }
 
 /* ---------- RM Matrix: new, export, import ---------- */
-const MXHEAD=['Ingredient','Category','Price Tk/kg',...NUTS.map(n=>n.k),'ID (do not edit)'];
+const MXHEAD=['Ingredient','Category','Price Tk/kg',...NUTS.map(n=>n.k),'Source','Note','Estimate','ID (do not edit)'];
 function mxRowsOf(mx){ // current values as plain rows {name,cat,price,nut,ing}
-  if(mx) return mx.rows.map(r=>({name:r.name,cat:r.cat||'',price:num(r.price),nut:{...r.nut},ing:r.ing}));
-  return S.ingredients.filter(g=>!g.premixId).map(g=>({name:g.name,cat:g.cat,price:valOf(g).price,nut:{...g.nut},ing:g.id}));
+  const meta=o=>({source:o.source||'',note:o.note||'',est:!!o.est});
+  if(mx) return mx.rows.map(r=>({name:r.name,cat:r.cat||'',price:num(r.price),nut:{...r.nut},ing:r.ing,...meta(r)}));
+  return S.ingredients.filter(g=>!g.premixId).map(g=>({name:g.name,cat:g.cat,price:valOf(g).price,nut:{...g.nut},ing:g.id,...meta(g)}));
 }
 function exportMatrix(mx){
   const rows=mxRowsOf(mx), name=mx?mx.name:'Our RM Matrix';
-  const data=[MXHEAD,...rows.map(r=>[r.name,r.cat,+(+r.price).toFixed(6),...NUTS.map(n=>r.nut[n.k]==null||r.nut[n.k]===''?'':+num(r.nut[n.k])),r.ing||''])];
-  const info=[['PATHWAYSOLUTION_MATRIX',1],['Matrix',name],['Exported',today()],['How to use','Edit prices and nutrient values on the "RM Matrix" sheet, add new rows at the bottom, then use "Import Excel" on the RM Matrix page. Leave a cell empty for "no value". Prices in Tk/kg, ME in kcal/kg, others in %.']];
-  const blob=xlsxBlob([{name:'RM Matrix',rows:data,widths:[32,18,12,...NUTS.map(()=>9),14]},{name:'Info',rows:info,widths:[24,90]}]);
+  const data=[MXHEAD,...rows.map(r=>[r.name,r.cat,+(+r.price).toFixed(6),...NUTS.map(n=>r.nut[n.k]==null||r.nut[n.k]===''?'':+num(r.nut[n.k])),r.source,r.note,r.est?'Y':'',r.ing||''])];
+  const info=[['PATHWAYSOLUTION_MATRIX',1],['Matrix',name],['Exported',today()],['How to use','Edit prices and nutrient values on the "RM Matrix" sheet, add new rows at the bottom, then use "Import Excel" on the RM Matrix page. Leave a cell empty for "no value". Prices in Tk/kg, ME in kcal/kg, Choline in mg/kg, others in %. Source, Note and Estimate (Y = the values are an estimate) are optional.']];
+  const blob=xlsxBlob([{name:'RM Matrix',rows:data,widths:[32,18,12,...NUTS.map(()=>9),24,30,9,14]},{name:'Info',rows:info,widths:[24,90]}]);
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`RM-Matrix-${name.replace(/[^A-Za-z0-9 _.-]+/g,'').trim().replace(/\s+/g,'-')||'export'}-${today()}.xlsx`; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),3000);
   toast('Excel downloaded · edit it and use Import Excel to bring it back');
 }
 const HDRMAP=h=>{ const t=String(h||'').split(/[\n(]/)[0].trim().toLowerCase().replace(/\s+/g,' '); if(!t) return null;
   if(/^id\b/.test(t)) return 'id';
+  if(/^(source|ref|reference)$/.test(t)) return 'source'; if(/^(note|notes|remark|remarks|comment)$/.test(t)) return 'note'; if(/^(estimate|estimated|est\.?)$/.test(t)) return 'est';
   if(/^(ingredient|ingredients|name|customer name|raw material)$/.test(t)) return 'name'; if(/^categ/.test(t)) return 'cat'; if(/^price/.test(t)) return 'price';
   if(t==='m+c'||t==='met+cys') return 'MC'; if(/^(choline|chol)\b/.test(t)) return 'Chol'; if(/^potassium\b/.test(t)) return 'K'; if(/^chlorid/.test(t)) return 'Cl'; const k=t.replace(/^(sid|dig\.?)\s+/,'').split(' ')[0]; const n=NUTS.find(x=>x.k.toLowerCase()===k); return n?n.k:null; };
 async function readMatrixFile(file){
@@ -2432,14 +2491,16 @@ async function readMatrixFile(file){
   const names=Object.keys(sh), pick=names.find(n=>/^rm matrix$/i.test(n))||names.find(n=>/matrix/i.test(n))||names[0], C=sh[pick];
   if(!C) throw new Error('No sheet found.');
   let hr=null, cols={};
-  for(let r=1;r<=15&&hr==null;r++){ const ks=[]; for(let c=0;c<40;c++){ const k=HDRMAP(C[colL(c)+r]); if(k) ks.push(k); } if(ks.includes('name')&&ks.filter(k=>k!=='name'&&k!=='cat'&&k!=='id').length>=2) hr=r; }
+  for(let r=1;r<=15&&hr==null;r++){ const ks=[]; for(let c=0;c<40;c++){ const k=HDRMAP(C[colL(c)+r]); if(k) ks.push(k); } if(ks.includes('name')&&ks.filter(k=>!['name','cat','id','source','note','est'].includes(k)).length>=2) hr=r; }
   if(hr==null) throw new Error('Could not find a header row with "Ingredient" in sheet "'+pick+'".');
   for(let c=0;c<40;c++){ const k=HDRMAP(C[colL(c)+hr]); if(k&&cols[k]==null) cols[k]=c; }
   const rows=[]; for(let r=hr+1;r<=hr+1000;r++){ const nm=C[colL(cols.name)+r]; if(nm==null||String(nm).trim()==='') continue;
     const nut={}; NUTS.forEach(n=>{ if(cols[n.k]!=null){ const v=C[colL(cols[n.k])+r]; if(typeof v==='number') nut[n.k]=v; } });
     const pv=cols.price!=null?C[colL(cols.price)+r]:null;
     const idv=cols.id!=null?C[colL(cols.id)+r]:null;
-    rows.push({id:idv?String(idv).trim():'',name:String(nm).trim(),cat:cols.cat!=null?String(C[colL(cols.cat)+r]||'').trim():'',price:typeof pv==='number'?pv:null,nut,hasCol:cols}); }
+    const tx=k=>cols[k]!=null?String(C[colL(cols[k])+r]==null?'':C[colL(cols[k])+r]).trim():null;
+    const ev=tx('est'); rows.push({id:idv?String(idv).trim():'',name:String(nm).trim(),cat:cols.cat!=null?String(C[colL(cols.cat)+r]||'').trim():'',price:typeof pv==='number'?pv:null,nut,hasCol:cols,
+      source:tx('source'),note:tx('note'),est:ev==null?null:/^(y|yes|true|1|x|est\.?|estimate)$/i.test(ev)}); }
   return {sheet:pick,rows,cols};
 }
 function matchRow(list,n,idOf){ // by ID, then name + category, then name
@@ -2450,6 +2511,8 @@ function diffMatrix(oldRows,newRows,cols){ // returns change list
   const ch=[], added=[];
   newRows.forEach(n=>{ const o=matchRow(oldRows,n,o=>o.ing||''); if(!o){ added.push(n.name); return; }
     if(cols.price!=null&&n.price!=null&&Math.abs(num(o.price)-n.price)>1e-9) ch.push({name:o.name,f:'Price',a:num(o.price),b:n.price});
+    [['source','Source'],['note','Note']].forEach(([k,l])=>{ if(cols[k]!=null&&(o[k]||'')!==(n[k]||'')) ch.push({name:o.name,f:l,a:o[k]||'',b:n[k]||'',txt:true}); });
+    if(cols.est!=null&&!!o.est!==!!n.est) ch.push({name:o.name,f:'Estimate',a:o.est?'Y':'',b:n.est?'Y':'',txt:true});
     NUTS.forEach(k=>{ if(cols[k.k]==null) return; const a=o.nut[k.k], b=n.nut[k.k]; const av=a==null||a===''?null:num(a), bv=b==null?null:b; if(av!==bv&&!(av!=null&&bv!=null&&Math.abs(av-bv)<1e-9)) ch.push({name:o.name,f:k.k,a:av,b:bv}); }); });
   return {ch,added};
 }
@@ -2461,7 +2524,7 @@ async function importMatrixFile(file){
   if(!mx){ const linked=new Set(S.ingredients.filter(g=>g.premixId).map(g=>normName(g.name))); res.skipped=res.rows.filter(r=>linked.has(normName(r.name))||/feed mix \(linked\)/i.test(r.cat)).map(r=>r.name); res.rows=res.rows.filter(r=>!res.skipped.includes(r.name)); }
   const d=diffMatrix(mxRowsOf(mx),res.rows,res.cols);
   mxPending={mxId:mx?mx.id:'',res,file:file.name};
-  const fv=(f,v)=>v==null?'–':fmt(v,f==='ME'?0:f==='Price'?2:3);
+  const fv=(f,v)=>typeof v==='string'?(v===''?'–':esc(v.length>40?v.slice(0,40)+'…':v)):v==null?'–':fmt(v,f==='ME'?0:f==='Price'?2:3);
   modalMid(`<h3>Import into ${esc(mx?mx.name:'Our RM Matrix')}?</h3>
    <div class="impsum"><div><b>${d.ch.length}</b><span>values change</span></div><div><b>${d.added.length}</b><span>new ingredients</span></div><div><b>${res.rows.length}</b><span>rows in file</span></div></div>
    ${d.ch.length?`<div style="max-height:240px;overflow:auto;margin:8px 0"><table><thead><tr><th>Ingredient</th><th>Field</th><th class="n">Now</th><th class="n">From file</th></tr></thead><tbody>${d.ch.slice(0,200).map(c=>`<tr><td>${esc(c.name)}</td><td>${c.f}</td><td class="n muted">${fv(c.f,c.a)}</td><td class="n"><b>${fv(c.f,c.b)}</b></td></tr>`).join('')}</tbody></table></div>`:''}
@@ -2473,14 +2536,15 @@ async function importMatrixFile(file){
 function applyMatrixImport(){
   const P=mxPending; if(!P) return; mxPending=null; const mx=mxById(P.mxId), cols=P.res.cols; let nNew=0;
   P.res.rows.forEach(n=>{ const key=normName(n.name);
-    const setNut=(obj)=>{ NUTS.forEach(k=>{ if(cols[k.k]==null) return; if(n.nut[k.k]==null) delete obj[k.k]; else obj[k.k]=n.nut[k.k]; }); };
+    const setNut=(obj,o2)=>{ NUTS.forEach(k=>{ if(cols[k.k]==null) return; if(n.nut[k.k]==null) delete obj[k.k]; else obj[k.k]=n.nut[k.k]; });
+      ['source','note'].forEach(k=>{ if(cols[k]==null) return; if(n[k]) o2[k]=n[k]; else delete o2[k]; }); if(cols.est!=null){ if(n.est) o2.est=true; else delete o2.est; } };
     if(mx){ let r=matchRow(mx.rows,n,x=>x.ing||'');
       if(!r){ const g=S.ingredients.find(x=>normName(x.name)===key); r={name:n.name,cat:n.cat,ing:g?g.id:null,price:0,nut:{}}; mx.rows.push(r); nNew++; }
-      if(n.price!=null) r.price=n.price; if(n.cat) r.cat=n.cat; setNut(r.nut); }
+      if(n.price!=null) r.price=n.price; if(n.cat) r.cat=n.cat; setNut(r.nut,r); }
     else { let g=matchRow(S.ingredients.filter(x=>!x.premixId),n,x=>x.id);
       if(!g){ const c=CAT_KO[n.cat]||n.cat; g={id:uid('I'),name:n.name,cat:CATS.includes(c)&&c!=='Feed mix (linked)'?c:'Grains & meals',supplier:'',price:0,nut:{}}; S.ingredients.push(g); nNew++; }
       if(n.price!=null&&Math.abs(num(g.price)*curOf(g.cur).rate-n.price)>1e-9){ S.priceLog=S.priceLog||[]; S.priceLog.push({t:new Date().toLocaleString('en-GB',{dateStyle:'short',timeStyle:'short'}),id:g.id,name:g.name,from:num(g.price),to:n.price}); g.price=n.price; g.cur='BDT'; }
-      setNut(g.nut); } });
+      setNut(g.nut,g); } });
   if(mx){ mx.updated=today(); mx.file=P.file; }
   snapshot('Before matrix import '+P.file); commit(); toastUndo(`Imported ${P.file}${nNew?` · ${nNew} new`:''}`);
 }
@@ -2543,6 +2607,7 @@ function viewIng(){
      <td class="name ${A?'hasref':''}">${L?`<span style="padding:0 6px">${esc(g.name)}</span>`:`<input class="cell l" data-ing="${g.id}" data-k="name" data-key="in${g.id}" value="${esc(g.name)}">`}${A?`<button class="refb ${R?'on':''}" data-act="refEdit" data-id="${g.id}" title="${R?esc('Matrix value at reference dose: '+fmt(R.dose,0)+' g/t'+(R.cap?' (capped)':'')+' – click to edit'):'Enter matrix values at a reference dose (e.g. ME +87 kcal/kg at 300 g/t)'}">@</button>`:''}</td>
      <td>${L?'<span class="small">linked feed mix</span>':`<select class="cell" data-ing="${g.id}" data-k="cat">${CATS.filter(c=>c!=='Feed mix (linked)').map(c=>`<option ${c===g.cat?'selected':''}>${c}</option>`).join('')}</select>`}</td>
      <td>${L?'':`<input class="cell l" style="min-width:90px" data-ing="${g.id}" data-k="supplier" data-key="is${g.id}" value="${esc(g.supplier||'')}">`}</td>
+     <td class="srcc">${L?'':srcCell(g)}</td>
      <td class="n pc">${L?money(v.price):`<input class="cell" data-ing="${g.id}" data-k="price" data-key="ip${g.id}" data-orig="${num(g.price)}" value="${g.price===''||g.price==null?'':decInG(num(g.price),DEC('price'))}">`}</td>
      <td class="pc">${L?`<span class="small muted">${CUR().code}</span>`:`<select class="cell" data-ing="${g.id}" data-k="cur">${['BDT',...S.settings.cur.rates.map(r=>r.code)].map(c=>`<option ${c===(g.cur||'BDT')?'selected':''}>${c}</option>`).join('')}</select>`}</td>
      <td class="n rdo">${L||(g.cur||'BDT')===CUR().code?'':money(v.price)}</td>
@@ -2561,8 +2626,8 @@ function viewIng(){
   ${allSus.length?`<details class="warnbox" ${ui.susOpen?'open':''}><summary style="cursor:pointer" data-act="susToggle"><b>${allSus.reduce((t,x)=>t+x[1].length,0)} nutrient values in ${allSus.length} ingredients look unusual</b> (red cells) – a wrong value makes Auto-formulate pick that ingredient. Click to see the list.</summary>
    <ul class="notes" style="margin:6px 0 0">${allSus.map(([g,x])=>`<li><b>${esc(g.name)}</b>: ${x.map(y=>`${y.l} ${fmt(y.v,y.d)} (typical ${fmt(y.lo,y.d)}–${fmt(y.hi,y.d)})`).join(', ')}</li>`).join('')}</ul>
    <div class="small muted" style="margin-top:6px">Typical as-fed values from common feed tables. If your lab analysis really shows this value, keep it.</div></details>`:''}
-  <div class="ingtable"><table><thead><tr class="grp"><th class="name" colspan="3">Ingredient</th><th class="pc" colspan="3">Price per kg</th><th class="nb dosehd" colspan="2" title="Additives only: usual dose in kg per 1,000 kg feed. Linked to Min / Max in formulas.">Dose kg/t (additives)</th><th class="nb" colspan="${NUTS.length}">Nutrients · ME kcal/kg, others %</th><th class="nb" colspan="2"></th></tr>
-   <tr class="hd"><th class="name sortable ${(ui.ingSort||'cat')==='name'?'son':''}" data-act="ingSort" data-k="name" title="Sort by name">Name ${(ui.ingSort||'cat')==='name'?'▲':''}</th><th class="sortable ${(ui.ingSort||'cat')==='cat'?'son':''}" data-act="ingSort" data-k="cat" title="Sort by category, then name">Category ${(ui.ingSort||'cat')==='cat'?'▲':''}</th><th>Supplier</th><th class="n pc sortable ${ui.ingSort==='price'?'son':''}" data-act="ingSort" data-k="price" title="Sort by price, highest first">Price ${ui.ingSort==='price'?'▼':''}</th><th class="pc">Cur.</th><th class="n">= ${SYM()}/kg</th><th class="n nb">Min</th><th class="n">Max</th>${NUTS.map((n,ni)=>`<th class="n ${ni===0?'nb':''}">${n.k==='MC'?'M+C':n.k}</th>`).join('')}<th class="n nb">Used</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+  <div class="ingtable"><table><thead><tr class="grp"><th class="name" colspan="4">Ingredient</th><th class="pc" colspan="3">Price per kg</th><th class="nb dosehd" colspan="2" title="Additives only: usual dose in kg per 1,000 kg feed. Linked to Min / Max in formulas.">Dose kg/t (additives)</th><th class="nb" colspan="${NUTS.length}">Nutrients · ME kcal/kg, others %</th><th class="nb" colspan="2"></th></tr>
+   <tr class="hd"><th class="name sortable ${(ui.ingSort||'cat')==='name'?'son':''}" data-act="ingSort" data-k="name" title="Sort by name">Name ${(ui.ingSort||'cat')==='name'?'▲':''}</th><th class="sortable ${(ui.ingSort||'cat')==='cat'?'son':''}" data-act="ingSort" data-k="cat" title="Sort by category, then name">Category ${(ui.ingSort||'cat')==='cat'?'▲':''}</th><th>Supplier</th><th class="srch" title="Source, note and estimate flag – click a row's i to edit">Info</th><th class="n pc sortable ${ui.ingSort==='price'?'son':''}" data-act="ingSort" data-k="price" title="Sort by price, highest first">Price ${ui.ingSort==='price'?'▼':''}</th><th class="pc">Cur.</th><th class="n">= ${SYM()}/kg</th><th class="n nb">Min</th><th class="n">Max</th>${NUTS.map((n,ni)=>`<th class="n ${ni===0?'nb':''}">${n.k==='MC'?'M+C':n.k}</th>`).join('')}<th class="n nb">Used</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
   ${dups.length&&!S.settings.hideDups?`<details class="card" style="margin-top:14px"><summary class="small muted" style="cursor:pointer">Same ingredient in feed list and feed-mix list with different prices (${dups.length}) – click to view</summary>
    <table style="margin-top:8px"><thead><tr><th>Feed ingredient</th><th class="n">Price</th><th>Feed-mix item</th><th class="n">Price</th></tr></thead><tbody>
    ${dups.map(([a,b])=>`<tr><td>${esc(a.name)}</td><td class="n">${fmt(num(a.price),2)}</td><td>${esc(b.name)}</td><td class="n">${fmt(num(b.price),2)}</td></tr>`).join('')}</tbody></table>
@@ -2618,7 +2683,7 @@ function viewData(){
   ${snapCard()}
   <div class="card" style="max-width:760px"><h3>How data is saved</h3>
    <p style="margin:0 0 8px">Everything you enter is <b>saved automatically in this browser</b> (${storageOK?'working':'<span class="neg">currently unavailable</span>'}). It will not appear if you clear browser data or open the file in another browser or PC, so also keep a backup file (.json) with <b>Save to file</b>.</p>
-   <p style="margin:0 0 12px" class="muted small">In Chrome or Edge, choose a location once and "Save to file" (Ctrl+S) then overwrites that same file. Other browsers save a new file to Downloads.</p>
+   <p style="margin:0 0 12px" class="muted small">In Chrome or Edge, choose a location once and "Save to file" ${IS_GAS?"":"(Ctrl+S) "}then overwrites that same file. Other browsers save a new file to Downloads.</p>
    <div class="toolbar"><button class="btn pri" data-act="saveFile">Save to file</button><button class="btn" data-act="openFile">Open file</button>
    <button class="btn" data-act="csvIng">Ingredients CSV</button><button class="btn" data-act="csvAll">All formulas CSV</button></div></div>
   <div class="card" style="max-width:760px"><h3>Source data</h3>
@@ -2690,6 +2755,18 @@ function doPrint(html){ document.getElementById('print').innerHTML=html; setTime
 
 /* ---------- modal ---------- */
 function modal(html,wide){ const b=document.getElementById('modalBox'); b.innerHTML=html; b.className='box'+(wide?' wide':''); markRO(b); document.getElementById('modal').classList.add('on'); }
+/* V4.6: per-ingredient source, note and estimate flag */
+const srcTip=g=>[g.source?'Source: '+g.source:'',g.note?'Note: '+g.note:'',g.est?'Values are an estimate':''].filter(Boolean).join('\n');
+const srcCell=g=>{ const has=!!(g.source||g.note); return `<button class="infob ${has?'on':''}" data-act="srcEdit" data-id="${g.id}" title="${esc(srcTip(g)||'Add the source of these values, a note, or mark them as an estimate')}">i</button>${g.est?`<span class="estb" data-act="srcEdit" data-id="${g.id}" title="${esc(srcTip(g))}">est.</span>`:''}`; };
+function srcEditor(g){
+  modalMid(`<h3>Source and note</h3><p class="small muted" style="margin:0 0 10px"><b>${esc(g.name)}</b></p>
+   <label class="srcf">Source<input id="srcSrc" class="field" maxlength="200" value="${esc(g.source||'')}" placeholder="e.g. Supplier spec sheet 2025, NRC 1994, own lab"></label>
+   <label class="srcf">Note<textarea id="srcNote" class="field" maxlength="1000" rows="3" placeholder="optional">${esc(g.note||'')}</textarea></label>
+   <label class="srcf chk"><input type="checkbox" id="srcEst" ${g.est?'checked':''}> Values are an estimate (not analysed)</label>
+   <div class="acts"><button class="btn" data-act="closeModal">Cancel</button><button class="btn pri" data-act="srcSave" data-id="${g.id}">Save</button></div>`);
+  setTimeout(()=>{ const i=document.getElementById('srcSrc'); if(i) i.focus(); },0); }
+function srcSave(g){ const sv=document.getElementById('srcSrc').value.trim(), nt=document.getElementById('srcNote').value.trim(), es=document.getElementById('srcEst').checked;
+  if(sv) g.source=sv; else delete g.source; if(nt) g.note=nt; else delete g.note; if(es) g.est=true; else delete g.est; closeModal(); commit(); }
 /* V4.6: matrix value at a reference dose (additives and enzymes) */
 function refEditor(g){ const r=g.ref||{}, rn=r.nut||{};
   modalMid(`<h3>Matrix value at reference dose</h3><p class="small muted" style="margin:0 0 10px"><b>${esc(g.name)}</b> – enter what the product adds to the <b>feed</b> at the reference dose, as on the supplier's matrix sheet (e.g. ME +87 kcal/kg at 300 g/t). The calculation scales it with the actual dose. These values replace the per-kg values of the same nutrients in the RM Matrix.</p>
@@ -2862,6 +2939,86 @@ async function importExcel(file,force){
       refStd:refName,newIngs,diffs,missing,noMatrix,theirNut:tn,theirRawKg:tot?tcost/tot:0,theirTotal:tot,log:[{t:new Date().toLocaleString('en-GB',{dateStyle:'short',timeStyle:'short'}),a:'Imported',c:file.name}]}});
   ui.view='review'; ui.revId=id; commit(); snapshot('After importing '+file.name);
   toast(mx?`Imported "${fname}" · ${lines.length} ingredients · linked to RM Matrix "${mx.name}"`:`Imported "${fname}" · ${lines.length} ingredients · no customer matrix – calculated with our RM Matrix`);
+}
+
+/* ---------- V4.6: import formulas from a wide Excel sheet (Formulas page) ----------
+   One column holds the ingredient names; each column to the right with a header and numbers is one phase.
+   Rows below the ingredients whose name is a nutrient (CP, ME, Ca, AvP …) are the specification of each phase. */
+const colI=s=>[...s].reduce((n,ch)=>n*26+ch.charCodeAt(0)-64,0)-1;
+const isTxt=v=>typeof v==='string'&&v.trim()!==''&&!/^[-+]?\d*\.?\d+%?$/.test(v.trim());
+const isNum=v=>typeof v==='number'&&isFinite(v);
+const phIngKey=nm=>{ const k=normName(nm); return S.ingredients.find(g=>!g.premixId&&normName(g.name)===k)||null; };
+const phSpecKey=nm=>{ const t=String(nm).trim(); if(/^total\b/i.test(t)) return null; const k=HDRMAP(t); return k&&NUTS.some(n=>n.k===k)?k:null; };
+function parsePhaseSheet(C,sheet){
+  let maxR=0, maxC=0; for(const a in C){ const m=a.match(/^([A-Z]+)(\d+)$/); if(!m) continue; maxR=Math.max(maxR,+m[2]); maxC=Math.max(maxC,colI(m[1])); }
+  maxR=Math.min(maxR,600); maxC=Math.min(maxC,60);
+  const V=(c,r)=>C[colL(c)+r], numRight=(c,r)=>{ for(let x=c+1;x<=maxC;x++) if(isNum(V(x,r))) return true; return false; };
+  // name column: the one with the most text cells that have numbers to their right
+  let nc=-1, best=0; for(let c=0;c<=Math.min(maxC,6);c++){ let n=0; for(let r=1;r<=maxR;r++) if(isTxt(V(c,r))&&numRight(c,r)) n++; if(n>best){ best=n; nc=c; } }
+  if(nc<0||best<2) return null;
+  const HDR_RE=/^(ingredients?|raw ?materials?|materials?|names?|items?|feed ?stuffs?|components?)\b/i;
+  let r0=0; for(let r=1;r<=maxR&&!r0;r++) if(isTxt(V(nc,r))&&numRight(nc,r)&&!HDR_RE.test(String(V(nc,r)).trim())) r0=r;
+  let hr=0; for(let r=r0-1;r>=Math.max(1,r0-10)&&!hr;r--){ for(let c=nc+1;c<=maxC;c++){ const h=V(c,r); if(h!=null&&String(h).trim()!==''){ hr=r; break; } } }
+  // rows
+  const ingRows=[], specRows=[], totRows=[];
+  let inSpec=false; // after a Total row or the first nutrient row, names like "Lys" are spec rows, not the ingredient "Lys"
+  for(let r=r0;r<=maxR;r++){ const nm=V(nc,r); if(!isTxt(nm)) continue; const name=String(nm).trim(); if(!numRight(nc,r)){ if(ingRows.length&&/spec|nutri|analys/i.test(name)) inSpec=true; continue; }
+    if(/^(total|sum)\b/i.test(name)){ totRows.push(r); inSpec=true; continue; }
+    const sk=phSpecKey(name), g=inSpec&&sk?null:phIngKey(name);
+    if(sk&&!g){ specRows.push({r,k:sk,name}); inSpec=true; } else ingRows.push({r,name,g}); }
+  // phase columns: a header and at least 2 numbers in ingredient rows
+  const phases=[], ignored=[];
+  for(let c=nc+1;c<=maxC;c++){ const nums=ingRows.filter(x=>isNum(V(c,x.r))), h=hr?V(c,hr):null;
+    if(!nums.length){ continue; }
+    let hn=h!=null&&String(h).trim()!==''?String(h).trim():''; if(/^\d+$/.test(hn)) hn='Phase '+hn;
+    if(nums.length>=2&&(hn||!hr)) phases.push({c,name:hn||'Phase '+(phases.length+1)});
+    else nums.forEach(x=>ignored.push({cell:colL(c)+x.r,v:V(c,x.r),row:x.name})); }
+  if(!phases.length) return null;
+  phases.forEach(p=>{ p.items=ingRows.filter(x=>isNum(V(p.c,x.r))&&V(p.c,x.r)>0).map(x=>({row:x.name,v:V(p.c,x.r)}));
+    p.sum=p.items.reduce((t,x)=>t+x.v,0); p.pct=p.sum>99&&p.sum<101; p.spec={}; specRows.forEach(s=>{ const v=V(p.c,s.r); if(isNum(v)) p.spec[s.k]=v; }); });
+  return {sheet,nc,hr,phases,ingRows,specRows,ignored,score:ingRows.filter(x=>x.g).length*10+ingRows.length};
+}
+let phPending=null;
+async function importPhaseFile(file){
+  if(!('DecompressionStream' in window)){ infoBox('Cannot import','Excel import needs a current Chrome or Edge browser.'); return; }
+  let sh; try{ sh=await readXlsx(new Uint8Array(await file.arrayBuffer())); }catch(e){ infoBox('Could not read this file',esc(e.message)); return; }
+  if(sh['_ps']&&sh['_ps'].A1==='PATHWAYSOLUTION_TEMPLATE'){ infoBox('This is a Formula Request file','Use <b>Review → Import customer Excel</b> for the PathwaySolution Formula Request template.'); return; }
+  const res=Object.keys(sh).map(n=>parsePhaseSheet(sh[n],n)).filter(Boolean).sort((a,b)=>b.score-a.score)[0];
+  if(!res){ infoBox('No formulas found','Put the ingredient names in one column and one column per phase next to it, with the phase name in the header row (kg or % per phase).'); return; }
+  const unm=[...new Set(res.ingRows.filter(x=>!x.g&&res.phases.some(p=>p.items.some(i=>i.row===x.name))).map(x=>x.name))];
+  phPending={file:file.name,res,unm};
+  const base=file.name.replace(/\.xlsx$/i,'').replace(/[_]+/g,' ').trim();
+  const ingOpts=S.ingredients.filter(g=>!g.premixId).slice().sort((a,b)=>a.name.localeCompare(b.name)).map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join('');
+  const nSpec=res.phases.filter(p=>Object.keys(p.spec).length).length;
+  modalMid(`<h3>Import formulas from Excel</h3>
+   <div class="impsum"><div><b>${res.phases.length}</b><span>formula${res.phases.length>1?'s':''} (phases)</span></div><div><b>${res.ingRows.filter(x=>x.g).length}</b><span>ingredients matched</span></div><div><b>${unm.length}</b><span>not in RM Matrix</span></div></div>
+   <table class="phtab"><thead><tr><th>Phase</th><th class="n">Ingredients</th><th class="n">Total</th><th>Spec rows</th></tr></thead><tbody>${res.phases.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td class="n">${p.items.length}</td><td class="n">${p.pct?fmt(p.sum,2)+' % → 1,000 kg':KG(p.sum)+' kg'}</td><td class="small">${Object.keys(p.spec).map(k=>esc(k)).join(', ')||'–'}</td></tr>`).join('')}</tbody></table>
+   ${unm.length?`<p class="small" style="margin:10px 0 4px"><b>Not in the RM Matrix</b> – create them (no values yet) or use an existing ingredient:</p><div class="phmap">${unm.map((n,i)=>`<label><span title="${esc(n)}">${esc(n)}</span><select data-phmap="${i}"><option value="+new">Create new ingredient</option><option value="-skip">Leave out</option><optgroup label="Use existing">${ingOpts}</optgroup></select></label>`).join('')}</div>`:''}
+   ${res.ignored.length?`<p class="small phign"><b>Ignored ${res.ignored.length} cell${res.ignored.length>1?'s':''}</b> outside the phase columns: ${res.ignored.slice(0,8).map(x=>`${x.cell} = ${esc(String(x.v))} (${esc(x.row)})`).join(', ')}${res.ignored.length>8?' …':''}</p>`:''}
+   <div class="phopt"><label>Name<input id="phBase" class="field" maxlength="60" value="${esc(base)}"></label><span class="muted small">Each formula is called "Name · Phase".</span></div>
+   ${nSpec?`<label class="phopt chk"><input type="checkbox" id="phStd" checked> Make a standard from the spec rows, Min / Max = spec ± <input id="phTol" class="field" inputmode="decimal" value="2" style="width:48px"> %</label>`:''}
+   <p class="small muted">From ${esc(file.name)} · sheet "${esc(res.sheet)}". Undo works after importing.</p>
+   <div class="acts"><button class="btn" data-act="closeModal">Cancel</button><button class="btn pri" data-act="phApply">Import ${res.phases.length} formula${res.phases.length>1?'s':''}</button></div>`);
+}
+function applyPhaseImport(){
+  const P=phPending; if(!P) return; const res=P.res, map={}, newIds=[];
+  const base=(document.getElementById('phBase').value.trim()||P.file.replace(/\.xlsx$/i,'')).slice(0,60);
+  const stdOn=!!(document.getElementById('phStd')||{}).checked, tolRaw=(document.getElementById('phTol')||{}).value, tol=Math.max(0,Math.min(50,num(tolRaw)))/100;
+  if(stdOn&&!/^\d*\.?\d+$/.test(String(tolRaw).trim())){ infoBox('Check the tolerance','Enter the ± tolerance as a number, e.g. 2.'); return; }
+  P.unm.forEach((n,i)=>{ const sel=document.querySelector(`[data-phmap="${i}"]`), v=sel?sel.value:'+new';
+    if(v==='-skip') map[n]=null; else if(v==='+new'){ const g={id:uid('I'),name:n,cat:'Customer added',supplier:'',price:0,nut:{},fromImport:P.file}; S.ingredients.push(g); newIds.push(g.id); map[n]=g.id; } else map[n]=v; });
+  phPending=null; const made=[];
+  res.phases.forEach(p=>{
+    const f2=p.pct?10:1, q={}; p.items.forEach(x=>{ const row=res.ingRows.find(r=>r.name===x.row), id=row&&row.g?row.g.id:map[x.row]; if(!id) return; q[id]=(q[id]||0)+x.v*f2; });
+    const items=Object.keys(q).map(id=>({ing:id,kg:+q[id].toFixed(6)})), tot=items.reduce((t,x)=>t+x.kg,0);
+    let std=S.standards[0]?.id||'';
+    if(stdOn&&Object.keys(p.spec).length){ const vals={}; for(const k in p.spec){ const v=p.spec[k]; vals[k]={min:+(v*(1-tol)).toFixed(4),max:+(v*(1+tol)).toFixed(4)}; }
+      const s={id:uid('S'),name:'Spec · '+base+' · '+p.name,group:'Imported specs',vals,notes:'From '+P.file+', spec ± '+fmt(tol*100,1)+'%'}; S.standards.push(s); std=s.id; }
+    const id=uid('F'); made.push(id);
+    S.formulas.splice(made.length-1,0,{id,name:base+' · '+p.name,stage:p.name,type:'Mash',date:today(),customer:'',status:'active',standard:std,batchKg:p.pct?1000:(Math.round(p.sum*1000)/1000||Math.round(tot*1000)/1000||1000),balancer:'',items,
+      cost:{packing:0.6,mfg:2.5,wastagePct:1,transport:1.5,loading:0.1,commissionPct:10,marketing:1},salePrice:0,bagKg:50,note:'Imported from '+P.file}); });
+  closeModal(); ui.view='feed'; ui.feedId=made[0]; snapshot('Before importing '+P.file); commit();
+  toastUndo(`Imported ${made.length} formula${made.length>1?'s':''} from ${P.file}${newIds.length?` · ${newIds.length} new ingredient${newIds.length>1?'s':''} without values`:''}`);
 }
 
 /* ---------- review ---------- */
@@ -3094,7 +3251,7 @@ main.addEventListener('change',e=>{
   if(t.tagName==='SELECT'||t.type==='date'){ if(setVal(e)) commit(); }
 });
 document.addEventListener('click',e=>{
-  const v=e.target.closest('[data-view]'); if(v){ if(BRD[v.dataset.view]){ ui.brdPost=null; ui.brdEdit=null; } ui.view=v.dataset.view; ui.navM=false; render(); saveLocal(); main.scrollTop=0; return; }
+  const v=e.target.closest('[data-view]'); if(v){ if(BRD[v.dataset.view]){ ui.brdPost=null; ui.brdEdit=null; ui.brdFrom=null; ui.brdAllN=false; } ui.view=v.dataset.view; ui.navM=false; render(); saveLocal(); main.scrollTop=0; return; }
   const fi=e.target.closest('[data-feed]'); if(fi){ ui.feedId=fi.dataset.feed; render(); saveLocal(); return; }
   const pi=e.target.closest('[data-pm]'); if(pi){ ui.pmId=pi.dataset.pm; render(); saveLocal(); return; }
   const rv=e.target.closest('[data-rev]'); if(rv){ ui.revId=rv.dataset.rev; ui.revComment=''; render(); saveLocal(); return; }
@@ -3108,6 +3265,7 @@ document.addEventListener('click',e=>{
   switch(a){
     case 'saveFile': saveFile(); break;
     case 'driveShow': if(drive.conflict) showDriveConflict(drive.conflict); else driveShow(); break;
+    case 'saveSt': if(!drive.ready){ if(psSess.token) driveInit(); } else if(drive.conflict) showDriveConflict(drive.conflict); else if(drive.file&&(drive.dirty||drive.err)&&!drive.busy) driveSave(true); else if(!drive.busy) driveShow(); break;
     case 'driveSave': driveSave(true); break;
     case 'driveOpen': driveOpen(b.dataset.id); break;
     case 'driveNew': driveNew(); break;
@@ -3233,6 +3391,10 @@ document.addEventListener('click',e=>{
     case 'rmPmItem': pm.items.splice(+b.dataset.i,1); commit(); break;
     case 'printPm': printPm(pm); break;
     case 'newIng': { const id=uid('I'); S.ingredients.unshift({id,name:'New ingredient',cat:ui.ingCat&&ui.ingCat!=='Feed mix (linked)'?ui.ingCat:'Grains & meals',supplier:'',price:0,nut:{}}); ui.ingQ=''; commit(); setTimeout(()=>{const el=document.querySelector(`[data-key="in${id}"]`); if(el){el.focus();el.select();}},0); break; }
+    case 'phImport': document.getElementById('phInput').click(); break;
+    case 'phApply': applyPhaseImport(); break;
+    case 'srcEdit': { const g=ing(b.dataset.id); if(g) srcEditor(g); break; }
+    case 'srcSave': { const g=ing(b.dataset.id); if(g) srcSave(g); break; }
     case 'refEdit': { const g=ing(b.dataset.id); if(g) refEditor(g); break; }
     case 'refSave': { const g=ing(b.dataset.id); if(g) refSave(g); break; }
     case 'refClear': { const g=ing(b.dataset.id); if(g){ delete g.ref; closeModal(); commit(); toast('Reference-dose values removed'); } break; }
@@ -3561,7 +3723,7 @@ async function brdLoad(kind){
   try{ brd.lists[kind]=await gas('psBoardList',{board:kind}); brd.err[kind]=''; }
   catch(e){ brd.err[kind]=brdMsg(e); if(!brd.lists[kind]) brd.lists[kind]={items:[],canPost:false}; }
   finally{ brd.loading[kind]=false; }
-  if(ui.view===kind&&!ui.brdPost&&!ui.brdEdit) render(); else brdNavBadge();
+  if((ui.view===kind||ui.view==='notice'&&kind==='free'&&!ui.brdAllN)&&!ui.brdPost&&!ui.brdEdit) render(); else brdNavBadge();
 }
 async function brdOpenPost(id){
   brd.postFor=id;
@@ -3581,17 +3743,30 @@ function viewBoard(kind){
   const L=brd.lists[kind];
   if(!L&&!brd.loading[kind]) setTimeout(()=>brdLoad(kind),0);
   if(kind==='notice'&&L){ brdMarkSeen(); setTimeout(brdNavBadge,0); }
+  /* V4.6: the Notices page shows the 5 latest notice titles, then the Free board right below */
+  if(kind==='notice'&&!ui.brdAllN) return brdCombined(L,head);
   const canPost=L&&L.canPost;
-  const btns=`<button class="btn" data-act="brdRefresh" title="Load the newest posts">↻ Refresh</button>${canPost?`<button class="btn pri" data-act="brdNew">${svgI('plus')} New ${kind==='notice'?'notice':'post'}</button>`:''}`;
-  let body;
-  if(!L) body='<div class="card brdempty">Loading…</div>';
-  else if(brd.err[kind]) body=`<div class="card brdempty neg">${esc(brd.err[kind])}</div>`;
-  else if(!L.items.length) body=`<div class="card brdempty">${kind==='notice'?'No notices yet.':'No posts yet. Be the first to write one.'}</div>`;
-  else body=`<div class="brdlist">${L.items.map(x=>`<button class="brdrow ${x.pinned?'pin':''}" data-act="brdOpen" data-id="${esc(x.id)}">
+  const btns=`${kind==='notice'?`<button class="btn" data-act="brdLess">← Back to board</button>`:''}<button class="btn" data-act="brdRefresh" title="Load the newest posts">↻ Refresh</button>${canPost?`<button class="btn pri" data-act="brdNew">${svgI('plus')} New ${kind==='notice'?'notice':'post'}</button>`:''}`;
+  return `<div class="brd">${head(btns)}${brdListBody(kind,L)}${!canPost&&L&&kind==='notice'?'<p class="muted small">Only the administrator writes notices.</p>':''}</div>`;
+}
+function brdListBody(kind,L){
+  if(!L) return '<div class="card brdempty">Loading…</div>';
+  if(brd.err[kind]) return `<div class="card brdempty neg">${esc(brd.err[kind])}</div>`;
+  if(!L.items.length) return `<div class="card brdempty">${kind==='notice'?'No notices yet.':'No posts yet. Be the first to write one.'}</div>`;
+  return `<div class="brdlist">${L.items.map(x=>`<button class="brdrow ${x.pinned?'pin':''}" data-act="brdOpen" data-kind="${kind}" data-id="${esc(x.id)}">
       <span class="brdt">${x.pinned?'<span class="brdpin" title="Pinned">📌</span>':''}<b>${esc(x.title)}</b>${x.comments?` <span class="brdcc" title="Comments">${svgI('chat')}${x.comments}</span>`:''}</span>
       <span class="brdp">${esc(x.preview)}</span>
       <span class="brdm">${brdBy(x)} · ${dtm(x.created)}</span></button>`).join('')}</div>`;
-  return `<div class="brd">${head(btns)}${body}${!canPost&&L&&kind==='notice'?'<p class="muted small">Only the administrator writes notices.</p>':''}</div>`;
+}
+function brdCombined(L,head){
+  const F=brd.lists.free; if(!F&&!brd.loading.free) setTimeout(()=>brdLoad('free'),0);
+  const newest=L&&!brd.err.notice?L.items.slice().sort((a,b)=>(b.created||0)-(a.created||0)).slice(0,5):[];
+  const nTop=!L?'<div class="brdtl-empty muted">Loading…</div>':brd.err.notice?`<div class="brdtl-empty neg">${esc(brd.err.notice)}</div>`:!newest.length?'<div class="brdtl-empty muted">No notices yet.</div>':
+    `<ul class="brdtl">${newest.map(x=>`<li><button data-act="brdOpen" data-kind="notice" data-id="${esc(x.id)}">${x.pinned?'<span class="brdpin" title="Pinned">📌</span>':''}<b>${esc(x.title)}</b>${x.comments?` <span class="brdcc" title="Comments">${svgI('chat')}${x.comments}</span>`:''}<span class="brdtd">${dtm(x.created)}</span></button></li>`).join('')}</ul>`;
+  const nBtns=`${L&&L.items.length>5?`<button class="btn sm" data-act="brdAllN">All notices (${L.items.length})</button>`:''}${L&&L.canPost?`<button class="btn sm pri" data-act="brdNew" data-kind="notice">${svgI('plus')} New notice</button>`:''}`;
+  const fB=BRD.free, fBtns=`<button class="btn" data-act="brdRefresh" title="Load the newest posts">↻ Refresh</button>${F&&F.canPost?`<button class="btn pri" data-act="brdNew" data-kind="free">${svgI('plus')} New post</button>`:''}`;
+  return `<div class="brd"><section class="card brdtop"><div class="brdsec"><h3>${svgI('megaphone')} Notices</h3><span class="muted small">Latest 5</span><span class="sp"></span>${nBtns}</div>${nTop}</section>
+    <div class="brdhd brdfree"><div><h2>${svgI(fB.ic)} ${fB.t}</h2><p class="muted">${fB.d}</p></div><span class="sp"></span>${fBtns}</div>${brdListBody('free',F)}</div>`;
 }
 function brdPostView(){
   const P=brd.post, id=ui.brdPost.id;
@@ -3620,16 +3795,21 @@ main.addEventListener('change',e=>{ if(e.target.id==='brdPin'&&ui.brdEdit) ui.br
 /* Ctrl+Z / Ctrl+Y in the board fields undo the typing, not the formula data */
 main.addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey)&&/^[zy]$/i.test(e.key)&&e.target.closest&&e.target.closest('.brd')) e.stopPropagation(); });
 async function brdAct(a,b){
-  const kind=BRD[ui.view]?ui.view:null; if(!kind) return;
+  if(a==='brdAllN'){ ui.brdAllN=true; render(); main.scrollTop=0; return; }
+  if(a==='brdLess'){ ui.brdAllN=false; render(); return; }
+  let kind=b&&b.dataset&&BRD[b.dataset.kind]?b.dataset.kind:BRD[ui.view]?ui.view:null; if(!kind) return;
+  /* V4.6: a free-board post opened from the Notices page opens in Free board; Back returns to where it was opened */
+  if((a==='brdOpen'||a==='brdNew')&&kind!==ui.view){ ui.brdFrom=ui.view; ui.view=kind; }
+  if(a==='brdRefresh'&&ui.view==='notice'&&!ui.brdAllN){ brd.lists.notice=null; brd.lists.free=null; render(); return; }
   const run=async(fn)=>{ if(brd.busy) return; brd.busy=true; b.disabled=true; try{ await fn(); }catch(e){ const er=document.getElementById('brdErr'); if(er&&ui.brdEdit) er.textContent=brdMsg(e); else infoBox('Could not save',esc(brdMsg(e))); } finally{ brd.busy=false; if(document.contains(b)) b.disabled=false; } };
   switch(a){
     case 'brdRefresh': brd.lists[kind]=null; render(); break;
     case 'brdNew': ui.brdEdit={board:kind,title:'',text:'',pinned:false}; render(); setTimeout(()=>document.getElementById('brdTitle')?.focus(),0); break;
     case 'brdOpen': ui.brdPost={kind,id:b.dataset.id}; ui.brdCmt=''; render(); main.scrollTop=0; break;
-    case 'brdBack': ui.brdPost=null; brd.post=null; brd.lists[kind]=null; render(); break;
+    case 'brdBack': ui.brdPost=null; brd.post=null; brd.lists[kind]=null; if(ui.brdFrom&&BRD[ui.brdFrom]){ ui.view=ui.brdFrom; } ui.brdFrom=null; render(); break;
     case 'brdEdit': if(brd.post){ const P=brd.post; ui.brdEdit={id:P.id,board:kind,title:P.title,text:P.text,pinned:P.pinned}; render(); } break;
     case 'brdCancel': { const E=ui.brdEdit; const P=E&&E.id&&brd.post; const changed=E&&(P?(E.title!==P.title||E.text!==P.text):((E.title||'').trim()||(E.text||'').trim()));
-      if(changed&&!confirm('Discard what you wrote?')) break; ui.brdEdit=null; render(); break; }
+      if(changed&&!confirm('Discard what you wrote?')) break; ui.brdEdit=null; if(!E||!E.id){ if(ui.brdFrom&&BRD[ui.brdFrom]) ui.view=ui.brdFrom; ui.brdFrom=null; } render(); break; }
     case 'brdSave': { const E=ui.brdEdit, er=document.getElementById('brdErr'); if(!E) break;
       const title=(E.title||'').trim(), text=(E.text||'').trim();
       if(!title){ er.textContent='Enter a title.'; document.getElementById('brdTitle').focus(); break; }
