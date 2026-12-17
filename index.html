@@ -37,8 +37,8 @@ main{overflow:auto;padding:16px 18px 40px}
 .btn.ghost:hover{background:#eef0ec}
 .btn.danger{color:var(--red)}
 .btn .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--amb);margin-left:6px;vertical-align:1px}
-.split{display:grid;grid-template-columns:230px minmax(0,1fr);gap:16px;align-items:start}
-@media (max-width:1400px){.split{grid-template-columns:200px minmax(0,1fr);gap:12px} main{padding:12px 12px 40px} .card{padding:12px 12px}}
+.split{--lw:230px;display:grid;grid-template-columns:var(--listw,var(--lw)) minmax(0,1fr);gap:16px;align-items:start;position:relative}
+@media (max-width:1400px){.split{--lw:200px;gap:12px} main{padding:12px 12px 40px} .card{padding:12px 12px}}
 @media (max-width:1250px){#saveState{display:none} header .brand small{display:none}}
 .card{min-width:0}
 .list{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;position:sticky;top:0;max-height:calc(100vh - 90px);overflow:auto}
@@ -47,8 +47,8 @@ main{overflow:auto;padding:16px 18px 40px}
 .list .item{padding:7px 9px;border-radius:7px;cursor:pointer;border:1px solid transparent}
 .list .item:hover{background:#f3f5f1}
 .list .item.on{background:var(--acc2);border-color:#c9e0d2}
-.list .item b{display:block;font-weight:600;font-size:13px}
-.list .item span{font-size:11.5px;color:var(--ink3)}
+.list .item b{display:block;font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list .item span{font-size:11.5px;color:var(--ink3);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .list .grp{font-size:11px;color:var(--ink3);margin:10px 4px 4px;letter-spacing:.02em}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
 .card h3{margin:0 0 10px;font-size:13.5px;font-weight:650;display:flex;align-items:center;gap:8px}
@@ -286,7 +286,15 @@ nav .navtog:hover{color:var(--acc);border-color:var(--acc)}
 #app.nav-c nav button .nc .cnt{font-size:9px;padding:0 4px}
 .listtog{all:unset;cursor:pointer;display:block;width:100%;box-sizing:border-box;text-align:center;font-size:12px;color:var(--ink3);border:1px dashed var(--line2);border-radius:7px;padding:3px 0;margin-bottom:8px}
 .listtog:hover{color:var(--acc);border-color:var(--acc)}
-#app.list-c .split{grid-template-columns:40px minmax(0,1fr)}
+/* V4.4.2 — drag the gap beside the list to make the list wider or narrower */
+.split>.listgrip{position:absolute;top:0;bottom:0;left:var(--listw,var(--lw));width:16px;cursor:col-resize;z-index:3;touch-action:none}
+.split>.listgrip::after{content:'';position:absolute;top:8px;bottom:8px;left:6px;width:4px;border-radius:2px;background:transparent;transition:background .15s}
+.split>.listgrip:hover::after,.split>.listgrip.drag::after{background:var(--acc)}
+.split>.listgrip::before{content:'⋮';position:sticky;top:40vh;display:block;text-align:center;color:var(--ink3);font-size:14px;line-height:1;margin-top:36px}
+@media (max-width:1400px){.split>.listgrip{width:12px}.split>.listgrip::after{left:4px}}
+#app.list-c .split>.listgrip{display:none}
+body.listdrag,body.listdrag *{cursor:col-resize!important;user-select:none!important}
+#app.list-c .split{grid-template-columns:40px minmax(0,1fr)!important}
 #app.list-c .split>aside.list{padding:6px 4px;overflow:hidden}
 #app.list-c .split>aside.list>*:not(.listtog):not(.vlab){display:none}
 .vlab{writing-mode:vertical-rl;transform:rotate(180deg);font-size:12px;color:var(--acc);font-weight:600;margin:8px auto 0;white-space:nowrap;max-height:60vh;overflow:hidden}
@@ -574,6 +582,15 @@ td input.cell:focus,td select.cell:focus,.ingtable td input.cell:focus,.ingtable
 .ingtable{border-radius:0;border-color:var(--xlg)}
 .ingtable td{border-bottom:1px solid #e4e4e4;border-right:1px solid #ececec}
 tr.xlrow>td{background-color:#f1f8f3!important}
+/* V4.4.2 — in tables with input cells: white = can edit, grey = read only */
+table.edt>tbody>tr>td.c-ed{background:#fff}
+table.edt>tbody>tr>td.c-ro{background:#eceee9;color:#5b6358}
+tr.xlrow>td.c-ro{background-color:#e1e9e3!important}
+table.edt>tbody>tr>td.c-ed input:not([type=checkbox]):not([type=radio]),table.edt>tbody>tr>td.c-ed select{color:var(--ink)}
+.rkey{display:inline-flex;align-items:center;gap:5px;color:#555;font-size:12px;white-space:nowrap}#roKey{margin-left:auto}#roKey[hidden]{display:none}.mxbar .rkey{margin-right:12px}
+.rkey .rk{display:inline-block;width:22px;height:12px;border:1px solid #c9cec6;border-radius:0;background:#fff}
+
+.rkey .rk.ro{background:#e2e5df;margin-left:10px}
 th.xlcol{background:#d3ebdc!important;color:#14532d!important;box-shadow:inset 0 -2px 0 var(--acc)}
 .ingtab tbody,.ingtable tbody{counter-reset:xr}
 .ingtab tbody tr,.ingtable tbody tr{counter-increment:xr}
@@ -731,7 +748,7 @@ nav#nav .navver{font-size:10.5px;color:var(--ink3);padding:6px 10px 2px;white-sp
   <div class="fxbar"><input id="nameBox" readonly tabindex="-1" title="Selected cell"><span class="fxl" title="Value of the selected cell">fx</span><input id="fxIn" autocomplete="off" placeholder="Click a cell to see or edit its value here" disabled></div>
   <nav id="nav" aria-label="Pages"></nav>
   <main id="main"></main>
-  <footer class="sheetbar"><div id="statusBar"><span id="xlStats"></span><span id="saveState"></span><span id="xlCount"></span></div></footer>
+  <footer class="sheetbar"><div id="statusBar"><span id="xlStats"></span><span id="saveState"></span><span id="xlCount"></span><span id="roKey" class="rkey" hidden title="In the tables on this page, white cells can be changed; grey cells are calculated or fixed"><i class="rk ed"></i>White = can edit <i class="rk ro"></i>Grey = read only</span></div></footer>
 </div>
 <div id="print"></div>
 <div id="toast"></div>
@@ -894,7 +911,7 @@ function saveLocal(){
   if(dataDirty&&storedSavedAt()>knownSavedAt){ showStale(); return; }
   if(dataDirty) driveMark();
   try{ if(dataDirty||(!IS_GAS&&!localStorage.getItem(LSKEY))){ S.savedAt=Math.max(Date.now(),knownSavedAt+1); if(!IS_GAS) localStorage.setItem(LSKEY,JSON.stringify(S)); knownSavedAt=S.savedAt; dataDirty=false; }
-       localStorage.setItem(LSKEY+'.ui',JSON.stringify({view:ui.view,feedId:ui.feedId,pmId:ui.pmId,showArchive:ui.showArchive,revId:ui.revId,stdId:ui.stdId,guideId:ui.guideId,gIntake:ui.gIntake,autoFile:ui.autoFile,userName:ui.userName,autoDrive:ui.autoDrive,navC:ui.navC,listC:ui.listC,archId:ui.archId,navLast:ui.navLast,hdrOpen:ui.hdrOpen,nutAll:ui.nutAll,nutExact:ui.nutExact,tolOpen:ui.tolOpen,mxZoom:ui.mxZoom}));
+       localStorage.setItem(LSKEY+'.ui',JSON.stringify({view:ui.view,feedId:ui.feedId,pmId:ui.pmId,showArchive:ui.showArchive,revId:ui.revId,stdId:ui.stdId,guideId:ui.guideId,gIntake:ui.gIntake,autoFile:ui.autoFile,userName:ui.userName,autoDrive:ui.autoDrive,navC:ui.navC,listC:ui.listC,archId:ui.archId,navLast:ui.navLast,hdrOpen:ui.hdrOpen,nutAll:ui.nutAll,nutExact:ui.nutExact,tolOpen:ui.tolOpen,mxZoom:ui.mxZoom,listW:ui.listW}));
        storageOK=true; lastSaved=new Date(); }
   catch(e){ storageOK=false; }
   if(fileHandle&&ui.autoFile&&dirtySinceFile){ clearTimeout(fileTimer); fileTimer=setTimeout(()=>writeFile(true),1200); }
@@ -1274,6 +1291,12 @@ function subTabs(G){ if(!G||G[3].length<2) return '';
   return `<div class="subtabs">${G[3].map((k,i)=>`<button data-view="${k}" class="${ui.view===k?'on':''}" style="--pi:${PI[i%PI.length]}" title="Open ${SUBL[k]}">${SUBL[k]}${n(k)}</button>`).join('')}</div>`; }
 /* RM Matrix: open the table in a large window with zoom, bigger scrollbars and the headers kept in view */
 const MXZ=[0.5,0.6,0.7,0.8,0.9,1,1.1,1.25,1.5,1.75,2];
+/* mark cells in tables that hold input cells: .c-ed = can edit, .c-ro = read only (calculated or fixed) */
+const ED_SEL='input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=hidden]):not([readonly]):not([disabled]),select:not([disabled]),textarea:not([readonly])';
+function markRO(root){ let any=false;
+  root.querySelectorAll('table').forEach(t=>{ if(!t.querySelector(':scope>tbody>tr>td '+ED_SEL.split(',').join(',:scope>tbody>tr>td '))) return; any=true; t.classList.add('edt');
+    t.querySelectorAll(':scope>tbody>tr>td').forEach(td=>{ const ed=!!td.querySelector(ED_SEL), ctl=!ed&&!!td.querySelector('button,input,a,label'); td.classList.toggle('c-ed',ed); td.classList.toggle('c-ro',!ed&&!ctl); }); });
+  return any; }
 function mxPopMount(m,scroll){
   const tbl=m.querySelector('.ingtable'); if(!tbl) return;
   const bar=m.querySelector('.toolbar');
@@ -1284,7 +1307,7 @@ function mxPopMount(m,scroll){
   const pop=document.createElement('div'); pop.className='mxpop';
   pop.innerHTML=`<div class="mxbox"><div class="mxbar"><b>✎ ${mx?esc(mx.name)+' (customer RM Matrix)':'RM Matrix'}</b>
     <input class="field" placeholder="Search ingredient" data-ui="ingQ" data-key="ingQpop" value="${esc(ui.ingQ||'')}">
-    <span class="sp"></span><span class="muted small">Ctrl + mouse wheel also zooms</span>
+    <span class="sp"></span><span class="rkey"><i class="rk ed"></i>White = can edit <i class="rk ro"></i>Grey = read only</span><span class="muted small">Ctrl + mouse wheel also zooms</span>
     <span class="mxzoom"><button class="btn" data-act="mxZoom" data-d="-1" title="Zoom out" ${z<=MXZ[0]?'disabled':''}>−</button><button class="btn zv" data-act="mxZoom" data-d="0" title="Back to 100%">${Math.round(z*100)}%</button><button class="btn" data-act="mxZoom" data-d="1" title="Zoom in" ${z>=MXZ[MXZ.length-1]?'disabled':''}>+</button></span>
     <button class="btn" data-act="mxPop" title="Close (Esc)">✕ Close</button></div></div>`;
   pop.firstChild.appendChild(tbl); tbl.style.setProperty('--mxz',z);
@@ -1292,13 +1315,23 @@ function mxPopMount(m,scroll){
   if(scroll){ tbl.scrollTop=scroll[0]; tbl.scrollLeft=scroll[1]; }
 }
 function mxZoomBy(d){ const i=MXZ.indexOf(ui.mxZoom||1), j=d===0?MXZ.indexOf(1):Math.max(0,Math.min(MXZ.length-1,(i<0?MXZ.indexOf(1):i)+d)); ui.mxZoom=MXZ[j]; saveLocal(); render(); }
+/* list width: drag the grip beside the list */
+document.addEventListener('pointerdown',e=>{ const g=e.target.closest&&e.target.closest('.split>.listgrip'); if(!g||e.button!==0) return;
+  const as=g.parentElement.querySelector(':scope>aside.list'); if(!as) return; e.preventDefault();
+  const app=document.getElementById('app'), x0=e.clientX, w0=as.getBoundingClientRect().width; let w=w0;
+  g.classList.add('drag'); document.body.classList.add('listdrag'); try{ g.setPointerCapture(e.pointerId); }catch(_){}
+  const mv=ev=>{ w=Math.round(Math.max(150,Math.min(560,w0+ev.clientX-x0))); app.style.setProperty('--listw',w+'px'); };
+  const up=()=>{ g.removeEventListener('pointermove',mv); g.removeEventListener('pointerup',up); g.removeEventListener('pointercancel',up);
+    g.classList.remove('drag'); document.body.classList.remove('listdrag'); if(Math.abs(w-w0)>=2){ ui.listW=w; saveLocal(); render(); } };
+  g.addEventListener('pointermove',mv); g.addEventListener('pointerup',up); g.addEventListener('pointercancel',up); });
+document.addEventListener('dblclick',e=>{ if(e.target.closest&&e.target.closest('.split>.listgrip')){ ui.listW=0; saveLocal(); render(); } });
 document.addEventListener('wheel',e=>{ if(!ui.mxPop||!e.ctrlKey||!e.target.closest||!e.target.closest('.mxpop')) return; e.preventDefault(); mxZoomBy(e.deltaY<0?1:-1); },{passive:false});
 function render(){ rendering=true; try{ renderInner(); } finally{ rendering=false; } }
 function renderInner(){
   cache={}; applyDec();
   const nav=document.getElementById('nav');
   const pend=S.formulas.filter(x=>x.review&&['pending','changes'].includes(x.review.status)).length;
-  document.getElementById('app').classList.toggle('nav-c',!!ui.navC); document.getElementById('app').classList.toggle('nav-m',!!ui.navM); document.getElementById('app').classList.toggle('list-c',!!ui.listC);
+  document.getElementById('app').classList.toggle('nav-c',!!ui.navC); document.getElementById('app').classList.toggle('nav-m',!!ui.navM); document.getElementById('app').classList.toggle('list-c',!!ui.listC); if(ui.listW) document.getElementById('app').style.setProperty('--listw',ui.listW+'px'); else document.getElementById('app').style.removeProperty('--listw');
   const G=navGroupOf(ui.view); ui.navLast=ui.navLast||{}; if(G) ui.navLast[G[0]]=ui.view;
   const nb=(k,ic,l,views)=>{ const on=G&&G[0]===k, tgt=views.includes(ui.navLast[k])?ui.navLast[k]:views[0];
     const badge=k==='review'&&pend?`<span class="cnt">${pend}</span>`:k==='lib'&&usualDirty()?'<span class="cnt" title="Unsaved changes in Usual ranges">•</span>':'';
@@ -1315,6 +1348,9 @@ function renderInner(){
   const as=m.querySelector('.split>aside.list'); if(as){ as.insertAdjacentHTML('afterbegin',`<button class="listtog" data-act="listTog" title="${ui.listC?'Show list':'Hide list'}">${ui.listC?'»':'« Hide list'}</button>`); if(ui.listC){ const cur=as.querySelector('.item.on b'); if(cur) as.insertAdjacentHTML('beforeend',`<div class="vlab">${esc(cur.textContent)}</div>`); }
     as.scrollTop=(ui._asScroll||{})[ui.view]||0; }
   ui._asView=as?ui.view:null;
+  if(as){ as.querySelectorAll('.item b, .item span').forEach(el=>{ if(!el.title) el.title=el.textContent.trim(); });
+    as.insertAdjacentHTML('afterend','<div class="listgrip" title="Drag to make the list wider or narrower · double-click for the normal width"></div>'); }
+  { const k=document.getElementById('roKey'); if(k) k.hidden=!markRO(m); }
   if(ui.view==='ing') mxPopMount(m,popScroll);
   renderSaveState(); xlChrome();
   if(ui.view==='feed') scheduleSim();
@@ -2276,7 +2312,7 @@ function printPm(pm){
 function doPrint(html){ document.getElementById('print').innerHTML=html; setTimeout(()=>window.print(),50); }
 
 /* ---------- modal ---------- */
-function modal(html,wide){ const b=document.getElementById('modalBox'); b.innerHTML=html; b.className='box'+(wide?' wide':''); document.getElementById('modal').classList.add('on'); }
+function modal(html,wide){ const b=document.getElementById('modalBox'); b.innerHTML=html; b.className='box'+(wide?' wide':''); markRO(b); document.getElementById('modal').classList.add('on'); }
 function modalMid(html){ modal(html,false); document.getElementById('modalBox').classList.add('mid'); }
 function closeModal(){ document.getElementById('modal').classList.remove('on'); }
 document.getElementById('modal').addEventListener('click',e=>{ if(e.target.id==='modal') closeModal(); });
