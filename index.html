@@ -746,6 +746,7 @@ nav#nav .navver{font-size:10.5px;color:var(--ink3);padding:6px 10px 2px;white-sp
 .mxpop .ingtable::-webkit-scrollbar-thumb:hover{background:#6f9580}
 .mxpop .ingtable::-webkit-scrollbar-corner{background:#eef1ed}
 @media print{.mxpop{display:none!important}}
+#main .ingtable::-webkit-scrollbar{width:13px;height:13px}#main .ingtable::-webkit-scrollbar-track{background:#eef1ed}#main .ingtable::-webkit-scrollbar-thumb{background:#a9bdb0;border-radius:7px;border:3px solid #eef1ed}#main .ingtable::-webkit-scrollbar-thumb:hover{background:#6f9580}#main .ingtable::-webkit-scrollbar-corner{background:#eef1ed}
 /* ===== V4.5 fresh look: dark green sidebar with company logo, line icons, formula header with cost and "Find lowest cost" together on the right, four setting cards ===== */
 :root{--side:#143f2e;--side2:#0d2f22;--acc:#1f6645;--acc2:#e4f1e9;--cardb:#e1e6e0;--cards:0 1px 2px rgba(16,40,28,.04),0 3px 10px rgba(16,40,28,.035)}
 body,main{background:#f3f5f2}
@@ -1471,6 +1472,11 @@ function markRO(root){ let any=false;
   root.querySelectorAll('table').forEach(t=>{ if(!t.querySelector(':scope>tbody>tr>td '+ED_SEL.split(',').join(',:scope>tbody>tr>td '))) return; any=true; t.classList.add('edt');
     t.querySelectorAll(':scope>tbody>tr>td').forEach(td=>{ const ed=!!td.querySelector(ED_SEL), ctl=!ed&&!!td.querySelector('button,input,a,label'); td.classList.toggle('c-ed',ed); td.classList.toggle('c-ro',!ed&&!ctl); }); });
   return any; }
+/* wide tables (RM Matrix): end the box at the bottom of the window so its left-right scrollbar is always in view */
+function fitTables(){ const m=document.getElementById('main'); if(!m) return; const mr=m.getBoundingClientRect();
+  m.querySelectorAll('.ingtable').forEach(t=>{ if(t.closest('.mxpop')) return; const top=t.getBoundingClientRect().top+m.scrollTop-mr.top;
+    t.style.maxHeight=Math.max(260,Math.floor(m.clientHeight-top-10))+'px'; }); }
+window.addEventListener('resize',()=>{ clearTimeout(fitTables._t); fitTables._t=setTimeout(fitTables,80); });
 function mxPopMount(m,scroll){
   const tbl=m.querySelector('.ingtable'); if(!tbl) return;
   const bar=m.querySelector('.toolbar');
@@ -1528,7 +1534,7 @@ function renderInner(){
     as.insertAdjacentHTML('afterend','<div class="listgrip" title="Drag to make the list wider or narrower · double-click for the normal width"></div>'); }
   { const k=document.getElementById('roKey'); if(k) k.hidden=!markRO(m); }
   if(ui.view==='ing') mxPopMount(m,popScroll);
-  renderSaveState(); xlChrome();
+  renderSaveState(); xlChrome(); fitTables();
   if(ui.view==='feed') scheduleSim();
 }
 
