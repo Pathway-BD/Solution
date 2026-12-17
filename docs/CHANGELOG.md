@@ -1,0 +1,23 @@
+# PathwaySolution changelog
+
+## V4.6 (2026-12-17)
+
+Fixes from the QA pass by test account Test2, plus new features.
+
+- **Board**: Notices and Free board, with comments. Only admin writes notices; new notices show a badge.
+- **Account requests**: "Request an account" on the sign-in page. Requests go to a Google Sheet and to the admin by email; admin approves or declines them under Members.
+- **Nutrients**: K, Cl and Choline added, plus DEB (Na + K − Cl, mEq/kg), calculated and read-only. Salt has Cl 60.6. Choline Chloride 60% has Choline 522,000 mg/kg (an estimate).
+- **Amino acid basis**: a Settings option, Total or SID, which changes the amino acid labels. The default is Total.
+- **Wheat bran AvP**: corrected to 0.29; the old value 1.12 was total P. The unusual-value check now flags AvP above 0.6 in plant grains and by-products.
+- **Missing prices**: a warning for used ingredients without a price, and the raw cost is marked "incomplete".
+- **Review import**: if the customer file has an empty Matrix sheet, no RM Matrix is created, and the check says the formula was calculated with our RM Matrix.
+- **Sign-in**:
+  - Nothing of the app shows before you sign in.
+  - The sign-in page shows who signed in last, with a "Not you?" link.
+  - The form has proper username/password autocomplete.
+- **Version history**: the "Archive" tab is renamed "Version history", and the ribbon button is now "Save version". The list group is now "Archived formulas", and both have tooltips.
+- **Categories**: "Oils & fats" and "Enzymes" added, including import names. Enzymes work like additives (dose columns).
+- **Dose warnings**: missing doses are flagged only for additives used in an active formula.
+- **Ribbon**: when the window is too narrow (e.g. 1280–1440 px), secondary buttons show only their icon.
+- **Install card**: "Not now" closes it on the first click, and it stays hidden for 30 days.
+- **Formula nutrient panel**: names are left-aligned.
