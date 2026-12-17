@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PathwaySolution V4.6.1 · Feed Formulation</title>
+<title>PathwaySolution V4.6.2 · Feed Formulation</title>
 <link rel="icon" href="favicon.ico?v=3" sizes="any">
 <link rel="icon" type="image/png" href="icons/icon-32.png?v=3">
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=3">
@@ -1102,7 +1102,7 @@ const CAT_KO={'곡물·박류':'Grains & meals','미네랄':'Minerals','아미�
 const migrate=d=>{(d.ingredients||[]).forEach(g=>{if(CAT_KO[g.cat])g.cat=CAT_KO[g.cat];if(CAT_KO[g.sub])g.sub=CAT_KO[g.sub]; g.nut=g.nut||{}; if(/^l-?meth/i.test(g.name||'')&&g.nut.Met==null&&g.nut.MC>=90) g.nut.Met=g.nut.MC; if(/^l-?lys/i.test(g.name||'')&&g.nut.Lys==null) g.nut.Lys=78;}); ensureSettings(d); return d;};
 const LSKEY='pathwaysolution.data.v1', OLDKEY='feedFormulation.data.en.v1';
 const TRASH_DAYS=15;
-const APP_VERSION='4.6.1', APP_BUILD='2026-12-17', DATA_SCHEMA=2;
+const APP_VERSION='4.6.2', APP_BUILD='2026-12-17', DATA_SCHEMA=2;
 const IS_GAS=(()=>{ try{ return !!(window.google&&google.script&&google.script.run); }catch(e){ return false; } })();
 if(IS_GAS) document.documentElement.classList.add('nosess');
 const psShell=()=>{ document.documentElement.classList.toggle('nosess',IS_GAS&&!psSess.no); if(document.getElementById('saveState')) renderSaveState(); };
@@ -2596,7 +2596,17 @@ function openPick(){ ui.pickQ=''; const sk=ui.ingSort||'cat', L={cat:'category, 
   modalMid(`<h3>Add ingredient</h3><input id="pickQ" class="pkq" placeholder="🔍 Search name, category or supplier…" autocomplete="off">
    <div class="pkhint">Order follows the RM Matrix: <b>${L}</b> · Tk/kg on the right · Enter adds the first match</div>
    <div class="pklist" id="pickList">${pickList()}</div><div class="acts"><button class="btn" data-act="closeModal">Close</button></div>`);
-  document.getElementById('modalBox').classList.add('pick'); setTimeout(()=>document.getElementById('pickQ')?.focus(),0); }
+  document.getElementById('modalBox').classList.add('pick'); pickRestore(); setTimeout(()=>document.getElementById('pickQ')?.focus(),0); }
+/* V4.6.1: the picker reopens where it was left. Anchor = the row clicked (or the first row in view) and its distance from the top
+   of the list; on reopen the same ingredient – or, if it is now in the formula, the next one in RM Matrix order – goes back there. */
+function pickRemember(id){ const L=document.getElementById('pickList'); if(!L||!document.getElementById('modal').classList.contains('on')) return;
+  const top=L.getBoundingClientRect().top, rows=[...L.querySelectorAll('.pkrow')];
+  const r=id?rows.find(x=>x.dataset.id===id):rows.find(x=>x.getBoundingClientRect().bottom>top+1);
+  ui.pickMem=r?{id:r.dataset.id,off:r.getBoundingClientRect().top-top}:null; }
+function pickRestore(){ const m=ui.pickMem, L=document.getElementById('pickList'), f=curFeed(); if(!m||!L||!f) return;
+  const order=rmSort(S.ingredients,matrixOf(f)).map(g=>g.id), i=order.indexOf(m.id); if(i<0) return;
+  const cand=order.slice(i).concat(order.slice(0,i).reverse()), r=cand.map(id=>L.querySelector(`.pkrow[data-id="${id}"]`)).find(Boolean); if(!r) return;
+  L.scrollTop+=r.getBoundingClientRect().top-L.getBoundingClientRect().top-m.off; }
 document.getElementById('modal').addEventListener('input',e=>{ if(e.target.id==='pickQ'){ ui.pickQ=e.target.value; document.getElementById('pickList').innerHTML=pickList(); } });
 document.getElementById('modal').addEventListener('keydown',e=>{ if(e.target.id==='pickQ'&&e.key==='Enter'){ e.preventDefault(); e.stopPropagation(); document.querySelector('#pickList .pkrow')?.click(); } });
 function viewIng(){
@@ -2787,7 +2797,7 @@ function refSave(g){ const e=document.getElementById('refErr'), dRaw=document.ge
   if(!/^\d*\.?\d+$/.test(dRaw)||!(num(dRaw)>0)){ e.textContent='Enter the reference dose in g per tonne (more than 0).'; document.getElementById('refDose').focus(); return; }
   g.ref={dose:num(dRaw),cap:document.getElementById('refCap').checked,nut}; closeModal(); commit(); toast('Saved – '+g.name+' at '+fmt(num(dRaw),0)+' g/t'); }
 function modalMid(html){ modal(html,false); document.getElementById('modalBox').classList.add('mid'); }
-function closeModal(){ document.getElementById('modal').classList.remove('on'); }
+function closeModal(){ if(ui.pickMemSet) ui.pickMemSet=0; else pickRemember(); document.getElementById('modal').classList.remove('on'); }
 document.getElementById('modal').addEventListener('click',e=>{ if(e.target.id==='modal') closeModal(); });
 
 /* ---------- breed guides ---------- */
@@ -3327,7 +3337,7 @@ document.addEventListener('click',e=>{
     case 'tolFix': { const D=tolDraft(f).vals; const clean={}; for(const k in D){ if(String(D[k]).trim()) clean[k]=String(D[k]).trim(); } f.tol=clean; ui.tolDraft=null; commit(); toast(Object.keys(clean).length?'Tolerances fixed · Auto-formulate now uses them':'Tolerances cleared'); break; }
     case 'tolReset': { f.tol={}; ui.tolDraft=null; ui.tolAll=''; commit(); toastUndo('Tolerances reset to the exact standard'); break; }
     case 'addPick': openPick(); break;
-    case 'addPickGo': { const id=b.dataset.id; if(f&&id&&!f.items.some(i=>i.ing===id)){ f.items.push({ing:id,kg:0}); closeModal(); commit(); const i=f.items.length-1; setTimeout(()=>{const el=document.querySelector(`[data-key="fi${i}"]`); if(el){el.focus();el.select();}},0); toast('Added '+ing(id).name+' – enter the kg'); } break; }
+    case 'addPickGo': { const id=b.dataset.id; if(f&&id&&!f.items.some(i=>i.ing===id)){ pickRemember(id); ui.pickMemSet=1; f.items.push({ing:id,kg:0}); closeModal(); commit(); const i=f.items.length-1; setTimeout(()=>{const el=document.querySelector(`[data-key="fi${i}"]`); if(el){el.focus();el.select();}},0); toast('Added '+ing(id).name+' – enter the kg'); } break; }
     case 'copyFeed': { const r=calcFeed(f), mx=matrixOf(f), rows=[['Ingredient','kg','%','Tk/kg','Amount Tk']];
       f.items.map(it=>({it,kg:it.ing===f.balancer?r.balKg:num(it.kg)})).sort((a,c)=>c.kg-a.kg).forEach(({it,kg})=>{ const g=ing(it.ing); if(!g) return; const v=valOf(g,mx); rows.push([g.name,+kg.toFixed(4),+(r.total?kg/r.total*100:0).toFixed(4),+v.price.toFixed(4),+(kg*v.price).toFixed(2)]); });
       rows.push(['Total',+r.total.toFixed(4),100,+r.rawKg.toFixed(4),+r.raw.toFixed(2)]);

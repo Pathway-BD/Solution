@@ -1,5 +1,9 @@
 # PathwaySolution changelog
 
+## V4.6.2 (2026-12-17)
+
+- **Add ingredient picker keeps its place**: after adding an ingredient (or closing the picker), it opens again at the same spot in the list instead of at the top. The added ingredient leaves the list, so the next one in RM Matrix order takes its place.
+
 ## V4.6.1 (2026-12-17)
 
 - **Account request acknowledgement**: right after a request is saved, the applicant gets an automatic email ("We received your PathwaySolution account request") with their Wanted ID and name, saying the request is under review and a confirmation will follow. A mail failure never blocks the request. The admin notice is unchanged.
