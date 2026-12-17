@@ -145,3 +145,60 @@ test('login: an existing member is not affected by a request for the same text',
   assert.throws(() => s.ctx.psLogin('farm-01', 'badpass12'), { message: 'Wrong member number or password.' });
   assert.strictEqual(s.ctx.psLogin('farm-01', 'goodpass1').user, 'Farm-01');
 });
+
+/* ---------- V4.6.2: member data carries only our own additives, all priced 0 ---------- */
+function adminData() {
+  return {
+    ingredients: [
+      { id: 'a1', name: 'Maize', cat: 'Grains & meals', price: 42, supplier: 'X', nut: { ME: 3200 } },
+      { id: 'a2', name: 'Lipidol Plus', cat: 'Additives', price: 900, supplier: 'Agent A', nut: { ME: 100000 } },
+      { id: 'a3', name: 'Ronozyme Pro Act', cat: 'Additives', price: 2050, nut: {} },
+      { id: 'a4', name: 'Edopower Plus', cat: 'Additives', price: 600, nut: {} },
+      { id: 'a5', name: 'Toxin Binder', cat: 'Feed mix items', sub: 'Additives', price: 150, nut: {} },
+      { id: 'a6', name: 'YeamuneUP', cat: 'Feed mix items', sub: 'Additives', price: 320, nut: {} },
+      { id: 'a7', name: 'Choline Chloride', cat: 'Additives', price: 180, nut: { Chol: 522000 } },
+      { id: 'a8', name: 'Some phytase', cat: 'Enzymes', price: 700, nut: {} },
+      { id: 'a9', name: 'FeedMix DMC Starter', cat: 'Feed mix (linked)', premixId: 'pm1', price: 0, nut: {} },
+    ],
+    formulas: [{ id: 'f1', name: 'Broiler', balancer: 'a3', items: [{ ing: 'a1', kg: 600 }, { ing: 'a2', kg: 1 }, { ing: 'a3', kg: 0.2 }] }],
+    premixes: [{ id: 'pm1', items: [{ ing: 'a5', kg: 1 }, { ing: 'a6', kg: 2 }] }],
+    archive: [{ id: 'v1', snap: { items: [{ ing: 'a3', kg: 0.2 }, { ing: 'a1', kg: 600 }] }, at: { prices: { a1: 42, a2: 900, a3: 2050 } } }],
+    matrices: [{ id: 'm1', rows: [{ ing: 'a2', price: 950 }, { ing: 'a3', price: 2100 }, { ing: 'a1', price: 40 }, { name: 'Haltox', cat: 'Additives', price: 80 }] }],
+    priceLog: [{ id: 'a2', from: 800, to: 900 }, { id: 'a3', from: 2000, to: 2050 }, { id: 'a1', from: 40, to: 42 }],
+    dups: [['a2', 'a3'], ['a4', 'a6']],
+  };
+}
+
+test('member copy: other companies\' additives removed everywhere, ours kept at price 0', () => {
+  const s = makeServer();
+  const d = s.ctx.memberSafeData_(adminData());
+  const names = d.ingredients.map(g => g.name);
+  for (const n of ['Ronozyme Pro Act', 'Toxin Binder', 'Some phytase']) assert.ok(!names.includes(n), n + ' removed');
+  for (const n of ['Maize', 'Lipidol Plus', 'Edopower Plus', 'YeamuneUP', 'Choline Chloride', 'FeedMix DMC Starter']) assert.ok(names.includes(n), n + ' kept');
+  for (const n of ['Q-life', 'StreX', 'Genikan', 'Coccilock', 'Growmax', 'Fermkito', 'Endophos Plus', 'ProBe-Bac PE']) assert.ok(names.includes(n), n + ' added');
+  d.ingredients.filter(g => s.ctx.isAdditive_(g)).forEach(g => { assert.strictEqual(g.price, 0, g.name); assert.strictEqual(g.supplier, '', g.name); });
+  assert.strictEqual(d.ingredients.find(g => g.name === 'Maize').price, 42, 'non-additive prices unchanged');
+  assert.deepStrictEqual(d.formulas[0].items.map(i => i.ing), ['a1', 'a2']);
+  assert.strictEqual(d.formulas[0].balancer, '');
+  assert.deepStrictEqual(d.premixes[0].items.map(i => i.ing), ['a6']);
+  assert.deepStrictEqual(d.archive[0].snap.items.map(i => i.ing), ['a1']);
+  assert.deepStrictEqual(d.archive[0].at.prices, { a1: 42, a2: 0 });
+  assert.deepStrictEqual(d.matrices[0].rows, [{ ing: 'a2', price: 0 }, { ing: 'a1', price: 40 }]);
+  assert.deepStrictEqual(d.priceLog.map(e => e.id), ['a1']);
+  assert.deepStrictEqual(d.dups, [['a4', 'a6']]);
+});
+
+test('member copy: new members get cleaned data, the master file is not changed', () => {
+  const s = makeServer();
+  const master = JSON.stringify({ app: 'PathwaySolution', schema: 2, data: adminData() });
+  let created = null;
+  s.ctx.newestJson_ = () => ({});
+  s.ctx.folderOf_ = () => ({});
+  s.ctx.readText_ = () => master;
+  s.ctx.root_ = () => ({ createFolder: () => ({ getId: () => 'fold', createFile: (n, t) => { created = t; return { setDescription() {}, getSize: () => t.length }; } }) });
+  s.ctx.createMember_({ no: 'M1', name: 'Member one', from: 'master' }, s.ctx.hashPw_('pw123456', 1));
+  const d = JSON.parse(created).data;
+  assert.ok(!d.ingredients.some(g => g.name === 'Ronozyme Pro Act'));
+  assert.strictEqual(d.ingredients.find(g => g.name === 'Lipidol Plus').price, 0);
+  assert.strictEqual(JSON.parse(master).data.ingredients.find(g => g.name === 'Lipidol Plus').price, 900, 'master untouched');
+});

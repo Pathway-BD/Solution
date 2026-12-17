@@ -1,5 +1,5 @@
 /**
- * PathwaySolution V4.6.1 – data server for the GitHub page (also still serves the page itself)
+ * PathwaySolution V4.6.2 – data server for the GitHub page (also still serves the page itself)
  *
  * How it works
  *  - The web app runs as the administrator (Execute as: Me). Members never see a Google
@@ -10,6 +10,7 @@
  *  - Wrong passwords: 5 tries per member in 15 minutes, then that member is locked for 15 minutes.
  *  - The administrator signs in with "admin" + the admin password and sees every member.
  *  - V4.6: account requests from the sign-in page, and the member board (Notices, Free board).
+ *  - V4.6.2: member data never carries other companies' additives or any additive price (memberSafeData_).
  *  - V4.6.1: applicants get an acknowledgement email; signing in with an ID that is still a Pending request
  *    says the request is under review instead of "Wrong member number or password".
  *    Their code is in Board.gs (a second file in this project).
@@ -205,6 +206,7 @@ function createMember_(p, pwRec) {
     if (p.from !== 'blank') { const mf = newestJson_(folderOf_(MASTER_NO)); if (mf) text = readText_(mf); }
     if (!text) text = typeof p.blank === 'string' ? p.blank : null;
     if (!text) throw new Error('No starting data found.');
+    text = memberSafeText_(text);   // V4.6.2: members get only our own additives, all additive prices 0
     const folder = root_().createFolder(no + ' - ' + cleanName_(name).replace(/\.json$/, ''));
     const now = Date.now();
     const f = folder.createFile('data.json', stamp_(text, no, 'admin', now), 'application/json');
@@ -581,4 +583,89 @@ function uniqueName_(folder, name) {
   let n = name, i = 2;
   while (folder.getFilesByName(n).hasNext()) n = base + ' (' + (i++) + ').json';
   return n;
+}
+
+/* ---------------- V4.6.2: what members may see of the admin's data ----------------
+ * The admin's master data (0000) keeps everything. Every member copy is cleaned:
+ *  - additives and enzymes (also "Feed mix items" of those kinds) that are not our own products are removed,
+ *    together with their rows in formulas, feed mixes, saved versions, customer RM Matrices and the price log;
+ *  - our own products stay, with price 0 and no supplier;
+ *  - our products missing from the list are added (price 0, no values yet).
+ * Choline chloride and sodium bicarbonate are commodity nutrient sources, not brands, so they stay (price 0).
+ */
+const OUR_PRODUCTS = [   // [normalised name prefix(es), name used when it has to be added]
+  [['lipidol'], 'Lipidol Plus'], [['endopower', 'edopower'], 'Endopower Plus'], [['probebac'], 'ProBe-Bac PE'],
+  [['genikan'], 'Genikan'], [['coccilock'], 'Coccilock'], [['qlife'], 'Q-life'], [['growmax'], 'Growmax'],
+  [['fermkito'], 'Fermkito'], [['endophos'], 'Endophos Plus'], [['strex'], 'StreX'], [['yeamune'], 'Yeamune-Up']];
+const KEEP_ADDITIVES = ['cholinechloride', 'choline', 'sodibicurb', 'sodiumbicarb', 'sodiumbicarbonate', 'soda'];
+const ADD_CATS_ = ['Additives', 'Enzymes'];
+function normIng_(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ''); }
+function ourProduct_(name) { const n = normIng_(name); return OUR_PRODUCTS.some(function (p) { return p[0].some(function (k) { return n.indexOf(k) === 0; }); }); }
+function isAdditive_(g) { return !!g && !g.premixId && (ADD_CATS_.indexOf(g.cat) >= 0 || (g.cat === 'Feed mix items' && ADD_CATS_.indexOf(g.sub) >= 0)); }
+function commodity_(name) { const n = normIng_(name); return KEEP_ADDITIVES.some(function (k) { return n.indexOf(k) === 0; }); }
+
+/** d = the data object (S). Changes and returns it. */
+function memberSafeData_(d) {
+  if (!d || !Array.isArray(d.ingredients)) return d;
+  const gone = {}, add = {};
+  d.ingredients = d.ingredients.filter(function (g) {
+    if (!isAdditive_(g)) return true;
+    if (!ourProduct_(g.name) && !commodity_(g.name)) { gone[g.id] = true; return false; }
+    add[g.id] = true; g.price = 0; g.supplier = ''; delete g.cur; return true;
+  });
+  OUR_PRODUCTS.forEach(function (p) {
+    if (d.ingredients.some(function (g) { return isAdditive_(g) && p[0].some(function (k) { return normIng_(g.name).indexOf(k) === 0; }); })) return;
+    const id = 'ours_' + normIng_(p[1]);
+    d.ingredients.push({ id: id, name: p[1], cat: 'Additives', supplier: '', price: 0, nut: {} }); add[id] = true;
+  });
+  const keep = function (it) { return it && !gone[it.ing]; };
+  (d.formulas || []).forEach(function (f) {
+    f.items = (f.items || []).filter(keep);
+    if (gone[f.balancer]) f.balancer = '';
+  });
+  (d.premixes || []).forEach(function (pm) { pm.items = (pm.items || []).filter(keep); });
+  (d.archive || []).forEach(function (a) {
+    if (a.snap) { a.snap.items = (a.snap.items || []).filter(keep); if (gone[a.snap.balancer]) a.snap.balancer = ''; }
+    if (a.at && a.at.prices) Object.keys(a.at.prices).forEach(function (id) { if (gone[id]) delete a.at.prices[id]; else if (add[id]) a.at.prices[id] = 0; });
+  });
+  (d.matrices || []).forEach(function (mx) {
+    mx.rows = (mx.rows || []).filter(function (r) {
+      if (r.ing && gone[r.ing]) return false;
+      const addRow = (r.ing && add[r.ing]) || (!r.ing && (ADD_CATS_.indexOf(r.cat) >= 0));
+      if (!r.ing && addRow && !ourProduct_(r.name) && !commodity_(r.name)) return false;
+      if (addRow) r.price = 0;
+      return true;
+    });
+  });
+  d.priceLog = (d.priceLog || []).filter(function (e) { return !gone[e.id] && !add[e.id]; });
+  d.dups = (d.dups || []).filter(function (p) { return Array.isArray(p) && !gone[p[0]] && !gone[p[1]]; });
+  return d;
+}
+/** The same for a saved envelope text ({app, schema, data} or bare data). */
+function memberSafeText_(text) {
+  let env; try { env = JSON.parse(text); } catch (e) { return text; }
+  if (env && env.data) memberSafeData_(env.data); else memberSafeData_(env);
+  return JSON.stringify(env);
+}
+
+/** Run once from the editor after deploying V4.6.2: cleans the newest data file of every existing member the same way.
+ *  The old file is kept in the member's folder as "<name>.before-V4.6.2.bak". The master data (0000) is not touched. */
+function cleanMemberDataV462() {
+  const log = [];
+  allMembers_().forEach(function (m) {
+    if (m.no === MASTER_NO) return;
+    try {
+      const folder = DriveApp.getFolderById(m.folderId), f = newestJson_(folder);
+      if (!f) { log.push(m.no + ': no data file'); return; }
+      const text = readText_(f), safe = memberSafeText_(text);
+      if (safe === JSON.stringify(JSON.parse(text))) { log.push(m.no + ': nothing to change'); return; }
+      folder.createFile(f.getName().replace(/\.json$/i, '') + '.before-V4.6.2.bak', text, 'text/plain');
+      const now = Date.now(), d = readDesc_(f);
+      f.setContent(safe);
+      f.setDescription(JSON.stringify({ savedBy: 'admin', savedAt: now, size: f.getSize(), prev: d.savedAt || null }));
+      log.push(m.no + ': cleaned');
+    } catch (e) { log.push(m.no + ': failed – ' + e); }
+  });
+  Logger.log(log.join('\n'));
+  return log;
 }
