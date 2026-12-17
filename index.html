@@ -626,6 +626,23 @@ th.xlcol{background:#d3ebdc!important;color:#14532d!important;box-shadow:inset 0
 .ingtab tbody tr,.ingtable tbody tr{counter-increment:xr}
 .ingtab tbody td:first-child::before,.ingtable tbody td.name::before{content:counter(xr);display:inline-block;min-width:22px;margin-right:6px;color:#888;font-size:11px;text-align:right;font-variant-numeric:tabular-nums}
 .ingtable td.name{white-space:nowrap}.ingtable td.name input{display:inline-block;width:calc(100% - 30px)}
+.ingtable td.name.hasref input{width:calc(100% - 56px)}
+.refb{all:unset;cursor:pointer;display:inline-grid;place-items:center;width:20px;height:20px;margin-left:4px;border-radius:5px;font-size:11.5px;font-weight:700;color:#8a948e;border:1px dashed #c9d2cc;vertical-align:middle}
+.refb:hover{color:var(--acc);border-color:var(--acc)}
+.refb.on{color:#fff;background:#2f7d5a;border:1px solid #2f7d5a}
+.ingtable td.refc{color:#1d6b45;font-style:italic;cursor:pointer;background:#f1f8f3;white-space:nowrap}
+.ingtable td.refc sup{font-size:9px;color:#6b8f7a;margin-left:2px;font-style:normal}
+#modalBox .refhd{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin-bottom:10px;font-size:13px}
+#modalBox .refhd .cell{width:80px;border:1px solid var(--line2);border-radius:6px;padding:5px 7px}
+#modalBox .refhd label{margin:0;display:flex;align-items:center;gap:6px}
+#modalBox .refhd .chk input{width:auto;margin:0}
+#modalBox .refgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 14px;font-size:12.5px}
+#modalBox .refgrid label{display:grid;grid-template-columns:1fr 76px 44px;align-items:center;gap:6px;margin:0}
+#modalBox .refgrid span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink2)}
+#modalBox .refgrid .cell{border:1px solid var(--line2);border-radius:6px;padding:4px 6px;text-align:right;width:100%;box-sizing:border-box}
+#modalBox .refgrid .cell.bad{border-color:#d93025;background:#fff6f5}
+#modalBox .refgrid em{font-style:normal;color:var(--ink3);font-size:11px}
+#modalBox .err{color:#b3261e;font-size:13px;min-height:16px;margin-top:8px}
 .card{border-radius:4px;border-color:var(--xlg)}
 .btn{border-radius:4px}
 .list{border-radius:4px}
@@ -1104,12 +1121,19 @@ function calcPremix(pm){
 const mxById=id=>id?(S.matrices||[]).find(m=>m.id===id)||null:null;
 const matrixOf=f=>f?mxById(f.matrix):null;
 function mxMap(mx){ const k='mx'+mx.id; if(cache[k]) return cache[k]; const m={}; (mx.rows||[]).forEach(r=>{ if(r.ing) m[r.ing]=r; }); return cache[k]=m; }
+/* V4.6: additives and enzymes can carry "contribution to the feed at a reference dose" (g.ref={dose:g/t, cap:bool, nut:{k:+value per kg feed}}).
+   It becomes an equivalent value per kg of product (value × 1,000,000 / dose), so every linear calculation keeps working;
+   calcFeed then caps the effect at the reference dose when cap is on. */
+const refOf=g=>{ const r=g&&g.ref; if(!r||!isAdd(g)||!(num(r.dose)>0)) return null; const c={}; for(const k in (r.nut||{})){ if(!blank(r.nut[k])) c[k]=num(r.nut[k]); } return Object.keys(c).length?{dose:num(r.dose),cap:r.cap!==false,c}:null; };
+function withRef(g,o){ const R=refOf(g); if(!R) return o; const nut=Object.assign({},o.nut), used={};
+  for(const k in R.c){ if(o.fromMx&&!blank(o.nut[k])) continue; nut[k]=R.c[k]*1e6/R.dose; used[k]=R.c[k]; }
+  return Object.keys(used).length?Object.assign({},o,{nut,ref:{dose:R.dose,cap:R.cap,c:used}}):o; }
 function valOf(g,mx){
   if(!g) return {price:0,nut:{}};
-  if(mx){ const r=mxMap(mx)[g.id]; if(r) return {price:num(r.price),nut:r.nut||{},fromMx:true}; }
+  if(mx){ const r=mxMap(mx)[g.id]; if(r) return withRef(g,{price:num(r.price),nut:r.nut||{},fromMx:true}); }
   if(g.premixId){ const pm=byId(S.premixes,g.premixId); if(!pm) return {price:0,nut:{}};
     const r=calcPremix(pm); return {price:(pm.linkPrice==='raw'||pm.linkPrice==='cost')?r.rawKg:num(pm.salePrice),nut:r.nut}; }
-  return {price:num(g.price)*curOf(g.cur).rate,nut:g.nut||{}};
+  return withRef(g,{price:num(g.price)*curOf(g.cur).rate,nut:g.nut||{}});
 }
 function calcFeed(f,mxo){
   const mx=mxo===undefined?matrixOf(f):mxo, ck='f'+f.id+(mxo===undefined?'':'|'+(mxo?mxo.id:'own'));
@@ -1118,16 +1142,18 @@ function calcFeed(f,mxo){
   f.items.forEach(it=>{ if(it.ing!==f.balancer){ q[it.ing]=(q[it.ing]||0)+num(it.kg); others+=num(it.kg);} });
   if(f.balancer){ const bk=batch-others; q[f.balancer]=Math.abs(bk)<1e-6?0:bk; }
   const total=Object.values(q).reduce((a,b)=>a+b,0);
-  let raw=0; const nut={}, amt={}; NUTS.forEach(n=>nut[n.k]=0);
+  let raw=0; const nut={}, amt={}, refCap=[]; NUTS.forEach(n=>nut[n.k]=0);
   for(const id in q){ const g=ing(id); if(!g) continue; const v=valOf(g,mx); amt[id]=q[id]*v.price; raw+=amt[id];
-    NUTS.forEach(n=>nut[n.k]+=q[id]*(v.nut[n.k]||0)); }
-  NUTS.forEach(n=>nut[n.k]=total?nut[n.k]/total:0); nut.DEB=debOf(nut);
+    NUTS.forEach(n=>nut[n.k]+=q[id]*(v.nut[n.k]||0)); if(v.ref&&v.ref.cap) refCap.push([id,v.ref]); }
+  NUTS.forEach(n=>nut[n.k]=total?nut[n.k]/total:0);
+  const capped=[]; if(total) refCap.forEach(([id,R])=>{ const gt=q[id]/total*1e6; if(gt>R.dose*(1+1e-9)){ for(const k in R.c) if(k in nut) nut[k]-=R.c[k]*(gt/R.dose-1); capped.push(id); } });
+  nut.DEB=debOf(nut);
   const c=f.cost, sale=num(f.salePrice), bag=num(f.bagKg)||50;
   const rawKg=total?raw/total:0, wast=rawKg*num(c.wastagePct)/100;
   const prod=rawKg+num(c.packing)+num(c.mfg)+wast+num(c.transport)+num(c.loading);
   const comm=sale*num(c.commissionPct)/100, totalCost=prod+comm+num(c.marketing);
   const gp=sale-totalCost, tp=totalCost-comm-num(c.transport);
-  const r={q,total,batch,others,amt,raw,rawKg,wast,prod,comm,totalCost,gp,margin:sale?gp/sale*100:0,tp,tpBag:tp*bag,mrpBag:sale*bag,nut,
+  const r={q,total,batch,others,amt,raw,rawKg,refCapped:capped,wast,prod,comm,totalCost,gp,margin:sale?gp/sale*100:0,tp,tpBag:tp*bag,mrpBag:sale*bag,nut,
            balKg:f.balancer?q[f.balancer]:null};
   cache[ck]=r; return r;
 }
@@ -1845,10 +1871,11 @@ function optimizeFeed(f,opts={}){
   if(items.length<2) return {fid:f.id,err:'Add at least two ingredients first, or tick "Use all ingredients in the list".'};
   if(!std) return {fid:f.id,err:'Select a nutrient standard first – the optimizer needs nutrient targets.'};
   const batch=r0.batch;
-  const MX=matrixOf(f), V=items.map(it=>{ const g=ing(it.ing), v=valOf(g,MX); return {it,g,price:v.price,nut:v.nut,cur:(it.ing===f.balancer?r0.balKg:num(it.kg))/batch}; });
+  const MX=matrixOf(f), V=items.map(it=>{ const g=ing(it.ing), v=valOf(g,MX); return {it,g,price:v.price,nut:v.nut,ref:v.ref,cur:(it.ing===f.balancer?r0.balKg:num(it.kg))/batch}; });
   const bounds=V.map(o=>{ const eMn=effMM(f,o.it,'min'), eMx=effMM(f,o.it,'max'); let lo=eMn==null?0:eMn/100, hi=eMx==null?1:eMx/100; if(blank(o.it.min)&&blank(o.it.max)&&hasDose(o.g)) o.dosed=true;
     if((o.g.premixId||['Additives','Enzymes','Feed mix items','Customer added'].includes(o.g.cat))&&blank(o.it.min)&&blank(o.it.max)&&!o.dosed){ lo=hi=Math.max(0,o.cur); o.fixed=true; }
     else if(o.g.cat==='Amino acids'&&blank(o.it.max)){ hi=Math.max(0.005,lo); o.autoMax=true; }
+    if(o.ref&&o.ref.cap&&!o.fixed) hi=Math.max(lo,Math.min(hi,o.ref.dose/1e6)); /* V4.6: no benefit above the reference dose */
     o.usual=guardable(o.g)?usualOf(o.g,H):null;
     // limits: automatic usual ranges when guarding; the user's saved limits always (also in the fallback without automatic ranges)
     const U=o.usual, G=(!U||o.fixed||!useG)?null:o.g.cat==='Amino acids'?(U.custom?{lo:U.cLo||0,hi:U.cHi}:null):guard?{lo:U.lo,hi:U.hi}:(U.custom?{lo:U.cLo||0,hi:U.cHi}:null);
@@ -2511,9 +2538,9 @@ function viewIng(){
   const list=rmSort(S.ingredients.filter(g=>(!q||(g.name+' '+(g.supplier||'')).toLowerCase().includes(q))&&(!ui.ingCat||g.cat===ui.ingCat)));
   const dups=(S.dups||[]).map(([a,b])=>[ing(a),ing(b)]).filter(([a,b])=>a&&b&&Math.abs(num(a.price)-num(b.price))>1e-9);
   const rows=list.map(g=>{
-    const v=valOf(g), L=!!g.premixId, sus=matrixSuspects(g);
+    const v=valOf(g), L=!!g.premixId, sus=matrixSuspects(g), R=refOf(g), A=!L&&isAdd(g);
     return `<tr class="${L?'linked':''}">
-     <td class="name">${L?`<span style="padding:0 6px">${esc(g.name)}</span>`:`<input class="cell l" data-ing="${g.id}" data-k="name" data-key="in${g.id}" value="${esc(g.name)}">`}</td>
+     <td class="name ${A?'hasref':''}">${L?`<span style="padding:0 6px">${esc(g.name)}</span>`:`<input class="cell l" data-ing="${g.id}" data-k="name" data-key="in${g.id}" value="${esc(g.name)}">`}${A?`<button class="refb ${R?'on':''}" data-act="refEdit" data-id="${g.id}" title="${R?esc('Matrix value at reference dose: '+fmt(R.dose,0)+' g/t'+(R.cap?' (capped)':'')+' – click to edit'):'Enter matrix values at a reference dose (e.g. ME +87 kcal/kg at 300 g/t)'}">@</button>`:''}</td>
      <td>${L?'<span class="small">linked feed mix</span>':`<select class="cell" data-ing="${g.id}" data-k="cat">${CATS.filter(c=>c!=='Feed mix (linked)').map(c=>`<option ${c===g.cat?'selected':''}>${c}</option>`).join('')}</select>`}</td>
      <td>${L?'':`<input class="cell l" style="min-width:90px" data-ing="${g.id}" data-k="supplier" data-key="is${g.id}" value="${esc(g.supplier||'')}">`}</td>
      <td class="n pc">${L?money(v.price):`<input class="cell" data-ing="${g.id}" data-k="price" data-key="ip${g.id}" data-orig="${num(g.price)}" value="${g.price===''||g.price==null?'':decInG(num(g.price),DEC('price'))}">`}</td>
@@ -2521,7 +2548,9 @@ function viewIng(){
      <td class="n rdo">${L||(g.cur||'BDT')===CUR().code?'':money(v.price)}</td>
      ${['doseMin','doseMax'].map((k,ki)=>{ if(!isAdd(g)) return `<td class="n rdo ${ki===0?'nb':''}"></td>`; const e=blank(g[k]), bad=!blank(g.doseMin)&&!blank(g.doseMax)&&num(g.doseMin)>num(g.doseMax);
        return `<td class="n ${ki===0?'nb':''} ${e&&needDose(g)?'needdose':''} ${bad?'sus':''}" ${bad?'title="Min is larger than Max"':''}><input class="cell" inputmode="decimal" data-ing="${g.id}" data-k="${k}" data-key="id${k}${g.id}" placeholder="${e&&needDose(g)?'enter':'–'}" title="${ki?'Maximum':'Minimum'} dose in kg per 1,000 kg feed. Used as ${ki?'Max':'Min'} in formulas when the formula's own ${ki?'Max':'Min'} is empty." value="${e?'':esc(String(g[k]))}"></td>`; }).join('')}
-     ${NUTS.map((n,ni)=>{ const md=n.k==='ME'?DEC('energy'):DEC('matrix'), sx=sus.find(x=>x.k===n.k); return `<td class="n ${ni===0?'nb':''} ${L?'rdo':''} ${sx?'sus':''}" ${sx?`title="Unusual for this ingredient – typical ${fmt(sx.lo,sx.d)}–${fmt(sx.hi,sx.d)}"`:''}>${L?fmt(v.nut[n.k],md):`<input class="cell" data-ing="${g.id}" data-nut="${n.k}" data-key="iv${g.id}${n.k}" value="${g.nut[n.k]==null?'':decInG(num(g.nut[n.k]),md)}">`}</td>`;}).join('')}
+     ${NUTS.map((n,ni)=>{ const md=n.k==='ME'?DEC('energy'):DEC('matrix'), sx=sus.find(x=>x.k===n.k);
+       if(R&&R.c[n.k]!=null) return `<td class="n refc ${ni===0?'nb':''}" data-act="refEdit" data-id="${g.id}" title="${esc(`Adds ${fmt(R.c[n.k],n.d)} ${n.u} to the feed at ${fmt(R.dose,0)} g/t`+(R.cap?', no more above that dose':', in proportion to the dose')+` (= ${fmt(R.c[n.k]*1e6/R.dose,n.d)} ${n.u} per kg of product). Click to edit.`)}">+${fmt(R.c[n.k],n.d)}<sup>@${fmt(R.dose,0)}</sup></td>`;
+       return `<td class="n ${ni===0?'nb':''} ${L?'rdo':''} ${sx?'sus':''}" ${sx?`title="Unusual for this ingredient – typical ${fmt(sx.lo,sx.d)}–${fmt(sx.hi,sx.d)}"`:''}>${L?fmt(v.nut[n.k],md):`<input class="cell" data-ing="${g.id}" data-nut="${n.k}" data-key="iv${g.id}${n.k}" value="${g.nut[n.k]==null?'':decInG(num(g.nut[n.k]),md)}">`}</td>`;}).join('')}
      <td class="n rdo nb">${usageCount(g.id)||''}</td>
      <td class="rdo">${L?'':`<button class="btn ghost sm" data-act="delIng" data-id="${g.id}" title="Delete">✕</button>`}</td></tr>`;}).join('');
   const log=(S.priceLog||[]).slice(-15).reverse(), allSus=S.ingredients.map(g=>[g,matrixSuspects(g)]).filter(x=>x[1].length);
@@ -2661,6 +2690,21 @@ function doPrint(html){ document.getElementById('print').innerHTML=html; setTime
 
 /* ---------- modal ---------- */
 function modal(html,wide){ const b=document.getElementById('modalBox'); b.innerHTML=html; b.className='box'+(wide?' wide':''); markRO(b); document.getElementById('modal').classList.add('on'); }
+/* V4.6: matrix value at a reference dose (additives and enzymes) */
+function refEditor(g){ const r=g.ref||{}, rn=r.nut||{};
+  modalMid(`<h3>Matrix value at reference dose</h3><p class="small muted" style="margin:0 0 10px"><b>${esc(g.name)}</b> – enter what the product adds to the <b>feed</b> at the reference dose, as on the supplier's matrix sheet (e.g. ME +87 kcal/kg at 300 g/t). The calculation scales it with the actual dose. These values replace the per-kg values of the same nutrients in the RM Matrix.</p>
+   <div class="refhd"><label>Reference dose <input id="refDose" class="cell" inputmode="decimal" value="${blank(r.dose)?'':esc(String(r.dose))}" placeholder="e.g. 300"> g per tonne of feed</label>
+   <label class="chk"><input type="checkbox" id="refCap" ${r.cap===false?'':'checked'}> Cap at the reference dose (no extra benefit above it)</label></div>
+   <div class="refgrid">${NUTS.map(n=>`<label title="${esc(n.l)}"><span>${esc(n.k==='MC'?'M+C':n.k==='Chol'?'Choline':n.k)}</span><input class="cell" inputmode="decimal" data-refk="${n.k}" value="${blank(rn[n.k])?'':esc(String(rn[n.k]))}" placeholder="–"><em>${n.u}</em></label>`).join('')}</div>
+   <div class="err" id="refErr"></div>
+   <div class="acts">${g.ref?`<button class="btn danger" data-act="refClear" data-id="${g.id}" style="margin-right:auto">Remove</button>`:''}<button class="btn" data-act="closeModal">Cancel</button><button class="btn pri" data-act="refSave" data-id="${g.id}">Save</button></div>`);
+  setTimeout(()=>{ const i=document.getElementById('refDose'); if(i) i.focus(); },0); }
+function refSave(g){ const e=document.getElementById('refErr'), dRaw=document.getElementById('refDose').value.trim(), nut={}; let bad='';
+  document.querySelectorAll('[data-refk]').forEach(i=>{ const t=i.value.trim().replace(/^\+/,''); i.classList.remove('bad'); if(t==='') return; if(!/^-?\d*\.?\d+$/.test(t)){ i.classList.add('bad'); bad='Use numbers only, e.g. 87 or 0.15.'; return; } nut[i.dataset.refk]=num(t); });
+  if(bad){ e.textContent=bad; return; }
+  if(!Object.keys(nut).length){ if(!g.ref){ e.textContent='Enter at least one nutrient value.'; return; } delete g.ref; closeModal(); commit(); toast('Reference-dose values removed'); return; }
+  if(!/^\d*\.?\d+$/.test(dRaw)||!(num(dRaw)>0)){ e.textContent='Enter the reference dose in g per tonne (more than 0).'; document.getElementById('refDose').focus(); return; }
+  g.ref={dose:num(dRaw),cap:document.getElementById('refCap').checked,nut}; closeModal(); commit(); toast('Saved – '+g.name+' at '+fmt(num(dRaw),0)+' g/t'); }
 function modalMid(html){ modal(html,false); document.getElementById('modalBox').classList.add('mid'); }
 function closeModal(){ document.getElementById('modal').classList.remove('on'); }
 document.getElementById('modal').addEventListener('click',e=>{ if(e.target.id==='modal') closeModal(); });
@@ -3189,6 +3233,9 @@ document.addEventListener('click',e=>{
     case 'rmPmItem': pm.items.splice(+b.dataset.i,1); commit(); break;
     case 'printPm': printPm(pm); break;
     case 'newIng': { const id=uid('I'); S.ingredients.unshift({id,name:'New ingredient',cat:ui.ingCat&&ui.ingCat!=='Feed mix (linked)'?ui.ingCat:'Grains & meals',supplier:'',price:0,nut:{}}); ui.ingQ=''; commit(); setTimeout(()=>{const el=document.querySelector(`[data-key="in${id}"]`); if(el){el.focus();el.select();}},0); break; }
+    case 'refEdit': { const g=ing(b.dataset.id); if(g) refEditor(g); break; }
+    case 'refSave': { const g=ing(b.dataset.id); if(g) refSave(g); break; }
+    case 'refClear': { const g=ing(b.dataset.id); if(g){ delete g.ref; closeModal(); commit(); toast('Reference-dose values removed'); } break; }
     case 'delIng': { const g=ing(b.dataset.id), u=usageCount(g.id); if(u){ infoBox('Cannot delete',`"${esc(g.name)}" is used in ${u} formula(s). Remove it from those formulas first.`); break; }
         confirmBox(`Delete ingredient "${g.name}"?`,TRASHMSG,'Move to Trash',()=>{ toTrash('ingredient',g); S.ingredients.splice(S.ingredients.indexOf(g),1); commit(); toastUndo('Ingredient moved to Trash'); }); break; }
     case 'csvIng': download('ingredients-'+today()+'.csv',csv([['Ingredient','Category','Supplier','Price',...NUTS.map(n=>n.k)],...S.ingredients.map(g=>{const v=valOf(g);return [g.name,g.cat,g.supplier||'',(+v.price).toFixed(3),...NUTS.map(n=>v.nut[n.k]!=null?(+v.nut[n.k]).toFixed(4):'')]})])); break;

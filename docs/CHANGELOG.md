@@ -9,6 +9,7 @@ Fixes from the QA pass by test account Test2, plus new features.
 - **Nutrients**: K, Cl and Choline added, plus DEB (Na + K − Cl, mEq/kg), calculated and read-only. Salt has Cl 60.6. Choline Chloride 60% has Choline 522,000 mg/kg (an estimate).
 - **Amino acid basis**: a Settings option, Total or SID, which changes the amino acid labels. The default is Total.
 - **Wheat bran AvP**: corrected to 0.29; the old value 1.12 was total P. The unusual-value check now flags AvP above 0.6 in plant grains and by-products.
+- **Matrix value at reference dose** (additives and enzymes): click **@** on the row in the RM Matrix. Enter the reference dose in g/t and what the product adds to the feed at that dose (e.g. ME +87 kcal/kg at 300 g/t). The effect scales with the actual dose and, by default, stops growing above the reference dose; the optimizer does not go above it. Old per-kg values keep working for the other nutrients.
 - **Missing prices**: a warning for used ingredients without a price, and the raw cost is marked "incomplete".
 - **Review import**: if the customer file has an empty Matrix sheet, no RM Matrix is created, and the check says the formula was calculated with our RM Matrix.
 - **Sign-in**:
