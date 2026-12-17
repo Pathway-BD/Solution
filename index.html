@@ -612,22 +612,13 @@ header.xltitle .bmini{display:none}
 .rbtn{flex-direction:row;gap:5px;min-width:0;height:30px;padding:0 9px;font-size:12.5px;border-radius:6px}
 .rbtn i{font-size:14px;line-height:1}
 .rbtn.ico{padding:0 8px}
+.rbtn.ico .rl{display:none}
 .rbtn.pri{background:var(--acc);color:#fff;border-color:var(--acc);margin-left:4px}
 .rbtn.pri:hover{background:#1a5c38;border-color:#1a5c38}
 .rbtn .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--amb);margin-left:2px}
 .rsp{flex:1;min-width:8px}
-.rmore{border-right:none;padding-right:0}
 .ribbon #psWho{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2);white-space:nowrap;padding:0 6px}
 .ribbon #psWho .btn{padding:2px 9px;font-size:12px}
-.mmenu{position:fixed;top:46px;right:8px;z-index:60;background:#fff;border:1px solid var(--xlg);border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.14);padding:6px;min-width:230px;display:none}
-.mmenu.open{display:block}
-.mmenu .mh{font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#888;padding:8px 10px 3px}
-.mmenu .mi{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:9px;width:100%;padding:6px 10px;border-radius:5px;font-size:13px;color:#333}
-.mmenu .mi i{font-style:normal;width:18px;text-align:center}
-.mmenu .mi:hover{background:#eef4f0}
-.mmenu .mi.on{color:var(--acc);font-weight:600}
-.mmenu .mi.danger{color:var(--red)}
-.mmenu .mfoot{border-top:1px solid var(--line);margin-top:6px;padding:7px 10px 3px;font-size:11px;color:var(--ink3)}
 .fxbar{grid-row:2;display:none}
 body.v-ing .fxbar{display:flex}
 nav#nav{grid-row:2/4}
@@ -687,7 +678,38 @@ nav#nav button{padding:9px 10px;font-size:13.5px}
  nav#nav button .nc{position:absolute;top:1px;right:1px} nav#nav button .nc .cnt{font-size:9px;padding:0 4px}
 }
 @media (max-width:760px){header.xltitle .bfull{display:none} header.xltitle .bmini{display:inline} header.xltitle{padding:0;justify-content:center}}
-@media print{.mmenu,.subtabs,.fsum .fdet,.fsum .csbtn{display:none!important}}
+@media print{.subtabs,.fsum .fdet,.fsum .csbtn{display:none!important}}
+/* ===== V4.4.1: sticky-note page tabs · Settings in the left bar · large RM Matrix editor ===== */
+.subtabs{gap:6px;align-items:flex-end;border-bottom:2px solid #d9ddd6;padding:6px 4px 0;margin:-2px 0 14px;overflow-x:auto;overflow-y:hidden}
+.subtabs button{position:relative;background:var(--pi,#fff3a6);color:#3b3b2f;padding:8px 16px 7px;font-size:13px;font-weight:500;border:1px solid rgba(0,0,0,.08);border-bottom:none;border-radius:8px 8px 0 0;box-shadow:0 1px 3px rgba(0,0,0,.14);opacity:.62;transform:translateY(4px);transition:transform .12s,opacity .12s,box-shadow .12s}
+.subtabs button::after{content:'';position:absolute;top:0;right:0;border-style:solid;border-width:0 9px 9px 0;border-color:transparent #f4f5f2 rgba(0,0,0,.12) transparent;border-radius:0 8px 0 0}
+.subtabs button:hover{opacity:.92;transform:translateY(1px);box-shadow:0 3px 7px rgba(0,0,0,.16)}
+.subtabs button.on{opacity:1;transform:translateY(2px);padding-bottom:10px;font-weight:700;color:#1d221e;border-bottom:none;box-shadow:0 -1px 8px rgba(0,0,0,.18);z-index:1}
+.subtabs button.on::before{content:'';position:absolute;left:0;right:0;bottom:-3px;height:3px;background:var(--pi,#fff3a6)}
+.subtabs .stc{color:#5f5f50}
+nav#nav .navsp{flex:1;min-height:12px}
+nav#nav .navver{font-size:10.5px;color:var(--ink3);padding:6px 10px 2px;white-space:nowrap}
+#app.nav-c nav#nav .navver{display:none}
+@media (max-width:1300px) and (min-width:761px){nav#nav .navver{display:none}}
+.toolbar .mxopen{margin-left:auto}
+.mxpop{position:fixed;inset:0;z-index:70;background:rgba(20,30,24,.45);display:flex;padding:14px}
+.mxbox{flex:1;min-width:0;display:flex;flex-direction:column;background:#fff;border-radius:10px;box-shadow:0 18px 50px rgba(0,0,0,.3);overflow:hidden}
+.mxbar{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);background:#f7faf8;flex-wrap:wrap}
+.mxbar b{font-size:15px}
+.mxbar .field{width:220px}
+.mxbar .sp{flex:1}
+.mxzoom{display:inline-flex}
+.mxzoom .btn{border-radius:0;min-width:38px;font-weight:700}
+.mxzoom .btn:first-child{border-radius:6px 0 0 6px}.mxzoom .btn:last-child{border-radius:0 6px 6px 0}
+.mxzoom .zv{min-width:62px;font-weight:600}
+.mxpop .ingtable{flex:1;min-height:0;max-height:none;overflow:scroll;border:none;border-radius:0}
+.mxpop .ingtable>table{zoom:var(--mxz,1)}
+.mxpop .ingtable::-webkit-scrollbar{width:16px;height:16px}
+.mxpop .ingtable::-webkit-scrollbar-track{background:#eef1ed}
+.mxpop .ingtable::-webkit-scrollbar-thumb{background:#9fb5a6;border-radius:8px;border:3px solid #eef1ed}
+.mxpop .ingtable::-webkit-scrollbar-thumb:hover{background:#6f9580}
+.mxpop .ingtable::-webkit-scrollbar-corner{background:#eef1ed}
+@media print{.mxpop{display:none!important}}
 </style>
 </head>
 <body>
@@ -705,9 +727,7 @@ nav#nav button{padding:9px 10px;font-size:13.5px}
     <div class="rgrp" id="rgView" hidden><div class="rbody" id="ribbonView"></div><div class="rcap">View</div></div>
     <div class="rsp"></div>
     <span id="psWho"></span>
-    <div class="rgrp rmore"><div class="rbody"><button class="rbtn" data-act="moreMenu" id="bMore" title="More: file, print, export, settings, backup, trash" aria-haspopup="true"><i>⋯</i><span class="rl">More</span></button></div></div>
   </div>
-  <div id="moreMenu" class="mmenu" role="menu"></div>
   <div class="fxbar"><input id="nameBox" readonly tabindex="-1" title="Selected cell"><span class="fxl" title="Value of the selected cell">fx</span><input id="fxIn" autocomplete="off" placeholder="Click a cell to see or edit its value here" disabled></div>
   <nav id="nav" aria-label="Pages"></nav>
   <main id="main"></main>
@@ -874,7 +894,7 @@ function saveLocal(){
   if(dataDirty&&storedSavedAt()>knownSavedAt){ showStale(); return; }
   if(dataDirty) driveMark();
   try{ if(dataDirty||(!IS_GAS&&!localStorage.getItem(LSKEY))){ S.savedAt=Math.max(Date.now(),knownSavedAt+1); if(!IS_GAS) localStorage.setItem(LSKEY,JSON.stringify(S)); knownSavedAt=S.savedAt; dataDirty=false; }
-       localStorage.setItem(LSKEY+'.ui',JSON.stringify({view:ui.view,feedId:ui.feedId,pmId:ui.pmId,showArchive:ui.showArchive,revId:ui.revId,stdId:ui.stdId,guideId:ui.guideId,gIntake:ui.gIntake,autoFile:ui.autoFile,userName:ui.userName,autoDrive:ui.autoDrive,navC:ui.navC,listC:ui.listC,archId:ui.archId,navLast:ui.navLast,hdrOpen:ui.hdrOpen,nutAll:ui.nutAll,nutExact:ui.nutExact,tolOpen:ui.tolOpen}));
+       localStorage.setItem(LSKEY+'.ui',JSON.stringify({view:ui.view,feedId:ui.feedId,pmId:ui.pmId,showArchive:ui.showArchive,revId:ui.revId,stdId:ui.stdId,guideId:ui.guideId,gIntake:ui.gIntake,autoFile:ui.autoFile,userName:ui.userName,autoDrive:ui.autoDrive,navC:ui.navC,listC:ui.listC,archId:ui.archId,navLast:ui.navLast,hdrOpen:ui.hdrOpen,nutAll:ui.nutAll,nutExact:ui.nutExact,tolOpen:ui.tolOpen,mxZoom:ui.mxZoom}));
        storageOK=true; lastSaved=new Date(); }
   catch(e){ storageOK=false; }
   if(fileHandle&&ui.autoFile&&dirtySinceFile){ clearTimeout(fileTimer); fileTimer=setTimeout(()=>writeFile(true),1200); }
@@ -1245,12 +1265,34 @@ const csv=rows=>rows.map(r=>r.map(c=>{c=String(c??'');return /[",\n]/.test(c)?'"
 const VIEWS=[['feed','Feed formulas (1,000kg)'],['arch','Formula archive'],['review','Review'],['ing','RM Matrix'],['usual','Usual ranges'],['std','Nutrient standards'],['guides','Breed guides'],['premix','Premixes (50 kg/ton)'],['settings','Settings'],['data','Data & backup'],['trash','Trash']];
 let rendering=false;
 /* V4.4: three work areas in the sidebar; related pages become tabs at the top of the page */
-const NAVG=[['work','📋','Formulas',['feed','arch']],['review','✅','Review',['review']],['lib','📚','Library',['ing','usual','std','guides','premix']],['manage','⚙️','Manage',['settings','data','trash'],false]];
+const NAVG=[['work','📋','Formulas',['feed','arch']],['review','✅','Review',['review']],['lib','📚','Library',['ing','usual','std','guides','premix']],['manage','⚙️','Settings',['settings','data','trash']]];
 const SUBL={feed:'Working formulas',arch:'Archive',ing:'RM Matrix',usual:'Usual ranges',std:'Standards',guides:'Breed guides',premix:'Premixes',settings:'Settings',data:'Data & backup',trash:'Trash'};
 const navGroupOf=v=>NAVG.find(g=>g[3].includes(v));
 function subTabs(G){ if(!G||G[3].length<2) return '';
   const n=k=>k==='arch'&&(S.archive||[]).length?` <span class="stc">${S.archive.length}</span>`:k==='trash'&&(S.trash||[]).length?` <span class="stc">${S.trash.length}</span>`:k==='usual'&&usualDirty()?' <span class="stc dirty" title="Unsaved changes">•</span>':'';
-  return `<div class="subtabs">${G[3].map(k=>`<button data-view="${k}" class="${ui.view===k?'on':''}">${SUBL[k]}${n(k)}</button>`).join('')}</div>`; }
+  const PI=['#fff1a1','#ffd3de','#cfe6ff','#d5f2c8','#ffdcb5'];
+  return `<div class="subtabs">${G[3].map((k,i)=>`<button data-view="${k}" class="${ui.view===k?'on':''}" style="--pi:${PI[i%PI.length]}" title="Open ${SUBL[k]}">${SUBL[k]}${n(k)}</button>`).join('')}</div>`; }
+/* RM Matrix: open the table in a large window with zoom, bigger scrollbars and the headers kept in view */
+const MXZ=[0.5,0.6,0.7,0.8,0.9,1,1.1,1.25,1.5,1.75,2];
+function mxPopMount(m,scroll){
+  const tbl=m.querySelector('.ingtable'); if(!tbl) return;
+  const bar=m.querySelector('.toolbar');
+  const ob=`<button class="btn pri mxopen" data-act="mxPop" title="Open the matrix in a large window – zoom in or out and scroll freely">⛶ Open large editor</button>`;
+  if(bar) bar.insertAdjacentHTML('beforeend',ob); else tbl.insertAdjacentHTML('beforebegin',`<div class="toolbar">${ob}</div>`);
+  if(!ui.mxPop) return;
+  const z=ui.mxZoom||1, mx=ui.mxView&&mxById(ui.mxView);
+  const pop=document.createElement('div'); pop.className='mxpop';
+  pop.innerHTML=`<div class="mxbox"><div class="mxbar"><b>✎ ${mx?esc(mx.name)+' (customer RM Matrix)':'RM Matrix'}</b>
+    <input class="field" placeholder="Search ingredient" data-ui="ingQ" data-key="ingQpop" value="${esc(ui.ingQ||'')}">
+    <span class="sp"></span><span class="muted small">Ctrl + mouse wheel also zooms</span>
+    <span class="mxzoom"><button class="btn" data-act="mxZoom" data-d="-1" title="Zoom out" ${z<=MXZ[0]?'disabled':''}>−</button><button class="btn zv" data-act="mxZoom" data-d="0" title="Back to 100%">${Math.round(z*100)}%</button><button class="btn" data-act="mxZoom" data-d="1" title="Zoom in" ${z>=MXZ[MXZ.length-1]?'disabled':''}>+</button></span>
+    <button class="btn" data-act="mxPop" title="Close (Esc)">✕ Close</button></div></div>`;
+  pop.firstChild.appendChild(tbl); tbl.style.setProperty('--mxz',z);
+  m.appendChild(pop);
+  if(scroll){ tbl.scrollTop=scroll[0]; tbl.scrollLeft=scroll[1]; }
+}
+function mxZoomBy(d){ const i=MXZ.indexOf(ui.mxZoom||1), j=d===0?MXZ.indexOf(1):Math.max(0,Math.min(MXZ.length-1,(i<0?MXZ.indexOf(1):i)+d)); ui.mxZoom=MXZ[j]; saveLocal(); render(); }
+document.addEventListener('wheel',e=>{ if(!ui.mxPop||!e.ctrlKey||!e.target.closest||!e.target.closest('.mxpop')) return; e.preventDefault(); mxZoomBy(e.deltaY<0?1:-1); },{passive:false});
 function render(){ rendering=true; try{ renderInner(); } finally{ rendering=false; } }
 function renderInner(){
   cache={}; applyDec();
@@ -1262,14 +1304,18 @@ function renderInner(){
     const badge=k==='review'&&pend?`<span class="cnt">${pend}</span>`:k==='lib'&&usualDirty()?'<span class="cnt" title="Unsaved changes in Usual ranges">•</span>':'';
     return `<button data-view="${tgt}" class="${on?'on':''}" title="${l}"><span class="ni">${ic}</span><span class="nl">${l}</span><span class="nc">${badge}</span></button>`; };
   nav.innerHTML=`<button class="navtog" data-act="navTog" title="Show or hide page names"><span class="ni">☰</span><span class="nl">${ui.navC?'Expand menu':'Collapse menu'}</span></button>`
-    +NAVG.filter(g=>g[4]!==false).map(([k,ic,l,views])=>nb(k,ic,l,views)).join('')
+    +NAVG.filter(g=>g[0]!=='manage').map(([k,ic,l,views])=>nb(k,ic,l,views)).join('')
+    +`<div class="navsp"></div>`+NAVG.filter(g=>g[0]==='manage').map(([k,ic,l,views])=>nb(k,ic,l,views)).join('')
+    +`<div class="navver" title="Program version and build date">V${APP_VERSION} · ${APP_BUILD}</div>`
     +`<div class="foot">${S.ingredients.length} ingredients · ${S.formulas.length} formulas<br>${S.premixes.length} feed mixes</div>`;
   const m=document.getElementById('main');
+  const popEl=m.querySelector('.mxpop .ingtable'), popScroll=popEl?[popEl.scrollTop,popEl.scrollLeft]:null;
   { const oa=m.querySelector('.split>aside.list'); if(oa&&ui._asView){ ui._asScroll=ui._asScroll||{}; ui._asScroll[ui._asView]=oa.scrollTop; } }
   m.innerHTML=subTabs(G)+({arch:viewArch,usual:viewUsual,feed:viewFeed,review:viewReview,premix:viewPremix,ing:viewIng,std:viewStd,guides:viewGuides,settings:viewSettings,data:viewData,trash:viewTrash})[ui.view]();
   const as=m.querySelector('.split>aside.list'); if(as){ as.insertAdjacentHTML('afterbegin',`<button class="listtog" data-act="listTog" title="${ui.listC?'Show list':'Hide list'}">${ui.listC?'»':'« Hide list'}</button>`); if(ui.listC){ const cur=as.querySelector('.item.on b'); if(cur) as.insertAdjacentHTML('beforeend',`<div class="vlab">${esc(cur.textContent)}</div>`); }
     as.scrollTop=(ui._asScroll||{})[ui.view]||0; }
   ui._asView=as?ui.view:null;
+  if(ui.view==='ing') mxPopMount(m,popScroll);
   renderSaveState(); xlChrome();
   if(ui.view==='feed') scheduleSim();
 }
@@ -2613,9 +2659,7 @@ main.addEventListener('change',e=>{
     return; }
   if(t.tagName==='SELECT'||t.type==='date'){ if(setVal(e)) commit(); }
 });
-let menuWasOpen=false;
 document.addEventListener('click',e=>{
-  { const m=document.getElementById('moreMenu'); menuWasOpen=!!m&&m.classList.contains('open'); if(m&&!(e.target.closest('#moreMenu')&&!e.target.closest('[data-act],[data-view]'))) m.classList.remove('open'); }
   const v=e.target.closest('[data-view]'); if(v){ ui.view=v.dataset.view; ui.navM=false; render(); saveLocal(); main.scrollTop=0; return; }
   const fi=e.target.closest('[data-feed]'); if(fi){ ui.feedId=fi.dataset.feed; render(); saveLocal(); return; }
   const pi=e.target.closest('[data-pm]'); if(pi){ ui.pmId=pi.dataset.pm; render(); saveLocal(); return; }
@@ -2703,7 +2747,8 @@ document.addEventListener('click',e=>{
     case 'ingSort': ui.ingSort=b.dataset.k; render(); break;
     case 'gotoPm': ui.view='premix'; ui.pmId=b.dataset.id; render(); main.scrollTop=0; break;
     case 'showMM': ui.showMM=!ui.showMM; render(); break;
-    case 'moreMenu': { const m=document.getElementById('moreMenu'); m.classList.toggle('open',!menuWasOpen); b.setAttribute('aria-expanded',m.classList.contains('open')); break; }
+    case 'mxPop': ui.mxPop=!ui.mxPop; render(); break;
+    case 'mxZoom': mxZoomBy(+b.dataset.d); break;
     case 'hdrTog': { const f0=curFeed(); const open=ui.hdrOpen===true||(ui.hdrOpen!==false&&!(f0&&f0.items.length)); ui.hdrOpen=!open; render(); saveLocal(); break; }
     case 'chkTog': ui.showChecks=!ui.showChecks; render(); break;
     case 'nutAll': ui.nutAll=!ui.nutAll; render(); saveLocal(); break;
@@ -2778,7 +2823,7 @@ document.addEventListener('click',e=>{
 main.addEventListener('keydown',e=>{ const t=e.target; if(!(t.dataset&&(t.dataset.fitem!=null||t.dataset.pitem!=null))) return; if(!(e.key==='Tab'||e.key==='Enter')) return;
   e.preventDefault(); const sel=t.dataset.fitem!=null?'[data-fitem]':'[data-pitem]', list=[...document.querySelectorAll(sel)], i=list.indexOf(t), nx=list[i+(e.shiftKey?-1:1)], key=nx&&nx.dataset.key;
   ui.freeze=null; document.getElementById('numtip').classList.remove('on'); flushSave(); render(); if(key){ const el=document.querySelector(`[data-key="${key}"]`); if(el){ el.focus(); el.select(); } } });
-document.addEventListener('keydown',e=>{ const k=e.key.toLowerCase(), mod=e.ctrlKey||e.metaKey; if(mod&&k==='s'){ e.preventDefault(); if(IS_GAS&&drive.ready) driveSave(true); else saveFile(); } if(mod&&k==='z'&&!e.shiftKey){ e.preventDefault(); undoRedo(-1); } if(mod&&(k==='y'||(k==='z'&&e.shiftKey))){ e.preventDefault(); undoRedo(1); } if(e.key==='Escape'){ closeModal(); document.getElementById('moreMenu')?.classList.remove('open'); } if(e.key==='Enter'&&document.getElementById('modal').classList.contains('on')&&mOk){ e.preventDefault(); const fn=mOk; mOk=null; closeModal(); fn(); } });
+document.addEventListener('keydown',e=>{ const k=e.key.toLowerCase(), mod=e.ctrlKey||e.metaKey; if(mod&&k==='s'){ e.preventDefault(); if(IS_GAS&&drive.ready) driveSave(true); else saveFile(); } if(mod&&k==='z'&&!e.shiftKey){ e.preventDefault(); undoRedo(-1); } if(mod&&(k==='y'||(k==='z'&&e.shiftKey))){ e.preventDefault(); undoRedo(1); } if(e.key==='Escape'){ if(ui.mxPop&&!document.getElementById('modal').classList.contains('on')&&ui.view==='ing'){ ui.mxPop=false; render(); } else closeModal(); } if(e.key==='Enter'&&document.getElementById('modal').classList.contains('on')&&mOk){ e.preventDefault(); const fn=mOk; mOk=null; closeModal(); fn(); } });
 window.addEventListener('beforeunload',e=>{ flushSave(); if((!storageOK&&dirtySinceFile)||(IS_GAS&&drive.dirty&&drive.file)){ e.preventDefault(); e.returnValue=''; } });
 window.addEventListener('pagehide',flushSave);
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'){ flushSave(); if(fileHandle&&ui.autoFile&&dirtySinceFile) writeFile(true); if(IS_GAS&&drive.dirty&&drive.file&&ui.autoDrive&&!drive.conflict&&!drive.busy) driveSave(false); } });
@@ -2790,17 +2835,6 @@ main.addEventListener('focusout',e=>{ if(rendering) return; document.getElementB
 /* ---------- V4.3 spreadsheet chrome: ribbon, status bar, formula bar, arrow-key navigation ---------- */
 function tabLabel(k){ return ({feed:'Formulas',arch:'Archive',review:'Review',ing:'RM Matrix',usual:'Usual ranges',std:'Standards',guides:'Breed guides',premix:'Premixes',settings:'Settings',data:'Data & backup',trash:'Trash'})[k]||k; }
 function rb(act,icon,label,title,cls=''){ return `<button class="rbtn ${cls}" data-act="${act}" title="${esc(title||label)}"><i>${icon}</i><span class="rl">${label}</span></button>`; }
-function mi(act,icon,label,title,cls=''){ return `<button class="mi ${cls}" data-act="${act}" title="${esc(title||label)}"><i>${icon}</i>${label}</button>`; }
-function mv(view,icon,label){ return `<button class="mi ${ui.view===view?'on':''}" data-view="${view}"><i>${icon}</i>${label}${view==='trash'&&(S.trash||[]).length?` <span class="muted small">${S.trash.length}</span>`:''}</button>`; }
-function moreMenuHtml(){
-  let h='';
-  if(ui.view==='feed'&&curFeed()) h+=`<div class="mh">This formula</div>`+mi('printFeed','🖨️','Print formula')+mi('printProd','🏭','Production order')+mi('csvFeed','⇩','Export CSV')+mi('delFeed','🗑️','Move to Trash','Move this formula to Trash','danger');
-  h+=`<div class="mh">File</div>`+mi('openFile','📂','Open data file…','Import a PathwaySolution data file (.json). Shows what is in it and asks before replacing.')
-    +mi('saveFile','💾','Save to file','Export all data to one .json file (Ctrl+S)')+mi('importXlsx','📥','Import customer Excel','Import a customer formula from an Excel file');
-  h+=`<div class="mh">Manage</div>`+mv('settings','⚙️','Settings')+mv('data','💾','Data & backup')+mv('trash','🗑️','Trash');
-  h+=`<div class="mfoot">PathwaySolution V${APP_VERSION} · ${APP_BUILD}</div>`;
-  return h;
-}
 function xlChrome(){
   const ctx=document.getElementById('ribbonCtx'), g=document.getElementById('rgCtx'), cap=document.getElementById('ribbonCtxCap'), vg=document.getElementById('rgView'), vb=document.getElementById('ribbonView');
   if(!ctx) return;
@@ -2808,13 +2842,14 @@ function xlChrome(){
   let h='', c='';
   if(ui.view==='feed'){ const f=curFeed(); c='Formula';
     h=rb('newFeed','📄','New','New formula')+(f?rb('dupFeed','⧉','Duplicate','Copy this formula')+rb('addPick','➕','Add ingredient','Search the RM Matrix and add an ingredient')
-      +rb('archSave','📦','Archive','Save this formula as a fixed version in the Formula archive'):''); }
+      +rb('archSave','📦','Archive','Save this formula as a fixed version in the Formula archive')
+      +rb('printFeed','🖨️','Print','Print formula')+rb('printProd','🏭','Production order','Production order')
+      +rb('csvFeed','⇩','CSV','Export this formula as CSV','ico')+rb('delFeed','🗑️','Delete','Move this formula to Trash','ico danger'):''); }
   else if(ui.view==='ing'&&!ui.mxView){ c='RM Matrix'; h=rb('newIng','➕','Add row','Add ingredient')+rb('csvIng','⇩','CSV','Export the RM Matrix as CSV'); }
   else if(ui.view==='premix'){ const pm=curPm(); c='Feed mix'; h=rb('newPm','📄','New','New feed mix')+(pm?rb('dupPm','⧉','Duplicate','Copy this feed mix'):''); }
   ctx.innerHTML=h; cap.textContent=c; g.hidden=!h;
-  const mm=document.getElementById('moreMenu'); if(mm) mm.innerHTML=moreMenuHtml();
   const hasList=!!document.querySelector('#main .split>aside.list');
-  vb.innerHTML=hasList?rb('listTog',ui.listC?'▸':'◂',ui.listC?'Show list':'Hide list',ui.listC?'Show the list on the left':'Hide the list on the left for a wider sheet','ico'):'';
+  vb.innerHTML=hasList?rb('listTog',ui.listC?'▸':'◂',ui.listC?'Show list':'Hide list',ui.listC?'Show the list on the left':'Hide the list on the left for a wider sheet'):'';
   vg.hidden=!hasList;
   const st=document.getElementById('xlStats'), cnt=document.getElementById('xlCount');
   let s='';
