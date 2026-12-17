@@ -2372,7 +2372,7 @@ function exportMatrix(mx){
 const HDRMAP=h=>{ const t=String(h||'').split(/[\n(]/)[0].trim().toLowerCase().replace(/\s+/g,' '); if(!t) return null;
   if(/^id\b/.test(t)) return 'id';
   if(/^(ingredient|ingredients|name|customer name|raw material)$/.test(t)) return 'name'; if(/^categ/.test(t)) return 'cat'; if(/^price/.test(t)) return 'price';
-  if(t==='m+c'||t==='met+cys') return 'MC'; const k=t.split(' ')[0]; const n=NUTS.find(x=>x.k.toLowerCase()===k); return n?n.k:null; };
+  if(t==='m+c'||t==='met+cys') return 'MC'; if(/^(choline|chol)\b/.test(t)) return 'Chol'; if(/^potassium\b/.test(t)) return 'K'; if(/^chlorid/.test(t)) return 'Cl'; const k=t.replace(/^(sid|dig\.?)\s+/,'').split(' ')[0]; const n=NUTS.find(x=>x.k.toLowerCase()===k); return n?n.k:null; };
 async function readMatrixFile(file){
   if(!('DecompressionStream' in window)) throw new Error('Excel import needs a current Chrome or Edge browser.');
   const sh=await readXlsx(new Uint8Array(await file.arrayBuffer()));
