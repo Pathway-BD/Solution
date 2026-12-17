@@ -592,6 +592,7 @@ function uniqueName_(folder, name) {
  *  - our own products stay, with price 0 and no supplier;
  *  - our products missing from the list are added (price 0, no values yet).
  * Choline chloride and sodium bicarbonate are commodity nutrient sources, not brands, so they stay (price 0).
+ * Customer data (requests, customer formulas and matrices) is not copied at all: see dropCustomerData_.
  */
 const OUR_PRODUCTS = [   // [normalised name prefix(es), name used when it has to be added]
   [['lipidol'], 'Lipidol Plus'], [['endopower', 'edopower'], 'Endopower Plus'], [['probebac'], 'ProBe-Bac PE'],
@@ -604,9 +605,10 @@ function ourProduct_(name) { const n = normIng_(name); return OUR_PRODUCTS.some(
 function isAdditive_(g) { return !!g && !g.premixId && (ADD_CATS_.indexOf(g.cat) >= 0 || (g.cat === 'Feed mix items' && ADD_CATS_.indexOf(g.sub) >= 0)); }
 function commodity_(name) { const n = normIng_(name); return KEEP_ADDITIVES.some(function (k) { return n.indexOf(k) === 0; }); }
 
-/** d = the data object (S). Changes and returns it. */
-function memberSafeData_(d) {
+/** d = the data object (S). Changes and returns it. keepCustomer: leave customer data (for members' own existing data). */
+function memberSafeData_(d, keepCustomer) {
   if (!d || !Array.isArray(d.ingredients)) return d;
+  if (!keepCustomer) dropCustomerData_(d);
   const gone = {}, add = {};
   d.ingredients = d.ingredients.filter(function (g) {
     if (!isAdditive_(g)) return true;
@@ -641,14 +643,42 @@ function memberSafeData_(d) {
   d.dups = (d.dups || []).filter(function (p) { return Array.isArray(p) && !gone[p[0]] && !gone[p[1]]; });
   return d;
 }
+/** Customer data stays with the admin: customer requests (Review), formulas for a customer or on a customer RM Matrix,
+ *  their saved versions, customer RM Matrices, customer target standards and the ingredients a customer file added. */
+function dropCustomerData_(d) {
+  const mine = function (f) { return f && !f.review && !String(f.customer || '').trim() && !f.matrix; };
+  const out = (d.formulas || []).filter(function (f) { return !mine(f); });
+  const outId = {}, custIng = {};
+  out.forEach(function (f) { outId[f.id] = true; ((f.review && f.review.newIngs) || []).forEach(function (id) { custIng[id] = true; }); });
+  d.formulas = (d.formulas || []).filter(mine);
+  d.formulas.forEach(function (f) {
+    if (Array.isArray(f.compare)) f.compare = f.compare.filter(function (id) { return !outId[id]; });
+    (f.items || []).forEach(function (it) { delete custIng[it.ing]; });
+  });
+  d.archive = (d.archive || []).filter(function (a) {
+    const sn = a.snap || {};
+    return !outId[a.fid] && !String(sn.customer || '').trim() && !sn.matrix && !(a.at && a.at.matrix && a.at.matrix !== 'Our RM Matrix');
+  });
+  (d.archive || []).forEach(function (a) { ((a.snap && a.snap.items) || []).forEach(function (it) { delete custIng[it.ing]; }); });
+  (d.premixes || []).forEach(function (pm) { (pm.items || []).forEach(function (it) { delete custIng[it.ing]; }); });
+  d.matrices = [];
+  const usedStd = {};
+  d.formulas.concat(d.archive.map(function (a) { return a.snap || {}; })).forEach(function (f) { if (f.standard) usedStd[f.standard] = true; });
+  d.standards = (d.standards || []).filter(function (st) { return st.group !== 'Customer requests' || usedStd[st.id]; });
+  d.ingredients = d.ingredients.filter(function (g) { return !custIng[g.id]; });
+  d.priceLog = (d.priceLog || []).filter(function (e) { return !custIng[e.id]; });
+  return d;
+}
+
 /** The same for a saved envelope text ({app, schema, data} or bare data). */
-function memberSafeText_(text) {
+function memberSafeText_(text, keepCustomer) {
   let env; try { env = JSON.parse(text); } catch (e) { return text; }
-  if (env && env.data) memberSafeData_(env.data); else memberSafeData_(env);
+  if (env && env.data) memberSafeData_(env.data, keepCustomer); else memberSafeData_(env, keepCustomer);
   return JSON.stringify(env);
 }
 
-/** Run once from the editor after deploying V4.6.2: cleans the newest data file of every existing member the same way.
+/** Run once from the editor after deploying V4.6.2: cleans the additives in the newest data file of every existing member.
+ *  Customer data is not removed here: an existing member's formulas for their own customers are theirs.
  *  The old file is kept in the member's folder as "<name>.before-V4.6.2.bak". The master data (0000) is not touched. */
 function cleanMemberDataV462() {
   const log = [];
@@ -657,7 +687,7 @@ function cleanMemberDataV462() {
     try {
       const folder = DriveApp.getFolderById(m.folderId), f = newestJson_(folder);
       if (!f) { log.push(m.no + ': no data file'); return; }
-      const text = readText_(f), safe = memberSafeText_(text);
+      const text = readText_(f), safe = memberSafeText_(text, true);   // members' own formulas for their customers stay
       if (safe === JSON.stringify(JSON.parse(text))) { log.push(m.no + ': nothing to change'); return; }
       folder.createFile(f.getName().replace(/\.json$/i, '') + '.before-V4.6.2.bak', text, 'text/plain');
       const now = Date.now(), d = readDesc_(f);

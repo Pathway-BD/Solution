@@ -47,6 +47,8 @@ function makeServer(opts) {
   return { ctx, props, cache, mails, rows };
 }
 
+const J = x => JSON.parse(JSON.stringify(x));   // values from the vm sandbox, compared as plain JSON
+
 const REQ = { id: 'Farm-01', password: 'secret123', name: 'Rahim Uddin', country: 'Bangladesh', email: 'rahim@example.com',
   dial: '+880', phone: '1712345678', company: 'Green Farm', reason: 'We make broiler feed.' };
 
@@ -178,14 +180,14 @@ test('member copy: other companies\' additives removed everywhere, ours kept at 
   for (const n of ['Q-life', 'StreX', 'Genikan', 'Coccilock', 'Growmax', 'Fermkito', 'Endophos Plus', 'ProBe-Bac PE']) assert.ok(names.includes(n), n + ' added');
   d.ingredients.filter(g => s.ctx.isAdditive_(g)).forEach(g => { assert.strictEqual(g.price, 0, g.name); assert.strictEqual(g.supplier, '', g.name); });
   assert.strictEqual(d.ingredients.find(g => g.name === 'Maize').price, 42, 'non-additive prices unchanged');
-  assert.deepStrictEqual(d.formulas[0].items.map(i => i.ing), ['a1', 'a2']);
+  assert.deepStrictEqual(J(d.formulas[0].items.map(i => i.ing)), ['a1', 'a2']);
   assert.strictEqual(d.formulas[0].balancer, '');
-  assert.deepStrictEqual(d.premixes[0].items.map(i => i.ing), ['a6']);
-  assert.deepStrictEqual(d.archive[0].snap.items.map(i => i.ing), ['a1']);
-  assert.deepStrictEqual(d.archive[0].at.prices, { a1: 42, a2: 0 });
-  assert.deepStrictEqual(d.matrices[0].rows, [{ ing: 'a2', price: 0 }, { ing: 'a1', price: 40 }]);
-  assert.deepStrictEqual(d.priceLog.map(e => e.id), ['a1']);
-  assert.deepStrictEqual(d.dups, [['a4', 'a6']]);
+  assert.deepStrictEqual(J(d.premixes[0].items.map(i => i.ing)), ['a6']);
+  assert.deepStrictEqual(J(d.archive[0].snap.items.map(i => i.ing)), ['a1']);
+  assert.deepStrictEqual(J(d.archive[0].at.prices), { a1: 42, a2: 0 });
+  assert.deepStrictEqual(J(d.matrices), [], 'customer RM Matrices are not copied');
+  assert.deepStrictEqual(J(d.priceLog.map(e => e.id)), ['a1']);
+  assert.deepStrictEqual(J(d.dups), [['a4', 'a6']]);
 });
 
 test('member copy: new members get cleaned data, the master file is not changed', () => {
@@ -201,4 +203,34 @@ test('member copy: new members get cleaned data, the master file is not changed'
   assert.ok(!d.ingredients.some(g => g.name === 'Ronozyme Pro Act'));
   assert.strictEqual(d.ingredients.find(g => g.name === 'Lipidol Plus').price, 0);
   assert.strictEqual(JSON.parse(master).data.ingredients.find(g => g.name === 'Lipidol Plus').price, 900, 'master untouched');
+});
+
+test('member copy: customer requests, customer formulas and customer RM Matrices are left out', () => {
+  const s = makeServer();
+  const d = adminData();
+  d.ingredients.push({ id: 'c1', name: 'GV wheat', cat: 'Customer added', price: 30, nut: {}, fromImport: 'gv.xlsx' });
+  d.formulas.push({ id: 'r1', name: 'GV Layer Peak', customer: 'Green Valley', matrix: 'm1', standard: 'sc', review: { status: 'pending', newIngs: ['c1'] }, items: [{ ing: 'c1', kg: 100 }] });
+  d.formulas.push({ id: 'f2', name: 'For a customer', customer: 'Farm B', items: [{ ing: 'a1', kg: 1 }] });
+  d.formulas[0].compare = ['r1', 'f2'];
+  d.archive.push({ id: 'v2', fid: 'r1', snap: { items: [] }, at: { prices: {} } }, { id: 'v3', fid: 'x', snap: { customer: 'Farm C', items: [] }, at: { prices: {} } });
+  d.standards = [{ id: 's1', name: 'Layer', group: 'Ours' }, { id: 'sc', name: 'Customer target · Green Valley', group: 'Customer requests' }];
+  d.priceLog.push({ id: 'c1', from: 28, to: 30 });
+  s.ctx.memberSafeData_(d);
+  assert.deepStrictEqual(J(d.formulas.map(f => f.id)), ['f1']);
+  assert.deepStrictEqual(J(d.formulas[0].compare), []);
+  assert.deepStrictEqual(J(d.archive.map(a => a.id)), ['v1']);
+  assert.deepStrictEqual(J(d.matrices), []);
+  assert.deepStrictEqual(J(d.standards.map(x => x.id)), ['s1']);
+  assert.ok(!d.ingredients.some(g => g.id === 'c1'));
+  assert.ok(!d.priceLog.some(e => e.id === 'c1'));
+});
+
+test('existing members: the one-time clean-up keeps their own customer formulas, removes other additives', () => {
+  const s = makeServer();
+  const d = adminData();
+  d.formulas.push({ id: 'f2', name: 'For my customer', customer: 'Farm B', items: [{ ing: 'a1', kg: 1 }, { ing: 'a3', kg: 1 }] });
+  const out = JSON.parse(s.ctx.memberSafeText_(JSON.stringify({ data: d }), true)).data;
+  assert.deepStrictEqual(out.formulas.map(f => f.id), ['f1', 'f2']);
+  assert.deepStrictEqual(out.formulas[1].items.map(i => i.ing), ['a1']);
+  assert.ok(!out.ingredients.some(g => g.name === 'Ronozyme Pro Act'));
 });
