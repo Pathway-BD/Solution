@@ -212,6 +212,7 @@ html.nosess #app{visibility:hidden}
 .pill button{all:unset;cursor:pointer;padding:3px 10px;border-radius:6px;font-size:12.5px;color:var(--ink2)}
 .pill button.on{background:var(--acc2);color:var(--acc);font-weight:600}
 #print{display:none}
+.optroom{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:10px 12px;background:#eef7f1;border:1px solid #b9dcc5;border-radius:8px;line-height:1.45}.optroom>div{flex:1}.optroom .ri{font-size:18px}
 .optmode{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:8px 10px;background:#f6faf7;border:1px solid #d6e8dc;border-radius:8px}
 .nuttab th:first-child,.nuttab td:first-child{text-align:left;white-space:nowrap;padding-right:14px}
 input.bad{border-color:var(--red)!important;background:#fff3f2!important;color:var(--red)}
@@ -945,6 +946,11 @@ nav#nav .cnt{background:#f2c14e;color:#3b2a00}
 .fname input.title{font-size:24px;font-weight:750;letter-spacing:-.015em;color:#14201a;border:1px solid transparent;border-radius:7px;padding:1px 7px;margin-left:-8px;background:transparent;field-sizing:content;min-width:140px;max-width:100%;width:auto}
 .fname input.title:hover{border-color:#d5dbd4}
 .fname input.title:focus{border-color:var(--acc);background:#fff;outline:none;box-shadow:0 0 0 3px #e1efe6}
+/* V4.6.2: a renamed title flashes green with a check, so you can see it was taken */
+input.title.tsaved{animation:tsaved 1.4s ease-out}
+@keyframes tsaved{0%{background:#d9f0e1;border-color:#4b9f6d;box-shadow:0 0 0 3px #cfe7d7}100%{background:transparent;border-color:transparent;box-shadow:none}}
+.tsok{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:600;color:#1f6b47;background:#e6f3ea;border-radius:999px;padding:2px 9px;animation:tsok 1.8s ease-out forwards;white-space:nowrap}
+@keyframes tsok{0%{opacity:0;transform:translateX(-4px)}12%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0}}
 .fst{font-size:12px;font-weight:650;padding:3px 11px;border-radius:999px;white-space:nowrap;flex:none}
 .fst::before{content:'●';font-size:9px;margin-right:6px;vertical-align:1px}
 .st-ok{background:#e1f3e6;color:#1d6b40}.st-rev{background:#fdf1dc;color:#9a5b00}.st-arc{background:#eceeeb;color:#5b635c}
@@ -2001,7 +2007,7 @@ function optimizeFeed(f,opts={}){
     const rowsB=rows.map((r,ri)=>({a:[...r.a,mins.includes(ri)?-1:0],op:r.op,b:r.b}));
     rowsB.push({a:[...cost.map(p=>p/out.target),0],op:'<=',b:1}); rowsB.push({a:[...new Array(n).fill(0),1],op:'<=',b:0.3});
     const sb=lpSolve([...cost.map(p=>p*1e-6),-1],rowsB);
-    if(sb.status==='optimal'&&sb.x[n]>1e-4){ const xb=sb.x.slice(0,n); out.budget={x:xb,cost:xb.reduce((t,x,j)=>t+x*cost[j],0),t:sb.x[n]}; out.x=xb; out.cost=out.budget.cost; out.mode='budget'; }
+    if(sb.status==='optimal'&&sb.x[n]>1e-4){ const xb=sb.x.slice(0,n); out.budget={x:xb,cost:xb.reduce((t,x,j)=>t+x*cost[j],0),t:sb.x[n]}; } // V4.6.2: shown as an option; the lowest cost comes first
   }
   else if(out.target>0&&out.target<sol.obj-1e-6){ // target below least cost: hold cost <= target, lower every minimum by the same smallest % s
     const rows=build(), n=V.length, mins=[];
@@ -2067,11 +2073,12 @@ function optCard(f){
   const save=o.curCost-o.cost, changed=o.V.some((v,j)=>Math.abs(o.x[j]-v.cur)*o.batch>0.005), tMiss=T>0&&o.cost>T+1e-6;
   const up=-save, dTxt=Math.abs(save)<0.005?'':(save>0?`<span class="tk dn">▼ ${SYM()} ${money(save,'cost')}</span>`:`<span class="tk up">▲ ${SYM()} ${money(up,'cost')}</span>`);
   const tLine=tMiss?`<br><b>Target ${SYM()} ${money(T,'cost')} not reachable</b>`:'';
+  const tRoom=T>0&&o.mode!=='budget'&&T>o.cost+0.005?`<br>${SYM()} ${money(T-o.cost,'cost')}/kg under your target`:'';
   let vd;
   if(o.short&&o.short.length) vd={c:'bad',ic:'✕',h:"Standard can't be met",s:`<b>${o.short.length} nutrient(s) short</b> · closest formula shown`};
   else if(o.mode==='fit') vd={c:'warn',ic:'!',h:`Held at ${SYM()} ${money(T,'cost')}`,s:`<b>Below standard</b> · ${fitLow} nutrient(s) short`};
-  else if(save>0.005) vd={c:'dn',ic:'▼',h:`${SYM()} ${money(save,'cost')}/kg`,s:`<b>Cheaper</b> · ${SYM()} ${money(save*o.batch,'amount')} less per ${KG(o.batch)} kg`+tLine};
-  else if(save>=-0.005) vd=tMiss?{c:'bad',ic:'✕',h:`Target ${SYM()} ${money(T,'cost')} not reachable`,s:`<b>Lowest possible ${SYM()} ${money(o.cost,'cost')}/kg</b> · no change`}:{c:'none',ic:'=',h:'No change',s:'<b>Already the lowest cost</b>'};
+  else if(save>0.005) vd={c:'dn',ic:'▼',h:`${SYM()} ${money(save,'cost')}/kg`,s:`<b>Cheaper</b> · ${SYM()} ${money(save*o.batch,'amount')} less per ${KG(o.batch)} kg`+tLine+tRoom};
+  else if(save>=-0.005) vd=tMiss?{c:'bad',ic:'✕',h:`Target ${SYM()} ${money(T,'cost')} not reachable`,s:`<b>Lowest possible ${SYM()} ${money(o.cost,'cost')}/kg</b> · no change`}:{c:'none',ic:'=',h:'No change',s:'<b>Already the lowest cost</b>'+tRoom};
   else if(o.mode==='budget') vd={c:'up',ic:'▲',h:`${SYM()} ${money(up,'cost')}/kg`,s:`<b>Safety margin</b> +${PCT(o.budget.t*100)}% on every minimum, within target`};
   else vd={c:'up',ic:'▲',h:`${SYM()} ${money(up,'cost')}/kg`,s:`<b>Needed to meet the standard${o.tol?' (with your tolerance)':''}</b>${curBad?` (now ${curBad} limit${curBad>1?'s':''} missed)`:''}`+tLine};
   const nChk=W.list.length+W.sus.length+(W.noPrice.length?1:0)+(o.guardFailed?1:0);
@@ -2080,6 +2087,9 @@ function optCard(f){
      <div class="ohcost">${SYM()} ${money(o.curCost,'cost')} <span class="muted">→</span> <b>${SYM()} ${money(o.cost,'cost')}</b><span class="muted small">/kg</span> ${dTxt}</div>
      ${nChk?`<button class="ibtn warn" data-act="optWhy">⚠️ ${nChk} check${nChk>1?'s':''}</button>`:''}</div>
     <div class="verdict v-${vd.c}"><span class="vi">${vd.ic}</span><div class="vt"><b>${vd.h}</b><span>${vd.s}</span></div><button class="ibtn vbtn" data-act="optWhy">${['dn','none','good'].includes(vd.c)?'📋 Details':'🔍 Why?'}</button></div>${close}</div>
+   ${T>0&&o.least&&T>o.least.cost+1e-6?`<div class="optroom"><span class="ri">💡</span><div><b>Room to your target: ${SYM()} ${money(T-o.least.cost,'cost')}/kg</b> <span class="muted">(${SYM()} ${money((T-o.least.cost)*o.batch,'amount')} per ${KG(o.batch)} kg)</span><br>
+     <span class="small">The lowest cost is ${SYM()} ${money(o.least.cost,'cost')}/kg; your target is ${SYM()} ${money(T,'cost')}/kg.${o.budget?` Spending the room would raise <b>every minimum by +${PCT(o.budget.t*100)}%</b> as a safety margin.`:''}</span></div>
+     ${o.budget?(o.mode==='budget'?`<button class="btn sm" data-act="optMode" data-m="least">Back to lowest cost</button>`:`<button class="btn sm" data-act="optMode" data-m="budget">Use the room (+${PCT(o.budget.t*100)}%)</button>`):''}</div>`:''}
    ${o.budget||o.fit?`<div class="optmode"><span class="small muted">Result type</span><span class="pill"><button class="${o.mode!=='budget'&&o.mode!=='fit'?'on':''}" data-act="optMode" data-m="least">Lowest cost · ${SYM()} ${money(o.least.cost,'cost')}</button>${o.budget?`<button class="${o.mode==='budget'?'on':''}" data-act="optMode" data-m="budget">Use target ${SYM()} ${money(T,'cost')} · every minimum +${PCT(o.budget.t*100)}%</button>`:''}${o.fit?`<button class="${o.mode==='fit'?'on':''}" data-act="optMode" data-m="fit">Hold cost at target ${SYM()} ${money(T,'cost')} · every minimum −${PCT(o.fit.t*100)}%</button>`:''}</span>
      </div>`:''}
    <div class="optgrid"><div style="overflow-x:auto"><table><thead><tr><th>Ingredient</th>${hasMM?`<th class="n">Min ${mmU(f)}</th><th class="n">Max ${mmU(f)}</th>`:''}<th class="n">Current kg</th><th class="n prop">Proposed kg</th><th class="n">Change</th><th class="n">%</th><th class="n" title="Range used in your existing formulas of the same kind" style="white-space:nowrap">Usual <button class="ibtn xs" data-act="editUsual" title="View and edit the usual ranges">✏️ Edit</button></th></tr></thead><tbody>${rows}</tbody></table></div>
@@ -3504,6 +3514,19 @@ function xlShowFx(el){ const nb=document.getElementById('nameBox'), fx=document.
   if(el.tagName==='SELECT'){ fx.value=el.options[el.selectedIndex]?el.options[el.selectedIndex].text:''; fx.disabled=true; }
   else { fx.value=el.value; fx.disabled=!xlEditable(el); } }
 main.addEventListener('focusin',e=>{ const t=e.target; if(!t.matches('input,select,textarea')) return; xlShowFx(t); xlMark(t); });
+/* V4.6.2: titles (formula, feed mix …): Enter confirms, Esc undoes the typing; a changed title flashes and shows "✓ Saved".
+   The title is redrawn on every keystroke, so the value at focus is kept in ui.titleWas, not on the element. */
+let titleBusy=false;
+main.addEventListener('focusin',e=>{ const t=e.target; if(titleBusy||!(t.matches&&t.matches('input.title'))) return; if(!ui.titleWas||ui.titleWas.key!==t.dataset.key) ui.titleWas={key:t.dataset.key,val:t.value}; });
+main.addEventListener('keydown',e=>{ const t=e.target; if(!(t.matches&&t.matches('input.title'))) return;
+  if(e.key==='Enter'){ e.preventDefault(); e.stopPropagation(); t.blur(); }
+  else if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); const w=ui.titleWas; if(w&&w.key===t.dataset.key&&t.value!==w.val){ t.value=w.val; titleBusy=true; t.dispatchEvent(new Event('input',{bubbles:true})); titleBusy=false; } ui.titleWas=null; const el=document.querySelector(`[data-key="${t.dataset.key}"]`)||t; el.blur(); } },true);
+main.addEventListener('focusout',e=>{ const t=e.target; if(rendering||titleBusy||!(t.matches&&t.matches('input.title'))) return; const w=ui.titleWas, key=t.dataset.key;
+  setTimeout(()=>{ const el=(key&&document.querySelector(`[data-key="${key}"]`))||t; if(document.activeElement===el) return; ui.titleWas=null;
+    if(!w||w.key!==key||!el.value.trim()||el.value===w.val) return;
+    el.classList.remove('tsaved'); void el.offsetWidth; el.classList.add('tsaved');
+    const old=el.parentNode.querySelector('.tsok'); if(old) old.remove();
+    const ok=document.createElement('span'); ok.className='tsok'; ok.textContent='✓ Saved'; el.after(ok); setTimeout(()=>ok.remove(),1900); },0); });
 main.addEventListener('input',e=>{ if(e.target===fxT) document.getElementById('fxIn').value=e.target.value; },true);
 (()=>{ const fx=document.getElementById('fxIn');
   const tgt=()=>{ if(fxT&&document.contains(fxT)) return fxT; const k=fxT&&fxT.dataset&&fxT.dataset.key; return k?document.querySelector(`#main [data-key="${k}"]`):null; };

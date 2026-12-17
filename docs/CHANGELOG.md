@@ -4,6 +4,8 @@
 
 - **Add ingredient picker keeps its place**: after adding an ingredient (or closing the picker), it opens again at the same spot in the list instead of at the top. The added ingredient leaves the list, so the next one in RM Matrix order takes its place.
 - **Number cells format as soon as you leave them**: a value typed into Min %, Max %, kg or any other number cell shows with its decimals (30 → 30.00) right away, instead of only after a later edit.
+- **Titles confirm like Enter**: press Enter (or click away) after renaming a formula and the name flashes green with "✓ Saved". Esc undoes the typing.
+- **Find lowest cost with a target cost**: the optimizer now always proposes the lowest-cost formula first, even when your target cost is higher. A green box then shows the room to your target (e.g. Tk 6.04/kg, Tk 6,042 per 1,000 kg) and what spending it would buy (every minimum +4.63% as a safety margin), with a **Use the room** button. Before, it went straight to the target-cost formula.
 
 ## V4.6.1 (2026-12-17)
 
