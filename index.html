@@ -936,6 +936,7 @@ nav#nav .cnt{background:#f2c14e;color:#3b2a00}
 .card{border-radius:12px;border:1px solid var(--cardb);box-shadow:var(--cards)}
 .card h3{font-size:15px;font-weight:700;color:#18241d}
 .card h3 .h3i{width:20px;height:20px;color:var(--acc)}
+.nutcard h3 .nhr{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px 8px;min-width:0} /* V4.6.2: header buttons wrap inside the card on small laptops */
 .list{border-radius:12px;border-color:var(--cardb);box-shadow:var(--cards)}
 .btn.pri{background:var(--acc);border-color:var(--acc)}
 .btn.pri:hover{background:#17553a}
@@ -2198,8 +2199,10 @@ function viewFeed(){
     return `<tr class="${ch?'tolchg':''} ${bad?(okTol?'nrow-tol':'nrow-bad'):''}" ${why?`title="${why}"`:''}><td title="${n.l} (${n.u})"><span class="nlf">${n.l}</span><span class="nls">${/^Dig\./.test(n.l)?n.l.replace('Dig. ',''):n.k}</span> <span class="muted small">${n.u}</span></td><td class="n ${cv}" title="${fmt(v,n.d)}"><b>${fmt(v,d)}</b></td><td class="n muted">${stdText(s,d)}</td>
       ${gapCell(v,s,d,n.d)}
       ${tolOn?`<td class="tolc">${lim?`<span class="tolin">±<input class="cell" data-tol="${n.k}" data-key="tol${n.k}" value="${esc(tv)}" placeholder="–" title="Allowed shortfall below the minimum / excess above the maximum. A value in ${n.u} (e.g. 0.02) or a % of the limit (e.g. 2%)">${String(tv).endsWith('%')&&amt?`<em>= ${amt}</em>`:''}</span>`:''}</td>`:''}</tr>`;});
-  const nsum=!std?'':fold?(nHid?`<tr class="nsum"><td colspan="${NCOLS}">${NUTS.length-nHid===0?`<span class="allmet">✓ All ${nLim} nutrients with a limit meet the standard</span>`:`<span class="pos">✓ ${nMet} of ${nLim} meet the standard</span>`}${nNa?` <span class="muted">· ${nNa} without a limit</span>`:''} <button class="ibtn xs" data-act="nutAll">Show all ${NUTS.length}</button></td></tr>`:'')
-    :`<tr class="nsum"><td colspan="${NCOLS}"><button class="ibtn xs" data-act="nutAll">Show only what needs attention</button></td></tr>`;
+  const nsum=!std?'':fold?(nHid?`<tr class="nsum"><td colspan="${NCOLS}">${NUTS.length-nHid===0?`<span class="allmet">✓ All ${nLim} nutrients with a limit meet the standard</span>`:`<span class="pos">✓ ${nMet} of ${nLim} meet the standard</span>`}${nNa?` <span class="muted">· ${nNa} without a limit</span>`:''}</td></tr>`:'')
+    :'';
+  /* V4.6.2: the Show all / Only what needs attention switch sits in the card header */
+  const nAllBtn=!std?'':fold?(nHid?`<button class="ibtn xs" data-act="nutAll" title="Show every nutrient, also those that meet the standard">Show all ${NUTS.length}</button>`:''):`<button class="ibtn xs on" data-act="nutAll" title="Show only the nutrients that need attention">Only what needs attention</button>`;
   const low=std?NUTS.filter(n=>stdStatus(r.nut[n.k],EV[n.k]).cls==='b-low').length:0, nTol=std?NUTS.filter(n=>!['b-ok','b-na'].includes(stdStatus(r.nut[n.k],std.vals[n.k]).cls)&&stdStatus(r.nut[n.k],EV[n.k]).cls==='b-ok').length:0;
   const nChk=W.list.length+W.sus.length+(W.noPrice.length?1:0);
   const hdrOpen=ui.hdrOpen===true||(ui.hdrOpen!==false&&!f.items.length);
@@ -2260,7 +2263,7 @@ function viewFeed(){
     <tbody>${rows}</tbody>
     <tfoot><tr><td class="tcol">Total · raw cost <span class="rawcost">${SYM()} ${money(r.rawKg,'cost')}/kg</span></td><td class="mmc"></td><td class="mmc"></td><td class="n ${Math.abs(r.total-r.batch)>0.001?'neg':''}">${KG(r.total)}</td><td class="n">${PCT(r.total?r.total/r.batch*100:0)}</td><td></td><td class="n">${money(r.raw,'amount')}</td><td></td></tr></tfoot></table></div>
    </div>
-   <div class="card nutcard"><h3>${svgI('bars','h3i')}Nutrients ${std?'':'<span class="sub">no standard selected</span>'}<span class="sp"></span>${std?(low?`<span class="badge b-low">${low} below standard</span>`:nTol?`<span class="badge b-tol">Meets with tolerance (${nTol})</span>`:'<span class="badge b-ok">Meets standard</span>'):''}${std?`<button class="ibtn xs ${tolOn?'on':''}" data-act="tolTog" ${hasTol(f)||tDirty?'disabled title="Tolerances are set for this formula"':'title="Show the tolerance column (allow a limit to be missed by a small amount)"'}>± Tolerance</button>`:''}<button class="ibtn xs ${ui.nutExact?'on':''}" data-act="nutExact" title="${ui.nutExact?'Show rounded values':'Show all decimals'}">.000</button></h3>
+   <div class="card nutcard"><h3>${svgI('bars','h3i')}Nutrients ${std?'':'<span class="sub">no standard selected</span>'}<span class="sp"></span><span class="nhr">${nAllBtn}${std?(low?`<span class="badge b-low">${low} below standard</span>`:nTol?`<span class="badge b-tol">Meets with tolerance (${nTol})</span>`:'<span class="badge b-ok">Meets standard</span>'):''}${std?`<button class="ibtn xs ${tolOn?'on':''}" data-act="tolTog" ${hasTol(f)||tDirty?'disabled title="Tolerances are set for this formula"':'title="Show the tolerance column (allow a limit to be missed by a small amount)"'}>± Tolerance</button>`:''}<button class="ibtn xs ${ui.nutExact?'on':''}" data-act="nutExact" title="${ui.nutExact?'Show rounded values':'Show all decimals'}">.000</button></span></h3>
     ${tolOn?`<div class="tolbar"><b>Tolerance</b><span class="muted small">allow each limit to be missed by ±</span>
       <span class="tolall">all <input class="cell" data-ui="tolAll" data-key="tolAll" value="${esc(ui.tolAll||'')}" placeholder="enter">% <button class="ibtn xs" data-act="tolAll">Set all</button></span>
       <span class="sp"></span>${tDirty?'<span class="small" style="color:var(--amb)">not fixed yet</span>':hasTol(f)?'<span class="small pos">✓ fixed · used by Auto-formulate</span>':''}
