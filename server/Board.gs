@@ -1,0 +1,343 @@
+/**
+ * PathwaySolution V4.6 – account requests and the member board.
+ * Add this as a second script file (Board.gs) in the same Apps Script project as Code.gs.
+ *
+ * Account requests
+ *  - Anyone can send a request from the sign-in page: wanted ID, password, name, country, email, mobile, reason.
+ *  - The password is never stored or mailed as typed: only its salted hash is kept until the request is decided.
+ *  - Every request is added to the Google Sheet "PathwaySolution account requests" in the members folder,
+ *    and the administrator gets an email.
+ *  - The administrator approves or declines in Members → Account requests. Approving makes the member
+ *    (with the password they chose) and emails them; declining emails them too.
+ *
+ * Board
+ *  - Two boards: Notices (only the administrator posts) and Free board (every member posts and comments).
+ *  - Posts and comments are kept in the Google Sheet "PathwaySolution board" in the members folder.
+ *  - Authors can edit or delete their own posts and comments; the administrator can delete any of them
+ *    and pin posts to the top. Deleted rows stay in the sheet, marked as deleted.
+ *
+ * After adding this file, run authorizeV46() once in the editor and allow, then deploy a new version.
+ */
+
+const APP_LINK = 'https://pathway-bd.github.io/Solution/';
+const SIGNUP_PER_HOUR = 20, SIGNUP_PER_EMAIL = 3;
+const SIGNUP_SENT = 'Your request has been sent. The administrator will review it, and you will be told by email or phone whether your account is approved.';
+const POST_MAX_TITLE = 120, POST_MAX_TEXT = 5000, CMT_MAX = 1000, LIST_MAX = 300;
+const POSTS_PER_HOUR = 20, CMTS_PER_HOUR = 60;
+const BOARDS = ['notice', 'free'];
+
+const REQ_HEAD = ['Submitted', 'Request ID', 'Wanted ID', 'Name', 'Country', 'Email', 'Mobile', 'Company / farm', 'Reason', 'Status', 'Decided', 'Member no.'];
+const POST_HEAD = ['ID', 'Board', 'Title', 'Text', 'Author no.', 'Author name', 'Created', 'Updated', 'Pinned', 'Deleted'];
+const CMT_HEAD = ['ID', 'Post ID', 'Text', 'Author no.', 'Author name', 'Created', 'Deleted'];
+
+/* ---------------- account requests ---------------- */
+/** From the sign-in page, no session. p = {id, password, name, country, email, dial, phone, company, reason, website} */
+function psSignupRequest(p) {
+  p = p || {};
+  if (p.website) return { message: SIGNUP_SENT };                 // hidden field: only robots fill it in
+  const id = String(p.id || '').trim();
+  if (!/^[A-Za-z0-9-]{3,20}$/.test(id)) throw new Error('ID: 3 to 20 letters, digits or - only.');
+  if (id.toLowerCase() === ADMIN_LOGIN || id === MASTER_NO) throw new Error('This ID is not available. Please choose another.');
+  const pw = String(p.password || '');
+  if (pw.length < MIN_PW) throw new Error('Password: at least ' + MIN_PW + ' characters.');
+  if (pw.length > 100) throw new Error('Password: at most 100 characters.');
+  const name = oneLine_(p.name, 80);
+  if (name.length < 2) throw new Error('Enter your full name.');
+  const country = oneLine_(p.country, 60);
+  if (!country) throw new Error('Choose your country.');
+  const email = oneLine_(p.email, 120);
+  if (!EMAIL_RE.test(email)) throw new Error('Enter a valid email address.');
+  const dial = String(p.dial || '').trim();
+  if (!/^\+\d{1,4}$/.test(dial)) throw new Error('Choose the country code of your mobile number.');
+  const digits = String(p.phone || '').replace(/[\s\-().]/g, '');
+  if (!/^\d{6,15}$/.test(digits)) throw new Error('Mobile number: 6 to 15 digits.');
+  const company = oneLine_(p.company, 120);
+  const reason = String(p.reason || '').replace(/\r/g, '').trim().slice(0, 1000);
+  if (reason.length < 5) throw new Error('Tell us briefly why you want to use PathwaySolution.');
+
+  const cache = CacheService.getScriptCache();
+  const all = +(cache.get('su:all') || 0);
+  if (all >= SIGNUP_PER_HOUR) throw new Error('Too many requests right now. Please try again in an hour.');
+  const ek = 'su:' + email.toLowerCase();
+  if (+(cache.get(ek) || 0) >= SIGNUP_PER_EMAIL) throw new Error('A request from this email address was already sent. The administrator will contact you.');
+
+  const rec = { rid: Utilities.getUuid().replace(/-/g, '').slice(0, 12), id: id, name: name, country: country, email: email,
+    phone: dial + ' ' + digits, company: company, reason: reason, created: Date.now(), pw: hashPw_(pw, 1) };
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) throw new Error('Busy, please try again in a few seconds.');
+  try {
+    if (memberByNo_(id) || allMembers_().some(function (m) { return m.name.toLowerCase() === id.toLowerCase(); }))
+      throw new Error('This ID is already taken. Please choose another.');
+    if (requests_().some(function (r) { return r.id.toLowerCase() === id.toLowerCase(); }))
+      throw new Error('Someone has already asked for this ID. Please choose another.');
+    try {
+      reqSheet_().appendRow([new Date(rec.created), rec.rid, txt_(id), txt_(name), txt_(country), txt_(email), txt_(rec.phone),
+        txt_(company), txt_(reason), 'Pending', '', '']);
+    } catch (e) {
+      Logger.log('Request sheet failed: ' + e);
+      throw new Error('The request could not be saved. Please try again later.');
+    }
+    PropertiesService.getScriptProperties().setProperty('r:' + rec.rid, JSON.stringify(rec));
+  } finally { lock.releaseLock(); }
+  cache.put('su:all', String(all + 1), 3600);
+  cache.put(ek, String(+(cache.get(ek) || 0) + 1), 3600);
+
+  try {
+    const to = adminEmail_();
+    if (to) MailApp.sendEmail({
+      to: to, replyTo: email, name: APP_TITLE,
+      subject: APP_TITLE + ': account request from ' + name + ' (' + country + ')',
+      body: 'A new account request was sent from the sign-in page.\n\n' +
+            'Wanted ID:  ' + id + '\nName:       ' + name + '\nCountry:    ' + country + '\nEmail:      ' + email +
+            '\nMobile:     ' + rec.phone + (company ? '\nCompany:    ' + company : '') + '\n\nReason:\n' + reason + '\n\n' +
+            'To approve or decline: sign in as admin at ' + APP_LINK + ' → Members → Account requests.\n' +
+            'All requests: ' + reqBook_().getUrl()
+    });
+  } catch (e) { Logger.log('Request mail failed: ' + e); }
+  return { message: SIGNUP_SENT };
+}
+
+/** Pending requests for the administrator (no password data). */
+function psAdminRequests(sess) {
+  requireAdmin_(sess);
+  return { requests: requestList_(), sheet: reqBook_().getUrl() };
+}
+
+/** p = {rid, approve, no, from:'master'|'blank', blank:'<envelope text>'} */
+function psAdminDecide(sess, p) {
+  requireAdmin_(sess);
+  p = p || {};
+  const props = PropertiesService.getScriptProperties();
+  const key = 'r:' + String(p.rid || '');
+  const raw = props.getProperty(key);
+  if (!raw) throw new Error('This request was already handled. Press Refresh.');
+  const r = JSON.parse(raw);
+  let no = '';
+  if (p.approve) {
+    no = cleanNo_(p.no || r.id);
+    if (!no) throw new Error('Member number: use letters, digits or - only (max 20).');
+    let name = r.name;
+    if (allMembers_().some(function (m) { return m.name.toLowerCase() === name.toLowerCase(); })) name = (name + ' (' + no + ')').slice(0, 80);
+    createMember_({ no: no, name: name, email: r.email, from: p.from || 'master', blank: p.blank }, r.pw);
+  }
+  props.deleteProperty(key);
+  try { markRequest_(r.rid, p.approve ? 'Approved' : 'Declined', no); } catch (e) { Logger.log('Request sheet update failed: ' + e); }
+  let mailed = false;
+  try {
+    MailApp.sendEmail({
+      to: r.email, name: APP_TITLE,
+      subject: p.approve ? 'Your ' + APP_TITLE + ' account is ready' : 'Your ' + APP_TITLE + ' account request',
+      body: p.approve
+        ? 'Dear ' + r.name + ',\n\nYour ' + APP_TITLE + ' account has been approved.\n\n' +
+          'Open: ' + APP_LINK + '\nMember number (ID): ' + no + '\nPassword: the one you chose in your request.\n\n' +
+          'Forgot it? Use "Forgot your password?" on the sign-in page; a code is sent to this email address.\n\nPathway Intermediates'
+        : 'Dear ' + r.name + ',\n\nThank you for your interest in ' + APP_TITLE + '. We are not able to approve your account request at this time.\n\n' +
+          'If you have questions, please reply to this email.\n\nPathway Intermediates'
+    });
+    mailed = true;
+  } catch (e) { Logger.log('Decision mail failed: ' + e); }
+  return { requests: requestList_(), members: adminList_(), no: no, approved: !!p.approve, mailed: mailed, email: r.email };
+}
+
+function requests_() {
+  const all = PropertiesService.getScriptProperties().getProperties();
+  return Object.keys(all).filter(function (k) { return k.indexOf('r:') === 0; })
+    .map(function (k) { try { return JSON.parse(all[k]); } catch (e) { return null; } })
+    .filter(function (x) { return x && x.rid; });
+}
+function requestList_() {
+  return requests_().map(function (r) {
+    return { rid: r.rid, id: r.id, name: r.name, country: r.country, email: r.email, phone: r.phone, company: r.company || '', reason: r.reason, created: r.created,
+      taken: !!memberByNo_(r.id) };
+  }).sort(function (a, b) { return b.created - a.created; });
+}
+function markRequest_(rid, status, no) {
+  const sh = reqSheet_();
+  const ids = sh.getRange(1, 2, sh.getLastRow(), 1).getValues();
+  for (let i = ids.length - 1; i >= 1; i--) {
+    if (String(ids[i][0]) === rid) { sh.getRange(i + 1, 10, 1, 3).setValues([[status, new Date(), no ? txt_(no) : '']]); return; }
+  }
+}
+function adminEmail_() {
+  const e = PropertiesService.getScriptProperties().getProperty('adminEmail') || '';
+  if (e) return e;
+  try { return Session.getEffectiveUser().getEmail() || ''; } catch (err) { return ''; }
+}
+
+/* ---------------- board ---------------- */
+/** Who is signed in: the administrator, or an active member. */
+function who_(sess) {
+  const s = session_(sess);
+  if (s.role === 'admin') { requireAdmin_(sess); return { admin: true, no: ADMIN_LOGIN, name: 'Administrator' }; }
+  const m = memberByNo_(s.no);
+  if (!m || m.no === MASTER_NO || !m.pw || m.pw.v !== s.v) throw new Error(SESSION_ENDED);
+  if (!m.active) throw new Error('This member account is paused. Please contact the administrator.');
+  return { admin: false, no: m.no, name: m.name };
+}
+
+/** p = {board:'notice'|'free'} → newest first, pinned posts on top. */
+function psBoardList(sess, p) {
+  const w = who_(sess);
+  const board = boardOf_(p && p.board);
+  const book = boardBook_();
+  const n = {};
+  rows_(book.getSheetByName('Comments')).forEach(function (c) { if (c[6] !== true) n[String(c[1])] = (n[String(c[1])] || 0) + 1; });
+  const items = rows_(book.getSheetByName('Posts')).filter(function (r) { return String(r[1]) === board && r[9] !== true; }).map(function (r) {
+    return { id: String(r[0]), title: String(r[2]), preview: String(r[3]).slice(0, 160), authorNo: String(r[4]), author: String(r[5]),
+      created: ms_(r[6]), updated: ms_(r[7]), pinned: r[8] === true, comments: n[String(r[0])] || 0, mine: String(r[4]) === w.no };
+  });
+  items.sort(function (a, b) { return (b.pinned - a.pinned) || (b.created - a.created); });
+  return { board: board, items: items.slice(0, LIST_MAX), canPost: board === 'free' || w.admin, admin: w.admin, me: w.no };
+}
+
+/** One post with its comments. */
+function psBoardGet(sess, id) {
+  const w = who_(sess);
+  const book = boardBook_();
+  const r = findRow_(book.getSheetByName('Posts'), id);
+  if (!r || r.v[9] === true) throw new Error('This post was deleted.');
+  const v = r.v;
+  const comments = rows_(book.getSheetByName('Comments')).filter(function (c) { return String(c[1]) === String(v[0]) && c[6] !== true; })
+    .map(function (c) { return { id: String(c[0]), text: String(c[2]), authorNo: String(c[3]), author: String(c[4]), created: ms_(c[5]),
+      canDelete: w.admin || String(c[3]) === w.no }; })
+    .sort(function (a, b) { return a.created - b.created; });
+  return { id: String(v[0]), board: String(v[1]), title: String(v[2]), text: String(v[3]), authorNo: String(v[4]), author: String(v[5]),
+    created: ms_(v[6]), updated: ms_(v[7]), pinned: v[8] === true,
+    canEdit: w.admin || String(v[4]) === w.no, canPin: w.admin, admin: w.admin, comments: comments };
+}
+
+/** New post or edit. p = {id?, board, title, text, pinned} */
+function psBoardSave(sess, p) {
+  const w = who_(sess);
+  p = p || {};
+  const board = boardOf_(p.board);
+  if (board === 'notice' && !w.admin) throw new Error('Only the administrator can post notices.');
+  const title = oneLine_(p.title, 1000), text = String(p.text || '').replace(/\r/g, '').trim();
+  if (!title) throw new Error('Enter a title.');
+  if (title.length > POST_MAX_TITLE) throw new Error('Title: at most ' + POST_MAX_TITLE + ' characters.');
+  if (!text) throw new Error('Write the post.');
+  if (text.length > POST_MAX_TEXT) throw new Error('Post: at most ' + POST_MAX_TEXT + ' characters.');
+  const sh = boardBook_().getSheetByName('Posts');
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) throw new Error('Busy, please try again in a few seconds.');
+  try {
+    const now = new Date();
+    if (p.id) {
+      const r = findRow_(sh, p.id);
+      if (!r || r.v[9] === true) throw new Error('This post was deleted.');
+      if (!(w.admin || String(r.v[4]) === w.no)) throw new Error('You can only edit your own posts.');
+      const pinned = w.admin ? !!p.pinned : r.v[8] === true;
+      sh.getRange(r.row, 3, 1, 2).setValues([[txt_(title), txt_(text)]]);
+      sh.getRange(r.row, 8, 1, 2).setValues([[now, pinned]]);
+      return { id: String(r.v[0]) };
+    }
+    rate_('bp:' + w.no, POSTS_PER_HOUR, 'You have written many posts in the last hour. Please try again later.');
+    const id = newId_();
+    sh.appendRow([id, board, txt_(title), txt_(text), txt_(w.no), txt_(w.name), now, now, w.admin ? !!p.pinned : false, false]);
+    return { id: id };
+  } finally { lock.releaseLock(); }
+}
+
+function psBoardDelete(sess, id) {
+  const w = who_(sess);
+  const sh = boardBook_().getSheetByName('Posts');
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) throw new Error('Busy, please try again in a few seconds.');
+  try {
+    const r = findRow_(sh, id);
+    if (!r || r.v[9] === true) return { ok: true };
+    if (!(w.admin || String(r.v[4]) === w.no)) throw new Error('You can only delete your own posts.');
+    sh.getRange(r.row, 10).setValue(true);
+    return { ok: true, board: String(r.v[1]) };
+  } finally { lock.releaseLock(); }
+}
+
+/** p = {postId, text} → the post with its comments */
+function psCommentAdd(sess, p) {
+  const w = who_(sess);
+  p = p || {};
+  const text = String(p.text || '').replace(/\r/g, '').trim();
+  if (!text) throw new Error('Write a comment.');
+  if (text.length > CMT_MAX) throw new Error('Comment: at most ' + CMT_MAX + ' characters.');
+  const book = boardBook_();
+  const post = findRow_(book.getSheetByName('Posts'), p.postId);
+  if (!post || post.v[9] === true) throw new Error('This post was deleted.');
+  rate_('bc:' + w.no, CMTS_PER_HOUR, 'You have written many comments in the last hour. Please try again later.');
+  book.getSheetByName('Comments').appendRow([newId_(), String(post.v[0]), txt_(text), txt_(w.no), txt_(w.name), new Date(), false]);
+  return psBoardGet(sess, String(post.v[0]));
+}
+
+function psCommentDelete(sess, id) {
+  const w = who_(sess);
+  const sh = boardBook_().getSheetByName('Comments');
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) throw new Error('Busy, please try again in a few seconds.');
+  let postId;
+  try {
+    const r = findRow_(sh, id);
+    if (!r) throw new Error('Comment not found.');
+    postId = String(r.v[1]);
+    if (r.v[6] !== true) {
+      if (!(w.admin || String(r.v[3]) === w.no)) throw new Error('You can only delete your own comments.');
+      sh.getRange(r.row, 7).setValue(true);
+    }
+  } finally { lock.releaseLock(); }
+  return psBoardGet(sess, postId);
+}
+
+/* ---------------- sheets ---------------- */
+/** Opens (or makes, in the members folder) a spreadsheet with the given sheets and header rows. */
+function book_(propKey, title, sheets) {
+  const props = PropertiesService.getScriptProperties();
+  let ss = null;
+  const id = props.getProperty(propKey);
+  if (id) { try { ss = SpreadsheetApp.openById(id); } catch (e) { ss = null; } }
+  const names = Object.keys(sheets);
+  if (!ss) {
+    ss = SpreadsheetApp.create(title);
+    try { DriveApp.getFileById(ss.getId()).moveTo(root_()); } catch (e) { Logger.log('Could not move ' + title + ': ' + e); }
+    ss.getSheets()[0].setName(names[0]);
+    props.setProperty(propKey, ss.getId());
+  }
+  names.forEach(function (n) {
+    let sh = ss.getSheetByName(n);
+    if (!sh) sh = ss.insertSheet(n);
+    if (sh.getLastRow() === 0) {
+      sh.appendRow(sheets[n]);
+      sh.setFrozenRows(1);
+      sh.getRange(1, 1, 1, sheets[n].length).setFontWeight('bold').setBackground('#e3f1e7');
+    }
+  });
+  return ss;
+}
+function reqBook_() { return book_('reqBook', 'PathwaySolution account requests', { Requests: REQ_HEAD }); }
+function reqSheet_() { return reqBook_().getSheetByName('Requests'); }
+function boardBook_() { return book_('boardBook', 'PathwaySolution board', { Posts: POST_HEAD, Comments: CMT_HEAD }); }
+function rows_(sh) { const n = sh.getLastRow(); return n < 2 ? [] : sh.getRange(2, 1, n - 1, sh.getLastColumn()).getValues(); }
+function findRow_(sh, id) {
+  id = String(id || '');
+  if (!id) return null;
+  const v = rows_(sh);
+  for (let i = v.length - 1; i >= 0; i--) if (String(v[i][0]) === id) return { row: i + 2, v: v[i] };
+  return null;
+}
+/** Text for a sheet cell: the leading ' keeps Sheets from reading it as a formula, number or date. */
+function txt_(s) { s = String(s == null ? '' : s); return s ? "'" + s : ''; }
+function oneLine_(s, max) { return String(s || '').replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max); }
+function ms_(v) { return v instanceof Date ? v.getTime() : (+v || 0); }
+function boardOf_(b) { b = String(b || ''); if (BOARDS.indexOf(b) < 0) throw new Error('Unknown board.'); return b; }
+function newId_() { return Date.now().toString(36) + Utilities.getUuid().replace(/-/g, '').slice(0, 6); }
+function rate_(key, max, msg) {
+  const cache = CacheService.getScriptCache();
+  const n = +(cache.get(key) || 0);
+  if (n >= max) throw new Error(msg);
+  cache.put(key, String(n + 1), 3600);
+}
+
+/* ---------------- run from the editor ---------------- */
+/** V4.6: run once and allow (Google Sheets, email). Makes the two spreadsheets in the members folder. */
+function authorizeV46() {
+  Logger.log('Account requests: ' + reqBook_().getUrl());
+  Logger.log('Board: ' + boardBook_().getUrl());
+  Logger.log('Request emails go to: ' + (adminEmail_() || '(no email found)') + ' · emails left today: ' + MailApp.getRemainingDailyQuota());
+}
