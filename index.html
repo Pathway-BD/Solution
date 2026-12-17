@@ -62,7 +62,7 @@ main{overflow:auto;padding:16px 18px 40px}
 .card{min-width:0}
 .list{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;position:sticky;top:0;max-height:calc(100vh - 90px);overflow:auto}
 .list input.search{width:100%;padding:6px 9px;border:1px solid var(--line2);border-radius:7px;margin-bottom:8px}
-.list .row{display:flex;gap:6px;margin-bottom:8px}
+.list .row{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
 .list .item{padding:7px 9px;border-radius:7px;cursor:pointer;border:1px solid transparent}
 .list .item:hover{background:#f3f5f1}
 .list .item.on{background:var(--acc2);border-color:#c9e0d2}
@@ -638,6 +638,20 @@ th.xlcol{background:#d3ebdc!important;color:#14532d!important;box-shadow:inset 0
 .infob:hover{color:var(--acc);border-color:var(--acc)}
 .infob.on{color:#fff;background:#4b7bb5;border-color:#4b7bb5}
 .estb{cursor:pointer;display:inline-block;margin-left:4px;padding:0 4px;border-radius:4px;font-size:10px;font-weight:700;color:#8a5a00;background:#fdf0d3;border:1px solid #f0d49a;vertical-align:middle}
+#modalBox .phtab{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}
+#modalBox .phtab th,#modalBox .phtab td{padding:5px 6px;border-bottom:1px solid var(--line2);text-align:left}
+#modalBox .phtab .n{text-align:right}
+#modalBox .phmap{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;max-height:180px;overflow:auto;font-size:12.5px}
+#modalBox .phmap label{display:grid;grid-template-columns:1fr 150px;gap:6px;align-items:center;margin:0}
+#modalBox .phmap span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#modalBox .phmap select{width:100%;font-size:12px;padding:3px}
+#modalBox .phign{background:#fff8e6;border:1px solid #f0d49a;border-radius:6px;padding:6px 8px}
+#modalBox .phopt{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px;flex-wrap:wrap}
+#modalBox .phopt label{display:flex;align-items:center;gap:6px;margin:0}
+#modalBox .phopt .field{width:auto}
+#modalBox .phopt.chk{justify-content:flex-start;gap:8px}
+#modalBox .phopt.chk input[type=checkbox]{width:auto;margin:0}
+#modalBox .refhd label,#modalBox .srcf.chk{justify-content:flex-start}
 #modalBox .srcf{display:block;margin:8px 0;font-size:13px;color:var(--ink2)}
 #modalBox .srcf .field{display:block;width:100%;box-sizing:border-box;margin-top:4px;font:inherit;font-size:14px}
 #modalBox .srcf.chk{display:flex;align-items:center;gap:8px}
@@ -1027,6 +1041,7 @@ nav#nav .cnt{background:#f2c14e;color:#3b2a00}
 <input type="file" id="fileInput" accept=".json,application/json" hidden>
 <input type="file" id="xlsxInput" accept=".xlsx" hidden>
 <input type="file" id="mxInput" accept=".xlsx" hidden>
+<input type="file" id="phInput" accept=".xlsx" hidden>
 
 <script>
 /* V4.2: data server address (Google Apps Script web app). The page holds no prices; data comes from here after sign-in. */
@@ -1551,6 +1566,7 @@ function shareCard(){
     <li>Tell your partner which file is the newest, so two people do not edit at the same time.</li></ol></div>`;
 }
 document.getElementById('fileInput').addEventListener('change',async e=>{const f=e.target.files[0]; if(f) loadData(await f.text()); e.target.value='';});
+document.getElementById('phInput').addEventListener('change',async e=>{const f=e.target.files[0]; e.target.value=''; if(f) await importPhaseFile(f);});
 document.getElementById('mxInput').addEventListener('change',async e=>{const f=e.target.files[0]; e.target.value=''; if(f) await importMatrixFile(f);});
 document.getElementById('xlsxInput').addEventListener('change',async e=>{const f=e.target.files[0]; e.target.value=''; if(f) await importExcel(f);});
 function toast(t){const el=document.getElementById('toast'); el.textContent=t; el.classList.remove('act'); el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),2200);}
@@ -2090,7 +2106,7 @@ function viewFeed(){
   const li=x=>`<div class="item ${f&&x.id===f.id?'on':''}" data-feed="${x.id}"><b>${esc(x.name)}</b><span>${esc(x.date||'')}${x.customer?' · '+esc(x.customer):''}${x.matrix&&mxById(x.matrix)?' · <i>own matrix</i>':''}${x.items.length?' · '+SYM()+' '+money(calcFeed(x).rawKg,'cost')+'/kg':''}</span></div>`;
   const list=`<aside class="list">
     <input class="search" placeholder="Search formulas" data-ui="q" value="${esc(ui.q)}" data-key="q">
-    <div class="row"><button class="btn sm pri" data-act="newFeed">New formula</button>${f?'<button class="btn sm" data-act="dupFeed">Duplicate</button>':''}</div>
+    <div class="row"><button class="btn sm pri" data-act="newFeed">New formula</button>${f?'<button class="btn sm" data-act="dupFeed">Duplicate</button>':''}<button class="btn sm" data-act="phImport" title="Import formulas from Excel: ingredient names in one column, one column per phase">Import Excel</button></div>
     ${rev.length?`<div class="sgrp s-rev"><div class="grp">● In review (${rev.length})</div>${rev.map(li).join('')}</div>`:''}<div class="sgrp s-act"><div class="grp">● Active (${act.length})</div>${act.map(li).join('')||'<div class="muted small">None</div>'}</div>
     <div class="sgrp s-arc"><div class="grp" style="cursor:pointer" data-act="toggleArc" title="Formulas whose status is Archived. Fixed copies saved with Save version are under Version history.">● Archived formulas (${arc.length}) ${ui.showArchive?'▾':'▸'}</div>
     ${ui.showArchive?arc.map(li).join(''):''}</div></aside>`;
@@ -2894,6 +2910,86 @@ async function importExcel(file,force){
   toast(mx?`Imported "${fname}" · ${lines.length} ingredients · linked to RM Matrix "${mx.name}"`:`Imported "${fname}" · ${lines.length} ingredients · no customer matrix – calculated with our RM Matrix`);
 }
 
+/* ---------- V4.6: import formulas from a wide Excel sheet (Formulas page) ----------
+   One column holds the ingredient names; each column to the right with a header and numbers is one phase.
+   Rows below the ingredients whose name is a nutrient (CP, ME, Ca, AvP …) are the specification of each phase. */
+const colI=s=>[...s].reduce((n,ch)=>n*26+ch.charCodeAt(0)-64,0)-1;
+const isTxt=v=>typeof v==='string'&&v.trim()!==''&&!/^[-+]?\d*\.?\d+%?$/.test(v.trim());
+const isNum=v=>typeof v==='number'&&isFinite(v);
+const phIngKey=nm=>{ const k=normName(nm); return S.ingredients.find(g=>!g.premixId&&normName(g.name)===k)||null; };
+const phSpecKey=nm=>{ const t=String(nm).trim(); if(/^total\b/i.test(t)) return null; const k=HDRMAP(t); return k&&NUTS.some(n=>n.k===k)?k:null; };
+function parsePhaseSheet(C,sheet){
+  let maxR=0, maxC=0; for(const a in C){ const m=a.match(/^([A-Z]+)(\d+)$/); if(!m) continue; maxR=Math.max(maxR,+m[2]); maxC=Math.max(maxC,colI(m[1])); }
+  maxR=Math.min(maxR,600); maxC=Math.min(maxC,60);
+  const V=(c,r)=>C[colL(c)+r], numRight=(c,r)=>{ for(let x=c+1;x<=maxC;x++) if(isNum(V(x,r))) return true; return false; };
+  // name column: the one with the most text cells that have numbers to their right
+  let nc=-1, best=0; for(let c=0;c<=Math.min(maxC,6);c++){ let n=0; for(let r=1;r<=maxR;r++) if(isTxt(V(c,r))&&numRight(c,r)) n++; if(n>best){ best=n; nc=c; } }
+  if(nc<0||best<2) return null;
+  const HDR_RE=/^(ingredients?|raw ?materials?|materials?|names?|items?|feed ?stuffs?|components?)\b/i;
+  let r0=0; for(let r=1;r<=maxR&&!r0;r++) if(isTxt(V(nc,r))&&numRight(nc,r)&&!HDR_RE.test(String(V(nc,r)).trim())) r0=r;
+  let hr=0; for(let r=r0-1;r>=Math.max(1,r0-10)&&!hr;r--){ for(let c=nc+1;c<=maxC;c++){ const h=V(c,r); if(h!=null&&String(h).trim()!==''){ hr=r; break; } } }
+  // rows
+  const ingRows=[], specRows=[], totRows=[];
+  let inSpec=false; // after a Total row or the first nutrient row, names like "Lys" are spec rows, not the ingredient "Lys"
+  for(let r=r0;r<=maxR;r++){ const nm=V(nc,r); if(!isTxt(nm)) continue; const name=String(nm).trim(); if(!numRight(nc,r)){ if(ingRows.length&&/spec|nutri|analys/i.test(name)) inSpec=true; continue; }
+    if(/^(total|sum)\b/i.test(name)){ totRows.push(r); inSpec=true; continue; }
+    const sk=phSpecKey(name), g=inSpec&&sk?null:phIngKey(name);
+    if(sk&&!g){ specRows.push({r,k:sk,name}); inSpec=true; } else ingRows.push({r,name,g}); }
+  // phase columns: a header and at least 2 numbers in ingredient rows
+  const phases=[], ignored=[];
+  for(let c=nc+1;c<=maxC;c++){ const nums=ingRows.filter(x=>isNum(V(c,x.r))), h=hr?V(c,hr):null;
+    if(!nums.length){ continue; }
+    let hn=h!=null&&String(h).trim()!==''?String(h).trim():''; if(/^\d+$/.test(hn)) hn='Phase '+hn;
+    if(nums.length>=2&&(hn||!hr)) phases.push({c,name:hn||'Phase '+(phases.length+1)});
+    else nums.forEach(x=>ignored.push({cell:colL(c)+x.r,v:V(c,x.r),row:x.name})); }
+  if(!phases.length) return null;
+  phases.forEach(p=>{ p.items=ingRows.filter(x=>isNum(V(p.c,x.r))&&V(p.c,x.r)>0).map(x=>({row:x.name,v:V(p.c,x.r)}));
+    p.sum=p.items.reduce((t,x)=>t+x.v,0); p.pct=p.sum>99&&p.sum<101; p.spec={}; specRows.forEach(s=>{ const v=V(p.c,s.r); if(isNum(v)) p.spec[s.k]=v; }); });
+  return {sheet,nc,hr,phases,ingRows,specRows,ignored,score:ingRows.filter(x=>x.g).length*10+ingRows.length};
+}
+let phPending=null;
+async function importPhaseFile(file){
+  if(!('DecompressionStream' in window)){ infoBox('Cannot import','Excel import needs a current Chrome or Edge browser.'); return; }
+  let sh; try{ sh=await readXlsx(new Uint8Array(await file.arrayBuffer())); }catch(e){ infoBox('Could not read this file',esc(e.message)); return; }
+  if(sh['_ps']&&sh['_ps'].A1==='PATHWAYSOLUTION_TEMPLATE'){ infoBox('This is a Formula Request file','Use <b>Review → Import customer Excel</b> for the PathwaySolution Formula Request template.'); return; }
+  const res=Object.keys(sh).map(n=>parsePhaseSheet(sh[n],n)).filter(Boolean).sort((a,b)=>b.score-a.score)[0];
+  if(!res){ infoBox('No formulas found','Put the ingredient names in one column and one column per phase next to it, with the phase name in the header row (kg or % per phase).'); return; }
+  const unm=[...new Set(res.ingRows.filter(x=>!x.g&&res.phases.some(p=>p.items.some(i=>i.row===x.name))).map(x=>x.name))];
+  phPending={file:file.name,res,unm};
+  const base=file.name.replace(/\.xlsx$/i,'').replace(/[_]+/g,' ').trim();
+  const ingOpts=S.ingredients.filter(g=>!g.premixId).slice().sort((a,b)=>a.name.localeCompare(b.name)).map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join('');
+  const nSpec=res.phases.filter(p=>Object.keys(p.spec).length).length;
+  modalMid(`<h3>Import formulas from Excel</h3>
+   <div class="impsum"><div><b>${res.phases.length}</b><span>formula${res.phases.length>1?'s':''} (phases)</span></div><div><b>${res.ingRows.filter(x=>x.g).length}</b><span>ingredients matched</span></div><div><b>${unm.length}</b><span>not in RM Matrix</span></div></div>
+   <table class="phtab"><thead><tr><th>Phase</th><th class="n">Ingredients</th><th class="n">Total</th><th>Spec rows</th></tr></thead><tbody>${res.phases.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td class="n">${p.items.length}</td><td class="n">${p.pct?fmt(p.sum,2)+' % → 1,000 kg':KG(p.sum)+' kg'}</td><td class="small">${Object.keys(p.spec).map(k=>esc(k)).join(', ')||'–'}</td></tr>`).join('')}</tbody></table>
+   ${unm.length?`<p class="small" style="margin:10px 0 4px"><b>Not in the RM Matrix</b> – create them (no values yet) or use an existing ingredient:</p><div class="phmap">${unm.map((n,i)=>`<label><span title="${esc(n)}">${esc(n)}</span><select data-phmap="${i}"><option value="+new">Create new ingredient</option><option value="-skip">Leave out</option><optgroup label="Use existing">${ingOpts}</optgroup></select></label>`).join('')}</div>`:''}
+   ${res.ignored.length?`<p class="small phign"><b>Ignored ${res.ignored.length} cell${res.ignored.length>1?'s':''}</b> outside the phase columns: ${res.ignored.slice(0,8).map(x=>`${x.cell} = ${esc(String(x.v))} (${esc(x.row)})`).join(', ')}${res.ignored.length>8?' …':''}</p>`:''}
+   <div class="phopt"><label>Name<input id="phBase" class="field" maxlength="60" value="${esc(base)}"></label><span class="muted small">Each formula is called "Name · Phase".</span></div>
+   ${nSpec?`<label class="phopt chk"><input type="checkbox" id="phStd" checked> Make a standard from the spec rows, Min / Max = spec ± <input id="phTol" class="field" inputmode="decimal" value="2" style="width:48px"> %</label>`:''}
+   <p class="small muted">From ${esc(file.name)} · sheet "${esc(res.sheet)}". Undo works after importing.</p>
+   <div class="acts"><button class="btn" data-act="closeModal">Cancel</button><button class="btn pri" data-act="phApply">Import ${res.phases.length} formula${res.phases.length>1?'s':''}</button></div>`);
+}
+function applyPhaseImport(){
+  const P=phPending; if(!P) return; const res=P.res, map={}, newIds=[];
+  const base=(document.getElementById('phBase').value.trim()||P.file.replace(/\.xlsx$/i,'')).slice(0,60);
+  const stdOn=!!(document.getElementById('phStd')||{}).checked, tolRaw=(document.getElementById('phTol')||{}).value, tol=Math.max(0,Math.min(50,num(tolRaw)))/100;
+  if(stdOn&&!/^\d*\.?\d+$/.test(String(tolRaw).trim())){ infoBox('Check the tolerance','Enter the ± tolerance as a number, e.g. 2.'); return; }
+  P.unm.forEach((n,i)=>{ const sel=document.querySelector(`[data-phmap="${i}"]`), v=sel?sel.value:'+new';
+    if(v==='-skip') map[n]=null; else if(v==='+new'){ const g={id:uid('I'),name:n,cat:'Customer added',supplier:'',price:0,nut:{},fromImport:P.file}; S.ingredients.push(g); newIds.push(g.id); map[n]=g.id; } else map[n]=v; });
+  phPending=null; const made=[];
+  res.phases.forEach(p=>{
+    const f2=p.pct?10:1, q={}; p.items.forEach(x=>{ const row=res.ingRows.find(r=>r.name===x.row), id=row&&row.g?row.g.id:map[x.row]; if(!id) return; q[id]=(q[id]||0)+x.v*f2; });
+    const items=Object.keys(q).map(id=>({ing:id,kg:+q[id].toFixed(6)})), tot=items.reduce((t,x)=>t+x.kg,0);
+    let std=S.standards[0]?.id||'';
+    if(stdOn&&Object.keys(p.spec).length){ const vals={}; for(const k in p.spec){ const v=p.spec[k]; vals[k]={min:+(v*(1-tol)).toFixed(4),max:+(v*(1+tol)).toFixed(4)}; }
+      const s={id:uid('S'),name:'Spec · '+base+' · '+p.name,group:'Imported specs',vals,notes:'From '+P.file+', spec ± '+fmt(tol*100,1)+'%'}; S.standards.push(s); std=s.id; }
+    const id=uid('F'); made.push(id);
+    S.formulas.splice(made.length-1,0,{id,name:base+' · '+p.name,stage:p.name,type:'Mash',date:today(),customer:'',status:'active',standard:std,batchKg:p.pct?1000:(Math.round(p.sum*1000)/1000||Math.round(tot*1000)/1000||1000),balancer:'',items,
+      cost:{packing:0.6,mfg:2.5,wastagePct:1,transport:1.5,loading:0.1,commissionPct:10,marketing:1},salePrice:0,bagKg:50,note:'Imported from '+P.file}); });
+  closeModal(); ui.view='feed'; ui.feedId=made[0]; snapshot('Before importing '+P.file); commit();
+  toastUndo(`Imported ${made.length} formula${made.length>1?'s':''} from ${P.file}${newIds.length?` · ${newIds.length} new ingredient${newIds.length>1?'s':''} without values`:''}`);
+}
+
 /* ---------- review ---------- */
 const REVST={pending:['Pending review','b-high'],changes:['Changes requested','b-low'],approved:['Approved','b-ok'],rejected:['Rejected','b-na']};
 function reviewChecks(f){
@@ -3263,6 +3359,8 @@ document.addEventListener('click',e=>{
     case 'rmPmItem': pm.items.splice(+b.dataset.i,1); commit(); break;
     case 'printPm': printPm(pm); break;
     case 'newIng': { const id=uid('I'); S.ingredients.unshift({id,name:'New ingredient',cat:ui.ingCat&&ui.ingCat!=='Feed mix (linked)'?ui.ingCat:'Grains & meals',supplier:'',price:0,nut:{}}); ui.ingQ=''; commit(); setTimeout(()=>{const el=document.querySelector(`[data-key="in${id}"]`); if(el){el.focus();el.select();}},0); break; }
+    case 'phImport': document.getElementById('phInput').click(); break;
+    case 'phApply': applyPhaseImport(); break;
     case 'srcEdit': { const g=ing(b.dataset.id); if(g) srcEditor(g); break; }
     case 'srcSave': { const g=ing(b.dataset.id); if(g) srcSave(g); break; }
     case 'refEdit': { const g=ing(b.dataset.id); if(g) refEditor(g); break; }
