@@ -3,6 +3,7 @@
 ## V4.6.2 (2026-12-17)
 
 - **Add ingredient picker keeps its place**: after adding an ingredient (or closing the picker), it opens again at the same spot in the list instead of at the top. The added ingredient leaves the list, so the next one in RM Matrix order takes its place.
+- **Number cells format as soon as you leave them**: a value typed into Min %, Max %, kg or any other number cell shows with its decimals (30 → 30.00) right away, instead of only after a later edit.
 
 ## V4.6.1 (2026-12-17)
 
