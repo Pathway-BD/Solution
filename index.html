@@ -775,6 +775,13 @@ header.xltitle .bmini{display:none}
 .ribbon.cmp .rbtn.sec .rl{display:none}
 .rbtn.pri{background:var(--acc);color:#fff;border-color:var(--acc);margin-left:4px}
 .rbtn.pri:hover{background:#1a5c38;border-color:#1a5c38}
+.rbtn[hidden]{display:none!important}
+.ribbon .btn.savest{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 11px;font-size:12px;white-space:nowrap}
+.ribbon .btn.savest b{font-weight:700}
+.ribbon .btn.savest.ok{background:#eaf5ee;border-color:#cfe5d7;color:#1d6b45}
+.ribbon .btn.savest.busy{background:#f4f6f8;border-color:#dde2e7;color:#56606a}
+.ribbon .btn.savest.warn{background:#fff6e0;border-color:#f0d49a;color:#8a5a00}
+.ribbon .btn.savest.bad{background:#fdecea;border-color:#f3b8b2;color:#b3261e}
 .rbtn .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--amb);margin-left:2px}
 .rsp{flex:1;min-width:8px}
 .ribbon #psWho{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2);white-space:nowrap;padding:0 6px}
@@ -1079,7 +1086,7 @@ const TRASH_DAYS=15;
 const APP_VERSION='4.6', APP_BUILD='2026-12-17', DATA_SCHEMA=2;
 const IS_GAS=(()=>{ try{ return !!(window.google&&google.script&&google.script.run); }catch(e){ return false; } })();
 if(IS_GAS) document.documentElement.classList.add('nosess');
-const psShell=()=>document.documentElement.classList.toggle('nosess',IS_GAS&&!psSess.no);
+const psShell=()=>{ document.documentElement.classList.toggle('nosess',IS_GAS&&!psSess.no); if(document.getElementById('saveState')) renderSaveState(); };
 const PS_LAST=LSKEY+'.lastLogin';
 const psLast=()=>{ try{ const v=JSON.parse(localStorage.getItem(PS_LAST)||'null'); return v&&v.id?v:null; }catch(e){ return null; } };
 const DEF_SET={nut:{aa:'total'},dec:{kg:2,pct:2,price:2,cost:2,amount:0,nut:3,matrix:2,energy:0},cur:{display:'BDT',rates:[{code:'USD',sym:'US$',rate:122.80,date:'2026-12-09'},{code:'KRW',sym:'₩',rate:0.0835,date:'2026-12-09'}]}};
@@ -1236,7 +1243,9 @@ function renderSaveState(){
   const el=document.getElementById('saveState');
   if(!storageOK){ el.className='warn'; el.textContent='Browser autosave unavailable · use Save to file'; }
   else if(staleTab){ el.className='warn'; el.textContent='Not saving – data changed in another window'; }
+  else if(IS_GAS&&psSess.no&&!fileHandle){ el.className=''; el.textContent=''; } /* V4.6: the cloud status in the ribbon is the one save status */
   else{ el.className=''; el.textContent=(lastSaved?'Saved in browser '+hm(lastSaved):'Autosave on')+(fileHandle?(ui.autoFile?' · auto-saving to '+fileHandle.name+(lastFileSave?' '+hm(lastFileSave):''):' · file '+fileHandle.name):''); }
+  document.getElementById('btnSaveFile').hidden=IS_GAS&&!!psSess.no;
   document.getElementById('btnSaveFile').innerHTML='<i>'+svgI('save')+'</i><span class="rl">Save</span>'+(dirtySinceFile&&!(fileHandle&&ui.autoFile)?'<span class="dot" title="Changes not yet saved to a file"></span>':'');
   document.getElementById('reconnect').innerHTML=savedHandle&&!fileHandle?`<button class="btn" data-act="reconnect" title="Reconnect to your data file to keep auto-saving to it">Reconnect ${esc(savedHandle.name)}</button>`:'';
 }
@@ -1343,16 +1352,23 @@ function driveSchedule(){ clearTimeout(drive.timer); drive.timer=null;
   if(!IS_GAS||!drive.ready||!drive.file||!ui.autoDrive||drive.conflict||!drive.dirty) return;
   drive.timer=setTimeout(()=>driveSave(false),4000); }
 function renderDrive(){ const el=document.getElementById('driveBar'); if(!el||!IS_GAS) return;
-  if(!drive.ready){ el.innerHTML=drive.err?'<span class="neg small" title="'+esc(drive.err)+'">Drive not available</span>':'<span class="muted small">Connecting to Drive…</span>'; return; }
-  const f=drive.file, st=drive.conflict?'bad':drive.err?'warn':'';
-  const tip=f?`${f.name} · last saved on Drive ${dtm(f.savedAt)}${f.savedBy?' by '+f.savedBy:''}${drive.dirty?' · changes not on Drive yet':''}${drive.err?' · '+drive.err:''}`:'No Drive file open – click to choose one';
-  el.innerHTML=`<button class="btn ${st}" data-act="driveShow" title="${esc(tip)}">☁ ${f?esc(f.name.replace(/\.json$/i,'')):'Drive files'}${drive.busy?' …':drive.conflict?' ⚠':drive.dirty?'<span class="dot"></span>':' ✓'}</button>`+
-   `<button class="btn" data-act="driveSave" ${drive.busy?'disabled':''} title="Save all data to the shared Drive file now (Ctrl+S)">Save to Drive</button>`;
+  /* V4.6: one save status – Saved to cloud / Saving… / Offline – saved in browser */
+  const f=drive.file, hhmm=t=>{ const x=new Date(t); return isNaN(x)?'':x.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}); };
+  const [cls,txt,act]=!drive.ready?(drive.err?['warn','Offline – saved in browser','click to try again']:['busy','Connecting…','']):
+    drive.conflict?['bad','Conflict – click to resolve','']:
+    drive.busy?['busy','Saving…','']:
+    drive.err?['warn','Offline – saved in browser','click to try again']:
+    !f?['warn','Choose a cloud file','click to choose']:
+    drive.dirty?(ui.autoDrive?['busy','Saving…','click to save now']:['warn','Not saved to cloud','click to save now (Ctrl+S)']):
+    ['ok','Saved to cloud'+(f.savedAt?' '+hhmm(f.savedAt):''),'click to see your cloud files'];
+  const tip=[f?`${f.name} · last saved ${dtm(f.savedAt)}${f.savedBy?' by '+f.savedBy:''}`:'',drive.err?'Problem: '+drive.err:'',drive.dirty?'Your latest changes are kept in this browser until they reach the cloud.':'',act?'– '+act:'','Backup file: Settings → Data & backup.'].filter(Boolean).join('\n');
+  const ic=cls==='ok'?'✓':cls==='busy'?'↻':'⚠';
+  el.innerHTML=`<button class="btn savest ${cls}" data-act="saveSt" title="${esc(tip)}"><b>${ic}</b> ${esc(txt)}</button>`;
 }
 async function driveInit(){
   renderDrive();
   try{ const info=await gas('psInfo'); drive.user=info.user||''; drive.folder=info.folder||''; drive.ready=true; drive.err=''; }
-  catch(e){ if(!psSess.token) return; drive.err=e.message; renderDrive(); infoBox('Google Drive not available','The shared Drive folder could not be reached: '+esc(e.message)+'<br>You can keep working: data is kept in this browser. Use <b>Save to file</b> as a backup.'); return; }
+  catch(e){ if(!psSess.token) return; drive.err=e.message; renderDrive(); infoBox('Google Drive not available','The shared Drive folder could not be reached: '+esc(e.message)+'<br>You can keep working: data is kept in this browser. For a backup file use <b>Settings → Data &amp; backup → Save to file</b>.'); return; }
   renderDrive();
   if(drive.file){
     // The data in memory belongs to this file only if it was opened or saved here for the same member
@@ -2652,7 +2668,7 @@ function viewData(){
   ${snapCard()}
   <div class="card" style="max-width:760px"><h3>How data is saved</h3>
    <p style="margin:0 0 8px">Everything you enter is <b>saved automatically in this browser</b> (${storageOK?'working':'<span class="neg">currently unavailable</span>'}). It will not appear if you clear browser data or open the file in another browser or PC, so also keep a backup file (.json) with <b>Save to file</b>.</p>
-   <p style="margin:0 0 12px" class="muted small">In Chrome or Edge, choose a location once and "Save to file" (Ctrl+S) then overwrites that same file. Other browsers save a new file to Downloads.</p>
+   <p style="margin:0 0 12px" class="muted small">In Chrome or Edge, choose a location once and "Save to file" ${IS_GAS?"":"(Ctrl+S) "}then overwrites that same file. Other browsers save a new file to Downloads.</p>
    <div class="toolbar"><button class="btn pri" data-act="saveFile">Save to file</button><button class="btn" data-act="openFile">Open file</button>
    <button class="btn" data-act="csvIng">Ingredients CSV</button><button class="btn" data-act="csvAll">All formulas CSV</button></div></div>
   <div class="card" style="max-width:760px"><h3>Source data</h3>
@@ -3234,6 +3250,7 @@ document.addEventListener('click',e=>{
   switch(a){
     case 'saveFile': saveFile(); break;
     case 'driveShow': if(drive.conflict) showDriveConflict(drive.conflict); else driveShow(); break;
+    case 'saveSt': if(!drive.ready){ if(psSess.token) driveInit(); } else if(drive.conflict) showDriveConflict(drive.conflict); else if(drive.file&&(drive.dirty||drive.err)&&!drive.busy) driveSave(true); else if(!drive.busy) driveShow(); break;
     case 'driveSave': driveSave(true); break;
     case 'driveOpen': driveOpen(b.dataset.id); break;
     case 'driveNew': driveNew(); break;
