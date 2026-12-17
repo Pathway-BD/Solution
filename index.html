@@ -851,10 +851,8 @@ nav#nav .cnt{background:#f2c14e;color:#3b2a00}
 #instBanner .ibr{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 #instBanner .btn{display:inline-flex;align-items:center;gap:6px}
 #instBanner .btn .si{width:15px;height:15px}
-.ibs{margin:4px 0 0;padding-left:18px;color:#36413a;display:flex;flex-direction:column;gap:4px;font-size:12.5px}
 .si.ix{width:15px;height:15px;vertical-align:-3px;color:var(--acc)}
-.iwrap{max-width:1180px}
-.ihero{display:flex;gap:20px;align-items:center;background:linear-gradient(120deg,#ffffff 0%,#eef7f1 100%);border:1px solid var(--cardb);border-radius:14px;padding:22px 24px;margin-bottom:14px;box-shadow:var(--cards)}
+.ihero{max-width:640px;display:flex;gap:20px;align-items:center;background:linear-gradient(120deg,#ffffff 0%,#eef7f1 100%);border:1px solid var(--cardb);border-radius:14px;padding:22px 24px;margin-bottom:14px;box-shadow:var(--cards)}
 .ihero img{width:96px;height:96px;flex:none}
 .ihero h2{margin:0 0 6px;font-size:22px;letter-spacing:-.01em;color:#14201a}
 .ihero p{margin:0 0 12px;color:#46514a;max-width:720px}
@@ -864,10 +862,7 @@ nav#nav .cnt{background:#f2c14e;color:#3b2a00}
 .ihero .ibig{padding:10px 20px;font-size:15px;font-weight:650;border-radius:10px}
 .ihero .inote{color:#5a645d;font-size:12.5px;margin-right:6px}
 .ihero.ok{background:linear-gradient(120deg,#fff,#e3f4e8)}
-.igrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
-.igrid>.card{margin:0}
-.icard h3 .tag{background:#e1f3e6;color:#1d6b40;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:600}
-.isteps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;color:#36413a;line-height:1.5}
+
 </style>
 </head>
 <body>
@@ -1392,64 +1387,39 @@ document.getElementById('fileInput').addEventListener('change',async e=>{const f
 document.getElementById('mxInput').addEventListener('change',async e=>{const f=e.target.files[0]; e.target.value=''; if(f) await importMatrixFile(f);});
 document.getElementById('xlsxInput').addEventListener('change',async e=>{const f=e.target.files[0]; e.target.value=''; if(f) await importExcel(f);});
 function toast(t){const el=document.getElementById('toast'); el.textContent=t; el.classList.remove('act'); el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),2200);}
-/* ---------- V4.5.1: install on the desktop (installable web app + desktop shortcut) ---------- */
-const APP_URL='https://pathway-bd.github.io/Solution/';
-const PWA_OK=(location.protocol==='https:'||location.hostname==='localhost')&&!(window.google&&window.google.script&&window.google.script.run);
+/* ---------- V4.5.1: install on the desktop (installable web app) ---------- */
+/* The https page loads a google.script.run bridge for the data server, so tell a real Apps Script page by its host name. */
+const PWA_OK=(location.protocol==='https:'||location.hostname==='localhost')&&!/(^|\.)(googleusercontent\.com|script\.google\.com)$/.test(location.hostname);
 let instEvt=null;
 const instStandalone=()=>{ try{ return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: window-controls-overlay)').matches||navigator.standalone===true; }catch(e){ return false; } };
-const instBrowser=()=>{ const u=navigator.userAgent; return /Edg\//.test(u)?'edge':/OPR\//.test(u)?'other':/Chrome\//.test(u)?'chrome':/Firefox\//.test(u)?'firefox':/Safari\//.test(u)?'safari':'other'; };
+const instHint=()=>/Firefox\//.test(navigator.userAgent)?'Open this page in Chrome or Edge to install it.':/Safari\//.test(navigator.userAgent)&&!/Chrome\//.test(navigator.userAgent)?'Safari: File → Add to Dock.':`Click the install icon ${svgI('monitor','ix')} at the right end of the address bar, then <b>Install</b>.`;
 if(PWA_OK){
   const l=document.createElement('link'); l.rel='manifest'; l.href='manifest.webmanifest'; document.head.appendChild(l);
   if('serviceWorker' in navigator) window.addEventListener('load',()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
   window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); instEvt=e; instRefresh(); });
-  window.addEventListener('appinstalled',()=>{ instEvt=null; try{ localStorage.setItem(LSKEY+'.inst','done'); }catch(e){} instBannerHide(); toast('Installed – open PathwaySolution from your desktop or Start menu'); instRefresh(); });
+  window.addEventListener('appinstalled',()=>{ instEvt=null; try{ localStorage.setItem(LSKEY+'.inst','done'); }catch(e){} instBannerHide(); toast('Installed – open PathwaySolution from your desktop'); instRefresh(); });
 }
 function instRefresh(){ const b=document.getElementById('instBanner'); if(b) instBanner(b.classList.contains('how')); if(ui.view==='install'&&!rendering) render(); }
 async function instRun(){
-  if(instEvt){ const e=instEvt; instEvt=null; try{ e.prompt(); const r=await e.userChoice; if(r&&r.outcome!=='accepted') instEvt=null; }catch(err){} instRefresh(); return; }
+  if(instEvt){ const e=instEvt; instEvt=null; try{ e.prompt(); await e.userChoice; }catch(err){} instRefresh(); return; }
   if(document.getElementById('instBanner')) instBanner(true); else { ui.view='install'; render(); } }
-function instShortcut(kind){
-  const body=kind==='mac'?`<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0"><dict><key>URL</key><string>${APP_URL}</string></dict></plist>\n`
-    :['[InternetShortcut]','URL='+APP_URL,'IconFile='+APP_URL+'favicon.ico','IconIndex=0',''].join('\r\n');
-  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([body],{type:'application/octet-stream'})); a.download=kind==='mac'?'PathwaySolution.webloc':'PathwaySolution.url';
-  document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1000);
-  toast(kind==='mac'?'Shortcut downloaded – drag PathwaySolution.webloc from Downloads to your Desktop':'Shortcut downloaded – move PathwaySolution.url from Downloads to your Desktop (if the browser asks, choose Keep)'); }
-const instSteps=br=>({
-  chrome:['Click the <b>install icon</b> '+svgI('monitor','ix')+' at the right end of the address bar.<br><span class="muted small">No icon? Menu <b>⋮</b> → <b>Cast, save and share</b> → <b>Install page as app…</b></span>','Click <b>Install</b>. PathwaySolution opens in its own window and gets a desktop shortcut and a Start menu entry.','No desktop shortcut? Type <b>chrome://apps</b> in the address bar, right-click PathwaySolution → <b>Create shortcuts…</b> → tick <b>Desktop</b>.'],
-  edge:['Click the <b>app icon</b> '+svgI('monitor','ix')+' in the address bar.<br><span class="muted small">No icon? Menu <b>⋯</b> → <b>Apps</b> → <b>Install this site as an app</b></span>','Click <b>Install</b>.','In the next window tick <b>Create desktop shortcut</b> (and <b>Pin to taskbar</b> if you like), then click <b>Allow</b>.'],
-  safari:['On a Mac with Safari 17 or newer: menu <b>File</b> → <b>Add to Dock…</b>','Click <b>Add</b>. PathwaySolution appears in the Dock and in Launchpad.'],
-  firefox:['Firefox cannot install web apps. Open the address in <b>Chrome</b> or <b>Edge</b> and install it there,','or use <b>Download desktop shortcut</b> below – it opens PathwaySolution in your usual browser.'],
-  other:['Open the address in <b>Chrome</b> or <b>Edge</b> and install it there,','or use <b>Download desktop shortcut</b> below.']})[br];
 function instBanner(how){
   if(!PWA_OK||instStandalone()) return;
   let b=document.getElementById('instBanner'); if(!b){ b=document.createElement('div'); b.id='instBanner'; b.setAttribute('role','dialog'); b.setAttribute('aria-label','Install PathwaySolution'); document.body.appendChild(b); }
-  b.classList.toggle('how',!!how); const br=instBrowser(), win=/Windows/.test(navigator.userAgent);
-  b.innerHTML=`<img src="icons/icon-192.png" alt="" class="ibi"><div class="ibt"><b>Install PathwaySolution on this laptop</b><span>Open it from a desktop shortcut, in its own window – like a program.</span>
-   ${how?`<ol class="ibs">${(instEvt?['Click <b>Install now</b> and confirm with <b>Install</b>.']:instSteps(br)).map(x=>`<li>${x}</li>`).join('')}</ol>
-   <div class="ibr"><button class="btn sm" data-act="${win||br!=='safari'?'instUrl':'instMac'}">${svgI('download')} Download desktop shortcut</button><button class="btn sm ghost" data-act="instCopy">${svgI('link')} Copy address</button>${document.getElementById('psGate')&&document.getElementById('psGate').classList.contains('on')?'':'<button class="btn sm ghost" data-act="instGuide">Full guide</button>'}</div>`:''}
-   <div class="ibr">${instEvt?`<button class="btn pri" data-act="instRun">${svgI('monitor')} Install now</button>`:how?'':`<button class="btn pri" data-act="instHow">${svgI('monitor')} How to install</button>`}${how&&instEvt?'':''}${!how&&instEvt?`<button class="btn ghost" data-act="instHow">How?</button>`:''}<button class="btn ghost" data-act="instLater">Not now</button></div></div>`;
+  b.classList.toggle('how',!!how);
+  b.innerHTML=`<img src="icons/icon-192.png" alt="" class="ibi"><div class="ibt"><b>Install PathwaySolution</b><span>${how&&!instEvt?instHint():'Open it from your desktop, like a program.'}</span>
+   <div class="ibr">${instEvt?`<button class="btn pri" data-act="instRun">Install</button>`:how?'':`<button class="btn pri" data-act="instHow">Install</button>`}<button class="btn ghost" data-act="instLater">${how&&!instEvt?'Close':'Not now'}</button></div></div>`;
   requestAnimationFrame(()=>b.classList.add('on')); }
 function instBannerHide(){ const b=document.getElementById('instBanner'); if(b){ b.classList.remove('on'); setTimeout(()=>b.remove(),250); } }
 function instFirstVisit(){ let st=null; try{ st=localStorage.getItem(LSKEY+'.inst'); }catch(e){} if(!st&&PWA_OK&&!instStandalone()) setTimeout(()=>{ try{ if(!localStorage.getItem(LSKEY+'.inst')) instBanner(false); }catch(e){} },1800); }
 function viewInstall(){
-  const br=instBrowser(), inst=instStandalone();
-  const step=(t,list)=>`<div class="card icard"><h3>${t}</h3><ol class="isteps">${list.map(x=>`<li>${x}</li>`).join('')}</ol></div>`;
-  const top=inst?`<div class="ihero ok"><img src="icons/icon-192.png" alt=""><div><h2>PathwaySolution is installed</h2><p>You are using the installed app. Find it on your desktop, in the Start menu or on the taskbar.</p></div></div>`
-    :`<div class="ihero"><img src="icons/icon-192.png" alt=""><div><h2>Install PathwaySolution on your desktop</h2>
-      <p>Open PathwaySolution from a desktop shortcut, in its own window without browser tabs – like a normal program. You sign in the same way and see the same data; updates arrive automatically.</p>
-      <div class="row">${instEvt?`<button class="btn pri ibig" data-act="instRun">${svgI('monitor')} Install on this laptop</button>`:PWA_OK?`<span class="inote">${br==='chrome'||br==='edge'?'If the button does not appear, follow the steps for your browser below (it may already be installed).':'Your browser has no one-click install – follow the steps below, or use Chrome or Edge.'}</span>`:`<span class="inote">Open <b>${APP_URL}</b> in Chrome or Edge to install.</span>`}
-       <button class="btn" data-act="instUrl">${svgI('download')} Download desktop shortcut (Windows)</button><button class="btn ghost" data-act="instMac">Mac shortcut</button><button class="btn ghost" data-act="instCopy">${svgI('link')} Copy address</button></div></div></div>`;
-  return `<div class="iwrap">${top}
-   <div class="igrid">
-    ${step('Google Chrome'+(br==='chrome'?' <span class="tag">your browser</span>':''),instSteps('chrome'))}
-    ${step('Microsoft Edge'+(br==='edge'?' <span class="tag">your browser</span>':''),instSteps('edge'))}
-    ${step('Mac · Safari'+(br==='safari'?' <span class="tag">your browser</span>':''),instSteps('safari'))}
-    <div class="card icard"><h3>Any browser · desktop shortcut only</h3><ol class="isteps"><li>Click <b>Download desktop shortcut</b> above (Windows) or <b>Mac shortcut</b>.</li><li>Move the downloaded file from <b>Downloads</b> to your <b>Desktop</b>. If the browser asks whether to keep the file, choose <b>Keep</b>.</li><li>Double-click it: PathwaySolution opens in your usual browser.</li></ol></div>
-   </div>
-   <div class="card icard"><h3>Good to know</h3><ul class="isteps">
-    <li>The installed app is the same website: nothing is stored in the program file, and new versions load by themselves.</li>
-    <li>Your sign-in is kept while the app window is open; closing it signs you out, as in the browser.</li>
-    <li>To remove it: open the app → menu <b>⋮</b> (or <b>⋯</b>) at the top → <b>Uninstall</b>, or remove it in Windows <b>Settings → Apps</b>.</li></ul></div></div>`; }
+  const inst=instStandalone();
+  return `<div class="ihero ${inst?'ok':''}"><img src="icons/icon-192.png" alt=""><div>
+    <h2>${inst?'PathwaySolution is installed':'Install on your desktop'}</h2>
+    <p>${inst?'Open it any time from the icon on your desktop.':'Opens from a desktop icon, in its own window.'}</p>
+    ${inst?'':instEvt?`<button class="btn pri ibig" data-act="instRun">${svgI('monitor')} Install</button>`
+      :`<p class="inote">${PWA_OK?instHint()+'<br><span class="muted">No icon there? It may already be installed – look on your desktop.</span>':'Open <b>'+esc(APP_URL)+'</b> in Chrome or Edge to install.'}</p>`}</div></div>`; }
+const APP_URL='https://pathway-bd.github.io/Solution/';
 function toastUndo(t){const el=document.getElementById('toast'); el.innerHTML=esc(t)+'<button class="tbtn" data-act="undo">Undo</button>'; el.classList.add('on','act'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on','act'),7000);}
 let mOk=null;
 function confirmBox(title,text,okLabel,fn,danger=true){ mOk=fn; modalMid(`<h3>${esc(title)}</h3><p>${text}</p><div class="acts"><button class="btn" data-act="closeModal">Cancel</button>${okLabel?`<button class="btn ${danger?'dangerfill':'pri'}" data-act="mOk">${esc(okLabel)}</button>`:''}</div>`); }
@@ -3013,10 +2983,6 @@ document.addEventListener('click',e=>{
     case 'instRun': instRun(); break;
     case 'instHow': instBanner(true); break;
     case 'instLater': localStorage.setItem(LSKEY+'.inst','later'); instBannerHide(); break;
-    case 'instGuide': instBannerHide(); ui.view='install'; render(); break;
-    case 'instUrl': instShortcut('win'); break;
-    case 'instMac': instShortcut('mac'); break;
-    case 'instCopy': (navigator.clipboard?navigator.clipboard.writeText(APP_URL):Promise.reject()).then(()=>toast('Address copied – paste it in Chrome or Edge')).catch(()=>toast(APP_URL)); break;
     case 'hideDups': S.settings.hideDups=true; commit(); break;
     case 'addRate': S.settings.cur.rates.push({code:'EUR',sym:'€',rate:0,date:today()}); commit(); break;
     case 'delRate': { const r=S.settings.cur.rates[+b.dataset.i]; if(S.ingredients.some(g=>g.cur===r.code)){ infoBox('Cannot delete',`Some ingredients are priced in ${esc(r.code)}. Change them first.`); break; } if(S.settings.cur.display===r.code) S.settings.cur.display='BDT'; S.settings.cur.rates.splice(+b.dataset.i,1); commit(); break; }
