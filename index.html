@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PathwaySolution V4.2 · Feed Formulation</title>
+<title>PathwaySolution V4.3 · Feed Formulation</title>
 <style>
 :root{
   --bg:#f4f5f2; --panel:#fff; --line:#e2e4de; --line2:#cfd3ca; --ink:#1d221e; --ink2:#5b635c; --ink3:#8a918b;
@@ -505,25 +505,107 @@ header .ver{font-size:11px;font-weight:600;color:var(--acc);background:var(--acc
 .drvlist{width:100%}.drvlist tr.on td{background:var(--acc2)}
 .kv{width:100%;border-collapse:collapse;margin:6px 0 8px;font-size:13px}.kv td{padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:top}.kv td:first-child{color:var(--ink2);white-space:nowrap;width:1%}
 @media (max-width:760px){header{overflow-x:auto;gap:6px;padding:0 8px} header>*{flex:none} header .sp{flex:1 0 8px}}
+/* ===== V4.3 spreadsheet look (title bar · ribbon · formula bar · sheet tabs) ===== */
+:root{--acc:#217346;--acc2:#e3f1e8;--xlg:#d4d4d4;--xlh:#f2f2f2;--xlsel:#217346}
+#app,#app.nav-c{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:34px auto 30px minmax(0,1fr) auto;height:100vh}
+header.xltitle{grid-column:1;background:var(--acc);color:#fff;border-bottom:none;height:34px;gap:10px}
+header.xltitle .brand small{color:#cfe6d8}
+header.xltitle .ver{background:rgba(255,255,255,.16);color:#fff}
+header.xltitle #psWho{color:#e8f3ec}
+header.xltitle #psWho .btn{background:transparent;border-color:rgba(255,255,255,.45);color:#fff;padding:2px 9px;font-size:12px}
+header.xltitle #psWho .btn:hover{background:rgba(255,255,255,.14)}
+.ribbon{display:flex;align-items:stretch;gap:0;background:#f8f8f8;border-bottom:1px solid var(--xlg);padding:4px 6px 0;overflow-x:auto;min-width:0}
+.rgrp{display:flex;flex-direction:column;border-right:1px solid #e1e1e1;padding:0 8px;flex:none}
+.rgrp[hidden]{display:none}
+.rbody{display:flex;gap:2px;align-items:center;flex:1;flex-wrap:nowrap}
+.rcap{font-size:10.5px;color:#777;text-align:center;padding:1px 0 3px;white-space:nowrap}
+.rbtn{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:52px;padding:3px 6px;border-radius:4px;font-size:11.5px;color:#333;white-space:nowrap;line-height:1.15;border:1px solid transparent}
+.rbtn i{font-style:normal;font-size:17px;line-height:1.1}
+.rbtn:hover{background:#e6efe9;border-color:#c5dccd}
+.rbtn:focus-visible{outline:2px solid var(--acc)}
+.rbtn:disabled{opacity:.38;cursor:default;background:transparent;border-color:transparent}
+.rbtn.pri{color:var(--acc);font-weight:600}
+.rbtn.danger{color:var(--red)}
+.ribbon #driveBar .btn,.ribbon #reconnect .btn{padding:3px 9px;font-size:12px;border-radius:4px}
+.fxbar{display:flex;align-items:center;gap:0;background:#fff;border-bottom:1px solid var(--xlg);padding:3px 6px;min-width:0}
+#nameBox{width:190px;flex:none;border:1px solid var(--xlg);padding:2px 6px;font-size:12px;color:#333;background:#fff;border-radius:0;text-overflow:ellipsis}
+.fxl{font-style:italic;font-family:Georgia,serif;color:#777;padding:0 10px;border-right:1px solid var(--xlg);margin-right:6px}
+#fxIn{flex:1;min-width:0;border:1px solid transparent;padding:2px 6px;font-size:13px;border-radius:0;background:#fff}
+#fxIn:focus{outline:none;border-color:var(--acc)}
+#fxIn:disabled{background:#fff;color:#999}
+#app main{background:#fff;padding:12px 14px 30px}
+.sheetbar{display:flex;align-items:stretch;background:#f3f3f3;border-top:1px solid #c8c8c8;min-width:0;min-height:30px}
+.sheetbar nav,#app.nav-c .sheetbar nav{flex:1;min-width:0;display:flex;flex-direction:row;gap:0;padding:0 0 0 8px;border-right:none;background:transparent;overflow-x:auto;align-items:stretch}
+.sheetbar nav .navtog,.sheetbar nav .foot{display:none!important}
+.sheetbar nav button,#app.nav-c .sheetbar nav button{flex:none;justify-content:center;align-items:center;gap:5px;padding:4px 13px;border-radius:0;border-right:1px solid #d0d0d0;font-size:12.5px;color:#444;position:relative;background:transparent}
+.sheetbar nav button .ni{font-size:12px;width:auto}
+.sheetbar nav button .nl,#app.nav-c .sheetbar nav .nl{display:inline}
+.sheetbar nav button .nc{margin-left:2px;position:static}
+.sheetbar nav button:hover{background:#e9e9e9}
+.sheetbar nav button.on{background:#fff;color:var(--acc);font-weight:600;box-shadow:inset 0 -3px 0 var(--acc);margin-top:-1px}
+#statusBar{display:flex;gap:14px;align-items:center;padding:0 12px;font-size:12px;color:#555;white-space:nowrap;flex:none;max-width:55%;overflow:hidden}
+#statusBar #saveState{display:inline}
+.list{max-height:calc(100vh - 190px)}
+.ingtable{max-height:calc(100vh - 300px)}
+/* grid tables */
+.ingtab,.nuttab,.cmptab,.archtab,.utab,.stdtab,.snaptab,.gtab,.kvtab{border-collapse:collapse}
+.ingtab th,.ingtab td,.nuttab th,.nuttab td,.cmptab th,.cmptab td,.archtab th,.archtab td,.utab th,.utab td,.stdtab th,.stdtab td,.snaptab th,.snaptab td,.gtab th,.gtab td{border:1px solid var(--xlg)}
+.ingtab th,.nuttab th,.cmptab th,.archtab th,.utab th,.stdtab th,.snaptab th,.gtab th,.ingtable th{background:var(--xlh);color:#333;font-weight:600;font-size:11.5px}
+.ingtab td,.nuttab td,.archtab td,.utab td,.stdtab td,.gtab td{padding:2px 6px}
+.ingtab tfoot td,.archtab tfoot td{background:#f6f9f7;border-top:2px solid #9bbfa8}
+td input.cell,td select.cell,.ingtable td input.cell,.ingtable td select.cell{border-radius:0;border:1px solid transparent;background:transparent}
+td input.cell:hover,td select.cell:hover{background:#fafafa;border-color:#e0e0e0}
+td input.cell:focus,td select.cell:focus,.ingtable td input.cell:focus,.ingtable td select.cell:focus{background:#fff;border-color:transparent;outline:2px solid var(--xlsel);outline-offset:-2px;box-shadow:none}
+.ingtable{border-radius:0;border-color:var(--xlg)}
+.ingtable td{border-bottom:1px solid #e4e4e4;border-right:1px solid #ececec}
+tr.xlrow>td{background-color:#f1f8f3!important}
+th.xlcol{background:#d3ebdc!important;color:#14532d!important;box-shadow:inset 0 -2px 0 var(--acc)}
+.ingtab tbody,.ingtable tbody{counter-reset:xr}
+.ingtab tbody tr,.ingtable tbody tr{counter-increment:xr}
+.ingtab tbody td:first-child::before,.ingtable tbody td.name::before{content:counter(xr);display:inline-block;min-width:22px;margin-right:6px;color:#888;font-size:11px;text-align:right;font-variant-numeric:tabular-nums}
+.ingtable td.name{white-space:nowrap}.ingtable td.name input{display:inline-block;width:calc(100% - 30px)}
+.card{border-radius:4px;border-color:var(--xlg)}
+.btn{border-radius:4px}
+.list{border-radius:4px}
+.titlebar{margin-bottom:8px}
+/* My account / forgot password */
+.acc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.acc-grid .fld{display:flex;flex-direction:column;gap:3px;margin:0 0 8px;font-size:12px;color:var(--ink2)}
+.acc-grid .fld input{border:1px solid var(--line2);border-radius:4px;padding:6px 8px;font-size:13px}
+.acc-grid h4{margin:0 0 8px;font-size:12.5px}
+.acc-msg{font-size:12.5px;min-height:17px;margin:6px 0 0}
+.acc-msg.bad{color:var(--red)}.acc-msg.good{color:var(--grn)}
+.acc-info{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-size:13px;margin:0 0 12px}
+.acc-info span:nth-child(odd){color:var(--ink3)}
+#psGate .linkbtn{all:unset;cursor:pointer;color:var(--acc);text-decoration:underline;font-size:13px}
+#psGate .hint{font-size:12.5px;color:var(--ink2);margin:8px 0 0}
+@media (max-width:900px){#nameBox{width:120px} .rbtn{min-width:44px;padding:3px 4px} #statusBar #xlStats{display:none}}
+@media print{.ribbon,.fxbar,.sheetbar{display:none!important}}
 </style>
 </head>
 <body>
 <div id="app">
-  <header>
+  <header class="xltitle">
     <div class="brand">PathwaySolution<small>feed formulation &amp; review</small></div>
-    <span class="ver" id="verTag" title="Program version and build date">V4.2 · 2026-12-17</span><span id="psWho"></span>
+    <span class="ver" id="verTag" title="Program version and build date">V4.3 · 2026-12-17</span>
     <div class="sp"></div>
-    <span id="saveState"></span>
-    <span id="reconnect"></span>
-    <span id="driveBar"></span>
-    <button class="btn icon" data-act="undo" id="bUndo" title="Undo (Ctrl+Z)" disabled>↶ Undo</button>
-    <button class="btn icon" data-act="redo" id="bRedo" title="Redo (Ctrl+Y)" disabled>↷ Redo</button>
-    <button class="btn" data-act="importXlsx">Import Excel</button>
-    <button class="btn" data-act="openFile" title="Import a PathwaySolution data file (.json). Shows what is in it and asks before replacing.">Open file</button>
-    <button class="btn" data-act="saveFile" id="btnSaveFile" title="Export all data (formulas, ingredients and prices, settings) to one .json file (Ctrl+S)">Save to file</button>
+    <span id="psWho"></span>
   </header>
-  <nav id="nav"></nav>
+  <div class="ribbon" id="ribbon">
+    <div class="rgrp"><div class="rbody">
+      <button class="rbtn" data-act="undo" id="bUndo" title="Undo (Ctrl+Z)" disabled><i>↶</i>Undo</button>
+      <button class="rbtn" data-act="redo" id="bRedo" title="Redo (Ctrl+Y)" disabled><i>↷</i>Redo</button></div><div class="rcap">Edit</div></div>
+    <div class="rgrp"><div class="rbody">
+      <button class="rbtn" data-act="openFile" title="Import a PathwaySolution data file (.json). Shows what is in it and asks before replacing."><i>📂</i>Open file</button>
+      <button class="rbtn" data-act="saveFile" id="btnSaveFile" title="Export all data (formulas, ingredients and prices, settings) to one .json file (Ctrl+S)"><i>💾</i>Save to file</button>
+      <button class="rbtn" data-act="importXlsx" title="Import a customer formula from an Excel file"><i>📥</i>Import Excel</button></div><div class="rcap">File</div></div>
+    <div class="rgrp" id="rgDrive"><div class="rbody"><span id="driveBar"></span><span id="reconnect"></span></div><div class="rcap">Cloud</div></div>
+    <div class="rgrp" id="rgCtx" hidden><div class="rbody" id="ribbonCtx"></div><div class="rcap" id="ribbonCtxCap"></div></div>
+    <div class="rgrp" id="rgView" hidden><div class="rbody" id="ribbonView"></div><div class="rcap">View</div></div>
+  </div>
+  <div class="fxbar"><input id="nameBox" readonly tabindex="-1" title="Selected cell"><span class="fxl" title="Value of the selected cell">fx</span><input id="fxIn" autocomplete="off" placeholder="Click a cell to see or edit its value here" disabled></div>
   <main id="main"></main>
+  <footer class="sheetbar"><nav id="nav"></nav><div id="statusBar"><span id="xlStats"></span><span id="saveState"></span><span id="xlCount"></span></div></footer>
 </div>
 <div id="print"></div>
 <div id="toast"></div>
@@ -557,7 +639,7 @@ const CAT_KO={'곡물·박류':'Grains & meals','미네랄':'Minerals','아미�
 const migrate=d=>{(d.ingredients||[]).forEach(g=>{if(CAT_KO[g.cat])g.cat=CAT_KO[g.cat];if(CAT_KO[g.sub])g.sub=CAT_KO[g.sub]; g.nut=g.nut||{}; if(/^l-?meth/i.test(g.name||'')&&g.nut.Met==null&&g.nut.MC>=90) g.nut.Met=g.nut.MC; if(/^l-?lys/i.test(g.name||'')&&g.nut.Lys==null) g.nut.Lys=78;}); ensureSettings(d); return d;};
 const LSKEY='pathwaysolution.data.v1', OLDKEY='feedFormulation.data.en.v1';
 const TRASH_DAYS=15;
-const APP_VERSION='4.2', APP_BUILD='2026-12-17', DATA_SCHEMA=2;
+const APP_VERSION='4.3', APP_BUILD='2026-12-17', DATA_SCHEMA=2;
 const IS_GAS=(()=>{ try{ return !!(window.google&&google.script&&google.script.run); }catch(e){ return false; } })();
 const DEF_SET={dec:{kg:2,pct:2,price:2,cost:2,amount:0,nut:3,matrix:2,energy:0},cur:{display:'BDT',rates:[{code:'USD',sym:'US$',rate:122.80,date:'2026-12-09'},{code:'KRW',sym:'₩',rate:0.0835,date:'2026-12-09'}]}};
 function ensureSettings(d){ d.settings=d.settings||JSON.parse(JSON.stringify(DEF_SET)); d.settings.dec=Object.assign({},DEF_SET.dec,d.settings.dec||{}); d.settings.cur=d.settings.cur||JSON.parse(JSON.stringify(DEF_SET.cur)); d.settings.cur.rates=d.settings.cur.rates||[]; d.trash=(d.trash||[]).filter(t=>Date.now()-t.deletedAt<TRASH_DAYS*86400000); }
@@ -803,7 +885,7 @@ function loadData(txt,quiet,onOk){
 /* ---------- shared Google Drive: only when served by the Google Apps Script web app ---------- */
 const drive={user:'',folder:'',file:null,dirty:false,n:0,busy:false,again:false,timer:null,conflict:null,err:'',ready:false};
 function persistDrive(){ if(!psSess.no) return; try{ localStorage.setItem(LSKEY+'.drive.'+psSess.user+'.'+psSess.no,JSON.stringify({file:drive.file,dirty:drive.dirty})); }catch(e){} }
-const gas=(fn,...a)=>new Promise((res,rej)=>{ if(fn!=='psLogin') a.unshift({no:psSess.no,token:psSess.token}); google.script.run.withSuccessHandler(res).withFailureHandler(e=>{ const er=e instanceof Error?e:new Error(String((e&&e.message)||e)); if(/session has ended/i.test(er.message)&&fn!=='psLogout') psSessionEnded(er.message); rej(er); })[fn](...a); });
+const gas=(fn,...a)=>new Promise((res,rej)=>{ if(!['psLogin','psResetRequest','psResetConfirm'].includes(fn)) a.unshift({no:psSess.no,token:psSess.token}); google.script.run.withSuccessHandler(res).withFailureHandler(e=>{ const er=e instanceof Error?e:new Error(String((e&&e.message)||e)); if(/session has ended/i.test(er.message)&&fn!=='psLogout') psSessionEnded(er.message); rej(er); })[fn](...a); });
 function driveMark(){ if(!IS_GAS) return; drive.n++; if(!drive.dirty){ drive.dirty=true; persistDrive(); } driveSchedule(); renderDrive(); }
 function driveSchedule(){ clearTimeout(drive.timer); drive.timer=null;
   if(!IS_GAS||!drive.ready||!drive.file||!ui.autoDrive||drive.conflict||!drive.dirty) return;
@@ -891,21 +973,22 @@ const psGate=()=>document.getElementById('psGate');
 async function driveOpenNewest(){
   try{ const l=await gas('psList'); if(l.length) await driveOpen(l[0].id,true); else driveShow(); }catch(e){ drive.err=e.message; renderDrive(); infoBox('Could not open your data',esc(e.message)); }
 }
-function psGateShow(msg){
+function psGateShow(msg,ok){
   const g=psGate(); g.classList.add('on');
   g.innerHTML=`<div class="gbox"><h2>PathwaySolution</h2><p class="sub">V${APP_VERSION} · Sign in with your member number or name.</p>
    <form id="psLoginForm" autocomplete="off"><label for="psNo">Member number or name</label><input id="psNo" maxlength="80" autocomplete="username" autofocus>
    <label for="psPw">Password</label><input id="psPw" type="password" maxlength="100" autocomplete="current-password">
-   <div class="err" id="psErr">${esc(msg||'')}</div>
+   <div class="${ok?'ok':'err'}" id="psErr">${esc(msg||'')}</div>
    <div class="row"><button class="btn pri" type="submit" id="psGo">Continue</button></div></form>
-   <p class="sub" style="margin:14px 0 0">Forgot your password? Please ask the administrator.</p></div>`;
+   <p class="sub" style="margin:14px 0 0"><button class="linkbtn" type="button" id="psForgot">Forgot your password?</button></p></div>`;
+  g.onclick=null; document.getElementById('psForgot').onclick=()=>psForgotShow(1);
   const f=document.getElementById('psLoginForm');
   f.addEventListener('submit',async e=>{ e.preventDefault(); const v=document.getElementById('psNo').value.trim(), pw=document.getElementById('psPw').value; if(!v||!pw){ document.getElementById('psErr').textContent='Enter your member number and password.'; return; }
     const b=document.getElementById('psGo'); b.disabled=true; b.textContent='Checking…';
     try{ const r=await gas('psLogin',v,pw); document.getElementById('psPw').value=''; psSess.role=r.role; psSess.user=r.user||''; psSess.token=r.token;
       if(r.role==='admin'){ psSess.members=r.members||[]; psAdminShow(); }
       else { psSess.name=r.member.name; await psStart(r.member.no,r.member.name); }
-    }catch(err){ document.getElementById('psErr').textContent=err.message; b.disabled=false; b.textContent='Continue'; } });
+    }catch(err){ const pe=document.getElementById('psErr'); pe.className='err'; pe.textContent=err.message; b.disabled=false; b.textContent='Continue'; } });
   setTimeout(()=>{ const i=document.getElementById('psNo'); if(i) i.focus(); },0);
 }
 async function psStart(no,name){
@@ -949,7 +1032,7 @@ function psAdminShow(msg){
     <div><button class="btn pri" data-ps="add">Add</button></div></div>
    <p class="sub" style="margin:8px 0 0">Send the member the program link, their member number and password. Passwords are shown only once.</p>
    <div class="ok" id="psAOk">${psSess.notice||''}</div><div class="err" id="psAErr">${esc(msg||'')}</div>
-   <div class="row">${psSess.no?'<button class="btn" data-ps="close">Back to '+esc(psSess.no)+'</button>':''}<button class="btn" data-ps="refresh">Refresh</button></div></div>`;
+   <div class="row"><button class="btn" data-ps="account">My account</button>${psSess.no?'<button class="btn" data-ps="close">Back to '+esc(psSess.no)+'</button>':''}<button class="btn" data-ps="refresh">Refresh</button></div></div>`;
   g.onclick=psAdminClick;
 }
 async function psAdminCall(fn,arg){
@@ -972,6 +1055,8 @@ async function psAdminClick(e){
   const m=(psSess.members||[]).find(x=>x.no===no);
   if(act==='close'){ psGate().classList.remove('on'); psGate().innerHTML=''; return; }
   if(act==='refresh') return psAdminCall('psAdminList');
+  if(act==='account') return psAccountGate();
+  if(act==='members') return psAdminShow();
   if(act==='open'){ if(!(await psLeaveCurrent())) return; return psStart(m.no,m.name); }
   if(act==='resetpw'){ if(!confirm('Make a new password for '+no+'? The old password stops working.')) return; return psAdminCall('psAdminResetPw',{no}); }
   if(act==='pause') return psAdminCall('psAdminUpdate',{no,active:false});
@@ -1041,8 +1126,8 @@ function renderInner(){
   const nav=document.getElementById('nav');
   const pend=S.formulas.filter(x=>x.review&&['pending','changes'].includes(x.review.status)).length;
   const NICON={arch:'📦',premix:'🧪',feed:'📋',review:'✅',ing:'🌾',usual:'📏',std:'🎯',guides:'📖',settings:'⚙️',data:'💾',trash:'🗑️'};
-  document.getElementById('app').classList.toggle('nav-c',!!ui.navC); document.getElementById('app').classList.toggle('list-c',!!ui.listC);
-  nav.innerHTML=`<button class="navtog" data-act="navTog" title="${ui.navC?'Expand menu':'Collapse menu'}">${ui.navC?'»':'« <span class="nl">Hide menu</span>'}</button>`+VIEWS.map(([k,l])=>`<button data-view="${k}" class="${ui.view===k?'on':''}" title="${l}"><span class="ni">${NICON[k]||'•'}</span><span class="nl">${l}</span><span class="nc">${k==='arch'&&(S.archive||[]).length?`<span class="muted small">${S.archive.length}</span>`:''}${k==='review'&&pend?`<span class="cnt">${pend}</span>`:''}${k==='usual'&&usualDirty()?'<span class="cnt" title="Unsaved changes">•</span>':''}${k==='trash'&&(S.trash||[]).length?`<span class="muted small">${S.trash.length}</span>`:''}</span></button>`).join('')+
+  document.getElementById('app').classList.toggle('nav-c',false); document.getElementById('app').classList.toggle('list-c',!!ui.listC);
+  nav.innerHTML=`<button class="navtog" data-act="navTog" title="${ui.navC?'Expand menu':'Collapse menu'}">${ui.navC?'»':'« <span class="nl">Hide menu</span>'}</button>`+VIEWS.map(([k,l])=>`<button data-view="${k}" class="${ui.view===k?'on':''}" title="${l}"><span class="ni">${NICON[k]||'•'}</span><span class="nl">${tabLabel(k)}</span><span class="nc">${k==='arch'&&(S.archive||[]).length?`<span class="muted small">${S.archive.length}</span>`:''}${k==='review'&&pend?`<span class="cnt">${pend}</span>`:''}${k==='usual'&&usualDirty()?'<span class="cnt" title="Unsaved changes">•</span>':''}${k==='trash'&&(S.trash||[]).length?`<span class="muted small">${S.trash.length}</span>`:''}</span></button>`).join('')+
     `<div class="foot">${S.ingredients.length} ingredients · ${S.formulas.length} formulas<br>${S.premixes.length} feed mixes</div>`;
   const m=document.getElementById('main');
   { const oa=m.querySelector('.split>aside.list'); if(oa&&ui._asView){ ui._asScroll=ui._asScroll||{}; ui._asScroll[ui._asView]=oa.scrollTop; } }
@@ -1050,7 +1135,7 @@ function renderInner(){
   const as=m.querySelector('.split>aside.list'); if(as){ as.insertAdjacentHTML('afterbegin',`<button class="listtog" data-act="listTog" title="${ui.listC?'Show list':'Hide list'}">${ui.listC?'»':'« Hide list'}</button>`); if(ui.listC){ const cur=as.querySelector('.item.on b'); if(cur) as.insertAdjacentHTML('beforeend',`<div class="vlab">${esc(cur.textContent)}</div>`); }
     as.scrollTop=(ui._asScroll||{})[ui.view]||0; }
   ui._asView=as?ui.view:null;
-  renderSaveState();
+  renderSaveState(); xlChrome();
   if(ui.view==='feed') scheduleSim();
 }
 
@@ -1457,9 +1542,7 @@ function viewFeed(){
       <td class="tolc">${lim?`<span class="tolin">±<input class="cell" data-tol="${n.k}" data-key="tol${n.k}" value="${esc(tv)}" placeholder="–" title="Allowed shortfall below the minimum / excess above the maximum. A value in ${n.u} (e.g. 0.02) or a % of the limit (e.g. 2%)">${String(tv).endsWith('%')&&amt?`<em>= ${amt}</em>`:''}</span>`:''}</td><td class="bcol">${badge}</td></tr>`;});
   const low=std?NUTS.filter(n=>stdStatus(r.nut[n.k],EV[n.k]).cls==='b-low').length:0, nTol=std?NUTS.filter(n=>!['b-ok','b-na'].includes(stdStatus(r.nut[n.k],std.vals[n.k]).cls)&&stdStatus(r.nut[n.k],EV[n.k]).cls==='b-ok').length:0;
   return `<div class="split">${list}<section>
-  <div class="titlebar"><input class="title" data-ff="name" data-key="fname" value="${esc(f.name)}">
-    <button class="btn archbtn" data-act="archSave" title="Save this formula as a fixed version in the Formula archive">📦 Save to archive</button><button class="btn" data-act="printFeed">Print formula</button><button class="btn" data-act="printProd">Production order</button>
-    <button class="btn ghost" data-act="csvFeed">CSV</button><button class="btn ghost danger" data-act="delFeed">Delete</button></div>
+  <div class="titlebar"><input class="title" data-ff="name" data-key="fname" value="${esc(f.name)}" title="Formula name"></div>
   <div class="card hdr"><div class="hgrid">
    <div class="hgrp"><h4>Basic info</h4>
     <label class="hf"><span>Stage</span><input data-ff="stage" data-key="fstage" value="${esc(f.stage)}" placeholder="e.g. 1–21 day"></label>
@@ -1856,8 +1939,7 @@ function viewIng(){
   const log=(S.priceLog||[]).slice(-15).reverse(), allSus=S.ingredients.map(g=>[g,matrixSuspects(g)]).filter(x=>x[1].length);
   return `${mxSwitch()}<div class="toolbar"><input class="field" placeholder="Search ingredient or supplier" data-ui="ingQ" data-key="ingQ" value="${esc(ui.ingQ)}">
     <select class="field" style="min-width:140px" data-ui="ingCat"><option value="">All categories</option>${CATS.map(c=>`<option ${c===ui.ingCat?'selected':''}>${c}</option>`).join('')}</select>
-    <button class="btn pri" data-act="newIng">Add ingredient</button><button class="btn ghost" data-act="csvIng">Export CSV</button>
-    <span class="muted small">${list.length} items · price per kg in the currency shown (Cur.) · ME kcal/kg · others %</span></div>
+        <span class="muted small">${list.length} items · price per kg in the currency shown (Cur.) · ME kcal/kg · others %</span></div>
   ${(()=>{ const nd=S.ingredients.filter(g=>isAdd(g)&&!hasDose(g)); return nd.length?`<div class="dosebox">💊 <b>${nd.length} additive${nd.length>1?'s have':' has'} no dose yet</b> (yellow cells) – enter Dose min / max in kg per tonne. Formulas then use it as Min / Max automatically. <button class="ibtn xs" data-act="doseFilter">${ui.ingCat==='Additives'?'Show all':'Show additives only'}</button></div>`:''; })()}
   ${allSus.length?`<details class="warnbox" ${ui.susOpen?'open':''}><summary style="cursor:pointer" data-act="susToggle"><b>${allSus.reduce((t,x)=>t+x[1].length,0)} nutrient values in ${allSus.length} ingredients look unusual</b> (red cells) – a wrong value makes Auto-formulate pick that ingredient. Click to see the list.</summary>
    <ul class="notes" style="margin:6px 0 0">${allSus.map(([g,x])=>`<li><b>${esc(g.name)}</b>: ${x.map(y=>`${y.l} ${fmt(y.v,y.d)} (typical ${fmt(y.lo,y.d)}–${fmt(y.hi,y.d)})`).join(', ')}</li>`).join('')}</ul>
@@ -1877,7 +1959,7 @@ function viewSettings(){
   const st=S.settings, ex=1234.5678;
   const decRow=(k,l,unit)=>`<tr><td>${l}</td><td><input class="cell" style="width:70px" inputmode="numeric" data-set="dec.${k}" data-key="set${k}" value="${esc(st.dec[k])}"></td><td class="muted">${unit}</td><td class="n"><b>${fmt(ex,DEC(k))}</b></td></tr>`;
   const codes=['BDT',...st.cur.rates.map(r=>r.code)];
-  return `<div class="card" style="max-width:860px"><h3>Decimal places <span class="sub">how many digits after the decimal point are shown</span></h3>
+  return `${IS_GAS&&psSess.token?`<div class="card" style="max-width:860px" id="accCard"><h3>My account <span class="sub">password and email</span></h3>${accPanel()}</div>`:''}<div class="card" style="max-width:860px"><h3>Decimal places <span class="sub">how many digits after the decimal point are shown</span></h3>
    <table><thead><tr><th>What</th><th>Decimals</th><th>Used for</th><th class="n">Example</th></tr></thead><tbody>
    ${decRow('kg','Quantities (kg)','ingredient kg, batch size, totals, production order')}
    ${decRow('pct','Inclusion %','% of each ingredient in the formula')}
@@ -2535,6 +2617,165 @@ document.addEventListener('mouseover',e=>{ const t=e.target.closest&&e.target.cl
   h.textContent=t.dataset.tip; const r=t.getBoundingClientRect(); h.classList.add('on'); const w=h.offsetWidth, hh=h.offsetHeight; let x=Math.min(r.left,innerWidth-w-8), y=r.top-hh-6; if(y<4) y=r.bottom+6; h.style.left=Math.max(4,x)+'px'; h.style.top=y+'px'; });
 main.addEventListener('scroll',()=>document.getElementById('hovtip').classList.remove('on'),true);
 main.addEventListener('focusout',e=>{ if(rendering) return; document.getElementById('numtip').classList.remove('on'); flushSave(); if(e.target.dataset&&(e.target.dataset.ing!=null||e.target.dataset.mxr!=null)&&!e.target.classList.contains('bad')) setTimeout(rerenderKeepFocus,0); if(ui.freeze&&e.target.dataset&&e.target.dataset.fitem!=null){ ui.freeze=null; setTimeout(rerenderKeepFocus,0); } });
+
+/* ---------- V4.3 spreadsheet chrome: ribbon, status bar, formula bar, arrow-key navigation ---------- */
+function tabLabel(k){ return ({feed:'Formulas',arch:'Archive',review:'Review',ing:'RM Matrix',usual:'Usual ranges',std:'Standards',guides:'Breed guides',premix:'Premixes',settings:'Settings',data:'Data & backup',trash:'Trash'})[k]||k; }
+function rb(act,icon,label,title,cls=''){ return `<button class="rbtn ${cls}" data-act="${act}" title="${esc(title||label)}"><i>${icon}</i>${label}</button>`; }
+function xlChrome(){
+  const ctx=document.getElementById('ribbonCtx'), g=document.getElementById('rgCtx'), cap=document.getElementById('ribbonCtxCap'), vg=document.getElementById('rgView'), vb=document.getElementById('ribbonView');
+  if(!ctx) return;
+  let h='', c='';
+  if(ui.view==='feed'){ const f=curFeed(); c='Formula';
+    h=rb('newFeed','📄','New','New formula')+(f?rb('dupFeed','⧉','Duplicate','Copy this formula')+rb('addPick','➕','Add row','Search the RM Matrix and add an ingredient')
+      +rb('optRun','✦','Lowest cost','Lowest-cost mix that keeps your Min/Max and the nutrient standard, using current ingredient prices','pri')
+      +rb('archSave','📦','Archive','Save this formula as a fixed version in the Formula archive')+rb('printFeed','🖨️','Print','Print formula')
+      +rb('printProd','🏭','Production','Production order')+rb('csvFeed','⇩','CSV','Export this formula as CSV')+rb('delFeed','🗑️','Delete','Move this formula to Trash','danger'):''); }
+  else if(ui.view==='ing'&&!ui.mxView){ c='RM Matrix'; h=rb('newIng','➕','Add row','Add ingredient')+rb('csvIng','⇩','CSV','Export the RM Matrix as CSV'); }
+  else if(ui.view==='premix'){ const pm=curPm(); c='Feed mix'; h=rb('newPm','📄','New','New feed mix')+(pm?rb('dupPm','⧉','Duplicate','Copy this feed mix'):''); }
+  ctx.innerHTML=h; cap.textContent=c; g.hidden=!h;
+  const hasList=!!document.querySelector('#main .split>aside.list');
+  vb.innerHTML=hasList?rb('listTog',ui.listC?'▸':'◂',ui.listC?'Show list':'Hide list',ui.listC?'Show the list on the left':'Hide the list on the left for a wider sheet'):'';
+  vg.hidden=!hasList;
+  const st=document.getElementById('xlStats'), cnt=document.getElementById('xlCount');
+  let s='';
+  if(ui.view==='feed'){ const f=curFeed(); if(f&&f.items.length){ const r=calcFeed(f); s=`Total ${KG(r.total)} kg · Raw cost ${SYM()} ${money(r.rawKg,'cost')}/kg`; } }
+  else if(ui.view==='premix'){ const pm=curPm(); if(pm&&pm.items.length){ const r=calcPremix(pm); s=`Raw cost ${SYM()} ${money(r.rawKg,'cost')}/kg`; } }
+  st.textContent=s;
+  cnt.textContent=`${S.ingredients.length} ingredients · ${S.formulas.length} formulas · ${S.premixes.length} feed mixes`;
+}
+let fxT=null;
+const xlEditable=el=>el&&el.matches&&el.matches('input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=file]):not([type=date]),textarea')&&!el.readOnly&&!el.disabled;
+const xlFocusable=el=>!!el&&!el.disabled&&el.matches('input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=button]),select,textarea')&&!el.closest('[hidden]')&&getComputedStyle(el.closest('td')||el).display!=='none';
+function xlCol(td){ let x=0; for(const c of td.parentElement.cells){ if(c===td) return x; x+=c.colSpan||1; } return x; }
+function xlCellAt(tr,x){ let p=0; for(const c of tr.cells){ const w=c.colSpan||1; if(x>=p&&x<p+w) return c; p+=w; } return null; }
+function xlHead(td){ const t=td.closest('table'); if(!t||!t.tHead||!t.tHead.rows.length) return null; return xlCellAt(t.tHead.rows[t.tHead.rows.length-1],xlCol(td)); }
+const xlTxt=s=>String(s||'').replace(/\s+/g,' ').trim();
+function xlLabel(el){
+  const td=el.closest('td');
+  if(td&&td.closest('#main')){ const tr=td.parentElement, first=tr.cells[0]; let row=first===td?'':xlTxt(first.querySelector('input')?first.querySelector('input').value:first.textContent).replace(/^\d+\s*/,'');
+    const h=xlHead(td); const col=h?xlTxt(h.textContent).replace(/[▲▼]/g,'').trim():''; const n=tr.parentElement&&tr.parentElement.tagName==='TBODY'?([...tr.parentElement.rows].indexOf(tr)+1):'';
+    return [n?'R'+n:'',row.slice(0,28),col].filter(Boolean).join(' · '); }
+  const lab=el.closest('label'); if(lab){ const sp=lab.querySelector('span'); return xlTxt(sp?sp.textContent:lab.textContent).slice(0,40); }
+  return xlTxt(el.getAttribute('placeholder')||el.title||'').slice(0,40);
+}
+function xlMark(el){
+  document.querySelectorAll('#main tr.xlrow').forEach(x=>x.classList.remove('xlrow')); document.querySelectorAll('#main th.xlcol').forEach(x=>x.classList.remove('xlcol'));
+  const td=el&&el.closest&&el.closest('td'); if(td&&td.closest('#main')){ td.parentElement.classList.add('xlrow'); const h=xlHead(td); if(h) h.classList.add('xlcol'); }
+}
+function xlShowFx(el){ const nb=document.getElementById('nameBox'), fx=document.getElementById('fxIn'); fxT=el; nb.value=xlLabel(el);
+  if(el.tagName==='SELECT'){ fx.value=el.options[el.selectedIndex]?el.options[el.selectedIndex].text:''; fx.disabled=true; }
+  else { fx.value=el.value; fx.disabled=!xlEditable(el); } }
+main.addEventListener('focusin',e=>{ const t=e.target; if(!t.matches('input,select,textarea')) return; xlShowFx(t); xlMark(t); });
+main.addEventListener('input',e=>{ if(e.target===fxT) document.getElementById('fxIn').value=e.target.value; },true);
+(()=>{ const fx=document.getElementById('fxIn');
+  const tgt=()=>{ if(fxT&&document.contains(fxT)) return fxT; const k=fxT&&fxT.dataset&&fxT.dataset.key; return k?document.querySelector(`#main [data-key="${k}"]`):null; };
+  fx.addEventListener('keydown',e=>{ const el=tgt();
+    if(e.key==='Enter'){ e.preventDefault(); if(!el) return; const v=fx.value, key=el.dataset.key; el.focus(); el.value=v; el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true}));
+      const again=key?document.querySelector(`#main [data-key="${key}"]`):el; if(again){ again.focus(); if(again.select) again.select(); } }
+    else if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); if(el){ fx.value=el.value; el.focus(); } } }); })();
+main.addEventListener('keydown',e=>{
+  const t=e.target; if(e.altKey||e.ctrlKey||e.metaKey||!t.matches||!t.matches('input,select')) return;
+  const td=t.closest('td'); if(!td||!td.closest('#main table')) return;
+  if(e.key==='F2'&&t.tagName==='INPUT'){ e.preventDefault(); try{ const n=t.value.length; t.setSelectionRange(n,n); }catch(_){} return; }
+  const isF=t.dataset.fitem!=null||t.dataset.pitem!=null;
+  let dir=null;
+  if(e.key==='ArrowDown') dir='d'; else if(e.key==='ArrowUp') dir='u';
+  else if(e.key==='Enter'&&!isF&&t.tagName==='INPUT') dir=e.shiftKey?'u':'d';
+  else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+    if(t.tagName==='INPUT'){ let s=null,en=null; try{ s=t.selectionStart; en=t.selectionEnd; }catch(_){}
+      const all=s===0&&en===t.value.length, edge=s===en&&(e.key==='ArrowLeft'?s===0:s===t.value.length);
+      if(s!=null&&!all&&!edge) return; }
+    dir=e.key==='ArrowLeft'?'l':'r'; }
+  if(!dir) return;
+  if(t.tagName==='SELECT'&&(dir==='u'||dir==='d')) return;
+  const tr=td.parentElement; let nx=null;
+  if(dir==='l'||dir==='r'){ const cs=[...tr.cells]; let i=cs.indexOf(td);
+    for(i+=dir==='l'?-1:1; i>=0&&i<cs.length&&!nx; i+=dir==='l'?-1:1){ const c=[...cs[i].querySelectorAll('input,select')].find(xlFocusable); if(c) nx=c; } }
+  else { const x=xlCol(td), rows=[...td.closest('table').querySelectorAll('tbody tr')]; let i=rows.indexOf(tr);
+    for(i+=dir==='u'?-1:1; i>=0&&i<rows.length&&!nx; i+=dir==='u'?-1:1){ const c=xlCellAt(rows[i],x); if(c){ const el=[...c.querySelectorAll('input,select')].find(xlFocusable); if(el) nx=el; } } }
+  e.preventDefault(); if(!nx) return;
+  if(isF&&ui.freeze){ const key=nx.dataset.key; ui.freeze=null; document.getElementById('numtip').classList.remove('on'); flushSave(); render(); const el=key&&document.querySelector(`[data-key="${key}"]`); if(el){ el.focus(); if(el.select) el.select(); } return; }
+  nx.focus(); if(nx.select) nx.select();
+});
+
+/* ---------- V4.3 My account (change password / email) and forgot-password ---------- */
+function accLoad(){ if(!IS_GAS||!psSess.token) return null; if(psSess.acc&&psSess.accTok===psSess.token) return psSess.acc;
+  if(!psSess.accBusy){ psSess.accBusy=true; gas('psAccount').then(a=>{ psSess.acc=a; psSess.accTok=psSess.token; psSess.accBusy=false; if(psGate().classList.contains('on')&&document.getElementById('accPanel')) psAccountGate(); else if(ui.view==='settings') render(); })
+    .catch(e=>{ psSess.accBusy=false; psSess.accErr=e.message; if(ui.view==='settings') render(); }); }
+  return null; }
+function accPanel(){
+  const a=accLoad();
+  if(!a) return `<div id="accPanel" class="muted small">${psSess.accErr?esc(psSess.accErr):'Loading your account…'}</div>`;
+  const adm=a.role==='admin';
+  return `<div id="accPanel"><div class="acc-info"><span>${adm?'Sign-in name':'Member no.'}</span><b>${esc(a.no)}</b><span>Name</span><span>${esc(a.name)}</span><span>Email</span><span>${a.email?esc(a.email):'<span class="muted">not set</span>'}</span></div>
+   <div class="acc-grid">
+    <form data-accf="pw" autocomplete="off"><h4>Change password</h4>
+     <label class="fld">Current password<input id="accOld" type="password" maxlength="100" autocomplete="current-password"></label>
+     <label class="fld">New password (at least 8 characters)<input id="accNew" type="password" maxlength="100" autocomplete="new-password"></label>
+     <label class="fld">New password again<input id="accNew2" type="password" maxlength="100" autocomplete="new-password"></label>
+     <button class="btn pri" type="submit" id="accPwGo">Change password</button>
+     <div class="acc-msg" id="accPwMsg"></div>
+     <div class="small muted">Other browsers signed in to this account are signed out. This one stays signed in.</div></form>
+    <form data-accf="email" autocomplete="off"><h4>Email for password reset</h4>
+     <label class="fld">Email<input id="accEmail" type="email" maxlength="120" value="${esc(a.email||'')}" placeholder="name@example.com"></label>
+     <label class="fld">Current password (to confirm)<input id="accEmPw" type="password" maxlength="100" autocomplete="current-password"></label>
+     <button class="btn" type="submit" id="accEmGo">Save email</button>
+     <div class="acc-msg" id="accEmMsg"></div>
+     <div class="small muted">${adm?'With an email here you can reset the admin password yourself: on the sign-in screen, click "Forgot your password?" and type admin.':'If you forget your password, a 6-digit code is sent to this email. Leave it empty to remove it.'}</div></form>
+   </div></div>`;
+}
+function accMsg(id,text,good){ const el=document.getElementById(id); if(el){ el.textContent=text; el.className='acc-msg '+(good?'good':'bad'); } }
+function accRedraw(id,text,good){ if(psGate().classList.contains('on')&&document.getElementById('accPanel')) psAccountGate(); else render(); accMsg(id,text,good); }
+function psAccountGate(){ const g=psGate(); g.classList.add('on');
+  g.innerHTML=`<div class="gbox wide"><h2>My account</h2><p class="sub">Administrator sign-in.</p>${accPanel()}<div class="row"><button class="btn" data-ps="members">Back to members</button></div></div>`;
+  g.onclick=psAdminClick; }
+document.addEventListener('submit',async e=>{ const f=e.target.closest('[data-accf]'); if(!f) return; e.preventDefault(); const kind=f.dataset.accf;
+  if(kind==='pw'){ const o=document.getElementById('accOld').value, n=document.getElementById('accNew').value, n2=document.getElementById('accNew2').value;
+    if(!o||!n){ accMsg('accPwMsg','Enter your current password and a new password.'); return; }
+    if(n.length<8){ accMsg('accPwMsg','The new password needs at least 8 characters.'); return; }
+    if(n!==n2){ accMsg('accPwMsg','The two new passwords are not the same.'); return; }
+    const b=document.getElementById('accPwGo'); b.disabled=true; accMsg('accPwMsg','Changing…',true);
+    try{ const r=await gas('psChangePassword',o,n); psSess.token=r.token; psSess.accTok=r.token; accRedraw('accPwMsg','Password changed. Other browsers must sign in again with the new password.',true); }
+    catch(err){ if(psSess.token){ accMsg('accPwMsg',err.message); b.disabled=false; } } }
+  if(kind==='email'){ const em=document.getElementById('accEmail').value.trim(), pw=document.getElementById('accEmPw').value;
+    if(!pw){ accMsg('accEmMsg','Enter your current password to confirm.'); return; }
+    const b=document.getElementById('accEmGo'); b.disabled=true; accMsg('accEmMsg','Saving…',true);
+    try{ const a=await gas('psSetEmail',pw,em); psSess.acc=a; psSess.accTok=psSess.token; accRedraw('accEmMsg',em?'Email saved.':'Email removed.',true); }
+    catch(err){ if(psSess.token){ accMsg('accEmMsg',err.message); b.disabled=false; } } }
+});
+function psForgotShow(step,msg){
+  const g=psGate(); g.classList.add('on'); g.onclick=null;
+  if(step!==2){
+    g.innerHTML=`<div class="gbox"><h2>Forgot your password?</h2><p class="sub">Type your member number. If an email address is on file for it, we send a 6-digit code there.</p>
+     <form id="psFgForm" autocomplete="off"><label for="psFgNo">Member number</label><input id="psFgNo" maxlength="80" value="${esc(psSess.resetNo||'')}">
+     <div class="err" id="psFgErr">${esc(msg||'')}</div>
+     <div class="row"><button class="btn" type="button" id="psFgBack">Back to sign in</button><button class="btn pri" type="submit" id="psFgGo">Send code</button></div></form>
+     <p class="hint">No email on file? Please ask the administrator for a new password.</p></div>`;
+    document.getElementById('psFgBack').onclick=()=>psGateShow();
+    document.getElementById('psFgForm').addEventListener('submit',async e=>{ e.preventDefault(); const no=document.getElementById('psFgNo').value.trim(); if(!no){ document.getElementById('psFgErr').textContent='Enter your member number.'; return; }
+      const b=document.getElementById('psFgGo'); b.disabled=true; b.textContent='Sending…';
+      try{ const r=await gas('psResetRequest',no); psSess.resetNo=no; psForgotShow(2,r.message); }
+      catch(err){ document.getElementById('psFgErr').textContent=err.message; b.disabled=false; b.textContent='Send code'; } });
+    setTimeout(()=>{ const i=document.getElementById('psFgNo'); if(i) i.focus(); },0); return; }
+  g.innerHTML=`<div class="gbox"><h2>Set a new password</h2><p class="sub">${esc(msg||'')}</p>
+   <form id="psRsForm" autocomplete="off"><label>Member number</label><input id="psRsNo" value="${esc(psSess.resetNo||'')}" readonly>
+   <label for="psRsCode">6-digit code from the email</label><input id="psRsCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+   <label for="psRsPw">New password (at least 8 characters)</label><input id="psRsPw" type="password" maxlength="100" autocomplete="new-password">
+   <label for="psRsPw2">New password again</label><input id="psRsPw2" type="password" maxlength="100" autocomplete="new-password">
+   <div class="err" id="psRsErr"></div>
+   <div class="row"><button class="btn" type="button" id="psRsAgain">Send a new code</button><button class="btn pri" type="submit" id="psRsGo">Set password</button></div></form>
+   <p class="hint"><button class="linkbtn" type="button" id="psRsBack">Back to sign in</button></p></div>`;
+  document.getElementById('psRsAgain').onclick=()=>psForgotShow(1);
+  document.getElementById('psRsBack').onclick=()=>psGateShow();
+  document.getElementById('psRsForm').addEventListener('submit',async e=>{ e.preventDefault(); const err=document.getElementById('psRsErr'), code=document.getElementById('psRsCode').value.trim(), p1=document.getElementById('psRsPw').value, p2=document.getElementById('psRsPw2').value;
+    if(!/^\d{6}$/.test(code)){ err.textContent='Enter the 6-digit code from the email.'; return; }
+    if(p1.length<8){ err.textContent='The new password needs at least 8 characters.'; return; }
+    if(p1!==p2){ err.textContent='The two new passwords are not the same.'; return; }
+    const b=document.getElementById('psRsGo'); b.disabled=true; b.textContent='Checking…';
+    try{ const r=await gas('psResetConfirm',psSess.resetNo,code,p1); psGateShow(r.message,true); const i=document.getElementById('psNo'); if(i) i.value=psSess.resetNo||''; }
+    catch(e2){ err.textContent=e2.message; b.disabled=false; b.textContent='Set password'; } });
+  setTimeout(()=>{ const i=document.getElementById('psRsCode'); if(i) i.focus(); },0);
+}
 
 ensureGuideStandards(S); applyDec();
 baseline=JSON.stringify(S);
