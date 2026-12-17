@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PathwaySolution V4.5 · Feed Formulation</title>
+<title>PathwaySolution V4.6 · Feed Formulation</title>
 <link rel="icon" href="favicon.ico?v=3" sizes="any">
 <link rel="icon" type="image/png" href="icons/icon-32.png?v=3">
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=3">
@@ -178,6 +178,7 @@ tr.bal .auto{color:var(--acc);font-weight:600}
 #phoneGate button{width:100%;padding:13px 16px;border:0;border-radius:12px;background:#1d6b45;color:#fff;font-size:16px;font-weight:650;cursor:pointer}
 #phoneGate .pgdone{margin:14px 0 0;color:#5a645d;font-size:13.5px}
 html.phone #app,html.phone #psGate,html.phone #instBanner{display:none!important}
+html.nosess #app{visibility:hidden}
 #psGate{position:fixed;inset:0;background:#f4f6f3;display:none;align-items:flex-start;justify-content:center;z-index:80;overflow:auto;padding:8vh 12px 24px}
 #psGate.on{display:flex}
 #psGate .gbox{background:#fff;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.12);padding:26px 28px;width:min(420px,94vw)}
@@ -212,7 +213,7 @@ html.phone #app,html.phone #psGate,html.phone #instBanner{display:none!important
 .pill button.on{background:var(--acc2);color:var(--acc);font-weight:600}
 #print{display:none}
 .optmode{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:8px 10px;background:#f6faf7;border:1px solid #d6e8dc;border-radius:8px}
-.nuttab th:first-child,.nuttab td:first-child{text-align:right;white-space:nowrap;padding-right:14px}
+.nuttab th:first-child,.nuttab td:first-child{text-align:left;white-space:nowrap;padding-right:14px}
 input.bad{border-color:var(--red)!important;background:#fff3f2!important;color:var(--red)}
 #numtip{position:fixed;z-index:60;background:var(--red);color:#fff;font-size:12px;padding:3px 8px;border-radius:5px;display:none}
 #numtip.on{display:block}
@@ -625,6 +626,23 @@ th.xlcol{background:#d3ebdc!important;color:#14532d!important;box-shadow:inset 0
 .ingtab tbody tr,.ingtable tbody tr{counter-increment:xr}
 .ingtab tbody td:first-child::before,.ingtable tbody td.name::before{content:counter(xr);display:inline-block;min-width:22px;margin-right:6px;color:#888;font-size:11px;text-align:right;font-variant-numeric:tabular-nums}
 .ingtable td.name{white-space:nowrap}.ingtable td.name input{display:inline-block;width:calc(100% - 30px)}
+.ingtable td.name.hasref input{width:calc(100% - 56px)}
+.refb{all:unset;cursor:pointer;display:inline-grid;place-items:center;width:20px;height:20px;margin-left:4px;border-radius:5px;font-size:11.5px;font-weight:700;color:#8a948e;border:1px dashed #c9d2cc;vertical-align:middle}
+.refb:hover{color:var(--acc);border-color:var(--acc)}
+.refb.on{color:#fff;background:#2f7d5a;border:1px solid #2f7d5a}
+.ingtable td.refc{color:#1d6b45;font-style:italic;cursor:pointer;background:#f1f8f3;white-space:nowrap}
+.ingtable td.refc sup{font-size:9px;color:#6b8f7a;margin-left:2px;font-style:normal}
+#modalBox .refhd{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin-bottom:10px;font-size:13px}
+#modalBox .refhd .cell{width:80px;border:1px solid var(--line2);border-radius:6px;padding:5px 7px}
+#modalBox .refhd label{margin:0;display:flex;align-items:center;gap:6px}
+#modalBox .refhd .chk input{width:auto;margin:0}
+#modalBox .refgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 14px;font-size:12.5px}
+#modalBox .refgrid label{display:grid;grid-template-columns:1fr 76px 44px;align-items:center;gap:6px;margin:0}
+#modalBox .refgrid span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink2)}
+#modalBox .refgrid .cell{border:1px solid var(--line2);border-radius:6px;padding:4px 6px;text-align:right;width:100%;box-sizing:border-box}
+#modalBox .refgrid .cell.bad{border-color:#d93025;background:#fff6f5}
+#modalBox .refgrid em{font-style:normal;color:var(--ink3);font-size:11px}
+#modalBox .err{color:#b3261e;font-size:13px;min-height:16px;margin-top:8px}
 .card{border-radius:4px;border-color:var(--xlg)}
 .btn{border-radius:4px}
 .list{border-radius:4px}
@@ -638,7 +656,77 @@ th.xlcol{background:#d3ebdc!important;color:#14532d!important;box-shadow:inset 0
 .acc-msg.bad{color:var(--red)}.acc-msg.good{color:var(--grn)}
 .acc-info{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-size:13px;margin:0 0 12px}
 .acc-info span:nth-child(odd){color:var(--ink3)}
+#psGate .glast{display:flex;align-items:center;gap:8px;background:#f2f7f3;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;color:var(--ink2);margin:0 0 4px}
+#psGate .glast .si{width:15px;height:15px;flex:none}
+#psGate .glast span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #psGate .linkbtn{all:unset;cursor:pointer;color:var(--acc);text-decoration:underline;font-size:13px}
+/* V4.6: request an account */
+#psGate .gjoin{margin:18px -28px -26px;padding:14px 28px 18px;border-top:1px solid var(--line);background:#f6faf7;border-radius:0 0 14px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--ink2)}
+#psGate .gjoin .btn{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+#psGate .gjoin .si{width:15px;height:15px}
+#psGate .gbox.su{width:min(640px,96vw)}
+#psGate .sugrid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+@media (max-width:620px){#psGate .sugrid{grid-template-columns:1fr}}
+#psGate .suf label{margin:10px 0 4px}
+#psGate .suf textarea{border:1px solid var(--line2);border-radius:8px;padding:8px 10px;font:inherit;font-size:14px;width:100%;box-sizing:border-box;resize:vertical}
+#psGate .suph{display:flex;gap:6px}
+#psGate .suph select{width:44%;flex:none}
+#psGate .suh{font-size:11.5px;color:var(--ink3);margin-top:3px}
+#psGate .sue{font-size:12px;color:#b3261e;min-height:0;margin-top:3px}
+#psGate .suf.bad input,#psGate .suf.bad select,#psGate .suf.bad textarea{border-color:#d93025;background:#fff6f5}
+#psGate .req{color:#b3261e;font-weight:600}
+#psGate .suhp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+#psGate .sudone{text-align:center}
+#psGate .sutick{width:54px;height:54px;border-radius:50%;background:#e3f1e7;color:#1d6b45;display:grid;place-items:center;margin:4px auto 12px}
+#psGate .sutick .si{width:30px;height:30px;stroke-width:2.4}
+#psGate .sudone p{color:var(--ink2);line-height:1.55}
+#psGate .sudone .row{justify-content:center}
+#psGate .rqh{margin:18px 0 6px;font-size:15px;display:flex;align-items:center;gap:8px}
+#psGate .rqh a{font-weight:400;margin-left:auto}
+#psGate .rqn{background:#d93025;color:#fff;border-radius:10px;font-size:11.5px;padding:1px 7px}
+#psGate .rqt{background:#fffbea}
+#psGate .rqr{max-width:240px;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+/* V4.6: member board */
+.brd{max-width:900px}
+.brdhd{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap;margin:2px 0 12px}
+.brdhd h2{margin:0;font-size:20px;display:flex;align-items:center;gap:8px;color:#14201a}
+.brdhd h2 .si{width:22px;height:22px;color:var(--acc)}
+.brdhd p{margin:4px 0 0}
+.brdhd .sp{flex:1}
+.brdhd .btn{display:inline-flex;align-items:center;gap:6px}
+.brdhd .btn .si{width:15px;height:15px}
+.brdempty{padding:28px;text-align:center;color:var(--ink2)}
+.brdlist{display:flex;flex-direction:column;gap:8px}
+.brdrow{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:4px;background:#fff;border:1px solid var(--cardb,#e3e7e2);border-radius:10px;padding:12px 16px;box-shadow:var(--cards,none)}
+.brdrow:hover{border-color:var(--acc);background:#f8fcf9}
+.brdrow:focus-visible{outline:2px solid var(--acc)}
+.brdrow.pin{background:#fffbea;border-color:#f0dc8a}
+.brdt{display:flex;align-items:center;gap:6px;font-size:15px;color:#14201a;min-width:0}
+.brdt b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brdp{color:var(--ink2);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brdm{color:var(--ink3);font-size:12px;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.brdau{display:inline-flex;align-items:center;gap:3px;color:var(--ink2);font-weight:600}
+.brdau .si{width:13px;height:13px}
+.brdadm{background:#1d6b45;color:#fff;border-radius:4px;font-size:10px;padding:0 5px;font-weight:600}
+.brdcc{display:inline-flex;align-items:center;gap:2px;color:var(--acc);font-size:12px;flex:none}
+.brdcc .si{width:13px;height:13px}
+.brdpin{font-size:13px}
+.brdpost h3{margin:0 0 6px;font-size:19px}
+.brdtext{white-space:pre-wrap;word-break:break-word;line-height:1.6;margin:12px 0 4px;font-size:14px;color:#1d2621}
+.brdpost .acts,.brded .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+.brdcm{margin-top:12px}
+.brdcm h4{margin:0 0 8px}
+.brdc{border-top:1px solid var(--line);padding:10px 0}
+.brdc .brdtext{margin:4px 0 0}
+.brdx{all:unset;cursor:pointer;color:#b3261e;font-size:11.5px;margin-left:6px}
+.brdx:hover{text-decoration:underline}
+.brdcf{display:flex;gap:8px;align-items:flex-end;margin-top:10px}
+.brdcf textarea{flex:1}
+.brd textarea,.brd input#brdTitle{width:100%;box-sizing:border-box;border:1px solid var(--line2);border-radius:8px;padding:8px 10px;font:inherit;font-size:14px;resize:vertical}
+.brded label{display:block;font-size:13px;color:var(--ink2);margin:10px 0 4px}
+.brded .req{color:#b3261e}
+.brded label.brdchk{display:flex;align-items:center;gap:6px}
+.brded .err{min-height:18px;margin-top:8px;font-size:13px}
 #psGate .hint{font-size:12.5px;color:var(--ink2);margin:8px 0 0}
 @media (max-width:900px){#nameBox{width:120px} .rbtn{min-width:44px;padding:3px 4px} #statusBar #xlStats{display:none}}
 @media print{.ribbon,.fxbar,.sheetbar,nav#nav{display:none!important}}
@@ -659,6 +747,8 @@ header.xltitle .bmini{display:none}
 .rbtn i{font-size:14px;line-height:1}
 .rbtn.ico{padding:0 8px}
 .rbtn.ico .rl{display:none}
+.ribbon.cmp .rbtn.sec{padding:0 8px}
+.ribbon.cmp .rbtn.sec .rl{display:none}
 .rbtn.pri{background:var(--acc);color:#fff;border-color:var(--acc);margin-left:4px}
 .rbtn.pri:hover{background:#1a5c38;border-color:#1a5c38}
 .rbtn .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--amb);margin-left:2px}
@@ -819,6 +909,7 @@ nav#nav .cnt{background:#f2c14e;color:#3b2a00}
 .fbig .rc{white-space:nowrap}
 .fbig .rc b{font-size:28px;font-weight:750;letter-spacing:-.02em;color:#14201a}
 .fbig .rc small{font-size:13px;color:#68716a;margin-left:3px}
+.fbig .incomp{display:block;font-size:11.5px;font-weight:600;color:#b25e00;margin-top:1px;white-space:nowrap}
 .fsim{padding-left:18px;border-left:1px solid #e3e7e2;min-width:160px}.fsim .sim{white-space:nowrap}
 .fsim .simv{font-size:17px}
 .fhr .csbtn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;font-size:15px;font-weight:650;border-radius:10px;background:linear-gradient(180deg,#22714d,#17553a);border-color:#17553a;color:#fff;box-shadow:0 3px 8px rgba(23,85,58,.28)}
@@ -939,22 +1030,35 @@ if(!(window.google&&window.google.script&&window.google.script.run)&&/^https:/.t
 }
 </script>
 <script>
-const SEED = {"version": 1, "ingredients": [{"id": "f7", "name": "Maize", "cat": "Grains & meals", "supplier": "", "price": 0, "nut": {"ME": 3200.0, "CP": 8.5, "CF": 2.2, "EE": 3.5, "Ca": 0.02, "AvP": 0.084, "Na": 0.02, "Met": 0.16, "MC": 0.35, "Lys": 0.24, "Thr": 0.28, "Val": 0.32, "Trp": 0.06, "Arg": 0.37, "Ile": 0.26}}, {"id": "f8", "name": "Soya Meal", "cat": "Grains & meals", "supplier": "", "price": 0, "nut": {"ME": 2100.0, "CP": 43.0, "CF": 7.8, "EE": 1.0, "Ca": 0.29, "AvP": 0.24, "Na": 0.01, "Met": 0.54, "MC": 1.28, "Lys": 2.88, "Thr": 1.83, "Val": 2.25, "Trp": 0.64, "Arg": 3.47, "Ile": 2.16}}, {"id": "f9", "name": "broken rice", "cat": "Grains & meals", "supplier": "", "price": 0, "nut": {"ME": 2900.0, "CP": 13.5, "CF": 3.0, "Ca": 0.05, "AvP": 0.13, "Na": 0.05, "Met": 0.18, "MC": 0.45, "Lys": 0.37}}, {"id": "f10", "name": "Wheat flour", "cat": "Grains & meals", "supplier": "", "price": 0, "nut": {"ME": 2900.0, "CP": 13.0, "CF": 3.0, "Ca": 0.05, "AvP": 0.13, "Na": 0.05, "MC": 0.56, "Lys": 0.28}}, {"id": "f11", "name": "Wheat bran", "cat": "Grains & meals", "supplier": "", "price": 0, "nut": {"ME": 1286.0, "CP": 15.5, "CF": 11.3, "Ca": 0.19, "AvP": 1.12, "Na": 0.05, "MC": 3.0, "Lys": 0.5}}, {"id": "f12", "name": "Rice polish (Grade - A-)", "cat": "Grains & meals", "supplier": "", "price": 0, "nut": {"ME": 2900.0, "CP": 13.0, "CF": 18.0, "EE": 13.0, "Ca": 0.1, "AvP": 0.12, "Na": 0.02, "MC": 0.46, "Lys": 0.56, "Thr": 0.45, "Val": 0.67, "Trp": 0.15, "Arg": 0.94, "Ile": 0.42}}, {"id": "f13", "name": "DDGS", "cat": "Grains & meals", "supplier": "", "price": 0, "nut": {"ME": 3200.0, "CP": 30.9, "CF": 10.4, "Ca": 0.1, "AvP": 0.42, "Na": 0.02, "Met": 0.44, "MC": 1.02, "Lys": 0.79, "Thr": 1.0, "Val": 1.38, "Trp": 0.22, "Arg": 1.2, "Ile": 0.97}}, {"id": "f14", "name": "DORB", "cat": "Grains & meals", "supplier": "", "price": 0, "nut": {"ME": 1286.0, "CP": 15.0, "CF": 18.0, "Ca": 0.1, "AvP": 1.7, "Na": 0.05, "MC": 0.37, "Lys": 0.46}}, {"id": "f15", "name": "Palm Oil", "cat": "Grains & meals", "supplier": "", "price": 0, "nut": {"ME": 7800.0, "EE": 99.0}}, {"id": "f16", "name": "Mustared oil cake", "cat": "Grains & meals", "supplier": "", "price": 0, "nut": {"ME": 1672.0, "CP": 36.0, "CF": 11.6, "Ca": 1.2, "AvP": 0.3, "Na": 0.04, "MC": 1.25, "Lys": 1.37}}, {"id": "f17", "name": "Coconut meal", "cat": "Grains & meals", "supplier": "", "price": 0, "nut": {"ME": 1500.0, "CP": 23.0, "CF": 14.4, "Ca": 0.17, "AvP": 0.19, "Na": 0.04, "MC": 0.5, "Lys": 0.36}}, {"id": "f18", "name": "Till oil cake", "cat": "Grains & meals", "supplier": "", "price": 0, "nut": {"ME": 1600.0, "CP": 23.0, "CF": 3.9, "Ca": 4.2, "AvP": 2.8, "MC": 2.64, "Lys": 4.4}}, {"id": "f19", "name": "Poultry Meal", "cat": "Grains & meals", "supplier": "", "price": 0, "nut": {"ME": 2900.0, "CP": 57.0, "CF": 2.1, "Ca": 3.1, "AvP": 1.5, "Na": 0.2, "MC": 0.53, "Lys": 1.77, "Thr": 1.16, "Val": 1.14, "Arg": 2.51, "Ile": 0.8}}, {"id": "f20", "name": "Dry Fish, Mixed", "cat": "Grains & meals", "supplier": "", "price": 0, "nut": {"ME": 1834.0, "CP": 39.0, "CF": 2.1, "Ca": 5.39, "AvP": 2.99, "Na": 0.65, "MC": 4.0, "Lys": 3.1}}, {"id": "f21", "name": "Meat & bone meal", "cat": "Grains & meals", "supplier": "", "price": 0, "nut": {"ME": 2287.0, "CP": 47.0, "CF": 5.0, "Ca": 8.0, "AvP": 4.0, "MC": 2.0, "Lys": 4.0}}, {"id": "f22", "name": "F.F.Soya", "cat": "Grains & meals", "supplier": "", "price": 0, "nut": {"ME": 3550.0, "CP": 38.0, "CF": 4.6, "EE": 18.0, "Ca": 0.25, "AvP": 0.19, "Na": 0.04, "MC": 0.98, "Lys": 2.16, "Thr": 1.36, "Val": 1.67, "Trp": 0.48, "Arg": 2.59, "Ile": 1.6}}, {"id": "f23", "name": "DCP nita Japan", "cat": "Minerals", "supplier": "", "price": 0, "nut": {"Ca": 22.0, "AvP": 18.0}}, {"id": "f24", "name": "DCP New Hope", "cat": "Minerals", "supplier": "", "price": 0, "nut": {"Ca": 22.0, "AvP": 18.0}}, {"id": "f25", "name": "Valine", "cat": "Amino acids", "supplier": "", "price": 0, "nut": {"Val": 98.0}}, {"id": "f26", "name": "Salt", "cat": "Minerals", "supplier": "", "price": 0, "nut": {"Na": 39.0}}, {"id": "f27", "name": "FeedMix DMC Finisher", "cat": "Feed mix (linked)", "premixId": "pmF", "supplier": "", "price": 0, "nut": {}}, {"id": "f28", "name": "FeedMix DMC Grower", "cat": "Feed mix (linked)", "premixId": "pmG", "supplier": "", "price": 0, "nut": {}}, {"id": "f29", "name": "FeedMix DMC Starter", "cat": "Feed mix (linked)", "premixId": "pmS", "supplier": "", "price": 0, "nut": {}}, {"id": "f30", "name": "Feed Mix Layer", "cat": "Feed mix (linked)", "premixId": "pmL", "supplier": "", "price": 0, "nut": {}}, {"id": "f31", "name": "L-Meth", "cat": "Amino acids", "supplier": "", "price": 0, "nut": {"CP": 58.8, "MC": 99.0, "Met": 99.0}}, {"id": "f32", "name": "L-lysine", "cat": "Amino acids", "supplier": "", "price": 0, "nut": {"Lys": 78.0}}, {"id": "f33", "name": "Threonine", "cat": "Amino acids", "supplier": "", "price": 0, "nut": {"Thr": 98.0}}, {"id": "f34", "name": "LSP", "cat": "Minerals", "supplier": "", "price": 0, "nut": {"Ca": 37.0}}, {"id": "f35", "name": "LS Granular", "cat": "Minerals", "supplier": "", "price": 0, "nut": {"Ca": 37.0}}, {"id": "f36", "name": "Alusil Moss Plus", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f37", "name": "Avsorb Mos", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f38", "name": "Liver Tonic (Livolive/Superlive)", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f39", "name": "Ronozyme Pro Act", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f40", "name": "Lactolase", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f41", "name": "Choline Chloride", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f42", "name": "Bactofort", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f43", "name": "Sodibicurb / Soda", "cat": "Additives", "supplier": "", "price": 0, "nut": {"Na": 27.0}}, {"id": "f44", "name": "A Tox", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f45", "name": "Mold Inhibitor", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f46", "name": "Endox-c", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f47", "name": "Genikan", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f48", "name": "Lipidol Plus", "cat": "Additives", "supplier": "", "price": 0, "nut": {"ME": 100000.0}}, {"id": "f49", "name": "Volamel Extra", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f50", "name": "Haltox", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f51", "name": "Yeamuneup", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f52", "name": "Intest Plus", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f53", "name": "Coccilock", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f54", "name": "Coccidostat", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f55", "name": "Growmax", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f56", "name": "Maduramycine/ robenidine", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f57", "name": "Endophos Plus / phitase 5000 ftu", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f58", "name": "Fermkito", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f59", "name": "Protease", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f60", "name": "ProBe Bac PE", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f61", "name": "Edopower Plus", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "m5", "name": "Genikan", "cat": "Feed mix items", "sub": "Additives", "supplier": "", "price": 0, "nut": {"ME": 2900.0, "CP": 22.0}}, {"id": "m6", "name": "ProbeBac PE", "cat": "Feed mix items", "sub": "Additives", "supplier": "Sabur vai", "price": 0, "nut": {}}, {"id": "m7", "name": "Endopower Plus", "cat": "Feed mix items", "sub": "Additives", "supplier": "", "price": 0, "nut": {"ME": 100000.0, "CP": 150.0}}, {"id": "m8", "name": "Lipidol Plus", "cat": "Feed mix items", "sub": "Additives", "supplier": "", "price": 0, "nut": {"ME": 100000.0, "CP": 75.0, "EE": 25.0}}, {"id": "m9", "name": "Endophos Plus", "cat": "Feed mix items", "sub": "Additives", "supplier": "Sabur vai", "price": 0, "nut": {"AvP": 1000.0}}, {"id": "m10", "name": "LSP", "cat": "Feed mix items", "sub": "Minerals", "supplier": "", "price": 0, "nut": {"Ca": 37.0}}, {"id": "m11", "name": "MCP", "cat": "Feed mix items", "sub": "Minerals", "supplier": "", "price": 0, "nut": {"AvP": 22.0}}, {"id": "m12", "name": "Trace Min", "cat": "Feed mix items", "sub": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "m13", "name": "Toxin Binder", "cat": "Feed mix items", "sub": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "m14", "name": "Sodium Bi carb", "cat": "Feed mix items", "sub": "Minerals", "supplier": "", "price": 0, "nut": {"Na": 27.0}}, {"id": "m15", "name": "VIT Min mix", "cat": "Feed mix items", "sub": "Additives", "supplier": "Sabur vai", "price": 0, "nut": {}}, {"id": "m16", "name": "Meth", "cat": "Feed mix items", "sub": "Amino acids", "supplier": "", "price": 0, "nut": {"CP": 99.0, "Met": 99.0, "MC": 99.0}}, {"id": "m17", "name": "Lys", "cat": "Feed mix items", "sub": "Amino acids", "supplier": "", "price": 0, "nut": {"CP": 78.0, "Lys": 78.0}}, {"id": "m24", "name": "Rice polish", "cat": "Feed mix items", "sub": "Grains & meals", "supplier": "", "price": 0, "nut": {"ME": 2900.0, "CP": 13.0, "CF": 18.0, "Ca": 0.1, "AvP": 0.12, "Na": 0.02, "MC": 0.46, "Lys": 0.56, "Thr": 0.45, "Val": 0.67, "Trp": 0.15, "Arg": 0.94, "Ile": 0.42}}, {"id": "m27", "name": "Protease enzyme", "cat": "Feed mix items", "sub": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "m28", "name": "Fermkito", "cat": "Feed mix items", "sub": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "m29", "name": "YeamuneUP", "cat": "Feed mix items", "sub": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "m30", "name": "Coccilock", "cat": "Feed mix items", "sub": "Additives", "supplier": "", "price": 0, "nut": {}}], "dups": [["f47", "m5"], ["f60", "m6"], ["f61", "m7"], ["f48", "m8"], ["f57", "m9"], ["f34", "m10"], ["f43", "m14"], ["f31", "m16"], ["f32", "m17"], ["f12", "m24"], ["f59", "m27"], ["f58", "m28"], ["f51", "m29"], ["f53", "m30"]], "premixes": [], "formulas": [], "standards": [{"id": "stdL", "name": "Layer 17–35 wk (110 g/bird)", "vals": {"ME": {"min": 2800}, "CP": {"min": 18}, "CF": {}, "EE": {}, "Ca": {"min": 3.89}, "AvP": {"min": 0.43}, "Na": {"min": 0.17}, "Met": {"min": 0.38}, "MC": {"min": 0.66}, "Lys": {"min": 0.77}, "Thr": {"min": 0.54}, "Val": {"min": 0.53, "max": 0.87}, "Trp": {"min": 0.19}, "Arg": {"min": 0.8}, "Ile": {"min": 0.6}}, "group": "PathwaySolution (from Excel)"}, {"id": "stdS", "name": "Deshi Meat Starter 1–21 d", "vals": {"ME": {"min": 3000}, "CP": {"min": 21.5}, "CF": {"max": 3.5}, "EE": {"min": 4}, "Ca": {"min": 1.05}, "AvP": {"min": 0.5}, "Na": {"min": 0.18}, "Met": {"min": 0.52}, "MC": {"min": 0.92}, "Lys": {"min": 1.25}, "Thr": {"min": 0.8}, "Val": {"min": 0.9}, "Trp": {"min": 0.22}, "Arg": {"min": 1.2}, "Ile": {}}, "group": "PathwaySolution (from Excel)"}, {"id": "stdG", "name": "Deshi Meat Grower 22–35 d", "vals": {"ME": {"min": 3150}, "CP": {"min": 19}, "CF": {"max": 3.8}, "EE": {"min": 5}, "Ca": {"min": 0.88}, "AvP": {"min": 0.42}, "Na": {"min": 0.17}, "Met": {"min": 0.44}, "MC": {"min": 0.8}, "Lys": {"min": 1.22}, "Thr": {"min": 0.74}, "Val": {"min": 0.9}, "Trp": {"min": 0.22}, "Arg": {"min": 1.02}, "Ile": {}}, "group": "PathwaySolution (from Excel)"}, {"id": "stdF", "name": "Deshi Meat Finisher 36–50 d", "vals": {"ME": {"min": 3300}, "CP": {"min": 16.5}, "CF": {"max": 4}, "EE": {"min": 7.5, "max": 8.5}, "Ca": {"min": 0.78}, "AvP": {"min": 0.36}, "Na": {"min": 0.16}, "Met": {"min": 0.38}, "MC": {"min": 0.7}, "Lys": {"min": 1.22}, "Thr": {"min": 0.74}, "Val": {"min": 0.9}, "Trp": {"min": 0.22}, "Arg": {"min": 0.85}, "Ile": {}}, "group": "PathwaySolution (from Excel)"}], "priceLog": [], "meta": {"source": "Feed_Mix_production.xlsx", "imported": "2026-12-09"}};
+const SEED = {"version": 1, "ingredients": [{"id": "f7", "name": "Maize", "cat": "Grains & meals", "supplier": "", "price": 0, "nut": {"ME": 3200.0, "CP": 8.5, "CF": 2.2, "EE": 3.5, "Ca": 0.02, "AvP": 0.084, "Na": 0.02, "Met": 0.16, "MC": 0.35, "Lys": 0.24, "Thr": 0.28, "Val": 0.32, "Trp": 0.06, "Arg": 0.37, "Ile": 0.26}}, {"id": "f8", "name": "Soya Meal", "cat": "Grains & meals", "supplier": "", "price": 0, "nut": {"ME": 2100.0, "CP": 43.0, "CF": 7.8, "EE": 1.0, "Ca": 0.29, "AvP": 0.24, "Na": 0.01, "Met": 0.54, "MC": 1.28, "Lys": 2.88, "Thr": 1.83, "Val": 2.25, "Trp": 0.64, "Arg": 3.47, "Ile": 2.16}}, {"id": "f9", "name": "broken rice", "cat": "Grains & meals", "supplier": "", "price": 0, "nut": {"ME": 2900.0, "CP": 13.5, "CF": 3.0, "Ca": 0.05, "AvP": 0.13, "Na": 0.05, "Met": 0.18, "MC": 0.45, "Lys": 0.37}}, {"id": "f10", "name": "Wheat flour", "cat": "Grains & meals", "supplier": "", "price": 0, "nut": {"ME": 2900.0, "CP": 13.0, "CF": 3.0, "Ca": 0.05, "AvP": 0.13, "Na": 0.05, "MC": 0.56, "Lys": 0.28}}, {"id": "f11", "name": "Wheat bran", "cat": "Grains & meals", "supplier": "", "price": 0, "note": "AvP was 1.12 (total P) before V4.6", "nut": {"ME": 1286.0, "CP": 15.5, "CF": 11.3, "Ca": 0.19, "AvP": 0.29, "Na": 0.05, "MC": 3.0, "Lys": 0.5}}, {"id": "f12", "name": "Rice polish (Grade - A-)", "cat": "Grains & meals", "supplier": "", "price": 0, "nut": {"ME": 2900.0, "CP": 13.0, "CF": 18.0, "EE": 13.0, "Ca": 0.1, "AvP": 0.12, "Na": 0.02, "MC": 0.46, "Lys": 0.56, "Thr": 0.45, "Val": 0.67, "Trp": 0.15, "Arg": 0.94, "Ile": 0.42}}, {"id": "f13", "name": "DDGS", "cat": "Grains & meals", "supplier": "", "price": 0, "nut": {"ME": 3200.0, "CP": 30.9, "CF": 10.4, "Ca": 0.1, "AvP": 0.42, "Na": 0.02, "Met": 0.44, "MC": 1.02, "Lys": 0.79, "Thr": 1.0, "Val": 1.38, "Trp": 0.22, "Arg": 1.2, "Ile": 0.97}}, {"id": "f14", "name": "DORB", "cat": "Grains & meals", "supplier": "", "price": 0, "nut": {"ME": 1286.0, "CP": 15.0, "CF": 18.0, "Ca": 0.1, "AvP": 1.7, "Na": 0.05, "MC": 0.37, "Lys": 0.46}}, {"id": "f15", "name": "Palm Oil", "cat": "Oils & fats", "supplier": "", "price": 0, "nut": {"ME": 7800.0, "EE": 99.0}}, {"id": "f16", "name": "Mustared oil cake", "cat": "Grains & meals", "supplier": "", "price": 0, "nut": {"ME": 1672.0, "CP": 36.0, "CF": 11.6, "Ca": 1.2, "AvP": 0.3, "Na": 0.04, "MC": 1.25, "Lys": 1.37}}, {"id": "f17", "name": "Coconut meal", "cat": "Grains & meals", "supplier": "", "price": 0, "nut": {"ME": 1500.0, "CP": 23.0, "CF": 14.4, "Ca": 0.17, "AvP": 0.19, "Na": 0.04, "MC": 0.5, "Lys": 0.36}}, {"id": "f18", "name": "Till oil cake", "cat": "Grains & meals", "supplier": "", "price": 0, "nut": {"ME": 1600.0, "CP": 23.0, "CF": 3.9, "Ca": 4.2, "AvP": 2.8, "MC": 2.64, "Lys": 4.4}}, {"id": "f19", "name": "Poultry Meal", "cat": "Grains & meals", "supplier": "", "price": 0, "nut": {"ME": 2900.0, "CP": 57.0, "CF": 2.1, "Ca": 3.1, "AvP": 1.5, "Na": 0.2, "MC": 0.53, "Lys": 1.77, "Thr": 1.16, "Val": 1.14, "Arg": 2.51, "Ile": 0.8}}, {"id": "f20", "name": "Dry Fish, Mixed", "cat": "Grains & meals", "supplier": "", "price": 0, "nut": {"ME": 1834.0, "CP": 39.0, "CF": 2.1, "Ca": 5.39, "AvP": 2.99, "Na": 0.65, "MC": 4.0, "Lys": 3.1}}, {"id": "f21", "name": "Meat & bone meal", "cat": "Grains & meals", "supplier": "", "price": 0, "nut": {"ME": 2287.0, "CP": 47.0, "CF": 5.0, "Ca": 8.0, "AvP": 4.0, "MC": 2.0, "Lys": 4.0}}, {"id": "f22", "name": "F.F.Soya", "cat": "Grains & meals", "supplier": "", "price": 0, "nut": {"ME": 3550.0, "CP": 38.0, "CF": 4.6, "EE": 18.0, "Ca": 0.25, "AvP": 0.19, "Na": 0.04, "MC": 0.98, "Lys": 2.16, "Thr": 1.36, "Val": 1.67, "Trp": 0.48, "Arg": 2.59, "Ile": 1.6}}, {"id": "f23", "name": "DCP nita Japan", "cat": "Minerals", "supplier": "", "price": 0, "nut": {"Ca": 22.0, "AvP": 18.0}}, {"id": "f24", "name": "DCP New Hope", "cat": "Minerals", "supplier": "", "price": 0, "nut": {"Ca": 22.0, "AvP": 18.0}}, {"id": "f25", "name": "Valine", "cat": "Amino acids", "supplier": "", "price": 0, "nut": {"Val": 98.0}}, {"id": "f26", "name": "Salt", "cat": "Minerals", "supplier": "", "price": 0, "nut": {"Na": 39.0, "Cl": 60.6}}, {"id": "f27", "name": "FeedMix DMC Finisher", "cat": "Feed mix (linked)", "premixId": "pmF", "supplier": "", "price": 0, "nut": {}}, {"id": "f28", "name": "FeedMix DMC Grower", "cat": "Feed mix (linked)", "premixId": "pmG", "supplier": "", "price": 0, "nut": {}}, {"id": "f29", "name": "FeedMix DMC Starter", "cat": "Feed mix (linked)", "premixId": "pmS", "supplier": "", "price": 0, "nut": {}}, {"id": "f30", "name": "Feed Mix Layer", "cat": "Feed mix (linked)", "premixId": "pmL", "supplier": "", "price": 0, "nut": {}}, {"id": "f31", "name": "L-Meth", "cat": "Amino acids", "supplier": "", "price": 0, "nut": {"CP": 58.8, "MC": 99.0, "Met": 99.0}}, {"id": "f32", "name": "L-lysine", "cat": "Amino acids", "supplier": "", "price": 0, "nut": {"Lys": 78.0}}, {"id": "f33", "name": "Threonine", "cat": "Amino acids", "supplier": "", "price": 0, "nut": {"Thr": 98.0}}, {"id": "f34", "name": "LSP", "cat": "Minerals", "supplier": "", "price": 0, "nut": {"Ca": 37.0}}, {"id": "f35", "name": "LS Granular", "cat": "Minerals", "supplier": "", "price": 0, "nut": {"Ca": 37.0}}, {"id": "f36", "name": "Alusil Moss Plus", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f37", "name": "Avsorb Mos", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f38", "name": "Liver Tonic (Livolive/Superlive)", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f39", "name": "Ronozyme Pro Act", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f40", "name": "Lactolase", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f41", "name": "Choline Chloride", "cat": "Additives", "supplier": "", "price": 0, "note": "Choline estimate: 60% product x 87% choline ion", "nut": {"Chol": 522000.0}}, {"id": "f42", "name": "Bactofort", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f43", "name": "Sodibicurb / Soda", "cat": "Additives", "supplier": "", "price": 0, "nut": {"Na": 27.0}}, {"id": "f44", "name": "A Tox", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f45", "name": "Mold Inhibitor", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f46", "name": "Endox-c", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f47", "name": "Genikan", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f48", "name": "Lipidol Plus", "cat": "Additives", "supplier": "", "price": 0, "nut": {"ME": 100000.0}}, {"id": "f49", "name": "Volamel Extra", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f50", "name": "Haltox", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f51", "name": "Yeamuneup", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f52", "name": "Intest Plus", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f53", "name": "Coccilock", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f54", "name": "Coccidostat", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f55", "name": "Growmax", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f56", "name": "Maduramycine/ robenidine", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f57", "name": "Endophos Plus / phitase 5000 ftu", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f58", "name": "Fermkito", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f59", "name": "Protease", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f60", "name": "ProBe Bac PE", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f61", "name": "Edopower Plus", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "m5", "name": "Genikan", "cat": "Feed mix items", "sub": "Additives", "supplier": "", "price": 0, "nut": {"ME": 2900.0, "CP": 22.0}}, {"id": "m6", "name": "ProbeBac PE", "cat": "Feed mix items", "sub": "Additives", "supplier": "Sabur vai", "price": 0, "nut": {}}, {"id": "m7", "name": "Endopower Plus", "cat": "Feed mix items", "sub": "Additives", "supplier": "", "price": 0, "nut": {"ME": 100000.0, "CP": 150.0}}, {"id": "m8", "name": "Lipidol Plus", "cat": "Feed mix items", "sub": "Additives", "supplier": "", "price": 0, "nut": {"ME": 100000.0, "CP": 75.0, "EE": 25.0}}, {"id": "m9", "name": "Endophos Plus", "cat": "Feed mix items", "sub": "Additives", "supplier": "Sabur vai", "price": 0, "nut": {"AvP": 1000.0}}, {"id": "m10", "name": "LSP", "cat": "Feed mix items", "sub": "Minerals", "supplier": "", "price": 0, "nut": {"Ca": 37.0}}, {"id": "m11", "name": "MCP", "cat": "Feed mix items", "sub": "Minerals", "supplier": "", "price": 0, "nut": {"AvP": 22.0}}, {"id": "m12", "name": "Trace Min", "cat": "Feed mix items", "sub": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "m13", "name": "Toxin Binder", "cat": "Feed mix items", "sub": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "m14", "name": "Sodium Bi carb", "cat": "Feed mix items", "sub": "Minerals", "supplier": "", "price": 0, "nut": {"Na": 27.0}}, {"id": "m15", "name": "VIT Min mix", "cat": "Feed mix items", "sub": "Additives", "supplier": "Sabur vai", "price": 0, "nut": {}}, {"id": "m16", "name": "Meth", "cat": "Feed mix items", "sub": "Amino acids", "supplier": "", "price": 0, "nut": {"CP": 99.0, "Met": 99.0, "MC": 99.0}}, {"id": "m17", "name": "Lys", "cat": "Feed mix items", "sub": "Amino acids", "supplier": "", "price": 0, "nut": {"CP": 78.0, "Lys": 78.0}}, {"id": "m24", "name": "Rice polish", "cat": "Feed mix items", "sub": "Grains & meals", "supplier": "", "price": 0, "nut": {"ME": 2900.0, "CP": 13.0, "CF": 18.0, "Ca": 0.1, "AvP": 0.12, "Na": 0.02, "MC": 0.46, "Lys": 0.56, "Thr": 0.45, "Val": 0.67, "Trp": 0.15, "Arg": 0.94, "Ile": 0.42}}, {"id": "m27", "name": "Protease enzyme", "cat": "Feed mix items", "sub": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "m28", "name": "Fermkito", "cat": "Feed mix items", "sub": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "m29", "name": "YeamuneUP", "cat": "Feed mix items", "sub": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "m30", "name": "Coccilock", "cat": "Feed mix items", "sub": "Additives", "supplier": "", "price": 0, "nut": {}}], "dups": [["f47", "m5"], ["f60", "m6"], ["f61", "m7"], ["f48", "m8"], ["f57", "m9"], ["f34", "m10"], ["f43", "m14"], ["f31", "m16"], ["f32", "m17"], ["f12", "m24"], ["f59", "m27"], ["f58", "m28"], ["f51", "m29"], ["f53", "m30"]], "premixes": [], "formulas": [], "standards": [{"id": "stdL", "name": "Layer 17–35 wk (110 g/bird)", "vals": {"ME": {"min": 2800}, "CP": {"min": 18}, "CF": {}, "EE": {}, "Ca": {"min": 3.89}, "AvP": {"min": 0.43}, "Na": {"min": 0.17}, "Met": {"min": 0.38}, "MC": {"min": 0.66}, "Lys": {"min": 0.77}, "Thr": {"min": 0.54}, "Val": {"min": 0.53, "max": 0.87}, "Trp": {"min": 0.19}, "Arg": {"min": 0.8}, "Ile": {"min": 0.6}}, "group": "PathwaySolution (from Excel)"}, {"id": "stdS", "name": "Deshi Meat Starter 1–21 d", "vals": {"ME": {"min": 3000}, "CP": {"min": 21.5}, "CF": {"max": 3.5}, "EE": {"min": 4}, "Ca": {"min": 1.05}, "AvP": {"min": 0.5}, "Na": {"min": 0.18}, "Met": {"min": 0.52}, "MC": {"min": 0.92}, "Lys": {"min": 1.25}, "Thr": {"min": 0.8}, "Val": {"min": 0.9}, "Trp": {"min": 0.22}, "Arg": {"min": 1.2}, "Ile": {}}, "group": "PathwaySolution (from Excel)"}, {"id": "stdG", "name": "Deshi Meat Grower 22–35 d", "vals": {"ME": {"min": 3150}, "CP": {"min": 19}, "CF": {"max": 3.8}, "EE": {"min": 5}, "Ca": {"min": 0.88}, "AvP": {"min": 0.42}, "Na": {"min": 0.17}, "Met": {"min": 0.44}, "MC": {"min": 0.8}, "Lys": {"min": 1.22}, "Thr": {"min": 0.74}, "Val": {"min": 0.9}, "Trp": {"min": 0.22}, "Arg": {"min": 1.02}, "Ile": {}}, "group": "PathwaySolution (from Excel)"}, {"id": "stdF", "name": "Deshi Meat Finisher 36–50 d", "vals": {"ME": {"min": 3300}, "CP": {"min": 16.5}, "CF": {"max": 4}, "EE": {"min": 7.5, "max": 8.5}, "Ca": {"min": 0.78}, "AvP": {"min": 0.36}, "Na": {"min": 0.16}, "Met": {"min": 0.38}, "MC": {"min": 0.7}, "Lys": {"min": 1.22}, "Thr": {"min": 0.74}, "Val": {"min": 0.9}, "Trp": {"min": 0.22}, "Arg": {"min": 0.85}, "Ile": {}}, "group": "PathwaySolution (from Excel)"}], "priceLog": [], "meta": {"source": "Feed_Mix_production.xlsx", "imported": "2026-12-09"}};
 
 const NUTS=[
  {k:'ME',l:'ME',u:'kcal/kg',d:0},{k:'CP',l:'CP crude protein',u:'%',d:2},{k:'CF',l:'CF crude fibre',u:'%',d:2},{k:'EE',l:'EE crude fat',u:'%',d:2},
  {k:'Ca',l:'Ca calcium',u:'%',d:3},{k:'AvP',l:'AvP avail. phos.',u:'%',d:3},{k:'Na',l:'Na sodium',u:'%',d:3},
  {k:'Met',l:'Dig. Met',u:'%',d:3},{k:'MC',l:'Dig. Met+Cys',u:'%',d:3},{k:'Lys',l:'Dig. Lys',u:'%',d:3},
- {k:'Thr',l:'Dig. Thr',u:'%',d:3},{k:'Val',l:'Val',u:'%',d:3},{k:'Trp',l:'Trp',u:'%',d:3},{k:'Arg',l:'Dig. Arg',u:'%',d:3},{k:'Ile',l:'Ile',u:'%',d:3}];
-const CATS=['Grains & meals','Minerals','Amino acids','Additives','Feed mix items','Feed mix (linked)'];
-const CAT_KO={'곡물·박류':'Grains & meals','미네랄':'Minerals','아미노산':'Amino acids','첨가제':'Additives','피드믹스 원료':'Feed mix items','피드믹스(연동)':'Feed mix (linked)'};
+ {k:'Thr',l:'Dig. Thr',u:'%',d:3},{k:'Val',l:'Val',u:'%',d:3},{k:'Trp',l:'Trp',u:'%',d:3},{k:'Arg',l:'Dig. Arg',u:'%',d:3},{k:'Ile',l:'Ile',u:'%',d:3},
+ /* V4.6 */ {k:'K',l:'K potassium',u:'%',d:3},{k:'Cl',l:'Cl chloride',u:'%',d:3},{k:'Chol',l:'Choline',u:'mg/kg',d:0}];
+/* The Formula Request Excel template has a fixed place for each of these 15 nutrients (V4.5 and earlier) */
+const NUTS_TPL=NUTS.slice(0,15);
+/* Amino acids: the label says whether the matrix values are total or standardised ileal digestible (Settings) */
+const AA_KEYS={Met:'Met',MC:'Met+Cys',Lys:'Lys',Thr:'Thr',Val:'Val',Trp:'Trp',Arg:'Arg',Ile:'Ile'};
+/* Calculated, read-only: dietary electrolyte balance Na + K − Cl in mEq/kg. Shown only when the formula has K values (without K it would be far too low). */
+const NCALC=[{k:'DEB',l:'DEB (Na+K−Cl)',u:'mEq/kg',d:0,calc:true}];
+const debOf=nut=>num(nut.K)>0?num(nut.Na)*10000/22.99+num(nut.K)*10000/39.1-num(nut.Cl)*10000/35.45:null;
+const CATS=['Grains & meals','Oils & fats','Minerals','Amino acids','Additives','Enzymes','Feed mix items','Feed mix (linked)'];
+const ADD_CATS=['Additives','Enzymes'];
+const CAT_KO={'곡물·박류':'Grains & meals','미네랄':'Minerals','아미노산':'Amino acids','첨가제':'Additives','피드믹스 원료':'Feed mix items','피드믹스(연동)':'Feed mix (linked)','유지류':'Oils & fats','유지':'Oils & fats','오일':'Oils & fats','효소제':'Enzymes','효소':'Enzymes','Oils':'Oils & fats','Oil':'Oils & fats','Fats':'Oils & fats','Oils and fats':'Oils & fats','Fats & oils':'Oils & fats','Enzyme':'Enzymes'};
 const migrate=d=>{(d.ingredients||[]).forEach(g=>{if(CAT_KO[g.cat])g.cat=CAT_KO[g.cat];if(CAT_KO[g.sub])g.sub=CAT_KO[g.sub]; g.nut=g.nut||{}; if(/^l-?meth/i.test(g.name||'')&&g.nut.Met==null&&g.nut.MC>=90) g.nut.Met=g.nut.MC; if(/^l-?lys/i.test(g.name||'')&&g.nut.Lys==null) g.nut.Lys=78;}); ensureSettings(d); return d;};
 const LSKEY='pathwaysolution.data.v1', OLDKEY='feedFormulation.data.en.v1';
 const TRASH_DAYS=15;
-const APP_VERSION='4.5', APP_BUILD='2026-12-17', DATA_SCHEMA=2;
+const APP_VERSION='4.6', APP_BUILD='2026-12-17', DATA_SCHEMA=2;
 const IS_GAS=(()=>{ try{ return !!(window.google&&google.script&&google.script.run); }catch(e){ return false; } })();
-const DEF_SET={dec:{kg:2,pct:2,price:2,cost:2,amount:0,nut:3,matrix:2,energy:0},cur:{display:'BDT',rates:[{code:'USD',sym:'US$',rate:122.80,date:'2026-12-09'},{code:'KRW',sym:'₩',rate:0.0835,date:'2026-12-09'}]}};
-function ensureSettings(d){ d.settings=d.settings||JSON.parse(JSON.stringify(DEF_SET)); d.settings.dec=Object.assign({},DEF_SET.dec,d.settings.dec||{}); d.settings.cur=d.settings.cur||JSON.parse(JSON.stringify(DEF_SET.cur)); d.settings.cur.rates=d.settings.cur.rates||[]; d.trash=(d.trash||[]).filter(t=>Date.now()-t.deletedAt<TRASH_DAYS*86400000); }
+if(IS_GAS) document.documentElement.classList.add('nosess');
+const psShell=()=>document.documentElement.classList.toggle('nosess',IS_GAS&&!psSess.no);
+const PS_LAST=LSKEY+'.lastLogin';
+const psLast=()=>{ try{ const v=JSON.parse(localStorage.getItem(PS_LAST)||'null'); return v&&v.id?v:null; }catch(e){ return null; } };
+const DEF_SET={nut:{aa:'total'},dec:{kg:2,pct:2,price:2,cost:2,amount:0,nut:3,matrix:2,energy:0},cur:{display:'BDT',rates:[{code:'USD',sym:'US$',rate:122.80,date:'2026-12-09'},{code:'KRW',sym:'₩',rate:0.0835,date:'2026-12-09'}]}};
+function ensureSettings(d){ d.settings=d.settings||JSON.parse(JSON.stringify(DEF_SET)); d.settings.dec=Object.assign({},DEF_SET.dec,d.settings.dec||{}); d.settings.nut=Object.assign({},DEF_SET.nut,d.settings.nut||{}); d.settings.cur=d.settings.cur||JSON.parse(JSON.stringify(DEF_SET.cur)); d.settings.cur.rates=d.settings.cur.rates||[]; d.trash=(d.trash||[]).filter(t=>Date.now()-t.deletedAt<TRASH_DAYS*86400000); }
 
 /* ---------- state ---------- */
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -986,7 +1090,9 @@ const moneyIn=v=>(v==null||v==='')?'':decIn(toDisp(num(v)),DEC('cost'));
 const pctIn=v=>(v==null||v==='')?'':decIn(num(v),DEC('pct'));
 const kgIn=v=>(v==null||v==='')?'':num(v).toFixed(DEC('kg'));
 const KG=v=>fmt(v,DEC('kg')), PCT=v=>fmt(v,DEC('pct'));
-function applyDec(){ NUTS.forEach(n=>n.d=n.k==='ME'?DEC('energy'):DEC('nut')); }
+function applyDec(){ const sid=S&&S.settings&&S.settings.nut&&S.settings.nut.aa==='sid';
+  NUTS.forEach(n=>{ n.d=n.k==='ME'?DEC('energy'):n.k==='Chol'?0:DEC('nut'); if(AA_KEYS[n.k]) n.l=(sid?'SID ':'')+AA_KEYS[n.k]; });
+  NGROUPS[1][0]=sid?'Amino acids (SID = standardised ileal digestible)':'Amino acids (total)'; }
 const PCTKEYS=['wastagePct','commissionPct'];
 
 /* ---------- calculation ---------- */
@@ -1003,7 +1109,7 @@ function calcPremix(pm){
   for(const id in q){ const g=ing(id); if(!g) continue; const v=valOf(g); amt[id]=q[id]*v.price; raw+=amt[id];
     NUTS.forEach(n=>nut[n.k]+=q[id]*(v.nut[n.k]||0));
     const s=g.supplier||'(unassigned)'; bySup[s]=(bySup[s]||0)+amt[id]; }
-  NUTS.forEach(n=>nut[n.k]=total?nut[n.k]/total:0);
+  NUTS.forEach(n=>nut[n.k]=total?nut[n.k]/total:0); nut.DEB=debOf(nut);
   const c=pm.cost, sale=num(pm.salePrice);
   const rawKg=total?raw/total:0, wast=rawKg*num(c.wastagePct)/100, comm=sale*num(c.commissionPct)/100;
   const totalCost=rawKg+wast+num(c.packing)+num(c.transport)+num(c.mfg)+num(c.overhead)+comm;
@@ -1015,12 +1121,19 @@ function calcPremix(pm){
 const mxById=id=>id?(S.matrices||[]).find(m=>m.id===id)||null:null;
 const matrixOf=f=>f?mxById(f.matrix):null;
 function mxMap(mx){ const k='mx'+mx.id; if(cache[k]) return cache[k]; const m={}; (mx.rows||[]).forEach(r=>{ if(r.ing) m[r.ing]=r; }); return cache[k]=m; }
+/* V4.6: additives and enzymes can carry "contribution to the feed at a reference dose" (g.ref={dose:g/t, cap:bool, nut:{k:+value per kg feed}}).
+   It becomes an equivalent value per kg of product (value × 1,000,000 / dose), so every linear calculation keeps working;
+   calcFeed then caps the effect at the reference dose when cap is on. */
+const refOf=g=>{ const r=g&&g.ref; if(!r||!isAdd(g)||!(num(r.dose)>0)) return null; const c={}; for(const k in (r.nut||{})){ if(!blank(r.nut[k])) c[k]=num(r.nut[k]); } return Object.keys(c).length?{dose:num(r.dose),cap:r.cap!==false,c}:null; };
+function withRef(g,o){ const R=refOf(g); if(!R) return o; const nut=Object.assign({},o.nut), used={};
+  for(const k in R.c){ if(o.fromMx&&!blank(o.nut[k])) continue; nut[k]=R.c[k]*1e6/R.dose; used[k]=R.c[k]; }
+  return Object.keys(used).length?Object.assign({},o,{nut,ref:{dose:R.dose,cap:R.cap,c:used}}):o; }
 function valOf(g,mx){
   if(!g) return {price:0,nut:{}};
-  if(mx){ const r=mxMap(mx)[g.id]; if(r) return {price:num(r.price),nut:r.nut||{},fromMx:true}; }
+  if(mx){ const r=mxMap(mx)[g.id]; if(r) return withRef(g,{price:num(r.price),nut:r.nut||{},fromMx:true}); }
   if(g.premixId){ const pm=byId(S.premixes,g.premixId); if(!pm) return {price:0,nut:{}};
     const r=calcPremix(pm); return {price:(pm.linkPrice==='raw'||pm.linkPrice==='cost')?r.rawKg:num(pm.salePrice),nut:r.nut}; }
-  return {price:num(g.price)*curOf(g.cur).rate,nut:g.nut||{}};
+  return withRef(g,{price:num(g.price)*curOf(g.cur).rate,nut:g.nut||{}});
 }
 function calcFeed(f,mxo){
   const mx=mxo===undefined?matrixOf(f):mxo, ck='f'+f.id+(mxo===undefined?'':'|'+(mxo?mxo.id:'own'));
@@ -1029,16 +1142,18 @@ function calcFeed(f,mxo){
   f.items.forEach(it=>{ if(it.ing!==f.balancer){ q[it.ing]=(q[it.ing]||0)+num(it.kg); others+=num(it.kg);} });
   if(f.balancer){ const bk=batch-others; q[f.balancer]=Math.abs(bk)<1e-6?0:bk; }
   const total=Object.values(q).reduce((a,b)=>a+b,0);
-  let raw=0; const nut={}, amt={}; NUTS.forEach(n=>nut[n.k]=0);
+  let raw=0; const nut={}, amt={}, refCap=[]; NUTS.forEach(n=>nut[n.k]=0);
   for(const id in q){ const g=ing(id); if(!g) continue; const v=valOf(g,mx); amt[id]=q[id]*v.price; raw+=amt[id];
-    NUTS.forEach(n=>nut[n.k]+=q[id]*(v.nut[n.k]||0)); }
+    NUTS.forEach(n=>nut[n.k]+=q[id]*(v.nut[n.k]||0)); if(v.ref&&v.ref.cap) refCap.push([id,v.ref]); }
   NUTS.forEach(n=>nut[n.k]=total?nut[n.k]/total:0);
+  const capped=[]; if(total) refCap.forEach(([id,R])=>{ const gt=q[id]/total*1e6; if(gt>R.dose*(1+1e-9)){ for(const k in R.c) if(k in nut) nut[k]-=R.c[k]*(gt/R.dose-1); capped.push(id); } });
+  nut.DEB=debOf(nut);
   const c=f.cost, sale=num(f.salePrice), bag=num(f.bagKg)||50;
   const rawKg=total?raw/total:0, wast=rawKg*num(c.wastagePct)/100;
   const prod=rawKg+num(c.packing)+num(c.mfg)+wast+num(c.transport)+num(c.loading);
   const comm=sale*num(c.commissionPct)/100, totalCost=prod+comm+num(c.marketing);
   const gp=sale-totalCost, tp=totalCost-comm-num(c.transport);
-  const r={q,total,batch,others,amt,raw,rawKg,wast,prod,comm,totalCost,gp,margin:sale?gp/sale*100:0,tp,tpBag:tp*bag,mrpBag:sale*bag,nut,
+  const r={q,total,batch,others,amt,raw,rawKg,refCapped:capped,wast,prod,comm,totalCost,gp,margin:sale?gp/sale*100:0,tp,tpBag:tp*bag,mrpBag:sale*bag,nut,
            balKg:f.balancer?q[f.balancer]:null};
   cache[ck]=r; return r;
 }
@@ -1197,7 +1312,7 @@ function loadData(txt,quiet,onOk){
 /* ---------- shared Google Drive: only when served by the Google Apps Script web app ---------- */
 const drive={loadedFor:'',user:'',folder:'',file:null,dirty:false,n:0,busy:false,again:false,timer:null,conflict:null,err:'',ready:false};
 function persistDrive(){ if(!psSess.no) return; try{ localStorage.setItem(LSKEY+'.drive.'+psSess.user+'.'+psSess.no,JSON.stringify({file:drive.file,dirty:drive.dirty})); }catch(e){} }
-const gas=(fn,...a)=>new Promise((res,rej)=>{ if(!['psLogin','psResetRequest','psResetConfirm'].includes(fn)) a.unshift({no:psSess.no,token:psSess.token}); google.script.run.withSuccessHandler(res).withFailureHandler(e=>{ const er=e instanceof Error?e:new Error(String((e&&e.message)||e)); if(/session has ended/i.test(er.message)&&fn!=='psLogout') psSessionEnded(er.message); rej(er); })[fn](...a); });
+const gas=(fn,...a)=>new Promise((res,rej)=>{ if(!['psLogin','psResetRequest','psResetConfirm','psSignupRequest'].includes(fn)) a.unshift({no:psSess.no,token:psSess.token}); google.script.run.withSuccessHandler(res).withFailureHandler(e=>{ const er=e instanceof Error?e:new Error(String((e&&e.message)||e)); if(/session has ended/i.test(er.message)&&fn!=='psLogout') psSessionEnded(er.message); rej(er); })[fn](...a); });
 function driveMark(){ if(!IS_GAS) return; drive.n++; if(!drive.dirty){ drive.dirty=true; persistDrive(); } driveSchedule(); renderDrive(); }
 function driveSchedule(){ clearTimeout(drive.timer); drive.timer=null;
   if(!IS_GAS||!drive.ready||!drive.file||!ui.autoDrive||drive.conflict||!drive.dirty) return;
@@ -1304,21 +1419,26 @@ async function driveOpenNewest(){
 }
 function psGateShow(msg,ok){
   const g=psGate(); g.classList.add('on');
+  const last=psLast();
   g.innerHTML=`<div class="gbox"><h2>PathwaySolution</h2><p class="sub">V${APP_VERSION} · Sign in with your member number or name.</p>
-   <form id="psLoginForm" autocomplete="off"><label for="psNo">Member number or name</label><input id="psNo" maxlength="80" autocomplete="username" autofocus>
-   <label for="psPw">Password</label><input id="psPw" type="password" maxlength="100" autocomplete="current-password">
+   ${last?`<div class="glast" id="psLast">${svgI('user')}<span>Last signed in: <b>${esc(last.label)}</b></span><button class="linkbtn" type="button" id="psNotYou">Not you?</button></div>`:''}
+   <form id="psLoginForm" autocomplete="on"><label for="psNo">Member number or name</label><input id="psNo" name="username" maxlength="80" autocomplete="username" value="${esc(last?last.id:'')}" autofocus>
+   <label for="psPw">Password</label><input id="psPw" name="password" type="password" maxlength="100" autocomplete="current-password">
    <div class="${ok?'ok':'err'}" id="psErr">${esc(msg||'')}</div>
    <div class="row"><button class="btn pri" type="submit" id="psGo">Continue</button></div></form>
-   <p class="sub" style="margin:14px 0 0"><button class="linkbtn" type="button" id="psForgot">Forgot your password?</button></p></div>`;
+   <p class="sub" style="margin:14px 0 0"><button class="linkbtn" type="button" id="psForgot">Forgot your password?</button></p>
+   <div class="gjoin"><span>Would you like to use PathwaySolution?</span><button class="btn" type="button" id="psSignup">${svgI('user')} Request an account</button></div></div>`;
   g.onclick=null; document.getElementById('psForgot').onclick=()=>psForgotShow(1);
+  const ny=document.getElementById('psNotYou'); if(ny) ny.onclick=()=>{ try{ localStorage.removeItem(PS_LAST); }catch(e){} document.getElementById('psLast').remove(); const i=document.getElementById('psNo'); i.value=''; document.getElementById('psPw').value=''; i.focus(); }; document.getElementById('psSignup').onclick=()=>psSignupShow();
   const f=document.getElementById('psLoginForm');
   f.addEventListener('submit',async e=>{ e.preventDefault(); const v=document.getElementById('psNo').value.trim(), pw=document.getElementById('psPw').value; if(!v||!pw){ document.getElementById('psErr').textContent='Enter your member number and password.'; return; }
     const b=document.getElementById('psGo'); b.disabled=true; b.textContent='Checking…';
-    try{ const r=await gas('psLogin',v,pw); document.getElementById('psPw').value=''; psSess.role=r.role; psSess.user=r.user||''; psSess.token=r.token; psKeep();
+    try{ const r=await gas('psLogin',v,pw); document.getElementById('psPw').value='';
+      try{ localStorage.setItem(PS_LAST,JSON.stringify(r.role==='admin'?{id:v,label:'Admin'}:{id:String(r.member.no),label:r.member.no+' · '+r.member.name})); }catch(e){} psSess.role=r.role; psSess.user=r.user||''; psSess.token=r.token; psKeep();
       if(r.role==='admin'){ psSess.members=r.members||[]; psAdminShow(); }
       else { psSess.name=r.member.name; await psStart(r.member.no,r.member.name); }
     }catch(err){ const pe=document.getElementById('psErr'); pe.className='err'; pe.textContent=err.message; b.disabled=false; b.textContent='Continue'; } });
-  setTimeout(()=>{ const i=document.getElementById('psNo'); if(i) i.focus(); },0);
+  setTimeout(()=>{ const i=document.getElementById(last?'psPw':'psNo'); if(i) i.focus(); },0);
 }
 async function psStart(no,name){
   clearTimeout(drive.timer); drive.timer=null;
@@ -1326,9 +1446,10 @@ async function psStart(no,name){
   psSess.no=no; psSess.name=name; psKeep();
   drive.file=null; drive.dirty=sameData&&drive.dirty; drive.conflict=null; drive.err=''; drive.ready=false; drive.n=0;
   try{ const t=JSON.parse(localStorage.getItem(LSKEY+'.drive.'+psSess.user+'.'+no)||'null'); if(t&&t.file) drive.file=t.file; }catch(e){}
-  psGate().classList.remove('on'); psGate().innerHTML=''; psWho();
+  psGate().classList.remove('on'); psGate().innerHTML=''; psShell(); psWho();
   await driveInit();
   undoStack=[]; redoStack=[]; baseline=JSON.stringify(S); updUndo();
+  if(!brd.lists.notice) brdLoad('notice');
 }
 function psWho(){
   const el=document.getElementById('psWho'); if(!el) return;
@@ -1354,6 +1475,7 @@ function psAdminShow(msg){
   const ms=psSess.members||[];
   g.innerHTML=`<div class="gbox wide"><h2>Members</h2><p class="sub">Administrator. Each member sees only their own price list and formulas. Open any member to view or edit their data.</p>
    <table><thead><tr><th>No.</th><th>Name</th><th>Email</th><th>Status</th><th>Last saved</th><th></th></tr></thead><tbody>${ms.map(psAdminRow).join('')||'<tr><td colspan="6" class="muted">No members yet.</td></tr>'}</tbody></table>
+   <div id="psRq">${psRqHtml()}</div>
    <h3 style="margin:18px 0 0;font-size:15px">Add a member</h3>
    <div class="addgrid"><div><label>Member no.</label><input id="psANo" maxlength="20" placeholder="1001"></div><div><label>Name</label><input id="psAName" maxlength="80" placeholder="Customer name"></div>
     <div><label>Email (optional)</label><input id="psAEmail" maxlength="120" placeholder="for your records"></div>
@@ -1364,6 +1486,7 @@ function psAdminShow(msg){
    <div class="ok" id="psAOk">${psSess.notice||''}</div><div class="err" id="psAErr">${esc(msg||'')}</div>
    <div class="row"><button class="btn" data-ps="account">My account</button>${psSess.no?'<button class="btn" data-ps="close">Back to '+esc(psSess.no)+'</button>':''}<button class="btn" data-ps="refresh">Refresh</button></div></div>`;
   g.onclick=psAdminClick;
+  if(psSess.requests===undefined){ psSess.requests=null; psRqLoad(); }
 }
 async function psAdminCall(fn,arg){
   const err=document.getElementById('psAErr'); if(err) err.textContent='Working…';
@@ -1376,15 +1499,16 @@ async function psSignOut(){
   if(drive.dirty&&drive.file){ await driveSave(true); if(drive.dirty&&!confirm('Your latest changes are not saved to Drive. Sign out anyway?')) return; }
   try{ await gas('psLogout'); }catch(e){}
   clearTimeout(drive.timer); drive.timer=null; drive.file=null; drive.dirty=false; drive.ready=false;
-  Object.assign(psSess,{role:'',user:'',no:'',name:'',token:'',members:[]}); psKeep(); drive.loadedFor='';
+  Object.assign(psSess,{role:'',user:'',no:'',name:'',token:'',members:[],requests:undefined,rqSheet:'',rqOff:false}); psKeep(); drive.loadedFor=''; brdReset();
   S=migrate(clone(SEED)); ensureGuideStandards(S); undoStack=[]; redoStack=[]; baseline=JSON.stringify(S); cache={}; render();
-  document.getElementById('psWho').innerHTML=''; renderDrive(); psGateShow();
+  document.getElementById('psWho').innerHTML=''; renderDrive(); psShell(); psGateShow();
 }
 async function psAdminClick(e){
   const b=e.target.closest('[data-ps]'); if(!b) return; const no=b.dataset.no, act=b.dataset.ps;
   const m=(psSess.members||[]).find(x=>x.no===no);
   if(act==='close'){ psGate().classList.remove('on'); psGate().innerHTML=''; return; }
-  if(act==='refresh') return psAdminCall('psAdminList');
+  if(act==='refresh'){ psRqLoad(); return psAdminCall('psAdminList'); }
+  if(act==='rqok'||act==='rqno') return psRqDecide(b.dataset.rid,act==='rqok');
   if(act==='account') return psAccountGate();
   if(act==='members') return psAdminShow();
   if(act==='open'){ if(!(await psLeaveCurrent())) return; return psStart(m.no,m.name); }
@@ -1440,11 +1564,17 @@ function instBanner(how){
   if(!PWA_OK||instStandalone()) return;
   let b=document.getElementById('instBanner'); if(!b){ b=document.createElement('div'); b.id='instBanner'; b.setAttribute('role','dialog'); b.setAttribute('aria-label','Install PathwaySolution'); document.body.appendChild(b); }
   b.classList.toggle('how',!!how);
-  b.innerHTML=`<img src="icons/icon-192.png?v=3" alt="" class="ibi"><div class="ibt"><b>Install PathwaySolution</b><span>${how&&!instEvt?instHint():'Open it from your desktop, like a program.'}</span>
+  /* V4.6: dismiss on pointerdown, so a re-render between press and release can't swallow the first click */
+  b.onpointerdown=e=>{ if(e.button===0&&e.target.closest('[data-act="instLater"]')){ e.preventDefault(); instDismiss(); } };
+  const h=`<img src="icons/icon-192.png?v=3" alt="" class="ibi"><div class="ibt"><b>Install PathwaySolution</b><span>${how&&!instEvt?instHint():'Open it from your desktop, like a program.'}</span>
    <div class="ibr">${instEvt?`<button class="btn pri" data-act="instRun">Install</button>`:how?'':`<button class="btn pri" data-act="instHow">Install</button>`}<button class="btn ghost" data-act="instLater">${how&&!instEvt?'Close':'Not now'}</button></div></div>`;
+  if(b.dataset.h!==h){ b.innerHTML=h; b.dataset.h=h; }
   requestAnimationFrame(()=>b.classList.add('on')); }
+const INST_SNOOZE=30*864e5;
+function instDismiss(){ try{ localStorage.setItem(LSKEY+'.inst','later:'+Date.now()); }catch(e){} instBannerHide(); }
+const instSnoozed=st=>!!st&&(st==='done'||st==='later'||!/^later:\d+$/.test(st)||Date.now()-Number(st.slice(6))<INST_SNOOZE);
 function instBannerHide(){ const b=document.getElementById('instBanner'); if(b){ b.classList.remove('on'); setTimeout(()=>b.remove(),250); } }
-function instFirstVisit(){ let st=null; try{ st=localStorage.getItem(LSKEY+'.inst'); }catch(e){} if(!st&&PWA_OK&&!instStandalone()) setTimeout(()=>{ try{ if(!localStorage.getItem(LSKEY+'.inst')) instBanner(false); }catch(e){} },1800); }
+function instFirstVisit(){ let st=null; try{ st=localStorage.getItem(LSKEY+'.inst'); }catch(e){} if(!instSnoozed(st)&&PWA_OK&&!instStandalone()) setTimeout(()=>{ try{ if(!instSnoozed(localStorage.getItem(LSKEY+'.inst'))) instBanner(false); }catch(e){} },1800); }
 function viewInstall(){
   const inst=instStandalone();
   return `<div class="ihero ${inst?'ok':''}"><img src="icons/icon-192.png?v=3" alt=""><div>
@@ -1459,7 +1589,7 @@ function confirmBox(title,text,okLabel,fn,danger=true){ mOk=fn; modalMid(`<h3>${
 function infoBox(title,text){ mOk=null; modalMid(`<h3>${esc(title)}</h3><p>${text}</p><div class="acts"><button class="btn pri" data-act="closeModal">OK</button></div>`); }
 const TRASHMSG=`It goes to <b>Trash</b> and is deleted permanently after ${TRASH_DAYS} days. Until then you can restore it from <b>Trash</b> in the menu.`;
 function toTrash(type,obj,extra){ S.trash=S.trash||[]; S.trash.unshift({id:uid('T'),type,name:obj.name,deletedAt:Date.now(),item:clone(obj),extra:extra||{}}); }
-const TTYPE={archive:'Archived formula version',formula:'Feed formula',premix:'Premix',ingredient:'Ingredient',standard:'Nutrient standard'};
+const TTYPE={archive:'Saved formula version',formula:'Feed formula',premix:'Premix',ingredient:'Ingredient',standard:'Nutrient standard'};
 function restoreTrash(t){
   const it=t.item;
   if(t.type==='formula'){ if(byId(S.formulas,it.id)) it.id=uid('F'); S.formulas.splice(Math.min(t.extra.index||0,S.formulas.length),0,it); ui.view='feed'; ui.feedId=it.id; }
@@ -1481,21 +1611,22 @@ function download(name,text,type='text/csv;charset=utf-8'){const a=document.crea
 const csv=rows=>rows.map(r=>r.map(c=>{c=String(c??'');return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')).join('\r\n');
 
 /* ---------- render: shell ---------- */
-const VIEWS=[['feed','Feed formulas (1,000kg)'],['arch','Formula archive'],['review','Review'],['ing','RM Matrix'],['usual','Usual ranges'],['std','Nutrient standards'],['guides','Breed guides'],['premix','Premixes (50 kg/ton)'],['settings','Settings'],['data','Data & backup'],['trash','Trash'],['install','Install on desktop']];
+const VIEWS=[['feed','Feed formulas (1,000kg)'],['arch','Version history'],['review','Review'],['ing','RM Matrix'],['usual','Usual ranges'],['std','Nutrient standards'],['guides','Breed guides'],['premix','Premixes (50 kg/ton)'],['settings','Settings'],['data','Data & backup'],['trash','Trash'],['install','Install on desktop'],['notice','Notices'],['free','Free board']];
 let rendering=false;
 /* V4.4: three work areas in the sidebar; related pages become tabs at the top of the page */
-const ICO={flask:'<path d="M9 3h6M10 3v6.5L4.6 18.6A1.6 1.6 0 0 0 6 21h12a1.6 1.6 0 0 0 1.4-2.4L14 9.5V3M7.2 15h9.6"/>',review:'<rect x="8" y="2.5" width="8" height="4" rx="1"/><path d="M16 4.5h2a2 2 0 0 1 2 2V20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2h2M9 14l2 2 4-4.5"/>',book:'<path d="M2.5 4.5h6a3.5 3.5 0 0 1 3.5 3.5v13a2.8 2.8 0 0 0-2.8-2.8H2.5zM21.5 4.5h-6A3.5 3.5 0 0 0 12 8v13a2.8 2.8 0 0 1 2.8-2.8h6.7z"/>',gear:'<path d="M18.8 9.2 L21.4 10.1 L21.4 13.9 L18.8 14.8 L18.7 14.8 L20.0 17.3 L17.3 20.0 L14.8 18.7 L14.8 18.8 L13.9 21.4 L10.1 21.4 L9.2 18.8 L9.2 18.7 L6.7 20.0 L4.0 17.3 L5.3 14.8 L5.2 14.8 L2.6 13.9 L2.6 10.1 L5.2 9.2 L5.3 9.2 L4.0 6.7 L6.7 4.0 L9.2 5.3 L9.2 5.2 L10.1 2.6 L13.9 2.6 L14.8 5.2 L14.8 5.3 L17.3 4.0 L20.0 6.7 L18.7 9.2Z"/><circle cx="12" cy="12" r="3"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',save:'<path d="M5 3h11l4 4v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-2zM8 3v5h7V3M7.5 21v-7h9v7"/>',undo:'<path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',redo:'<path d="m15 14 5-5-5-5M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>',filePlus:'<path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8zM14 3v5h5M12 11v6M9 14h6"/>',copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5.5 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v.5"/>',plus:'<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/>',archive:'<rect x="2.5" y="3.5" width="19" height="5" rx="1"/><path d="M4.5 8.5V19a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8.5M10 12.5h4"/>',print:'<path d="M6.5 9V3h11v6M6.5 18h-2a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h15a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6.5" y="14" width="11" height="7" rx="1"/>',factory:'<path d="M2 21h20M3.5 21V11l5 3v-3l5 3V5h4l1.5 16M7.5 17.5h1.5M12 17.5h1.5"/>',download:'<path d="M12 3v12M7 10l5 5 5-5M4.5 20.5h15"/>',trash:'<path d="M3 6h18M8.5 6V4h7v2M5.5 6l1 14a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2l1-14M10 10.5v6.5M14 10.5v6.5"/>',panelL:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15.5 10l-2 2 2 2"/>',panelR:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M13.5 10l2 2-2 2"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',box:'<path d="M21 7.5 12 3 3 7.5 12 12zM3 7.5v9L12 21l9-4.5v-9M12 12v9"/>',sprout:'<path d="M7 21h10M12 21v-9M12 12c0-4.5-3.5-7-8-7 0 4.5 3.5 7 8 7zM12 10c0-3.8 3-6 7-6 0 3.8-3 6-7 6z"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',grain:'<circle cx="8" cy="9" r="2.6"/><circle cx="15.5" cy="8" r="2.6"/><circle cx="11" cy="15.5" r="2.6"/><circle cx="17.5" cy="15" r="2.1"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',drop:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',calc:'<rect x="5" y="2.5" width="14" height="19" rx="2"/><rect x="8" y="5.5" width="8" height="4" rx=".5"/><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 17h.01M12 17h.01M15.5 17h.01"/>',chart:'<path d="M3 3v18h18M7 15l4-4 3 3 5.5-6.5"/>',coins:'<ellipse cx="9" cy="6.5" rx="6" ry="3"/><path d="M3 6.5v4c0 1.7 2.7 3 6 3s6-1.3 6-3v-4M3 10.5v4c0 1.7 2.7 3 6 3 .7 0 1.3 0 2-.1"/><ellipse cx="16" cy="15" rx="5" ry="2.5"/><path d="M11 15v3.5c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5V15"/>',sparkle:'<path d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9zM18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>',play:'<path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/>',bars:'<path d="M4 20.5h16M7 17v-5M12 17V7M17 17v-8"/>',cloud:'<path d="M7 18.5h10a4.5 4.5 0 0 0 .6-9 6 6 0 0 0-11.5 1.3A3.9 3.9 0 0 0 7 18.5z"/>',monitor:'<rect x="2.5" y="3.5" width="19" height="13" rx="2"/><path d="M8 21h8M12 16.5V21M12 6.5v6M9.5 10l2.5 2.5 2.5-2.5"/>',link:'<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/>'};
+const ICO={flask:'<path d="M9 3h6M10 3v6.5L4.6 18.6A1.6 1.6 0 0 0 6 21h12a1.6 1.6 0 0 0 1.4-2.4L14 9.5V3M7.2 15h9.6"/>',review:'<rect x="8" y="2.5" width="8" height="4" rx="1"/><path d="M16 4.5h2a2 2 0 0 1 2 2V20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2h2M9 14l2 2 4-4.5"/>',book:'<path d="M2.5 4.5h6a3.5 3.5 0 0 1 3.5 3.5v13a2.8 2.8 0 0 0-2.8-2.8H2.5zM21.5 4.5h-6A3.5 3.5 0 0 0 12 8v13a2.8 2.8 0 0 1 2.8-2.8h6.7z"/>',gear:'<path d="M18.8 9.2 L21.4 10.1 L21.4 13.9 L18.8 14.8 L18.7 14.8 L20.0 17.3 L17.3 20.0 L14.8 18.7 L14.8 18.8 L13.9 21.4 L10.1 21.4 L9.2 18.8 L9.2 18.7 L6.7 20.0 L4.0 17.3 L5.3 14.8 L5.2 14.8 L2.6 13.9 L2.6 10.1 L5.2 9.2 L5.3 9.2 L4.0 6.7 L6.7 4.0 L9.2 5.3 L9.2 5.2 L10.1 2.6 L13.9 2.6 L14.8 5.2 L14.8 5.3 L17.3 4.0 L20.0 6.7 L18.7 9.2Z"/><circle cx="12" cy="12" r="3"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',save:'<path d="M5 3h11l4 4v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-2zM8 3v5h7V3M7.5 21v-7h9v7"/>',undo:'<path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',redo:'<path d="m15 14 5-5-5-5M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>',filePlus:'<path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8zM14 3v5h5M12 11v6M9 14h6"/>',copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5.5 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v.5"/>',plus:'<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/>',archive:'<rect x="2.5" y="3.5" width="19" height="5" rx="1"/><path d="M4.5 8.5V19a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8.5M10 12.5h4"/>',print:'<path d="M6.5 9V3h11v6M6.5 18h-2a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h15a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6.5" y="14" width="11" height="7" rx="1"/>',factory:'<path d="M2 21h20M3.5 21V11l5 3v-3l5 3V5h4l1.5 16M7.5 17.5h1.5M12 17.5h1.5"/>',download:'<path d="M12 3v12M7 10l5 5 5-5M4.5 20.5h15"/>',trash:'<path d="M3 6h18M8.5 6V4h7v2M5.5 6l1 14a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2l1-14M10 10.5v6.5M14 10.5v6.5"/>',panelL:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15.5 10l-2 2 2 2"/>',panelR:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M13.5 10l2 2-2 2"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',box:'<path d="M21 7.5 12 3 3 7.5 12 12zM3 7.5v9L12 21l9-4.5v-9M12 12v9"/>',sprout:'<path d="M7 21h10M12 21v-9M12 12c0-4.5-3.5-7-8-7 0 4.5 3.5 7 8 7zM12 10c0-3.8 3-6 7-6 0 3.8-3 6-7 6z"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',grain:'<circle cx="8" cy="9" r="2.6"/><circle cx="15.5" cy="8" r="2.6"/><circle cx="11" cy="15.5" r="2.6"/><circle cx="17.5" cy="15" r="2.1"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',drop:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',calc:'<rect x="5" y="2.5" width="14" height="19" rx="2"/><rect x="8" y="5.5" width="8" height="4" rx=".5"/><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 17h.01M12 17h.01M15.5 17h.01"/>',chart:'<path d="M3 3v18h18M7 15l4-4 3 3 5.5-6.5"/>',coins:'<ellipse cx="9" cy="6.5" rx="6" ry="3"/><path d="M3 6.5v4c0 1.7 2.7 3 6 3s6-1.3 6-3v-4M3 10.5v4c0 1.7 2.7 3 6 3 .7 0 1.3 0 2-.1"/><ellipse cx="16" cy="15" rx="5" ry="2.5"/><path d="M11 15v3.5c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5V15"/>',sparkle:'<path d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9zM18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>',play:'<path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/>',bars:'<path d="M4 20.5h16M7 17v-5M12 17V7M17 17v-8"/>',cloud:'<path d="M7 18.5h10a4.5 4.5 0 0 0 .6-9 6 6 0 0 0-11.5 1.3A3.9 3.9 0 0 0 7 18.5z"/>',monitor:'<rect x="2.5" y="3.5" width="19" height="13" rx="2"/><path d="M8 21h8M12 16.5V21M12 6.5v6M9.5 10l2.5 2.5 2.5-2.5"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',chat:'<path d="M4.5 4.5h15a1.5 1.5 0 0 1 1.5 1.5v9.5a1.5 1.5 0 0 1-1.5 1.5H11l-4.5 3.5V17H4.5A1.5 1.5 0 0 1 3 15.5V6a1.5 1.5 0 0 1 1.5-1.5zM7.5 9h9M7.5 12.5h6"/>',megaphone:'<path d="M3.5 10v4a1 1 0 0 0 1 1H7l9 4.5v-15L7 9H4.5a1 1 0 0 0-1 1zM7 15l1.5 5h2.5l-1-4.5M19 9.5a3 3 0 0 1 0 5"/>',link:'<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/>'};
 function svgI(n,c=''){ return ICO[n]?`<svg class="si ${c}" viewBox="0 0 24 24" aria-hidden="true">${ICO[n]}</svg>`:n; }
 const LOGO_FULL='data:image/webp;base64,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', LOGO_MARK='data:image/webp;base64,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';
 const FLAG_BD='<svg viewBox="0 0 50 30" class="flag" aria-label="Bangladesh"><rect width="50" height="30" rx="2" fill="#006747"/><circle cx="22.5" cy="15" r="10" fill="#da291c"/></svg>';
-const NAVG=[['work','flask','Formulas',['feed','arch']],['lib','book','Library',['ing','usual','std','guides','premix']],['review','review','Review',['review']],['install','monitor','Install app',['install']],['manage','gear','Settings',['settings','data','trash']]];
+const SUBT={feed:'Your formulas. Formulas set to status Archived are in the Archived group at the bottom of the list.',arch:'Fixed copies saved with Save version – for printing and reference. They do not change when you edit the formula.'};
+const NAVG=[['work','flask','Formulas',['feed','arch']],['lib','book','Library',['ing','usual','std','guides','premix']],['review','review','Review',['review']],['board','chat','Board',['notice','free']],['install','monitor','Install app',['install']],['manage','gear','Settings',['settings','data','trash']]];
 const NAV_BOTTOM=['install','manage'];
-const SUBL={feed:'Working formulas',arch:'Archive',ing:'RM Matrix',usual:'Usual ranges',std:'Standards',guides:'Breed guides',premix:'Premixes',settings:'Settings',data:'Data & backup',trash:'Trash',install:'Install on desktop'};
+const SUBL={feed:'Working formulas',arch:'Version history',ing:'RM Matrix',usual:'Usual ranges',std:'Standards',guides:'Breed guides',premix:'Premixes',settings:'Settings',data:'Data & backup',trash:'Trash',install:'Install on desktop',notice:'Notices',free:'Free board'};
 const navGroupOf=v=>NAVG.find(g=>g[3].includes(v));
 function subTabs(G){ if(!G||G[3].length<2) return '';
   const n=k=>k==='arch'&&(S.archive||[]).length?` <span class="stc">${S.archive.length}</span>`:k==='trash'&&(S.trash||[]).length?` <span class="stc">${S.trash.length}</span>`:k==='usual'&&usualDirty()?' <span class="stc dirty" title="Unsaved changes">•</span>':'';
   const PI=['#fff1a1','#ffd3de','#cfe6ff','#d5f2c8','#ffdcb5'];
-  return `<div class="subtabs">${G[3].map((k,i)=>`<button data-view="${k}" class="${ui.view===k?'on':''}" style="--pi:${PI[i%PI.length]}" title="Open ${SUBL[k]}">${SUBL[k]}${n(k)}</button>`).join('')}</div>`; }
+  return `<div class="subtabs">${G[3].map((k,i)=>`<button data-view="${k}" class="${ui.view===k?'on':''}" style="--pi:${PI[i%PI.length]}" title="${esc(SUBT[k]||'Open '+SUBL[k])}">${SUBL[k]}${n(k)}</button>`).join('')}</div>`; }
 /* RM Matrix: open the table in a large window with zoom, bigger scrollbars and the headers kept in view */
 const MXZ=[0.5,0.6,0.7,0.8,0.9,1,1.1,1.25,1.5,1.75,2];
 /* mark cells in tables that hold input cells: .c-ed = can edit, .c-ro = read only (calculated or fixed) */
@@ -1547,8 +1678,9 @@ function renderInner(){
   document.getElementById('app').classList.toggle('nav-c',!!ui.navC); document.getElementById('app').classList.toggle('nav-m',!!ui.navM); document.getElementById('app').classList.toggle('list-c',!!ui.listC); if(ui.listW) document.getElementById('app').style.setProperty('--listw',ui.listW+'px'); else document.getElementById('app').style.removeProperty('--listw');
   const G=navGroupOf(ui.view); ui.navLast=ui.navLast||{}; if(G) ui.navLast[G[0]]=ui.view;
   const nb=(k,ic,l,views)=>{ const on=G&&G[0]===k, tgt=views.includes(ui.navLast[k])?ui.navLast[k]:views[0];
-    const badge=k==='review'&&pend?`<span class="cnt">${pend}</span>`:k==='lib'&&usualDirty()?'<span class="cnt" title="Unsaved changes in Usual ranges">•</span>':'';
-    return `<button data-view="${tgt}" class="${on?'on':''}" title="${l}"><span class="ni">${svgI(ic)}</span><span class="nl">${l}</span><span class="nc">${badge}</span></button>`; };
+    const nn=k==='board'?brdNewCount():0;
+    const badge=k==='review'&&pend?`<span class="cnt">${pend}</span>`:k==='lib'&&usualDirty()?'<span class="cnt" title="Unsaved changes in Usual ranges">•</span>':nn?`<span class="cnt" title="${nn} new notice${nn>1?'s':''}">${nn}</span>`:'';
+    return `<button data-view="${tgt}" data-g="${k}" class="${on?'on':''}" title="${l}"><span class="ni">${svgI(ic)}</span><span class="nl">${l}</span><span class="nc">${badge}</span></button>`; };
   nav.innerHTML=`<button class="navtog" data-act="navTog" title="Show or hide page names"><span class="ni">${svgI('menu')}</span><span class="nl">${ui.navC?'Expand menu':'Collapse menu'}</span></button>`
     +NAVG.filter(g=>!NAV_BOTTOM.includes(g[0])).map(([k,ic,l,views])=>nb(k,ic,l,views)).join('')
     +`<div class="navsp"></div>`+NAVG.filter(g=>NAV_BOTTOM.includes(g[0])&&!(g[0]==='install'&&instStandalone())).map(([k,ic,l,views])=>nb(k,ic,l,views)).join('')
@@ -1558,7 +1690,7 @@ function renderInner(){
   const m=document.getElementById('main');
   const popEl=m.querySelector('.mxpop .ingtable'), popScroll=popEl?[popEl.scrollTop,popEl.scrollLeft]:null;
   { const oa=m.querySelector('.split>aside.list'); if(oa&&ui._asView){ ui._asScroll=ui._asScroll||{}; ui._asScroll[ui._asView]=oa.scrollTop; } }
-  m.innerHTML=subTabs(G)+({arch:viewArch,usual:viewUsual,feed:viewFeed,review:viewReview,premix:viewPremix,ing:viewIng,std:viewStd,guides:viewGuides,settings:viewSettings,data:viewData,trash:viewTrash,install:viewInstall})[ui.view]();
+  m.innerHTML=subTabs(G)+({arch:viewArch,usual:viewUsual,feed:viewFeed,review:viewReview,premix:viewPremix,ing:viewIng,std:viewStd,guides:viewGuides,settings:viewSettings,data:viewData,trash:viewTrash,install:viewInstall,notice:()=>viewBoard('notice'),free:()=>viewBoard('free')})[ui.view]();
   const as=m.querySelector('.split>aside.list'); if(as){ as.insertAdjacentHTML('afterbegin',`<button class="listtog" data-act="listTog" title="${ui.listC?'Show list':'Hide list'}">${ui.listC?'»':'« Hide list'}</button>`); if(ui.listC){ const cur=as.querySelector('.item.on b'); if(cur) as.insertAdjacentHTML('beforeend',`<div class="vlab">${esc(cur.textContent)}</div>`); }
     as.scrollTop=(ui._asScroll||{})[ui.view]||0; }
   ui._asView=as?ui.view:null;
@@ -1586,7 +1718,7 @@ function curFeed(){ let f=byId(S.formulas,ui.feedId); if(!f){ f=S.formulas.find(
 const AQUA_RE=/carp|shrimp|prawn|tilapia|telapia|pangas|fish\s*feed|koi/i;
 const speciesOf=f=>AQUA_RE.test([f.name,f.stage,f.type].join(' '))?'aqua':'poultry';
 const SPNAME={aqua:'fish/shrimp',poultry:'poultry'};
-const GUARD_DEF={'Grains & meals':10,'Minerals':2,'Amino acids':0.5,'Customer added':10};
+const GUARD_DEF={'Grains & meals':10,'Oils & fats':8,'Minerals':2,'Amino acids':0.5,'Customer added':10};
 function histRanges(f){ return histCore(speciesOf(f),f.id); }
 function histCore(sp,exId){
   const key='h'+sp+'|'+(exId||''); if(cache[key]) return cache[key];
@@ -1595,7 +1727,7 @@ function histCore(sp,exId){
   fs.forEach(x=>{ const r=calcFeed(x); if(!r.total) return; for(const id in r.q){ const p=r.q[id]/r.total*100; if(!(p>0.001)) continue; const z=R[id]||(R[id]={min:Infinity,max:0,n:0}); z.min=Math.min(z.min,p); z.max=Math.max(z.max,p); z.n++; } });
   return cache[key]={sp,n:fs.length,R};
 }
-const guardable=g=>g&&!g.premixId&&!['Additives','Feed mix items'].includes(g.cat);
+const guardable=g=>g&&!g.premixId&&!['Additives','Enzymes','Feed mix items'].includes(g.cat);
 function usualOf(g,H){ // usual inclusion range in % of batch, with the user's saved limits on top
   const a=usualAuto(g,H), o=((S.usual||{})[H.sp]||{})[g.id];
   if(!o||(o.lo==null&&o.hi==null)) return a;
@@ -1618,12 +1750,17 @@ function inclusionWarnings(f,items,pctOf){
     else if(u.core&&p<u.lo-1e-6){ const m=`<b>${esc(g.name)}</b> only ${PCT(p)}% – main ingredient, usually ${u.text}`; rows[it.ing]={t:'Low',m,u}; list.push(m); } });
   for(const id in H.R){ const g=ing(id); if(!g||items.some(i=>i.ing===id&&(pctOf(id)||0)>0.001)) continue; const u=usualOf(g,H); if(u.core) list.push(`<b>${esc(g.name)}</b> is missing – main ingredient of your ${sp} formulas (${u.text})`); }
   const sus=[], MXW=matrixOf(f); items.forEach(it=>{ const g=ing(it.ing); if(g&&(pctOf(it.ing)||0)>0.01){ const x=matrixSuspects(g,MXW); if(x.length) sus.push(`<b>${esc(g.name)}</b>: `+x.map(y=>`${y.l} ${fmt(y.v,y.d)} (typical ${fmt(y.lo,y.d)}–${fmt(y.hi,y.d)})`).join(', ')); } });
-  return {rows,list,sus,H};
+  const noPrice=noPriceIn(items,pctOf,MXW);
+  return {rows,list,sus,H,noPrice};
 }
 const plain=h=>String(h).replace(/<[^>]+>/g,'');
+/* V4.6: ingredients used in a formula with price 0 or blank (feed mixes take their price from their own ingredients) */
+function noPriceIn(items,pctOf,mx){ const seen={}; return items.map(it=>ing(it.ing)).filter(g=>{ if(!g||seen[g.id]||(pctOf(g.id)||0)<=0.0001) return false; seen[g.id]=1;
+  const v=valOf(g,mx); return !(num(v.price)>0); }); }
 function warnHtml(w,title){
-  if(!w.list.length&&!w.sus.length) return '';
-  return `<div class="warnbox">${w.list.length?`<b>${title}</b><ul class="notes" style="margin:4px 0 0">${w.list.map(t=>`<li>${t}</li>`).join('')}</ul>`:''}
+  const np=w.noPrice||[];
+  if(!w.list.length&&!w.sus.length&&!np.length) return '';
+  return `<div class="warnbox">${np.length?`<div style="margin-bottom:${w.list.length||w.sus.length?8:0}px"><b>${np.length} ingredient${np.length>1?'s have':' has'} no price</b> – the raw cost is lower than it really is (incomplete): ${np.map(g=>esc(g.name)).join(', ')}</div>`:''}${w.list.length?`<b>${title}</b><ul class="notes" style="margin:4px 0 0">${w.list.map(t=>`<li>${t}</li>`).join('')}</ul>`:''}
    ${w.sus.length?`<div style="margin-top:${w.list.length?8:0}px"><b>Check these ingredient values</b> (outside the usual range for that ingredient – a wrong value pulls the optimizer towards it):<ul class="notes" style="margin:4px 0 0">${w.sus.map(t=>`<li>${t}</li>`).join('')}</ul></div>`:''}</div>`;
 }
 /* typical nutrient values per ingredient (as-fed), used only for warnings */
@@ -1656,9 +1793,12 @@ const MREF=[
 ];
 function matrixSuspects(g,mx){
   if(mx){ const r=mxMap(mx)[g&&g.id]; if(r) g=Object.assign({},g,{nut:r.nut||{}}); }
-  if(!g||g.premixId||!['Grains & meals','Minerals','Amino acids','Feed mix items','Customer added'].includes(g.cat)) return [];
-  const m=MREF.find(([re])=>re.test(g.name||'')); if(!m) return [];
-  const out=[]; for(const k in m[1]){ const v=g.nut&&g.nut[k]; if(v==null||v==='') continue; const [lo,hi]=m[1][k], n=NUTS.find(x=>x.k===k);
+  if(!g||g.premixId||!['Grains & meals','Oils & fats','Minerals','Amino acids','Feed mix items','Customer added'].includes(g.cat)) return [];
+  const mr=MREF.find(([re])=>re.test(g.name||'')), rng=Object.assign({},mr?mr[1]:{});
+  /* V4.6: plant grains and by-products rarely have more than 0.6% available P; a higher value is usually total P */
+  const avp=g.nut&&g.nut.AvP;
+  if(rng.AvP==null&&g.cat==='Grains & meals'&&avp!=null&&avp!==''&&num(avp)>0.6&&!/fish|meat|bone|poultry|blood|feather|animal|milk|whey/i.test(g.name||'')) rng.AvP=[0,0.6];
+  const out=[]; for(const k in rng){ const v=g.nut&&g.nut[k]; if(v==null||v==='') continue; const [lo,hi]=rng[k], n=NUTS.find(x=>x.k===k);
     if(num(v)<lo-1e-9||num(v)>hi+1e-9) out.push({k,l:n.k==='MC'?'Met+Cys':n.k,v:num(v),lo,hi,d:k==='ME'?0:2}); }
   return out;
 }
@@ -1674,8 +1814,8 @@ const tolDirty=f=>JSON.stringify(tolDraft(f).vals)!==JSON.stringify(f.tol||{});
 const tolShow=(t,limit,d)=>{ const a=tolAbs(t,limit); return a?fmt(a,d):''; };
 
 /* ---------- nutrient groups and gap ---------- */
-const NGROUPS=[['Energy · protein · fat · fibre',['ME','CP','EE','CF']],['Amino acids (Dig. = digestible)',['Met','MC','Lys','Thr','Arg','Val','Trp','Ile']],['Minerals',['Ca','AvP','Na']]];
-function groupRows(cols,filter,row){ return NGROUPS.map(([gl,ks])=>{ const ns=ks.map(k=>NUTS.find(n=>n.k===k)).filter(n=>n&&(!filter||filter(n))); return ns.length?`<tr class="ngrp"><td colspan="${cols}">${gl}</td></tr>`+ns.map(row).join(''):''; }).join(''); }
+const NGROUPS=[['Energy · protein · fat · fibre',['ME','CP','EE','CF']],['Amino acids (total)',['Met','MC','Lys','Thr','Arg','Val','Trp','Ile']],['Minerals',['Ca','AvP','Na','K','Cl','DEB']],['Vitamins',['Chol']]];
+function groupRows(cols,filter,row){ return NGROUPS.map(([gl,ks])=>{ const ns=ks.map(k=>NUTS.find(n=>n.k===k)||NCALC.find(n=>n.k===k)).filter(n=>n&&(!filter||filter(n))); return ns.length?`<tr class="ngrp"><td colspan="${cols}">${gl}</td></tr>`+ns.map(row).join(''):''; }).join(''); }
 // gap to the standard: negative = below the minimum, positive = above the maximum, 0 = within
 const gapOf=(v,s)=>{ if(!s||(s.min==null&&s.max==null)) return null; const c=stdStatus(v,s).cls; return c==='b-low'?v-s.min:c==='b-high'?v-s.max:0; };
 const gapCell=(v,s,d,dx)=>{ const g=gapOf(v,s); if(g==null) return '<td class="n gapc"></td>'; if(g===0){ const m=Math.max(0,s.min!=null?v-s.min:s.max-v); return `<td class="n gapc"><span class="gapok" title="Room to the limit">${m>=0?'+':''}${fmt(m,d)}</span></td>`; }
@@ -1714,7 +1854,11 @@ function lpSolve(c,rows){
 }
 const blank=v=>v==null||v==='';
 const mmU=f=>f.mmUnit==='kg'?'kg':'%';
-const isAdd=g=>!!g&&!g.premixId&&g.cat==='Additives';
+const isAdd=g=>!!g&&!g.premixId&&ADD_CATS.includes(g.cat);
+/* V4.6: a missing dose is only worth a warning for additives used in an active formula */
+const activeIngSet=()=>new Set(S.formulas.filter(f=>f.status==='active').flatMap(f=>(f.items||[]).map(i=>i.ing)));
+let ACTIVE_ING=new Set();
+const needDose=g=>isAdd(g)&&!hasDose(g)&&ACTIVE_ING.has(g.id);
 const hasDose=g=>isAdd(g)&&(!blank(g.doseMin)||!blank(g.doseMax));
 const doseTxt=g=>!hasDose(g)?'':(!blank(g.doseMin)&&!blank(g.doseMax)?fmt(num(g.doseMin),2)+'–'+fmt(num(g.doseMax),2):!blank(g.doseMin)?'≥ '+fmt(num(g.doseMin),2):'≤ '+fmt(num(g.doseMax),2))+' kg/t';
 // Min/Max in % of batch: the formula's own value, else the additive's dose from the RM Matrix (kg per tonne ÷ 10 = %)
@@ -1723,14 +1867,15 @@ const mmPct=(f,it,k)=>blank(it[k])?null:(f.mmUnit==='kg'?num(it[k])/(num(f.batch
 function optimizeFeed(f,opts={}){
   const std=byId(S.standards,f.standard), r0=calcFeed(f), guard=f.optGuard!==false&&!opts.noGuard, useG=f.optGuard!==false, H=histRanges(f);
   const items=f.items.filter(it=>ing(it.ing));
-  if(f.optUseAll){ const have=new Set(items.map(i=>i.ing)); S.ingredients.filter(g=>['Grains & meals','Minerals','Amino acids'].includes(g.cat)&&!have.has(g.id)&&valOf(g,matrixOf(f)).price>0).forEach(g=>items.push({ing:g.id,kg:0,min:'',max:'',_new:true})); }
+  if(f.optUseAll){ const have=new Set(items.map(i=>i.ing)); S.ingredients.filter(g=>['Grains & meals','Oils & fats','Minerals','Amino acids'].includes(g.cat)&&!have.has(g.id)&&valOf(g,matrixOf(f)).price>0).forEach(g=>items.push({ing:g.id,kg:0,min:'',max:'',_new:true})); }
   if(items.length<2) return {fid:f.id,err:'Add at least two ingredients first, or tick "Use all ingredients in the list".'};
   if(!std) return {fid:f.id,err:'Select a nutrient standard first – the optimizer needs nutrient targets.'};
   const batch=r0.batch;
-  const MX=matrixOf(f), V=items.map(it=>{ const g=ing(it.ing), v=valOf(g,MX); return {it,g,price:v.price,nut:v.nut,cur:(it.ing===f.balancer?r0.balKg:num(it.kg))/batch}; });
+  const MX=matrixOf(f), V=items.map(it=>{ const g=ing(it.ing), v=valOf(g,MX); return {it,g,price:v.price,nut:v.nut,ref:v.ref,cur:(it.ing===f.balancer?r0.balKg:num(it.kg))/batch}; });
   const bounds=V.map(o=>{ const eMn=effMM(f,o.it,'min'), eMx=effMM(f,o.it,'max'); let lo=eMn==null?0:eMn/100, hi=eMx==null?1:eMx/100; if(blank(o.it.min)&&blank(o.it.max)&&hasDose(o.g)) o.dosed=true;
-    if((o.g.premixId||['Additives','Feed mix items','Customer added'].includes(o.g.cat))&&blank(o.it.min)&&blank(o.it.max)&&!o.dosed){ lo=hi=Math.max(0,o.cur); o.fixed=true; }
+    if((o.g.premixId||['Additives','Enzymes','Feed mix items','Customer added'].includes(o.g.cat))&&blank(o.it.min)&&blank(o.it.max)&&!o.dosed){ lo=hi=Math.max(0,o.cur); o.fixed=true; }
     else if(o.g.cat==='Amino acids'&&blank(o.it.max)){ hi=Math.max(0.005,lo); o.autoMax=true; }
+    if(o.ref&&o.ref.cap&&!o.fixed) hi=Math.max(lo,Math.min(hi,o.ref.dose/1e6)); /* V4.6: no benefit above the reference dose */
     o.usual=guardable(o.g)?usualOf(o.g,H):null;
     // limits: automatic usual ranges when guarding; the user's saved limits always (also in the fallback without automatic ranges)
     const U=o.usual, G=(!U||o.fixed||!useG)?null:o.g.cat==='Amino acids'?(U.custom?{lo:U.cLo||0,hi:U.cHi}:null):guard?{lo:U.lo,hi:U.hi}:(U.custom?{lo:U.cLo||0,hi:U.cHi}:null);
@@ -1771,7 +1916,7 @@ function optimizeFeed(f,opts={}){
     out.status='soft'; out.x=ss.x.slice(0,n); out.cost=out.x.reduce((t,x,j)=>t+x*cost[j],0);
     out.short=[]; nutRows.forEach(nr=>{ const val=V.reduce((t,v,j)=>t+(v.nut[nr.k]||0)*out.x[j],0); const bad=nr.op==='>='?val<nr.show-Math.max(1e-6,Math.abs(nr.show)*1e-4):val>nr.show+Math.max(1e-6,Math.abs(nr.show)*1e-4); if(bad) out.short.push({...nr,val}); });
     const inF=new Set(V.map(v=>v.g.id)), lows=out.short.filter(sh=>sh.op==='>=');
-    const pool=S.ingredients.filter(g=>['Grains & meals','Minerals','Amino acids'].includes(g.cat)&&!inF.has(g.id)&&valOf(g,MX).price>0);
+    const pool=S.ingredients.filter(g=>['Grains & meals','Oils & fats','Minerals','Amino acids'].includes(g.cat)&&!inF.has(g.id)&&valOf(g,MX).price>0);
     const covers=(g,sh)=>(valOf(g,MX).nut[sh.k]||0)>sh.show;            // can lift this nutrient above its requirement
     const score=g=>lows.reduce((t,sh)=>t+(covers(g,sh)?1:0),0);
     const sug=[];
@@ -1868,7 +2013,7 @@ function optCard(f){
   else if(save>=-0.005) vd=tMiss?{c:'bad',ic:'✕',h:`Target ${SYM()} ${money(T,'cost')} not reachable`,s:`<b>Lowest possible ${SYM()} ${money(o.cost,'cost')}/kg</b> · no change`}:{c:'none',ic:'=',h:'No change',s:'<b>Already the lowest cost</b>'};
   else if(o.mode==='budget') vd={c:'up',ic:'▲',h:`${SYM()} ${money(up,'cost')}/kg`,s:`<b>Safety margin</b> +${PCT(o.budget.t*100)}% on every minimum, within target`};
   else vd={c:'up',ic:'▲',h:`${SYM()} ${money(up,'cost')}/kg`,s:`<b>Needed to meet the standard${o.tol?' (with your tolerance)':''}</b>${curBad?` (now ${curBad} limit${curBad>1?'s':''} missed)`:''}`+tLine};
-  const nChk=W.list.length+W.sus.length+(o.guardFailed?1:0);
+  const nChk=W.list.length+W.sus.length+(W.noPrice.length?1:0)+(o.guardFailed?1:0);
   return `<div class="card optcard"><div class="opthead"><div class="oh-l"><h3>Auto-formulate</h3>
      <div class="small muted">${esc(o.std.name)}${T>0?` · target ${SYM()} ${money(T,'cost')}/kg`:''}</div>
      <div class="ohcost">${SYM()} ${money(o.curCost,'cost')} <span class="muted">→</span> <b>${SYM()} ${money(o.cost,'cost')}</b><span class="muted small">/kg</span> ${dTxt}</div>
@@ -1937,7 +2082,7 @@ function viewFeed(){
     <input class="search" placeholder="Search formulas" data-ui="q" value="${esc(ui.q)}" data-key="q">
     <div class="row"><button class="btn sm pri" data-act="newFeed">New formula</button>${f?'<button class="btn sm" data-act="dupFeed">Duplicate</button>':''}</div>
     ${rev.length?`<div class="sgrp s-rev"><div class="grp">● In review (${rev.length})</div>${rev.map(li).join('')}</div>`:''}<div class="sgrp s-act"><div class="grp">● Active (${act.length})</div>${act.map(li).join('')||'<div class="muted small">None</div>'}</div>
-    <div class="sgrp s-arc"><div class="grp" style="cursor:pointer" data-act="toggleArc">● Archived (${arc.length}) ${ui.showArchive?'▾':'▸'}</div>
+    <div class="sgrp s-arc"><div class="grp" style="cursor:pointer" data-act="toggleArc" title="Formulas whose status is Archived. Fixed copies saved with Save version are under Version history.">● Archived formulas (${arc.length}) ${ui.showArchive?'▾':'▸'}</div>
     ${ui.showArchive?arc.map(li).join(''):''}</div></aside>`;
   if(!f) return `<div class="split">${list}<div class="card">No formulas yet. Click "New formula" to start.</div></div>`;
   const r=calcFeed(f), std=byId(S.standards,f.standard);
@@ -1985,7 +2130,7 @@ function viewFeed(){
   const nsum=!std?'':fold?(nHid?`<tr class="nsum"><td colspan="${NCOLS}">${NUTS.length-nHid===0?`<span class="allmet">✓ All ${nLim} nutrients with a limit meet the standard</span>`:`<span class="pos">✓ ${nMet} of ${nLim} meet the standard</span>`}${nNa?` <span class="muted">· ${nNa} without a limit</span>`:''} <button class="ibtn xs" data-act="nutAll">Show all ${NUTS.length}</button></td></tr>`:'')
     :`<tr class="nsum"><td colspan="${NCOLS}"><button class="ibtn xs" data-act="nutAll">Show only what needs attention</button></td></tr>`;
   const low=std?NUTS.filter(n=>stdStatus(r.nut[n.k],EV[n.k]).cls==='b-low').length:0, nTol=std?NUTS.filter(n=>!['b-ok','b-na'].includes(stdStatus(r.nut[n.k],std.vals[n.k]).cls)&&stdStatus(r.nut[n.k],EV[n.k]).cls==='b-ok').length:0;
-  const nChk=W.list.length+W.sus.length;
+  const nChk=W.list.length+W.sus.length+(W.noPrice.length?1:0);
   const hdrOpen=ui.hdrOpen===true||(ui.hdrOpen!==false&&!f.items.length);
   const mx=matrixOf(f), chip=(t,ti,c='')=>t?`<span class="fchip ${c}" title="${esc(ti)}">${t}</span>`:'';
   const chips=(std?chip(esc(std.name),'Nutrient standard'):chip('No standard selected','Select a standard in Details','warn'))
@@ -2007,7 +2152,7 @@ function viewFeed(){
      <button class="ibtn xs fdet" data-act="hdrTog" title="${hdrOpen?'Hide':'Show'} formula settings, calculation, cost breakdown and lowest-cost options">${hdrOpen?'Hide details ▴':'✎ Details ▾'}</button></div>
    </div>
    <div class="fhr">
-    <div class="fc fbig"><span class="fl">Raw cost</span><span class="rc"><b>${SYM()} ${money(r.rawKg,'cost')}</b><small>/kg</small></span>${tgt}</div>
+    <div class="fc fbig"><span class="fl">Raw cost</span><span class="rc"><b>${SYM()} ${money(r.rawKg,'cost')}</b><small>/kg</small></span>${W.noPrice.length?`<span class="incomp" title="${W.noPrice.length} ingredient${W.noPrice.length>1?'s have':' has'} no price: ${esc(W.noPrice.map(g=>g.name).join(', '))}">incomplete – ${W.noPrice.length} without price</span>`:''}${tgt}</div>
     <div class="fc fsim" title="Lowest cost that meets the standard (with your tolerance) – updates as you type"><span class="fl">Lowest possible</span><span class="sim" id="simOut"><span class="muted small">calculating…</span></span></div>
     <button class="btn pri csbtn" data-act="optRun" title="Lowest-cost mix that keeps your Min/Max and the nutrient standard, using current ingredient prices">${svgI('sparkle')} Find lowest cost</button>
    </div>
@@ -2066,7 +2211,7 @@ function viewUsual(){
   if(!ui.usualDraft||ui.usualDraft.sp!==sp) ui.usualDraft={sp,vals:clone(((S.usual||{})[sp])||{})};
   const D=ui.usualDraft.vals, saved=((S.usual||{})[sp])||{}, dirty=usualDirty(), q=(ui.usualQ||'').toLowerCase();
   const nCh=new Set([...Object.keys(D),...Object.keys(saved)].filter(id=>JSON.stringify(D[id]||null)!==JSON.stringify(saved[id]||null))).size;
-  const list=S.ingredients.filter(g=>guardable(g)&&['Grains & meals','Minerals','Amino acids','Customer added'].includes(g.cat)&&(!q||g.name.toLowerCase().includes(q)))
+  const list=S.ingredients.filter(g=>guardable(g)&&['Grains & meals','Oils & fats','Minerals','Amino acids','Customer added'].includes(g.cat)&&(!q||g.name.toLowerCase().includes(q)))
     .sort((a,b)=>((H.R[b.id]?1:0)-(H.R[a.id]?1:0))||((H.R[b.id]||{}).max||0)-((H.R[a.id]||{}).max||0)||a.name.localeCompare(b.name));
   const back=ui.usualBack&&byId(S.formulas,ui.usualBack);
   const rows=list.map(g=>{ const a=usualAuto(g,H), o=D[g.id]||{}, z=H.R[g.id], cust=o.lo!=null||o.hi!=null, sv=saved[g.id]||{}, ch=JSON.stringify(D[g.id]||null)!==JSON.stringify(saved[g.id]||null);
@@ -2137,11 +2282,11 @@ function archList(G,a,q){
     return `<div class="afold d${dep}" data-fdrop="${fd.id}"><div class="afh" data-act="afToggle" data-id="${fd.id}" title="Click to open / close · drop formulas here"><span class="car">${open?'▾':'▸'}</span><span class="fi">${dep===1?'📁':'📂'}</span><b>${esc(fd.name)}</b><span class="fc">${n}</span><span class="afb">${dep===1?`<button data-act="afNew" data-parent="${fd.id}" title="New subfolder inside ${esc(fd.name)}">＋</button>`:''}<button data-act="afRen" data-id="${fd.id}" title="Rename folder">✏️</button><button data-act="afDel" data-id="${fd.id}" title="Delete folder (formulas are kept)">🗑</button></span></div>
      ${open?`<div class="afc">${dep===1?kids(fd.id).map(c=>folderH(c,2)).join(''):''}${(byF[fd.id]||[]).map(itemH).join('')}${!n?'<div class="afe">Empty · drag formulas here</div>':''}</div>`:''}</div>`; };
   const tops=kids(''), loose=byF['']||[];
-  return `<aside class="list"><input class="search" placeholder="Search archive" data-ui="archQ" data-key="archQ" value="${esc(ui.archQ||'')}">
+  return `<aside class="list"><input class="search" placeholder="Search versions" data-ui="archQ" data-key="archQ" value="${esc(ui.archQ||'')}">
     <div class="row"><button class="btn sm" data-act="afNew" title="Make a top folder (each top folder can hold subfolders)">📁 New folder</button></div>
     ${tops.map(fd=>folderH(fd,1)).join('')}
     ${tops.length?`<div class="afloose" data-fdrop=""><div class="grp">Not in a folder (${loose.length})</div>${loose.map(itemH).join('')}${!loose.length?'<div class="afe">Drag here to take out of a folder</div>':''}</div>`:loose.map(itemH).join('')}
-    ${!G.length?`<div class="muted small">${q?'No match.':'No archived versions yet. Use 📦 Save to archive in a formula.'}</div>`:''}</aside>`; }
+    ${!G.length?`<div class="muted small">${q?'No match.':'No saved versions yet. Open a formula and click Save version.'}</div>`:''}</aside>`; }
 function afSelect(k){ const F=afolders(), cur=afOf(k); if(!F.length) return '';
   const opts=F.filter(x=>!x.parent).sort(nmSort).map(t=>`<option value="${t.id}" ${cur===t.id?'selected':''}>📁 ${esc(t.name)}</option>`+F.filter(x=>x.parent===t.id).sort(nmSort).map(c=>`<option value="${c.id}" ${cur===c.id?'selected':''}>📂 ${esc(t.name)} › ${esc(c.name)}</option>`).join('')).join('');
   return `<select class="afsel" id="archFolderSel" title="Move this formula (all its versions) to a folder"><option value="">No folder</option>${opts}</select>`; }
@@ -2159,7 +2304,7 @@ function viewArch(){
   const G=Object.values(groups).map(v=>v.sort((x,y)=>y.version-x.version||y.savedAt-x.savedAt)).sort((x,y)=>y[0].savedAt-x[0].savedAt).filter(v=>!q||v[0].name.toLowerCase().includes(q));
   let a=A.find(x=>x.id===ui.archId); if(!a){ a=G[0]&&G[0][0]; ui.archId=a&&a.id; }
   const list=archList(G,a,q);
-  if(!a) return `<div class="split">${list}<div class="card"><h3>Formula archive</h3><p style="margin:0">Fixed versions of your formulas for printing and reference. Open a formula in <b>Feed formulas</b> and click <b>📦 Save to archive</b>. Archived versions keep their ingredients and kg; costs and nutrients are recalculated with the current RM Matrix.</p></div></div>`;
+  if(!a) return `<div class="split">${list}<div class="card"><h3>Version history</h3><p style="margin:0">Fixed versions of your formulas for printing and reference. Open a formula in <b>Feed formulas</b> and click <b>Save version</b>. Saved versions keep their ingredients and kg; costs and nutrients are recalculated with the current RM Matrix.</p></div></div>`;
   const F=archF(a), r=calcFeed(F), std=byId(S.standards,F.standard), mx=matrixOf(F), d=r.rawKg-a.at.rawKg, st=archStatus(r,std), st0=std?archStatus({nut:a.at.nut},std):null;
   const arrow=(x,dd)=>Math.abs(x)<Math.pow(10,-dd)/2?'<span class="muted">–</span>':x>0?`<span class="tk up">▲ ${fmt(x,dd)}</span>`:`<span class="tk dn">▼ ${fmt(-x,dd)}</span>`;
   const items=F.items.map(it=>({it,g:ing(it.ing),kg:it.ing===F.balancer?r.balKg:num(it.kg)})).sort((x,y)=>y.kg-x.kg);
@@ -2280,7 +2425,7 @@ function exportMatrix(mx){
 const HDRMAP=h=>{ const t=String(h||'').split(/[\n(]/)[0].trim().toLowerCase().replace(/\s+/g,' '); if(!t) return null;
   if(/^id\b/.test(t)) return 'id';
   if(/^(ingredient|ingredients|name|customer name|raw material)$/.test(t)) return 'name'; if(/^categ/.test(t)) return 'cat'; if(/^price/.test(t)) return 'price';
-  if(t==='m+c'||t==='met+cys') return 'MC'; const k=t.split(' ')[0]; const n=NUTS.find(x=>x.k.toLowerCase()===k); return n?n.k:null; };
+  if(t==='m+c'||t==='met+cys') return 'MC'; if(/^(choline|chol)\b/.test(t)) return 'Chol'; if(/^potassium\b/.test(t)) return 'K'; if(/^chlorid/.test(t)) return 'Cl'; const k=t.replace(/^(sid|dig\.?)\s+/,'').split(' ')[0]; const n=NUTS.find(x=>x.k.toLowerCase()===k); return n?n.k:null; };
 async function readMatrixFile(file){
   if(!('DecompressionStream' in window)) throw new Error('Excel import needs a current Chrome or Edge browser.');
   const sh=await readXlsx(new Uint8Array(await file.arrayBuffer()));
@@ -2387,29 +2532,32 @@ function openPick(){ ui.pickQ=''; const sk=ui.ingSort||'cat', L={cat:'category, 
 document.getElementById('modal').addEventListener('input',e=>{ if(e.target.id==='pickQ'){ ui.pickQ=e.target.value; document.getElementById('pickList').innerHTML=pickList(); } });
 document.getElementById('modal').addEventListener('keydown',e=>{ if(e.target.id==='pickQ'&&e.key==='Enter'){ e.preventDefault(); e.stopPropagation(); document.querySelector('#pickList .pkrow')?.click(); } });
 function viewIng(){
+  ACTIVE_ING=activeIngSet();
   if(ui.mxView){ const mx=mxById(ui.mxView); if(mx) return viewMx(mx); ui.mxView=''; }
   const q=ui.ingQ.toLowerCase();
   const list=rmSort(S.ingredients.filter(g=>(!q||(g.name+' '+(g.supplier||'')).toLowerCase().includes(q))&&(!ui.ingCat||g.cat===ui.ingCat)));
   const dups=(S.dups||[]).map(([a,b])=>[ing(a),ing(b)]).filter(([a,b])=>a&&b&&Math.abs(num(a.price)-num(b.price))>1e-9);
   const rows=list.map(g=>{
-    const v=valOf(g), L=!!g.premixId, sus=matrixSuspects(g);
+    const v=valOf(g), L=!!g.premixId, sus=matrixSuspects(g), R=refOf(g), A=!L&&isAdd(g);
     return `<tr class="${L?'linked':''}">
-     <td class="name">${L?`<span style="padding:0 6px">${esc(g.name)}</span>`:`<input class="cell l" data-ing="${g.id}" data-k="name" data-key="in${g.id}" value="${esc(g.name)}">`}</td>
+     <td class="name ${A?'hasref':''}">${L?`<span style="padding:0 6px">${esc(g.name)}</span>`:`<input class="cell l" data-ing="${g.id}" data-k="name" data-key="in${g.id}" value="${esc(g.name)}">`}${A?`<button class="refb ${R?'on':''}" data-act="refEdit" data-id="${g.id}" title="${R?esc('Matrix value at reference dose: '+fmt(R.dose,0)+' g/t'+(R.cap?' (capped)':'')+' – click to edit'):'Enter matrix values at a reference dose (e.g. ME +87 kcal/kg at 300 g/t)'}">@</button>`:''}</td>
      <td>${L?'<span class="small">linked feed mix</span>':`<select class="cell" data-ing="${g.id}" data-k="cat">${CATS.filter(c=>c!=='Feed mix (linked)').map(c=>`<option ${c===g.cat?'selected':''}>${c}</option>`).join('')}</select>`}</td>
      <td>${L?'':`<input class="cell l" style="min-width:90px" data-ing="${g.id}" data-k="supplier" data-key="is${g.id}" value="${esc(g.supplier||'')}">`}</td>
      <td class="n pc">${L?money(v.price):`<input class="cell" data-ing="${g.id}" data-k="price" data-key="ip${g.id}" data-orig="${num(g.price)}" value="${g.price===''||g.price==null?'':decInG(num(g.price),DEC('price'))}">`}</td>
      <td class="pc">${L?`<span class="small muted">${CUR().code}</span>`:`<select class="cell" data-ing="${g.id}" data-k="cur">${['BDT',...S.settings.cur.rates.map(r=>r.code)].map(c=>`<option ${c===(g.cur||'BDT')?'selected':''}>${c}</option>`).join('')}</select>`}</td>
      <td class="n rdo">${L||(g.cur||'BDT')===CUR().code?'':money(v.price)}</td>
      ${['doseMin','doseMax'].map((k,ki)=>{ if(!isAdd(g)) return `<td class="n rdo ${ki===0?'nb':''}"></td>`; const e=blank(g[k]), bad=!blank(g.doseMin)&&!blank(g.doseMax)&&num(g.doseMin)>num(g.doseMax);
-       return `<td class="n ${ki===0?'nb':''} ${e&&!hasDose(g)?'needdose':''} ${bad?'sus':''}" ${bad?'title="Min is larger than Max"':''}><input class="cell" inputmode="decimal" data-ing="${g.id}" data-k="${k}" data-key="id${k}${g.id}" placeholder="${e&&!hasDose(g)?'enter':'–'}" title="${ki?'Maximum':'Minimum'} dose in kg per 1,000 kg feed. Used as ${ki?'Max':'Min'} in formulas when the formula's own ${ki?'Max':'Min'} is empty." value="${e?'':esc(String(g[k]))}"></td>`; }).join('')}
-     ${NUTS.map((n,ni)=>{ const md=n.k==='ME'?DEC('energy'):DEC('matrix'), sx=sus.find(x=>x.k===n.k); return `<td class="n ${ni===0?'nb':''} ${L?'rdo':''} ${sx?'sus':''}" ${sx?`title="Unusual for this ingredient – typical ${fmt(sx.lo,sx.d)}–${fmt(sx.hi,sx.d)}"`:''}>${L?fmt(v.nut[n.k],md):`<input class="cell" data-ing="${g.id}" data-nut="${n.k}" data-key="iv${g.id}${n.k}" value="${g.nut[n.k]==null?'':decInG(num(g.nut[n.k]),md)}">`}</td>`;}).join('')}
+       return `<td class="n ${ki===0?'nb':''} ${e&&needDose(g)?'needdose':''} ${bad?'sus':''}" ${bad?'title="Min is larger than Max"':''}><input class="cell" inputmode="decimal" data-ing="${g.id}" data-k="${k}" data-key="id${k}${g.id}" placeholder="${e&&needDose(g)?'enter':'–'}" title="${ki?'Maximum':'Minimum'} dose in kg per 1,000 kg feed. Used as ${ki?'Max':'Min'} in formulas when the formula's own ${ki?'Max':'Min'} is empty." value="${e?'':esc(String(g[k]))}"></td>`; }).join('')}
+     ${NUTS.map((n,ni)=>{ const md=n.k==='ME'?DEC('energy'):DEC('matrix'), sx=sus.find(x=>x.k===n.k);
+       if(R&&R.c[n.k]!=null) return `<td class="n refc ${ni===0?'nb':''}" data-act="refEdit" data-id="${g.id}" title="${esc(`Adds ${fmt(R.c[n.k],n.d)} ${n.u} to the feed at ${fmt(R.dose,0)} g/t`+(R.cap?', no more above that dose':', in proportion to the dose')+` (= ${fmt(R.c[n.k]*1e6/R.dose,n.d)} ${n.u} per kg of product). Click to edit.`)}">+${fmt(R.c[n.k],n.d)}<sup>@${fmt(R.dose,0)}</sup></td>`;
+       return `<td class="n ${ni===0?'nb':''} ${L?'rdo':''} ${sx?'sus':''}" ${sx?`title="Unusual for this ingredient – typical ${fmt(sx.lo,sx.d)}–${fmt(sx.hi,sx.d)}"`:''}>${L?fmt(v.nut[n.k],md):`<input class="cell" data-ing="${g.id}" data-nut="${n.k}" data-key="iv${g.id}${n.k}" value="${g.nut[n.k]==null?'':decInG(num(g.nut[n.k]),md)}">`}</td>`;}).join('')}
      <td class="n rdo nb">${usageCount(g.id)||''}</td>
      <td class="rdo">${L?'':`<button class="btn ghost sm" data-act="delIng" data-id="${g.id}" title="Delete">✕</button>`}</td></tr>`;}).join('');
   const log=(S.priceLog||[]).slice(-15).reverse(), allSus=S.ingredients.map(g=>[g,matrixSuspects(g)]).filter(x=>x[1].length);
   return `${mxSwitch()}<div class="toolbar"><input class="field" placeholder="Search ingredient or supplier" data-ui="ingQ" data-key="ingQ" value="${esc(ui.ingQ)}">
     <select class="field" style="min-width:140px" data-ui="ingCat"><option value="">All categories</option>${CATS.map(c=>`<option ${c===ui.ingCat?'selected':''}>${c}</option>`).join('')}</select>
         <span class="muted small">${list.length} items · price per kg in the currency shown (Cur.) · ME kcal/kg · others %</span></div>
-  ${(()=>{ const nd=S.ingredients.filter(g=>isAdd(g)&&!hasDose(g)); return nd.length?`<div class="dosebox">💊 <b>${nd.length} additive${nd.length>1?'s have':' has'} no dose yet</b> (yellow cells) – enter Dose min / max in kg per tonne. Formulas then use it as Min / Max automatically. <button class="ibtn xs" data-act="doseFilter">${ui.ingCat==='Additives'?'Show all':'Show additives only'}</button></div>`:''; })()}
+  ${(()=>{ const nd=S.ingredients.filter(needDose); return nd.length?`<div class="dosebox">💊 <b>${nd.length} additive${nd.length>1?'s':''} used in active formulas ${nd.length>1?'have':'has'} no dose yet</b> (yellow cells) – enter Dose min / max in kg per tonne. Formulas then use it as Min / Max automatically. <button class="ibtn xs" data-act="doseFilter">${ui.ingCat==='Additives'?'Show all':'Show additives only'}</button></div>`:''; })()}
   ${allSus.length?`<details class="warnbox" ${ui.susOpen?'open':''}><summary style="cursor:pointer" data-act="susToggle"><b>${allSus.reduce((t,x)=>t+x[1].length,0)} nutrient values in ${allSus.length} ingredients look unusual</b> (red cells) – a wrong value makes Auto-formulate pick that ingredient. Click to see the list.</summary>
    <ul class="notes" style="margin:6px 0 0">${allSus.map(([g,x])=>`<li><b>${esc(g.name)}</b>: ${x.map(y=>`${y.l} ${fmt(y.v,y.d)} (typical ${fmt(y.lo,y.d)}–${fmt(y.hi,y.d)})`).join(', ')}</li>`).join('')}</ul>
    <div class="small muted" style="margin-top:6px">Typical as-fed values from common feed tables. If your lab analysis really shows this value, keep it.</div></details>`:''}
@@ -2428,7 +2576,10 @@ function viewSettings(){
   const st=S.settings, ex=1234.5678;
   const decRow=(k,l,unit)=>`<tr><td>${l}</td><td><input class="cell" style="width:70px" inputmode="numeric" data-set="dec.${k}" data-key="set${k}" value="${esc(st.dec[k])}"></td><td class="muted">${unit}</td><td class="n"><b>${fmt(ex,DEC(k))}</b></td></tr>`;
   const codes=['BDT',...st.cur.rates.map(r=>r.code)];
-  return `${IS_GAS&&psSess.token?`<div class="card" style="max-width:860px" id="accCard"><h3>My account <span class="sub">password and email</span></h3>${accPanel()}</div>`:''}<div class="card" style="max-width:860px"><h3>Decimal places <span class="sub">how many digits after the decimal point are shown</span></h3>
+  return `${IS_GAS&&psSess.token?`<div class="card" style="max-width:860px" id="accCard"><h3>My account <span class="sub">password and email</span></h3>${accPanel()}</div>`:''}<div class="card" style="max-width:860px"><h3>Amino acid basis <span class="sub">what the amino acid values in the RM Matrix mean</span></h3>
+   <div class="intakebox" style="margin:0"><b>Amino acid values are</b> <select class="field" data-set="nut.aa"><option value="total" ${st.nut.aa!=='sid'?'selected':''}>Total amino acids</option><option value="sid" ${st.nut.aa==='sid'?'selected':''}>Standardised ileal digestible (SID)</option></select>
+    <span class="muted small">Only the names change (e.g. "Lys" or "SID Lys"). Use the same basis for ingredients and standards.</span></div></div>
+  <div class="card" style="max-width:860px"><h3>Decimal places <span class="sub">how many digits after the decimal point are shown</span></h3>
    <table><thead><tr><th>What</th><th>Decimals</th><th>Used for</th><th class="n">Example</th></tr></thead><tbody>
    ${decRow('kg','Quantities (kg)','ingredient kg, batch size, totals, production order')}
    ${decRow('pct','Inclusion %','% of each ingredient in the formula')}
@@ -2475,7 +2626,7 @@ function viewData(){
    <ul class="small" style="margin:0 0 12px;padding-left:18px;color:var(--ink2)">
     <li>The 55 feed ingredients and the feed-mix items keep their separate Excel prices. Use the warning list on the RM Matrix page to make duplicate prices match.</li>
     <li>L-lysine had no Dig. Lys value in Excel; it was set to 78% (same as the feed-mix sheet).</li>
-    <li>The 15 old formulas (2014–2023) are in the <b>Formula archive</b>, recalculated here instead of using the broken Excel formulas. Their cost settings are defaults.</li></ul>
+    <li>The 15 old formulas (2014–2023) are in <b>Version history</b>, recalculated here instead of using the broken Excel formulas. Their cost settings are defaults.</li></ul>
    <button class="btn danger" data-act="resetSeed">Reset to original Excel data</button></div>`;
 }
 
@@ -2539,6 +2690,21 @@ function doPrint(html){ document.getElementById('print').innerHTML=html; setTime
 
 /* ---------- modal ---------- */
 function modal(html,wide){ const b=document.getElementById('modalBox'); b.innerHTML=html; b.className='box'+(wide?' wide':''); markRO(b); document.getElementById('modal').classList.add('on'); }
+/* V4.6: matrix value at a reference dose (additives and enzymes) */
+function refEditor(g){ const r=g.ref||{}, rn=r.nut||{};
+  modalMid(`<h3>Matrix value at reference dose</h3><p class="small muted" style="margin:0 0 10px"><b>${esc(g.name)}</b> – enter what the product adds to the <b>feed</b> at the reference dose, as on the supplier's matrix sheet (e.g. ME +87 kcal/kg at 300 g/t). The calculation scales it with the actual dose. These values replace the per-kg values of the same nutrients in the RM Matrix.</p>
+   <div class="refhd"><label>Reference dose <input id="refDose" class="cell" inputmode="decimal" value="${blank(r.dose)?'':esc(String(r.dose))}" placeholder="e.g. 300"> g per tonne of feed</label>
+   <label class="chk"><input type="checkbox" id="refCap" ${r.cap===false?'':'checked'}> Cap at the reference dose (no extra benefit above it)</label></div>
+   <div class="refgrid">${NUTS.map(n=>`<label title="${esc(n.l)}"><span>${esc(n.k==='MC'?'M+C':n.k==='Chol'?'Choline':n.k)}</span><input class="cell" inputmode="decimal" data-refk="${n.k}" value="${blank(rn[n.k])?'':esc(String(rn[n.k]))}" placeholder="–"><em>${n.u}</em></label>`).join('')}</div>
+   <div class="err" id="refErr"></div>
+   <div class="acts">${g.ref?`<button class="btn danger" data-act="refClear" data-id="${g.id}" style="margin-right:auto">Remove</button>`:''}<button class="btn" data-act="closeModal">Cancel</button><button class="btn pri" data-act="refSave" data-id="${g.id}">Save</button></div>`);
+  setTimeout(()=>{ const i=document.getElementById('refDose'); if(i) i.focus(); },0); }
+function refSave(g){ const e=document.getElementById('refErr'), dRaw=document.getElementById('refDose').value.trim(), nut={}; let bad='';
+  document.querySelectorAll('[data-refk]').forEach(i=>{ const t=i.value.trim().replace(/^\+/,''); i.classList.remove('bad'); if(t==='') return; if(!/^-?\d*\.?\d+$/.test(t)){ i.classList.add('bad'); bad='Use numbers only, e.g. 87 or 0.15.'; return; } nut[i.dataset.refk]=num(t); });
+  if(bad){ e.textContent=bad; return; }
+  if(!Object.keys(nut).length){ if(!g.ref){ e.textContent='Enter at least one nutrient value.'; return; } delete g.ref; closeModal(); commit(); toast('Reference-dose values removed'); return; }
+  if(!/^\d*\.?\d+$/.test(dRaw)||!(num(dRaw)>0)){ e.textContent='Enter the reference dose in g per tonne (more than 0).'; document.getElementById('refDose').focus(); return; }
+  g.ref={dose:num(dRaw),cap:document.getElementById('refCap').checked,nut}; closeModal(); commit(); toast('Saved – '+g.name+' at '+fmt(num(dRaw),0)+' g/t'); }
 function modalMid(html){ modal(html,false); document.getElementById('modalBox').classList.add('mid'); }
 function closeModal(){ document.getElementById('modal').classList.remove('on'); }
 document.getElementById('modal').addEventListener('click',e=>{ if(e.target.id==='modal') closeModal(); });
@@ -2558,7 +2724,7 @@ function phaseConc(ph,intake){
 }
 const rnd=(k,v)=>k==='ME'||k==='Chol'?Math.round(v):+v.toFixed(3);
 function concToStdVals(c){ const vals={};
-  NUTS.forEach(n=>{ const v=c[n.k]; if(v==null) return;
+  NUTS_TPL.forEach(n=>{ const v=c[n.k]; if(v==null) return;
     if(Array.isArray(v)) vals[n.k]={min:rnd(n.k,v[0]),max:rnd(n.k,v[1])};
     else vals[n.k]= n.k==='CF'?{max:rnd(n.k,v)}:{min:rnd(n.k,v)}; });
   return vals; }
@@ -2653,7 +2819,7 @@ async function importExcel(file,force){
   // customer matrix
   const theirs={};
   for(let r=5;r<=400;r++){ const nm=M['B'+r]; if(nm==null||String(nm).trim()==='') continue;
-    const nut={}; NUTS.forEach((n,i)=>{ const v=M[String.fromCharCode(69+i)+r]; if(typeof v==='number') nut[n.k]=v; });
+    const nut={}; NUTS_TPL.forEach((n,i)=>{ const v=M[String.fromCharCode(69+i)+r]; if(typeof v==='number') nut[n.k]=v; });
     theirs[normName(nm)]={name:String(nm).trim(),cat:M['C'+r]||'',price:typeof M['D'+r]==='number'?M['D'+r]:null,nut}; }
   // ingredient lines
   const lines=[], newIngs=[], diffs=[], missing=[];
@@ -2674,7 +2840,7 @@ async function importExcel(file,force){
   NUTS.forEach(n=>tn[n.k]=tot?tn[n.k]/tot:0);
   // standard
   const cust=str('D4'), fname=str('J4')||file.name.replace(/\.xlsx$/i,''); let std='';
-  const sv={}; NUTS.forEach((n,i)=>{ const mn=F['L'+(12+i)], mx=F['M'+(12+i)]; if(typeof mn==='number'||typeof mx==='number'){ sv[n.k]={}; if(typeof mn==='number') sv[n.k].min=mn; if(typeof mx==='number') sv[n.k].max=mx; } });
+  const sv={}; NUTS_TPL.forEach((n,i)=>{ const mn=F['L'+(12+i)], mx=F['M'+(12+i)]; if(typeof mn==='number'||typeof mx==='number'){ sv[n.k]={}; if(typeof mn==='number') sv[n.k].min=mn; if(typeof mx==='number') sv[n.k].max=mx; } });
   const refName=str('J7');
   if(Object.keys(sv).length){ const s={id:uid('S'),name:'Customer target · '+(cust||'unknown')+' · '+fname,group:'Customer requests',vals:sv,notes:'Min/Max entered by the customer in '+file.name}; S.standards.push(s); std=s.id; }
   else if(refName){ const s=S.standards.find(x=>normName(x.name)===normName(refName)); if(s) std=s.id; }
@@ -2682,17 +2848,20 @@ async function importExcel(file,force){
     newIngs.forEach(id=>{ const g=ing(id); S.ingredients.splice(S.ingredients.indexOf(g),1); });
     confirmBox('Import again?',`"${esc(fname)}" from ${esc(file.name)} was imported before. Import it again as a new formula?`,'Import again',()=>importExcel(file,true),false); return; }
   // save the customer's whole Matrix sheet as their RM Matrix (one per customer, updated on every import)
+  // V4.6: a Matrix sheet with no rows makes no RM Matrix; the formula is calculated with ours
   S.matrices=S.matrices||[];
-  const mxName=cust||fname; let mx=S.matrices.find(m=>normName(m.name)===normName(mxName));
-  const mrows=Object.values(theirs).map(t=>{ const g=S.ingredients.find(x=>normName(x.name)===normName(t.name)); return {name:t.name,cat:t.cat,ing:g?g.id:null,price:t.price==null?0:t.price,nut:{...t.nut}}; });
-  if(mx){ mx.rows=mrows; mx.file=file.name; mx.updated=today(); } else { mx={id:uid('M'),name:mxName,customer:cust,file:file.name,updated:today(),rows:mrows}; S.matrices.push(mx); }
+  const noMatrix=!Object.values(theirs).some(t=>t.price!=null||Object.keys(t.nut).length);
+  let mx=null;
+  if(!noMatrix){ const mxName=cust||fname; mx=S.matrices.find(m=>normName(m.name)===normName(mxName));
+    const mrows=Object.values(theirs).map(t=>{ const g=S.ingredients.find(x=>normName(x.name)===normName(t.name)); return {name:t.name,cat:t.cat,ing:g?g.id:null,price:t.price==null?0:t.price,nut:{...t.nut}}; });
+    if(mx){ mx.rows=mrows; mx.file=file.name; mx.updated=today(); } else { mx={id:uid('M'),name:mxName,customer:cust,file:file.name,updated:today(),rows:mrows}; S.matrices.push(mx); } }
   const id=uid('F'), tp=typeof F['D8']==='number'?F['D8']:0;
-  S.formulas.unshift({id,name:fname,stage:str('J5'),type:str('J6'),date:F['D6']!=null?xlDate(F['D6']):today(),customer:cust,status:'review',standard:std,matrix:mx.id,
+  S.formulas.unshift({id,name:fname,stage:str('J5'),type:str('J6'),date:F['D6']!=null?xlDate(F['D6']):today(),customer:cust,status:'review',standard:std,matrix:mx?mx.id:'',
     batchKg:typeof F['D7']==='number'&&F['D7']>0?F['D7']:1000,balancer:'',items:lines.map(l=>({ing:l.ing,kg:l.kg})),cost:{...DEFAULT_COST},salePrice:tp,targetCost:tp||'',bagKg:50,
     note:str('J8'),review:{status:'pending',file:file.name,importedAt:new Date().toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}),contact:str('D5'),
-      refStd:refName,newIngs,diffs,missing,theirNut:tn,theirRawKg:tot?tcost/tot:0,theirTotal:tot,log:[{t:new Date().toLocaleString('en-GB',{dateStyle:'short',timeStyle:'short'}),a:'Imported',c:file.name}]}});
+      refStd:refName,newIngs,diffs,missing,noMatrix,theirNut:tn,theirRawKg:tot?tcost/tot:0,theirTotal:tot,log:[{t:new Date().toLocaleString('en-GB',{dateStyle:'short',timeStyle:'short'}),a:'Imported',c:file.name}]}});
   ui.view='review'; ui.revId=id; commit(); snapshot('After importing '+file.name);
-  toast(`Imported "${fname}" · ${lines.length} ingredients · linked to RM Matrix "${mx.name}"`);
+  toast(mx?`Imported "${fname}" · ${lines.length} ingredients · linked to RM Matrix "${mx.name}"`:`Imported "${fname}" · ${lines.length} ingredients · no customer matrix – calculated with our RM Matrix`);
 }
 
 /* ---------- review ---------- */
@@ -2706,6 +2875,7 @@ function reviewChecks(f){
   if(ni.length) add('warn',`New ingredients added from the customer's Matrix: ${ni.map(g=>esc(g.name)).join(', ')}. Check their price and nutrient values.`);
   const dIngs=[...new Set((rv.diffs||[]).map(d=>d.name))];
   if(dIngs.length) add('warn',`Customer's Matrix differs from ours for ${dIngs.length} ingredient(s): ${dIngs.map(esc).join(', ')}. Highlighted in the Nutrients table below.`);
+  else if(rv.noMatrix) add('warn','No customer matrix in the file – calculated with our RM Matrix.');
   else add('ok','Customer Matrix values match ours for the ingredients used.');
   if(matrixOf(f)) add('ok',`Calculated with the customer's RM Matrix <b>${esc(matrixOf(f).name)}</b>. Switch to our RM Matrix in the formula editor to compare.`);
   if(!std) add('warn','No nutrient standard selected.');
@@ -2713,6 +2883,8 @@ function reviewChecks(f){
     if(low.length) add('err',`Below standard (${esc(std.name)}): ${low.map(n=>n.l).join(', ')}.`);
     if(hi.length) add('warn',`Above maximum: ${hi.map(n=>n.l).join(', ')}.`);
     if(!low.length&&!hi.length) add('ok',`Meets ${esc(std.name)}.`); }
+  const np=noPriceIn(f.items,id=>r.total?(r.q[id]||0)/r.total*100:0,matrixOf(f));
+  if(np.length) add('warn',`${np.length} ingredient${np.length>1?'s have':' has'} no price – the raw cost below is lower than it really is (incomplete): ${np.map(g=>esc(g.name)).join(', ')}.`);
   const tc=num(f.targetCost); if(tc>0) add(r.rawKg>tc?'err':'ok',`Raw material cost ${SYM()} ${money(r.rawKg,'cost')}/kg vs target ${SYM()} ${money(tc,'cost')}/kg (${r.rawKg>tc?'over by '+money(r.rawKg-tc,'cost'):'under by '+money(tc-r.rawKg,'cost')}). Use Optimize in the formula editor to test it.`);
   else add('warn',`No target cost. Raw material cost ${SYM()} ${money(r.rawKg,'cost')}/kg.`);
   return out;
@@ -2922,7 +3094,7 @@ main.addEventListener('change',e=>{
   if(t.tagName==='SELECT'||t.type==='date'){ if(setVal(e)) commit(); }
 });
 document.addEventListener('click',e=>{
-  const v=e.target.closest('[data-view]'); if(v){ ui.view=v.dataset.view; ui.navM=false; render(); saveLocal(); main.scrollTop=0; return; }
+  const v=e.target.closest('[data-view]'); if(v){ if(BRD[v.dataset.view]){ ui.brdPost=null; ui.brdEdit=null; } ui.view=v.dataset.view; ui.navM=false; render(); saveLocal(); main.scrollTop=0; return; }
   const fi=e.target.closest('[data-feed]'); if(fi){ ui.feedId=fi.dataset.feed; render(); saveLocal(); return; }
   const pi=e.target.closest('[data-pm]'); if(pi){ ui.pmId=pi.dataset.pm; render(); saveLocal(); return; }
   const rv=e.target.closest('[data-rev]'); if(rv){ ui.revId=rv.dataset.rev; ui.revComment=''; render(); saveLocal(); return; }
@@ -2932,6 +3104,7 @@ document.addEventListener('click',e=>{
   const gf=e.target.closest('[data-goto-feed]'); if(gf){ e.preventDefault(); ui.view='feed'; ui.feedId=gf.dataset.gotoFeed; render(); return; }
   const b=e.target.closest('[data-act]'); if(!b) return;
   const a=b.dataset.act, f=curFeed(), pm=curPm();
+  if(a.startsWith('brd')){ brdAct(a,b); return; }
   switch(a){
     case 'saveFile': saveFile(); break;
     case 'driveShow': if(drive.conflict) showDriveConflict(drive.conflict); else driveShow(); break;
@@ -3000,8 +3173,8 @@ document.addEventListener('click',e=>{
       if(navigator.clipboard&&window.isSecureContext!==false) navigator.clipboard.writeText(tsv).then(done,()=>{ const ta=document.createElement('textarea'); ta.value=tsv; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); done(); });
       else { const ta=document.createElement('textarea'); ta.value=tsv; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); done(); } break; }
     case 'archSave': { const fs=f; mOk=null; const vers=(S.archive||[]).filter(x=>x.fid===fs.id), nv=vers.reduce((m,x)=>Math.max(m,x.version),0)+1;
-      modalMid(`<h3>Save "${esc(fs.name)}" to the archive as v${nv}?</h3><p>The ingredients and kg are fixed in this version. Costs and nutrients are recalculated with the current RM Matrix when you view or print it, and compared with today's values.</p><label>Version note<input id="archNote" placeholder="optional, e.g. sent to customer" style="width:260px"></label><div class="acts"><button class="btn" data-act="closeModal">Cancel</button><button class="btn pri" data-act="archSaveGo">📦 Save v${nv}</button></div>`); setTimeout(()=>document.getElementById('archNote')?.focus(),30); break; }
-    case 'archSaveGo': { const note=(document.getElementById('archNote')||{}).value||''; const vers=(S.archive||[]).filter(x=>x.fid===f.id), nv=vers.reduce((m,x)=>Math.max(m,x.version),0)+1; S.archive=S.archive||[]; const a=makeArch(f,{version:nv,note:note.trim()}); S.archive.push(a); closeModal(); commit(); toastUndo(`Saved "${f.name}" as v${nv} in the Formula archive`); break; }
+      modalMid(`<h3>Save "${esc(fs.name)}" as version v${nv}?</h3><p>The ingredients and kg are fixed in this version. Costs and nutrients are recalculated with the current RM Matrix when you view or print it, and compared with today's values.</p><label>Version note<input id="archNote" placeholder="optional, e.g. sent to customer" style="width:260px"></label><div class="acts"><button class="btn" data-act="closeModal">Cancel</button><button class="btn pri" data-act="archSaveGo">📦 Save v${nv}</button></div>`); setTimeout(()=>document.getElementById('archNote')?.focus(),30); break; }
+    case 'archSaveGo': { const note=(document.getElementById('archNote')||{}).value||''; const vers=(S.archive||[]).filter(x=>x.fid===f.id), nv=vers.reduce((m,x)=>Math.max(m,x.version),0)+1; S.archive=S.archive||[]; const a=makeArch(f,{version:nv,note:note.trim()}); S.archive.push(a); closeModal(); commit(); toastUndo(`Saved "${f.name}" as v${nv} in Version history`); break; }
     case 'archLoad': { const a=(S.archive||[]).find(x=>x.id===ui.archId); if(!a) break; const nf=Object.assign({id:uid('F'),name:`${a.name} (from v${a.version})`,status:'active',date:today(),review:undefined},clone(a.snap)); nf.id=uid('F'); nf.name=`${a.name} (from v${a.version})`; nf.status='active'; nf.date=today(); nf.items=nf.items||[]; nf.cost=nf.cost||{...DEFAULT_COST}; delete nf.review; S.formulas.unshift(nf); ui.view='feed'; ui.feedId=nf.id; commit(); main.scrollTop=0; toastUndo(`Loaded v${a.version} as a new working formula`); break; }
     case 'archPrint': { const a=(S.archive||[]).find(x=>x.id===ui.archId); if(a) printFeed(archF(a)); break; }
     case 'archProd': { const a=(S.archive||[]).find(x=>x.id===ui.archId); if(!a) break; ui.prodF=archF(a); modal(`<h3>Production order · ${esc(a.name)} v${a.version}</h3><label>Total quantity (kg)<input id="mTotal" inputmode="decimal" value="1000"></label><label>Mixer capacity (kg)<input id="mMix" inputmode="decimal" value="500"></label><div class="acts"><button class="btn" data-act="closeModal">Cancel</button><button class="btn pri" data-act="doProd">Print</button></div>`); break; }
@@ -3020,7 +3193,7 @@ document.addEventListener('click',e=>{
     case 'listTog': ui.listC=!ui.listC; render(); saveLocal(); break;
     case 'instRun': instRun(); break;
     case 'instHow': instBanner(true); break;
-    case 'instLater': localStorage.setItem(LSKEY+'.inst','later'); instBannerHide(); break;
+    case 'instLater': instDismiss(); break;
     case 'hideDups': S.settings.hideDups=true; commit(); break;
     case 'addRate': S.settings.cur.rates.push({code:'EUR',sym:'€',rate:0,date:today()}); commit(); break;
     case 'delRate': { const r=S.settings.cur.rates[+b.dataset.i]; if(S.ingredients.some(g=>g.cur===r.code)){ infoBox('Cannot delete',`Some ingredients are priced in ${esc(r.code)}. Change them first.`); break; } if(S.settings.cur.display===r.code) S.settings.cur.display='BDT'; S.settings.cur.rates.splice(+b.dataset.i,1); commit(); break; }
@@ -3060,6 +3233,9 @@ document.addEventListener('click',e=>{
     case 'rmPmItem': pm.items.splice(+b.dataset.i,1); commit(); break;
     case 'printPm': printPm(pm); break;
     case 'newIng': { const id=uid('I'); S.ingredients.unshift({id,name:'New ingredient',cat:ui.ingCat&&ui.ingCat!=='Feed mix (linked)'?ui.ingCat:'Grains & meals',supplier:'',price:0,nut:{}}); ui.ingQ=''; commit(); setTimeout(()=>{const el=document.querySelector(`[data-key="in${id}"]`); if(el){el.focus();el.select();}},0); break; }
+    case 'refEdit': { const g=ing(b.dataset.id); if(g) refEditor(g); break; }
+    case 'refSave': { const g=ing(b.dataset.id); if(g) refSave(g); break; }
+    case 'refClear': { const g=ing(b.dataset.id); if(g){ delete g.ref; closeModal(); commit(); toast('Reference-dose values removed'); } break; }
     case 'delIng': { const g=ing(b.dataset.id), u=usageCount(g.id); if(u){ infoBox('Cannot delete',`"${esc(g.name)}" is used in ${u} formula(s). Remove it from those formulas first.`); break; }
         confirmBox(`Delete ingredient "${g.name}"?`,TRASHMSG,'Move to Trash',()=>{ toTrash('ingredient',g); S.ingredients.splice(S.ingredients.indexOf(g),1); commit(); toastUndo('Ingredient moved to Trash'); }); break; }
     case 'csvIng': download('ingredients-'+today()+'.csv',csv([['Ingredient','Category','Supplier','Price',...NUTS.map(n=>n.k)],...S.ingredients.map(g=>{const v=valOf(g);return [g.name,g.cat,g.supplier||'',(+v.price).toFixed(3),...NUTS.map(n=>v.nut[n.k]!=null?(+v.nut[n.k]).toFixed(4):'')]})])); break;
@@ -3098,7 +3274,12 @@ main.addEventListener('scroll',()=>document.getElementById('hovtip').classList.r
 main.addEventListener('focusout',e=>{ if(rendering) return; document.getElementById('numtip').classList.remove('on'); flushSave(); if(e.target.dataset&&(e.target.dataset.ing!=null||e.target.dataset.mxr!=null)&&!e.target.classList.contains('bad')) setTimeout(rerenderKeepFocus,0); if(ui.freeze&&e.target.dataset&&e.target.dataset.fitem!=null){ ui.freeze=null; setTimeout(rerenderKeepFocus,0); } });
 
 /* ---------- V4.3 spreadsheet chrome: ribbon, status bar, formula bar, arrow-key navigation ---------- */
-function tabLabel(k){ return ({feed:'Formulas',arch:'Archive',review:'Review',ing:'RM Matrix',usual:'Usual ranges',std:'Standards',guides:'Breed guides',premix:'Premixes',settings:'Settings',data:'Data & backup',trash:'Trash'})[k]||k; }
+function tabLabel(k){ return ({feed:'Formulas',arch:'Version history',review:'Review',ing:'RM Matrix',usual:'Usual ranges',std:'Standards',guides:'Breed guides',premix:'Premixes',settings:'Settings',data:'Data & backup',trash:'Trash'})[k]||k; }
+/* V4.6: when the ribbon is wider than the window, secondary buttons show only their icon (the tooltip keeps the name) */
+function ribFit(){ const r=document.querySelector('.ribbon'); if(!r) return; r.classList.remove('cmp'); if(r.scrollWidth>r.clientWidth+1) r.classList.add('cmp'); }
+const ribSoon=()=>{ clearTimeout(ribFit.t); ribFit.t=setTimeout(ribFit,60); };
+window.addEventListener('resize',ribSoon);
+setTimeout(()=>{ const r=document.querySelector('.ribbon'); if(r&&window.MutationObserver) new MutationObserver(ribSoon).observe(r,{childList:true,subtree:true,characterData:true}); },0);
 function rb(act,icon,label,title,cls=''){ return `<button class="rbtn ${cls}" data-act="${act}" title="${esc(title||label)}"><i>${svgI(icon)}</i><span class="rl">${label}</span></button>`; }
 function xlChrome(){
   const ctx=document.getElementById('ribbonCtx'), g=document.getElementById('rgCtx'), cap=document.getElementById('ribbonCtxCap'), vg=document.getElementById('rgView'), vb=document.getElementById('ribbonView');
@@ -3106,15 +3287,15 @@ function xlChrome(){
   document.body.classList.toggle('v-ing',ui.view==='ing');
   let h='', c='';
   if(ui.view==='feed'){ const f=curFeed(); c='Formula';
-    h=rb('newFeed','filePlus','New','New formula')+(f?rb('dupFeed','copy','Duplicate','Copy this formula')+rb('addPick','plus','Add ingredient','Search the RM Matrix and add an ingredient')
-      +rb('archSave','archive','Archive','Save this formula as a fixed version in the Formula archive')
-      +rb('printFeed','print','Print','Print formula')+rb('printProd','factory','Production order','Production order')
+    h=rb('newFeed','filePlus','New','New formula')+(f?rb('dupFeed','copy','Duplicate','Copy this formula','sec')+rb('addPick','plus','Add ingredient','Search the RM Matrix and add an ingredient','sec')
+      +rb('archSave','archive','Save version','Save this formula as a fixed version in Version history','sec')
+      +rb('printFeed','print','Print','Print formula','sec')+rb('printProd','factory','Production order','Production order','sec')
       +rb('csvFeed','download','CSV','Export this formula as CSV','ico')+rb('delFeed','trash','Delete','Move this formula to Trash','ico danger'):''); }
   else if(ui.view==='ing'&&!ui.mxView){ c='RM Matrix'; h=rb('newIng','plus','Add row','Add ingredient')+rb('csvIng','download','CSV','Export the RM Matrix as CSV'); }
   else if(ui.view==='premix'){ const pm=curPm(); c='Feed mix'; h=rb('newPm','filePlus','New','New feed mix')+(pm?rb('dupPm','copy','Duplicate','Copy this feed mix'):''); }
   ctx.innerHTML=h; cap.textContent=c; g.hidden=!h;
   const hasList=!!document.querySelector('#main .split>aside.list');
-  vb.innerHTML=hasList?rb('listTog',ui.listC?'panelR':'panelL',ui.listC?'Show list':'Hide list',ui.listC?'Show the list on the left':'Hide the list on the left for a wider sheet'):'';
+  vb.innerHTML=hasList?rb('listTog',ui.listC?'panelR':'panelL',ui.listC?'Show list':'Hide list',ui.listC?'Show the list on the left':'Hide the list on the left for a wider sheet','sec'):'';
   vg.hidden=!hasList;
   const st=document.getElementById('xlStats'), cnt=document.getElementById('xlCount');
   let s='';
@@ -3122,6 +3303,7 @@ function xlChrome(){
   else if(ui.view==='premix'){ const pm=curPm(); if(pm&&pm.items.length){ const r=calcPremix(pm); s=`Raw cost ${SYM()} ${money(r.rawKg,'cost')}/kg`; } }
   st.textContent=s;
   cnt.textContent=`${S.ingredients.length} ingredients · ${S.formulas.length} formulas · ${S.premixes.length} feed mixes`;
+  ribFit();
 }
 let fxT=null;
 const xlEditable=el=>el&&el.matches&&el.matches('input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=file]):not([type=date]),textarea')&&!el.readOnly&&!el.disabled;
@@ -3255,6 +3437,212 @@ function psForgotShow(step,msg){
     try{ const r=await gas('psResetConfirm',psSess.resetNo,code,p1); psGateShow(r.message,true); const i=document.getElementById('psNo'); if(i) i.value=psSess.resetNo||''; }
     catch(e2){ err.textContent=e2.message; b.disabled=false; b.textContent='Set password'; } });
   setTimeout(()=>{ const i=document.getElementById('psRsCode'); if(i) i.focus(); },0);
+}
+
+/* ---------- V4.6: account request from the sign-in page ---------- */
+const CC_LIST='AF93 AL355 DZ213 AD376 AO244 AG1 AR54 AM374 AU61 AT43 AZ994 BS1 BH973 BD880 BB1 BY375 BE32 BZ501 BJ229 BT975 BO591 BA387 BW267 BR55 BN673 BG359 BF226 BI257 KH855 CM237 CA1 CV238 CF236 TD235 CL56 CN86 CO57 KM269 CG242 CD243 CR506 CI225 HR385 CU53 CY357 CZ420 DK45 DJ253 DM1 DO1 EC593 EG20 SV503 GQ240 ER291 EE372 SZ268 ET251 FJ679 FI358 FR33 GA241 GM220 GE995 DE49 GH233 GR30 GD1 GT502 GN224 GW245 GY592 HT509 HN504 HK852 HU36 IS354 IN91 ID62 IR98 IQ964 IE353 IL972 IT39 JM1 JP81 JO962 KZ7 KE254 KI686 XK383 KW965 KG996 LA856 LV371 LB961 LS266 LR231 LY218 LI423 LT370 LU352 MO853 MG261 MW265 MY60 MV960 ML223 MT356 MH692 MR222 MU230 MX52 FM691 MD373 MC377 MN976 ME382 MA212 MZ258 MM95 NA264 NR674 NP977 NL31 NZ64 NI505 NE227 NG234 KP850 MK389 NO47 OM968 PK92 PW680 PS970 PA507 PG675 PY595 PE51 PH63 PL48 PT351 PR1 QA974 RO40 RU7 RW250 KN1 LC1 VC1 WS685 SM378 ST239 SA966 SN221 RS381 SC248 SL232 SG65 SK421 SI386 SB677 SO252 ZA27 KR82 SS211 ES34 LK94 SD249 SR597 SE46 CH41 SY963 TW886 TJ992 TZ255 TH66 TL670 TG228 TO676 TT1 TN216 TR90 TM993 TV688 UG256 UA380 AE971 GB44 US1 UY598 UZ998 VU678 VE58 VN84 YE967 ZM260 ZW263';
+const CC_TOP=['BD','IN','PK','AE','SA','KE','KR'];
+const CCS=(()=>{ let dn=null; try{ dn=new Intl.DisplayNames(['en'],{type:'region'}); }catch(e){}
+  const all=CC_LIST.split(' ').map(s=>{ const c=s.slice(0,2); let n=c; try{ n=(dn&&dn.of(c))||c; }catch(e){} return {c,d:'+'+s.slice(2),n}; }).sort((a,b)=>a.n.localeCompare(b.n));
+  const top=CC_TOP.map(c=>all.find(x=>x.c===c)).filter(Boolean); return {all,top,by:c=>all.find(x=>x.c===c)}; })();
+const ccOpts=(fmt,sel)=>`<option value="">Choose…</option><optgroup label="Common">${CCS.top.map(x=>`<option value="${x.c}" ${x.c===sel?'selected':''}>${esc(fmt(x))}</option>`).join('')}</optgroup><optgroup label="All countries">${CCS.all.map(x=>`<option value="${x.c}" ${x.c===sel&&!CC_TOP.includes(sel)?'selected':''}>${esc(fmt(x))}</option>`).join('')}</optgroup>`;
+const SU_ID_RE=/^[A-Za-z0-9-]{3,20}$/, SU_EMAIL_RE=/^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[A-Za-z]{2,}$/;
+function psSignupShow(){
+  const g=psGate(); g.classList.add('on'); g.onclick=null;
+  const v=psSess.su||{};
+  const fld=(id,label,inp,hint)=>`<div class="suf" data-f="${id}"><label for="su_${id}">${label}</label>${inp}${hint?`<div class="suh">${hint}</div>`:''}<div class="sue" id="sue_${id}"></div></div>`;
+  const val=k=>esc(v[k]||'');
+  g.innerHTML=`<div class="gbox su"><h2>Request an account</h2><p class="sub">Would you like to use PathwaySolution? Fill in the form and send it. Fields marked <b class="req">*</b> are required.</p>
+   <form id="suForm" autocomplete="on" novalidate>
+    <div class="sugrid">
+     ${fld('id','Member ID you would like <b class="req">*</b>',`<input id="su_id" maxlength="20" autocomplete="username" value="${val('id')}" placeholder="e.g. rahman-feeds">`,'3–20 letters, digits or -. You sign in with it.')}
+     ${fld('name','Full name <b class="req">*</b>',`<input id="su_name" maxlength="80" autocomplete="name" value="${val('name')}">`)}
+     ${fld('pw','Password <b class="req">*</b>',`<input id="su_pw" type="password" maxlength="100" autocomplete="new-password">`,'At least 8 characters.')}
+     ${fld('pw2','Password again <b class="req">*</b>',`<input id="su_pw2" type="password" maxlength="100" autocomplete="new-password">`)}
+     ${fld('country','Country <b class="req">*</b>',`<select id="su_country" autocomplete="country">${ccOpts(x=>x.n,v.country)}</select>`)}
+     ${fld('email','Email <b class="req">*</b>',`<input id="su_email" type="email" maxlength="120" autocomplete="email" value="${val('email')}" placeholder="name@company.com">`)}
+     ${fld('phone','Mobile number <b class="req">*</b>',`<div class="suph"><select id="su_dial" aria-label="Country code">${ccOpts(x=>x.n+' '+x.d,v.dial||v.country)}</select><input id="su_phone" inputmode="tel" maxlength="20" autocomplete="tel-national" value="${val('phone')}" placeholder="1712 345678"></div>`,'WhatsApp number if you have one.')}
+     ${fld('company','Company / farm',`<input id="su_company" maxlength="120" autocomplete="organization" value="${val('company')}">`)}
+    </div>
+    ${fld('reason','Why would you like to use PathwaySolution? <b class="req">*</b>',`<textarea id="su_reason" maxlength="1000" rows="4" placeholder="e.g. We make broiler and layer feed and want to check our formulas.">${val('reason')}</textarea>`)}
+    <input id="su_website" class="suhp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div class="err" id="suErr"></div>
+    <div class="row"><button class="btn" type="button" id="suCancel">Cancel</button><button class="btn pri" type="submit" id="suGo">Send request</button></div>
+   </form></div>`;
+  const $=id=>document.getElementById(id), f=$('suForm');
+  const keep=()=>{ psSess.su={id:$('su_id').value,name:$('su_name').value,country:$('su_country').value,email:$('su_email').value,dial:$('su_dial').value,phone:$('su_phone').value,company:$('su_company').value,reason:$('su_reason').value}; };
+  $('su_country').onchange=()=>{ const c=$('su_country').value; if(c) $('su_dial').value=c; suMark('country',''); suMark('phone',''); };
+  f.addEventListener('input',e=>{ const w=e.target.closest('.suf'); if(w) suMark(w.dataset.f,''); keep(); });
+  f.addEventListener('change',keep);
+  $('suCancel').onclick=()=>{ keep(); const s=psSess.su, any=Object.values(s).some(x=>String(x||'').trim()); if(any&&!confirm('Cancel this request? What you typed is not sent.')) return; psSess.su=null; psGateShow(); };
+  f.addEventListener('submit',async e=>{ e.preventDefault(); keep(); const r=suCheck(); if(!r) return;
+    const b=$('suGo'); if(b.disabled) return; b.disabled=true; b.textContent='Sending…'; $('suErr').textContent='';
+    try{ const res=await gas('psSignupRequest',r); psSess.su=null; psSignupDone(res&&res.message); }
+    catch(err){ $('suErr').textContent=/Unknown request/i.test(err.message)?'Account requests are not open yet. Please try again later or contact Pathway Intermediates.':err.message; b.disabled=false; b.textContent='Send request'; } });
+  setTimeout(()=>{ const i=$('su_id'); if(i) i.focus(); },0);
+}
+function suMark(k,msg){ const w=document.querySelector(`#suForm .suf[data-f="${k}"]`); if(!w) return; w.classList.toggle('bad',!!msg); const e=document.getElementById('sue_'+k); if(e) e.textContent=msg; }
+/* Checks every field and shows what is missing. Returns the request, or null. */
+function suCheck(){
+  const g=id=>document.getElementById('su_'+id), t=id=>g(id).value.trim();
+  const id=t('id'), pw=g('pw').value, pw2=g('pw2').value, name=t('name').replace(/\s+/g,' '), c=g('country').value, email=t('email'), dc=g('dial').value, phone=t('phone'), digits=phone.replace(/[\s\-().]/g,''), reason=t('reason'), company=t('company').replace(/\s+/g,' ');
+  const errs=[];
+  const chk=(k,bad,msg)=>{ suMark(k,bad?msg:''); if(bad) errs.push(k); };
+  chk('id',!SU_ID_RE.test(id)||/^admin$/i.test(id)||id==='0000',!id?'Enter the member ID you would like.':/^admin$/i.test(id)||id==='0000'?'This ID is not available.':'Use 3–20 letters, digits or - (no spaces).');
+  chk('name',name.length<2,'Enter your full name.');
+  chk('pw',pw.length<8||pw.length>100,!pw?'Enter a password.':'Use at least 8 characters.');
+  chk('pw2',!pw2||pw2!==pw,!pw2?'Type the password again.':'The two passwords are not the same.');
+  chk('country',!c,'Choose your country.');
+  chk('email',!SU_EMAIL_RE.test(email),!email?'Enter your email address.':'This email address does not look right.');
+  chk('phone',!dc||!/^\d{6,15}$/.test(digits),!dc?'Choose the country code.':!phone?'Enter your mobile number.':'Use 6–15 digits (spaces and - are fine).');
+  chk('reason',reason.length<5,'Tell us briefly why you would like to use it.');
+  const err=document.getElementById('suErr');
+  if(errs.length){ err.textContent='Please fill in the fields marked in red.'; const first=g(errs[0]==='phone'?(dc?'phone':'dial'):errs[0]); if(first) first.focus(); return null; }
+  err.textContent='';
+  const cc=CCS.by(c), dd=CCS.by(dc);
+  return {id,password:pw,name,country:cc?cc.n:c,email,dial:dd?dd.d:'',phone:digits,company,reason,website:document.getElementById('su_website').value};
+}
+function psSignupDone(msg){
+  const g=psGate(); g.classList.add('on'); g.onclick=null;
+  g.innerHTML=`<div class="gbox sudone"><div class="sutick">${svgI('check')}</div><h2>Request sent</h2>
+   <p>${esc(msg||'Your request has been sent. The administrator will review it, and you will be told by email or phone whether your account is approved.')}</p>
+   <div class="row"><button class="btn pri" type="button" id="suBack">Back to sign in</button></div></div>`;
+  document.getElementById('suBack').onclick=()=>psGateShow();
+}
+/* Administrator: account requests in the Members window */
+function psRqHtml(){
+  const rq=psSess.requests;
+  if(rq===undefined||rq===null) return psSess.rqOff?'':'<p class="sub" style="margin:14px 0 0">Loading account requests…</p>';
+  const sheet=psSess.rqSheet?` <a href="${esc(psSess.rqSheet)}" target="_blank" rel="noopener" class="small">Open the request sheet</a>`:'';
+  if(!rq.length) return `<p class="sub" style="margin:14px 0 0">No account requests waiting.${sheet}</p>`;
+  return `<h3 class="rqh">Account requests <span class="rqn">${rq.length}</span>${sheet}</h3>
+   <table class="rqt"><thead><tr><th>Sent</th><th>Wanted ID</th><th>Name</th><th>Country</th><th>Email · mobile</th><th>Reason</th><th></th></tr></thead><tbody>${rq.map(r=>`<tr>
+    <td class="small">${dtm(r.created)}</td><td><b>${esc(r.id)}</b>${r.taken?'<br><span class="paused small">ID already used</span>':''}</td>
+    <td>${esc(r.name)}${r.company?`<br><span class="small muted">${esc(r.company)}</span>`:''}</td><td>${esc(r.country)}</td>
+    <td class="small">${esc(r.email)}<br>${esc(r.phone)}</td><td class="small rqr" title="${esc(r.reason)}">${esc(r.reason)}</td>
+    <td class="acts"><button class="btn sm pri" data-ps="rqok" data-rid="${esc(r.rid)}">Approve</button> <button class="btn sm" data-ps="rqno" data-rid="${esc(r.rid)}">Decline</button></td></tr>`).join('')}</tbody></table>`;
+}
+function psRqPaint(){ const el=document.getElementById('psRq'); if(el) el.innerHTML=psRqHtml(); }
+async function psRqLoad(){
+  try{ const r=await gas('psAdminRequests'); psSess.requests=r.requests||[]; psSess.rqSheet=r.sheet||''; psSess.rqOff=false; }
+  catch(e){ psSess.requests=null; psSess.rqOff=/Unknown request/i.test(e.message); if(!psSess.rqOff){ const el=document.getElementById('psRq'); if(el) el.innerHTML=`<p class="err">Account requests: ${esc(e.message)}</p>`; return; } }
+  psRqPaint();
+}
+async function psRqDecide(rid,approve){
+  const r=(psSess.requests||[]).find(x=>x.rid===rid); if(!r) return;
+  let no=r.id;
+  if(approve){
+    if(r.taken){ no=(prompt(`The ID "${r.id}" is already used. Type another member number for ${r.name} (letters, digits or -):`,'')||'').trim(); if(!no) return; }
+    else if(!confirm(`Approve ${r.name} as member ${r.id}?\n\nThe member is made with a copy of the master data and the password they chose. An email goes to ${r.email}.`)) return;
+  } else if(!confirm(`Decline the request from ${r.name}?\n\nAn email goes to ${r.email}.`)) return;
+  const err=document.getElementById('psAErr'); if(err) err.textContent='Working…';
+  try{
+    const blank=JSON.stringify({app:'PathwaySolution',schema:DATA_SCHEMA,appVersion:APP_VERSION,build:APP_BUILD,exportedAt:new Date().toISOString(),exportedBy:psSess.user,data:migrate(clone(SEED))});
+    const res=await gas('psAdminDecide',approve?{rid,approve:true,no,from:'master',blank}:{rid,approve:false});
+    psSess.requests=res.requests||[]; if(res.members) psSess.members=res.members;
+    psSess.notice=(res.approved?`Approved: member <b>${esc(res.no)}</b> was made.`:'Request declined.')+(res.mailed?` An email was sent to ${esc(res.email)}.`:` The email to ${esc(res.email)} could not be sent – please tell them yourself.`);
+    psAdminShow(); psSess.notice='';
+  }catch(e){ if(err) err.textContent=e.message; }
+}
+
+/* ---------- V4.6: member board (Notices, Free board) ---------- */
+const BRD={notice:{t:'Notices',ic:'megaphone',d:'News and announcements from Pathway Intermediates.'},free:{t:'Free board',ic:'chat',d:'Questions, tips and talk between members.'}};
+const brd={lists:{},loading:{},err:{},post:null,postFor:'',busy:false};
+const brdOn=()=>IS_GAS&&!!psSess.token;
+const brdMsg=e=>/Unknown request/i.test(e.message)?'The board is not switched on yet on the server. Please ask the administrator.':e.message;
+const brdSeenKey=()=>LSKEY+'.seen.'+(psSess.user||'');
+function brdNewCount(){ const L=brd.lists.notice; if(!L||!L.items) return 0; let seen=0; try{ seen=+localStorage.getItem(brdSeenKey())||0; }catch(e){}
+  return L.items.filter(x=>x.created>seen&&!x.mine).length; }
+function brdMarkSeen(){ const L=brd.lists.notice; if(!L||!L.items||!L.items.length) return; const t=Math.max(...L.items.map(x=>x.created||0)); try{ if(t>(+localStorage.getItem(brdSeenKey())||0)) localStorage.setItem(brdSeenKey(),String(t)); }catch(e){} }
+function brdNavBadge(){ const n=brdNewCount(), b=document.querySelector('#nav button[data-g="board"] .nc'); if(b) b.innerHTML=n?`<span class="cnt" title="${n} new notice${n>1?'s':''}">${n}</span>`:''; }
+function brdReset(){ brd.lists={}; brd.loading={}; brd.err={}; brd.post=null; brd.postFor=''; ui.brdPost=null; ui.brdEdit=null; ui.brdCmt=''; }
+async function brdLoad(kind){
+  if(!brdOn()||brd.loading[kind]) return; brd.loading[kind]=true;
+  try{ brd.lists[kind]=await gas('psBoardList',{board:kind}); brd.err[kind]=''; }
+  catch(e){ brd.err[kind]=brdMsg(e); if(!brd.lists[kind]) brd.lists[kind]={items:[],canPost:false}; }
+  finally{ brd.loading[kind]=false; }
+  if(ui.view===kind&&!ui.brdPost&&!ui.brdEdit) render(); else brdNavBadge();
+}
+async function brdOpenPost(id){
+  brd.postFor=id;
+  try{ const p=await gas('psBoardGet',id); if(brd.postFor===id) brd.post=p; }
+  catch(e){ if(brd.postFor===id){ ui.brdPost=null; brd.post=null; toast(brdMsg(e)); } }
+  finally{ if(brd.postFor===id) brd.postFor=''; }
+  if(BRD[ui.view]) render();
+}
+const brdWhen=(t,u)=>dtm(t)+(u&&u-t>60000?` · edited ${dtm(u)}`:'');
+const brdBy=x=>`<span class="brdau">${svgI('user')} ${esc(x.author||x.authorNo)}${x.authorNo==='admin'?' <span class="brdadm">Admin</span>':''}</span>`;
+function viewBoard(kind){
+  const B=BRD[kind];
+  const head=(btns)=>`<div class="brdhd"><div><h2>${svgI(B.ic)} ${B.t}</h2><p class="muted">${B.d}</p></div><span class="sp"></span>${btns||''}</div>`;
+  if(!brdOn()) return `<div class="brd">${head()}<div class="card brdempty">Sign in on the web version to read and write on the board.</div></div>`;
+  if(ui.brdEdit&&ui.brdEdit.board===kind) return `<div class="brd">${head()}${brdEditor(kind)}</div>`;
+  if(ui.brdPost&&ui.brdPost.kind===kind) return `<div class="brd">${head(`<button class="btn" data-act="brdBack">← All ${B.t.toLowerCase()}</button>`)}${brdPostView()}</div>`;
+  const L=brd.lists[kind];
+  if(!L&&!brd.loading[kind]) setTimeout(()=>brdLoad(kind),0);
+  if(kind==='notice'&&L){ brdMarkSeen(); setTimeout(brdNavBadge,0); }
+  const canPost=L&&L.canPost;
+  const btns=`<button class="btn" data-act="brdRefresh" title="Load the newest posts">↻ Refresh</button>${canPost?`<button class="btn pri" data-act="brdNew">${svgI('plus')} New ${kind==='notice'?'notice':'post'}</button>`:''}`;
+  let body;
+  if(!L) body='<div class="card brdempty">Loading…</div>';
+  else if(brd.err[kind]) body=`<div class="card brdempty neg">${esc(brd.err[kind])}</div>`;
+  else if(!L.items.length) body=`<div class="card brdempty">${kind==='notice'?'No notices yet.':'No posts yet. Be the first to write one.'}</div>`;
+  else body=`<div class="brdlist">${L.items.map(x=>`<button class="brdrow ${x.pinned?'pin':''}" data-act="brdOpen" data-id="${esc(x.id)}">
+      <span class="brdt">${x.pinned?'<span class="brdpin" title="Pinned">📌</span>':''}<b>${esc(x.title)}</b>${x.comments?` <span class="brdcc" title="Comments">${svgI('chat')}${x.comments}</span>`:''}</span>
+      <span class="brdp">${esc(x.preview)}</span>
+      <span class="brdm">${brdBy(x)} · ${dtm(x.created)}</span></button>`).join('')}</div>`;
+  return `<div class="brd">${head(btns)}${body}${!canPost&&L&&kind==='notice'?'<p class="muted small">Only the administrator writes notices.</p>':''}</div>`;
+}
+function brdPostView(){
+  const P=brd.post, id=ui.brdPost.id;
+  if(!P||P.id!==id){ if(brd.postFor!==id) setTimeout(()=>brdOpenPost(id),0); return '<div class="card brdempty">Loading…</div>'; }
+  return `<article class="card brdpost"><h3>${P.pinned?'<span class="brdpin">📌</span>':''}${esc(P.title)}</h3>
+    <div class="brdm">${brdBy(P)} · ${brdWhen(P.created,P.updated)}</div>
+    <div class="brdtext">${esc(P.text)}</div>
+    ${P.canEdit?`<div class="acts"><button class="btn" data-act="brdEdit">Edit</button><button class="btn danger" data-act="brdDel">Delete</button></div>`:''}</article>
+   <section class="card brdcm"><h4>Comments <span class="muted">${P.comments.length}</span></h4>
+    ${P.comments.map(c=>`<div class="brdc"><div class="brdm">${brdBy(c)} · ${dtm(c.created)}${c.canDelete?` <button class="brdx" data-act="brdCmtDel" data-id="${esc(c.id)}" title="Delete this comment">Delete</button>`:''}</div><div class="brdtext">${esc(c.text)}</div></div>`).join('')||'<p class="muted small">No comments yet.</p>'}
+    <div class="brdcf"><textarea id="brdCmt" maxlength="1000" rows="2" placeholder="Write a comment">${esc(ui.brdCmt||'')}</textarea><button class="btn pri" data-act="brdCmt">Comment</button></div></section>`;
+}
+function brdEditor(kind){
+  const E=ui.brdEdit, admin=brd.lists[kind]&&brd.lists[kind].admin;
+  return `<div class="card brded"><h3>${E.id?'Edit':'New'} ${kind==='notice'?'notice':'post'}</h3>
+   <label for="brdTitle">Title <b class="req">*</b></label><input id="brdTitle" maxlength="120" value="${esc(E.title||'')}">
+   <label for="brdText">Text <b class="req">*</b></label><textarea id="brdText" maxlength="5000" rows="12">${esc(E.text||'')}</textarea>
+   ${admin?`<label class="brdchk"><input type="checkbox" id="brdPin" ${E.pinned?'checked':''}> Pin to the top of the list</label>`:''}
+   <div class="err neg" id="brdErr"></div>
+   <div class="acts"><button class="btn" data-act="brdCancel">Cancel</button><button class="btn pri" data-act="brdSave">${E.id?'Save':'Post'}</button></div></div>`;
+}
+main.addEventListener('input',e=>{ const t=e.target;
+  if(t.id==='brdTitle'&&ui.brdEdit) ui.brdEdit.title=t.value; else if(t.id==='brdText'&&ui.brdEdit) ui.brdEdit.text=t.value; else if(t.id==='brdCmt') ui.brdCmt=t.value;
+  else if(t.id==='brdPin'&&ui.brdEdit) ui.brdEdit.pinned=t.checked; },true);
+main.addEventListener('change',e=>{ if(e.target.id==='brdPin'&&ui.brdEdit) ui.brdEdit.pinned=e.target.checked; },true);
+/* Ctrl+Z / Ctrl+Y in the board fields undo the typing, not the formula data */
+main.addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey)&&/^[zy]$/i.test(e.key)&&e.target.closest&&e.target.closest('.brd')) e.stopPropagation(); });
+async function brdAct(a,b){
+  const kind=BRD[ui.view]?ui.view:null; if(!kind) return;
+  const run=async(fn)=>{ if(brd.busy) return; brd.busy=true; b.disabled=true; try{ await fn(); }catch(e){ const er=document.getElementById('brdErr'); if(er&&ui.brdEdit) er.textContent=brdMsg(e); else infoBox('Could not save',esc(brdMsg(e))); } finally{ brd.busy=false; if(document.contains(b)) b.disabled=false; } };
+  switch(a){
+    case 'brdRefresh': brd.lists[kind]=null; render(); break;
+    case 'brdNew': ui.brdEdit={board:kind,title:'',text:'',pinned:false}; render(); setTimeout(()=>document.getElementById('brdTitle')?.focus(),0); break;
+    case 'brdOpen': ui.brdPost={kind,id:b.dataset.id}; ui.brdCmt=''; render(); main.scrollTop=0; break;
+    case 'brdBack': ui.brdPost=null; brd.post=null; brd.lists[kind]=null; render(); break;
+    case 'brdEdit': if(brd.post){ const P=brd.post; ui.brdEdit={id:P.id,board:kind,title:P.title,text:P.text,pinned:P.pinned}; render(); } break;
+    case 'brdCancel': { const E=ui.brdEdit; const P=E&&E.id&&brd.post; const changed=E&&(P?(E.title!==P.title||E.text!==P.text):((E.title||'').trim()||(E.text||'').trim()));
+      if(changed&&!confirm('Discard what you wrote?')) break; ui.brdEdit=null; render(); break; }
+    case 'brdSave': { const E=ui.brdEdit, er=document.getElementById('brdErr'); if(!E) break;
+      const title=(E.title||'').trim(), text=(E.text||'').trim();
+      if(!title){ er.textContent='Enter a title.'; document.getElementById('brdTitle').focus(); break; }
+      if(!text){ er.textContent='Write the text of the post.'; document.getElementById('brdText').focus(); break; }
+      await run(async()=>{ const r=await gas('psBoardSave',{id:E.id||'',board:kind,title,text,pinned:!!E.pinned});
+        ui.brdEdit=null; brd.lists[kind]=null; brd.post=null; ui.brdPost={kind,id:r.id}; render(); toast(E.id?'Saved':'Posted'); }); break; }
+    case 'brdDel': confirmBox('Delete this post?','The post and its comments are no longer shown on the board.','Delete',async()=>{ closeModal();
+        try{ await gas('psBoardDelete',ui.brdPost.id); ui.brdPost=null; brd.post=null; brd.lists[kind]=null; render(); toast('Post deleted'); }catch(e){ infoBox('Could not delete',esc(brdMsg(e))); } }); break;
+    case 'brdCmt': { const text=(ui.brdCmt||'').trim(); if(!text){ document.getElementById('brdCmt')?.focus(); break; }
+      await run(async()=>{ brd.post=await gas('psCommentAdd',{postId:ui.brdPost.id,text}); ui.brdCmt=''; brd.lists[kind]=null; render(); }); break; }
+    case 'brdCmtDel': { if(!confirm('Delete this comment?')) break; const id=b.dataset.id;
+      await run(async()=>{ brd.post=await gas('psCommentDelete',id); brd.lists[kind]=null; render(); }); break; }
+  }
 }
 
 ensureGuideStandards(S); applyDec();
