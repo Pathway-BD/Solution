@@ -989,7 +989,7 @@ function loadData(txt,quiet,onOk){
 }
 
 /* ---------- shared Google Drive: only when served by the Google Apps Script web app ---------- */
-const drive={user:'',folder:'',file:null,dirty:false,n:0,busy:false,again:false,timer:null,conflict:null,err:'',ready:false};
+const drive={loadedFor:'',user:'',folder:'',file:null,dirty:false,n:0,busy:false,again:false,timer:null,conflict:null,err:'',ready:false};
 function persistDrive(){ if(!psSess.no) return; try{ localStorage.setItem(LSKEY+'.drive.'+psSess.user+'.'+psSess.no,JSON.stringify({file:drive.file,dirty:drive.dirty})); }catch(e){} }
 const gas=(fn,...a)=>new Promise((res,rej)=>{ if(!['psLogin','psResetRequest','psResetConfirm'].includes(fn)) a.unshift({no:psSess.no,token:psSess.token}); google.script.run.withSuccessHandler(res).withFailureHandler(e=>{ const er=e instanceof Error?e:new Error(String((e&&e.message)||e)); if(/session has ended/i.test(er.message)&&fn!=='psLogout') psSessionEnded(er.message); rej(er); })[fn](...a); });
 function driveMark(){ if(!IS_GAS) return; drive.n++; if(!drive.dirty){ drive.dirty=true; persistDrive(); } driveSchedule(); renderDrive(); }
@@ -1006,13 +1006,18 @@ function renderDrive(){ const el=document.getElementById('driveBar'); if(!el||!I
 async function driveInit(){
   renderDrive();
   try{ const info=await gas('psInfo'); drive.user=info.user||''; drive.folder=info.folder||''; drive.ready=true; drive.err=''; }
-  catch(e){ drive.err=e.message; renderDrive(); infoBox('Google Drive not available','The shared Drive folder could not be reached: '+esc(e.message)+'<br>You can keep working: data is kept in this browser. Use <b>Save to file</b> as a backup.'); return; }
+  catch(e){ if(!psSess.token) return; drive.err=e.message; renderDrive(); infoBox('Google Drive not available','The shared Drive folder could not be reached: '+esc(e.message)+'<br>You can keep working: data is kept in this browser. Use <b>Save to file</b> as a backup.'); return; }
   renderDrive();
   if(drive.file){
+    // The data in memory belongs to this file only if it was opened or saved here for the same member
+    // (e.g. signing in again after the session ended). After a page load or a member switch it does not,
+    // so the file is always loaded from Drive – never saved over with whatever is in memory.
+    const mine=drive.loadedFor===psFileKey(drive.file.id);
     try{ const m=await gas('psMeta',drive.file.id);
-      if(m.token!==drive.file.token){ if(drive.dirty) showDriveConflict(m); else await driveOpen(m.id,true); }
-      else { drive.file=Object.assign({},drive.file,m); persistDrive(); driveSchedule(); }
-    }catch(e){ drive.file=null; persistDrive(); await driveOpenNewest(); }
+      if(mine&&m.token===drive.file.token){ drive.file=Object.assign({},drive.file,m); persistDrive(); driveSchedule(); }
+      else if(mine&&drive.dirty) showDriveConflict(m);
+      else await driveOpen(m.id,true);
+    }catch(e){ if(!psSess.token) return; drive.file=null; persistDrive(); await driveOpenNewest(); }
   } else await driveOpenNewest();
   renderDrive(); if(ui.view==='data') render();
 }
@@ -1033,7 +1038,7 @@ async function driveOpen(id,force){
   mOk=null; modalMid('<h3>Opening from Drive…</h3><p class="muted small">Please wait.</p>');
   try{ const r=await gas('psLoad',id); const p=parseImport(r.text); if(!p) return;
     applyData(p.data,'Before opening from Drive'); flushSave(); clearTimeout(drive.timer); drive.timer=null;
-    drive.file={id:r.id,name:r.name,token:r.token,savedAt:r.savedAt,savedBy:r.savedBy}; drive.dirty=false; drive.conflict=null; drive.err=''; persistDrive(); closeModal(); renderDrive(); if(ui.view==='data') render();
+    drive.file={id:r.id,name:r.name,token:r.token,savedAt:r.savedAt,savedBy:r.savedBy}; drive.loadedFor=psFileKey(r.id); drive.dirty=false; drive.conflict=null; drive.err=''; persistDrive(); closeModal(); renderDrive(); if(ui.view==='data') render();
     toast('Opened '+r.name+(r.savedBy?' · last saved by '+r.savedBy:''));
     if(p.warnings.length) infoBox('Opened with warnings',p.warnings.map(esc).join('<br>'));
   }catch(e){ infoBox('Could not open from Drive',esc(e.message)); }
@@ -1069,12 +1074,24 @@ function driveNew(){
 }
 async function driveCreate(name){
   flushSave(); drive.busy=true; const n0=drive.n; renderDrive();
-  try{ const r=await gas('psSave',{id:null,name,text:exportText()}); if(r.ok){ drive.file=r.file; drive.conflict=null; drive.err=''; if(drive.n===n0) drive.dirty=false; persistDrive(); toast('Saved to Drive as '+r.file.name); } }
+  try{ const r=await gas('psSave',{id:null,name,text:exportText()}); if(r.ok){ drive.file=r.file; drive.loadedFor=psFileKey(r.file.id); drive.conflict=null; drive.err=''; if(drive.n===n0) drive.dirty=false; persistDrive(); toast('Saved to Drive as '+r.file.name); } }
   catch(e){ infoBox('Could not save to Drive',esc(e.message)); }
   finally{ drive.busy=false; renderDrive(); if(ui.view==='data') render(); }
 }
 /* ---------- V4.0 member login (web app only) ---------- */
 const psSess={role:'',user:'',no:'',name:'',token:'',members:[]};
+const psFileKey=id=>psSess.user+'.'+psSess.no+'.'+id;
+/* The sign-in is kept in sessionStorage: it survives a page reload but is gone when the tab or browser is closed. */
+const PS_SKEY=LSKEY+'.signin';
+function psKeep(){ try{ if(psSess.token) sessionStorage.setItem(PS_SKEY,JSON.stringify({role:psSess.role,user:psSess.user,no:psSess.no,name:psSess.name,token:psSess.token})); else sessionStorage.removeItem(PS_SKEY); }catch(e){} }
+async function psResume(){
+  let k=null; try{ k=JSON.parse(sessionStorage.getItem(PS_SKEY)||'null'); }catch(e){}
+  if(!k||!k.token){ psGateShow(); return; }
+  Object.assign(psSess,{role:k.role||'',user:k.user||'',token:k.token,no:'',name:''});
+  if(k.no){ if(psSess.role==='admin') gas('psAdminList').then(r=>{ psSess.members=Array.isArray(r)?r:(r&&r.members)||[]; }).catch(()=>{}); await psStart(k.no,k.name); }
+  else if(psSess.role==='admin'){ psAdminShow(); psAdminCall('psAdminList'); }
+  else psGateShow();
+}
 const psGate=()=>document.getElementById('psGate');
 async function driveOpenNewest(){
   try{ const l=await gas('psList'); if(l.length) await driveOpen(l[0].id,true); else driveShow(); }catch(e){ drive.err=e.message; renderDrive(); infoBox('Could not open your data',esc(e.message)); }
@@ -1091,7 +1108,7 @@ function psGateShow(msg,ok){
   const f=document.getElementById('psLoginForm');
   f.addEventListener('submit',async e=>{ e.preventDefault(); const v=document.getElementById('psNo').value.trim(), pw=document.getElementById('psPw').value; if(!v||!pw){ document.getElementById('psErr').textContent='Enter your member number and password.'; return; }
     const b=document.getElementById('psGo'); b.disabled=true; b.textContent='Checking…';
-    try{ const r=await gas('psLogin',v,pw); document.getElementById('psPw').value=''; psSess.role=r.role; psSess.user=r.user||''; psSess.token=r.token;
+    try{ const r=await gas('psLogin',v,pw); document.getElementById('psPw').value=''; psSess.role=r.role; psSess.user=r.user||''; psSess.token=r.token; psKeep();
       if(r.role==='admin'){ psSess.members=r.members||[]; psAdminShow(); }
       else { psSess.name=r.member.name; await psStart(r.member.no,r.member.name); }
     }catch(err){ const pe=document.getElementById('psErr'); pe.className='err'; pe.textContent=err.message; b.disabled=false; b.textContent='Continue'; } });
@@ -1099,8 +1116,9 @@ function psGateShow(msg,ok){
 }
 async function psStart(no,name){
   clearTimeout(drive.timer); drive.timer=null;
-  psSess.no=no; psSess.name=name;
-  drive.file=null; drive.dirty=false; drive.conflict=null; drive.err=''; drive.ready=false; drive.n=0;
+  const sameData=!!drive.loadedFor&&drive.loadedFor.startsWith(psSess.user+'.'+no+'.');
+  psSess.no=no; psSess.name=name; psKeep();
+  drive.file=null; drive.dirty=sameData&&drive.dirty; drive.conflict=null; drive.err=''; drive.ready=false; drive.n=0;
   try{ const t=JSON.parse(localStorage.getItem(LSKEY+'.drive.'+psSess.user+'.'+no)||'null'); if(t&&t.file) drive.file=t.file; }catch(e){}
   psGate().classList.remove('on'); psGate().innerHTML=''; psWho();
   await driveInit();
@@ -1147,12 +1165,12 @@ async function psAdminCall(fn,arg){
     psSess.notice=r&&r.password?'Password for <b>'+esc(r.no)+'</b>: <code class="pwshow">'+esc(r.password)+'</code> – send it to the member now. It is not shown again.':'';
     psAdminShow(); psSess.notice=''; }catch(e){ if(err&&psGate().classList.contains('on')) err.textContent=e.message; }
 }
-function psSessionEnded(msg){ if(!psSess.token) return; psSess.token=''; clearTimeout(drive.timer); drive.timer=null; psGateShow(msg); }
+function psSessionEnded(msg){ if(!psSess.token) return; psSess.token=''; psKeep(); clearTimeout(drive.timer); drive.timer=null; psGateShow(msg); }
 async function psSignOut(){
   if(drive.dirty&&drive.file){ await driveSave(true); if(drive.dirty&&!confirm('Your latest changes are not saved to Drive. Sign out anyway?')) return; }
   try{ await gas('psLogout'); }catch(e){}
   clearTimeout(drive.timer); drive.timer=null; drive.file=null; drive.dirty=false; drive.ready=false;
-  Object.assign(psSess,{role:'',user:'',no:'',name:'',token:'',members:[]});
+  Object.assign(psSess,{role:'',user:'',no:'',name:'',token:'',members:[]}); psKeep(); drive.loadedFor='';
   S=migrate(clone(SEED)); ensureGuideStandards(S); undoStack=[]; redoStack=[]; baseline=JSON.stringify(S); cache={}; render();
   document.getElementById('psWho').innerHTML=''; renderDrive(); psGateShow();
 }
@@ -2897,7 +2915,7 @@ document.addEventListener('submit',async e=>{ const f=e.target.closest('[data-ac
     if(n.length<8){ accMsg('accPwMsg','The new password needs at least 8 characters.'); return; }
     if(n!==n2){ accMsg('accPwMsg','The two new passwords are not the same.'); return; }
     const b=document.getElementById('accPwGo'); b.disabled=true; accMsg('accPwMsg','Changing…',true);
-    try{ const r=await gas('psChangePassword',o,n); psSess.token=r.token; psSess.accTok=r.token; accRedraw('accPwMsg','Password changed. Other browsers must sign in again with the new password.',true); }
+    try{ const r=await gas('psChangePassword',o,n); psSess.token=r.token; psSess.accTok=r.token; psKeep(); accRedraw('accPwMsg','Password changed. Other browsers must sign in again with the new password.',true); }
     catch(err){ if(psSess.token){ accMsg('accPwMsg',err.message); b.disabled=false; } } }
   if(kind==='email'){ const em=document.getElementById('accEmail').value.trim(), pw=document.getElementById('accEmPw').value;
     if(!pw){ accMsg('accEmMsg','Enter your current password to confirm.'); return; }
@@ -2943,7 +2961,7 @@ ensureGuideStandards(S); applyDec();
 baseline=JSON.stringify(S);
 render(); saveLocal(); dirtySinceFile=false; renderSaveState();
 
-if(IS_GAS) psGateShow();
+if(IS_GAS) psResume();
 (async()=>{ try{ const all=await idb.snaps(); lastSnap=all.reduce((m,x)=>Math.max(m,x.t),0); if(Date.now()-lastSnap>60*1000) snapshot('Program opened'); }catch(e){}
   try{ const h=await idb.get('fileHandle'); if(h){ savedHandle=h; if(await h.queryPermission({mode:'readwrite'})==='granted'){ fileHandle=h; } renderSaveState(); } }catch(e){} })();
 </script>
