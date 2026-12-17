@@ -1,5 +1,5 @@
 /**
- * PathwaySolution V4.6 – data server for the GitHub page (also still serves the page itself)
+ * PathwaySolution V4.6.1 – data server for the GitHub page (also still serves the page itself)
  *
  * How it works
  *  - The web app runs as the administrator (Execute as: Me). Members never see a Google
@@ -10,6 +10,8 @@
  *  - Wrong passwords: 5 tries per member in 15 minutes, then that member is locked for 15 minutes.
  *  - The administrator signs in with "admin" + the admin password and sees every member.
  *  - V4.6: account requests from the sign-in page, and the member board (Notices, Free board).
+ *  - V4.6.1: applicants get an acknowledgement email; signing in with an ID that is still a Pending request
+ *    says the request is under review instead of "Wrong member number or password".
  *    Their code is in Board.gs (a second file in this project).
  *
  * First time: set the admin password with setAdminPassword() (see 배포_안내.md).
@@ -84,6 +86,7 @@ function psLogin(input, password) {
   })[0];
   const key = m ? m.no.toLowerCase() : 'x:' + typed;
   checkLock_(cache, key);
+  if (!m && hasPendingRequest_(typed)) { fail_(cache, key); throw new Error(PENDING_LOGIN); }   // V4.6.1
   if (!m || !m.pw || !pwOk_(pw, m.pw)) { fail_(cache, key); throw new Error('Wrong member number or password.'); }
   if (!m.active) throw new Error('This member account is paused. Please contact the administrator.');
   cache.remove('fail:' + key);

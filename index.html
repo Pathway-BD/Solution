@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PathwaySolution V4.6 · Feed Formulation</title>
+<title>PathwaySolution V4.6.1 · Feed Formulation</title>
 <link rel="icon" href="favicon.ico?v=3" sizes="any">
 <link rel="icon" type="image/png" href="icons/icon-32.png?v=3">
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=3">
@@ -1102,7 +1102,7 @@ const CAT_KO={'곡물·박류':'Grains & meals','미네랄':'Minerals','아미�
 const migrate=d=>{(d.ingredients||[]).forEach(g=>{if(CAT_KO[g.cat])g.cat=CAT_KO[g.cat];if(CAT_KO[g.sub])g.sub=CAT_KO[g.sub]; g.nut=g.nut||{}; if(/^l-?meth/i.test(g.name||'')&&g.nut.Met==null&&g.nut.MC>=90) g.nut.Met=g.nut.MC; if(/^l-?lys/i.test(g.name||'')&&g.nut.Lys==null) g.nut.Lys=78;}); ensureSettings(d); return d;};
 const LSKEY='pathwaysolution.data.v1', OLDKEY='feedFormulation.data.en.v1';
 const TRASH_DAYS=15;
-const APP_VERSION='4.6', APP_BUILD='2026-12-17', DATA_SCHEMA=2;
+const APP_VERSION='4.6.1', APP_BUILD='2026-12-17', DATA_SCHEMA=2;
 const IS_GAS=(()=>{ try{ return !!(window.google&&google.script&&google.script.run); }catch(e){ return false; } })();
 if(IS_GAS) document.documentElement.classList.add('nosess');
 const psShell=()=>{ document.documentElement.classList.toggle('nosess',IS_GAS&&!psSess.no); if(document.getElementById('saveState')) renderSaveState(); };
@@ -3671,7 +3671,7 @@ function suCheck(){
 function psSignupDone(msg){
   const g=psGate(); g.classList.add('on'); g.onclick=null;
   g.innerHTML=`<div class="gbox sudone"><div class="sutick">${svgI('check')}</div><h2>Request sent</h2>
-   <p>${esc(msg||'Your request has been sent. The administrator will review it, and you will be told by email or phone whether your account is approved.')}</p>
+   <p>${esc(msg||'Your request has been sent, and we have emailed you a confirmation. The administrator will review it, and you will receive another email once your account is approved.')}</p>
    <div class="row"><button class="btn pri" type="button" id="suBack">Back to sign in</button></div></div>`;
   document.getElementById('suBack').onclick=()=>psGateShow();
 }

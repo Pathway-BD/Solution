@@ -1,12 +1,12 @@
 /**
- * PathwaySolution V4.6 – account requests and the member board.
+ * PathwaySolution V4.6.1 – account requests and the member board.
  * Add this as a second script file (Board.gs) in the same Apps Script project as Code.gs.
  *
  * Account requests
  *  - Anyone can send a request from the sign-in page: wanted ID, password, name, country, email, mobile, reason.
  *  - The password is never stored or mailed as typed: only its salted hash is kept until the request is decided.
  *  - Every request is added to the Google Sheet "PathwaySolution account requests" in the members folder,
- *    and the administrator gets an email.
+ *    and the administrator gets an email. V4.6.1: the applicant gets an automatic acknowledgement email too.
  *  - The administrator approves or declines in Members → Account requests. Approving makes the member
  *    (with the password they chose) and emails them; declining emails them too.
  *
@@ -21,7 +21,9 @@
 
 const APP_LINK = 'https://pathway-bd.github.io/Solution/';
 const SIGNUP_PER_HOUR = 20, SIGNUP_PER_EMAIL = 3;
-const SIGNUP_SENT = 'Your request has been sent. The administrator will review it, and you will be told by email or phone whether your account is approved.';
+const SIGNUP_SENT = 'Your request has been sent, and we have emailed you a confirmation. The administrator will review it, and you will receive another email once your account is approved.';
+const MAIL_FROM = APP_TITLE + ' (no-reply)';   // sender name of every email to applicants (noReply:true needs Google Workspace, so not used)
+const PENDING_LOGIN = 'Your account request is still under review. You will receive an email once it is approved.';
 const POST_MAX_TITLE = 120, POST_MAX_TEXT = 5000, CMT_MAX = 1000, LIST_MAX = 300;
 const POSTS_PER_HOUR = 20, CMTS_PER_HOUR = 60;
 const BOARDS = ['notice', 'free'];
@@ -79,6 +81,7 @@ function psSignupRequest(p) {
     }
     PropertiesService.getScriptProperties().setProperty('r:' + rec.rid, JSON.stringify(rec));
   } finally { lock.releaseLock(); }
+  sendRequestAck_(rec);
   cache.put('su:all', String(all + 1), 3600);
   cache.put(ek, String(+(cache.get(ek) || 0) + 1), 3600);
 
@@ -125,7 +128,7 @@ function psAdminDecide(sess, p) {
   let mailed = false;
   try {
     MailApp.sendEmail({
-      to: r.email, name: APP_TITLE,
+      to: r.email, name: MAIL_FROM,
       subject: p.approve ? 'Your ' + APP_TITLE + ' account is ready' : 'Your ' + APP_TITLE + ' account request',
       body: p.approve
         ? 'Dear ' + r.name + ',\n\nYour ' + APP_TITLE + ' account has been approved.\n\n' +
@@ -137,6 +140,32 @@ function psAdminDecide(sess, p) {
     mailed = true;
   } catch (e) { Logger.log('Decision mail failed: ' + e); }
   return { requests: requestList_(), members: adminList_(), no: no, approved: !!p.approve, mailed: mailed, email: r.email };
+}
+
+/** V4.6.1: automatic "we received your request" email to the applicant. A mail failure never blocks the request. */
+function sendRequestAck_(rec) {
+  try {
+    MailApp.sendEmail({
+      to: rec.email, name: MAIL_FROM,
+      subject: 'We received your ' + APP_TITLE + ' account request',
+      body: 'Dear ' + rec.name + ',\n\n' +
+            'Thank you for contacting us and for your interest in ' + APP_TITLE + '.\n\n' +
+            'We have received your account request, and it is now under review:\n\n' +
+            'Wanted ID:  ' + rec.id + '\nName:       ' + rec.name + '\n\n' +
+            'Once the review is complete, we will send you a confirmation email.\n\n' +
+            'This is an automated message. Please do not reply.\n\n' +
+            'Kind regards,\nPathway Intermediates'
+    });
+    return true;
+  } catch (e) { Logger.log('Request acknowledgement mail failed: ' + e); return false; }
+}
+
+/** V4.6.1: is there a Pending account request for this wanted ID (case-insensitive)? */
+function hasPendingRequest_(id) {
+  id = String(id || '').trim().toLowerCase();
+  if (!id) return false;
+  try { return requests_().some(function (r) { return String(r.id || '').toLowerCase() === id; }); }
+  catch (e) { return false; }
 }
 
 function requests_() {

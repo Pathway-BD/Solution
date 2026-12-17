@@ -1,5 +1,13 @@
 # PathwaySolution changelog
 
+## V4.6.1 (2026-12-17)
+
+- **Account request acknowledgement**: right after a request is saved, the applicant gets an automatic email ("We received your PathwaySolution account request") with their Wanted ID and name, saying the request is under review and a confirmation will follow. A mail failure never blocks the request. The admin notice is unchanged.
+- **Sender name**: emails to applicants (acknowledgement, approved, declined) come from "PathwaySolution (no-reply)".
+- **Sign-in while pending**: signing in with an ID that is still a Pending account request says "Your account request is still under review. You will receive an email once it is approved." instead of "Wrong member number or password." Failed attempts are still counted.
+- **Request sent** page: now says a confirmation email was sent.
+- Server tests: `node --test tests/server.test.js`.
+
 ## V4.6 (2026-12-17)
 
 Fixes from the QA pass by test account Test2, plus new features.
