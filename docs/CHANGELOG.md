@@ -7,6 +7,7 @@
 - **Titles confirm like Enter**: press Enter (or click away) after renaming a formula and the name flashes green with "✓ Saved". Esc undoes the typing.
 - **Find lowest cost with a target cost**: the optimizer now always proposes the lowest-cost formula first, even when your target cost is higher. A green box then shows the room to your target (e.g. Tk 6.04/kg, Tk 6,042 per 1,000 kg) and what spending it would buy (every minimum +4.63% as a safety margin), with a **Use the room** button. Before, it went straight to the target-cost formula.
 - **Nutrients card**: the **Show all N** / **Only what needs attention** switch moved from the bottom of the table to the card header, next to the standard badge. On small laptops the header buttons wrap inside the card.
+- **Nutrient order** (Nutrients card, optimizer result, print): follows the University of Georgia WUFFDA workbooks. Amino acids: Lys, Thr, Met, Met+Cys, Trp, then Arg, Ile, Val. Minerals: Ca, AvP, K, Cl, Na, then DEB. The RM Matrix columns and the Excel template keep their order.
 
 ## V4.6.1 (2026-12-17)
 

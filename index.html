@@ -1882,7 +1882,10 @@ const tolDirty=f=>JSON.stringify(tolDraft(f).vals)!==JSON.stringify(f.tol||{});
 const tolShow=(t,limit,d)=>{ const a=tolAbs(t,limit); return a?fmt(a,d):''; };
 
 /* ---------- nutrient groups and gap ---------- */
-const NGROUPS=[['Energy · protein · fat · fibre',['ME','CP','EE','CF']],['Amino acids (total)',['Met','MC','Lys','Thr','Arg','Val','Trp','Ile']],['Minerals',['Ca','AvP','Na','K','Cl','DEB']],['Vitamins',['Chol']]];
+/* V4.6.2: display order follows the University of Georgia WUFFDA workbooks (Poultry Nutrition Fundamentals):
+   amino acids Lys, Thr, Met, TSAA, Trp as in the WuppEm broiler example, then Arg, Ile, Val; minerals Ca, Avail. P, K, Cl, Na as in WUFFDA Student.
+   NUTS keeps its own order, because the Formula Request Excel template depends on it. */
+const NGROUPS=[['Energy · protein · fat · fibre',['ME','CP','EE','CF']],['Amino acids (total)',['Lys','Thr','Met','MC','Trp','Arg','Ile','Val']],['Minerals',['Ca','AvP','K','Cl','Na','DEB']],['Vitamins',['Chol']]];
 function groupRows(cols,filter,row){ return NGROUPS.map(([gl,ks])=>{ const ns=ks.map(k=>NUTS.find(n=>n.k===k)||NCALC.find(n=>n.k===k)).filter(n=>n&&(!filter||filter(n))); return ns.length?`<tr class="ngrp"><td colspan="${cols}">${gl}</td></tr>`+ns.map(row).join(''):''; }).join(''); }
 // gap to the standard: negative = below the minimum, positive = above the maximum, 0 = within
 const gapOf=(v,s)=>{ if(!s||(s.min==null&&s.max==null)) return null; const c=stdStatus(v,s).cls; return c==='b-low'?v-s.min:c==='b-high'?v-s.max:0; };
