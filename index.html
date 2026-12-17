@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PathwaySolution V4.3 · Feed Formulation</title>
+<title>PathwaySolution V4.4 · Feed Formulation</title>
 <style>
 :root{
   --bg:#f4f5f2; --panel:#fff; --line:#e2e4de; --line2:#cfd3ca; --ink:#1d221e; --ink2:#5b635c; --ink3:#8a918b;
@@ -596,28 +596,118 @@ th.xlcol{background:#d3ebdc!important;color:#14532d!important;box-shadow:inset 0
 #psGate .hint{font-size:12.5px;color:var(--ink2);margin:8px 0 0}
 @media (max-width:900px){#nameBox{width:120px} .rbtn{min-width:44px;padding:3px 4px} #statusBar #xlStats{display:none}}
 @media print{.ribbon,.fxbar,.sheetbar,nav#nav{display:none!important}}
+/* ===== V4.4 calm layout: one top bar, no formula bar (except RM Matrix), three work areas, quieter warnings ===== */
+#app{grid-template-rows:44px auto minmax(0,1fr) auto}
+header.xltitle{grid-column:1;grid-row:1;height:44px;padding:0 14px;overflow:hidden}
+header.xltitle .brand{font-size:15px;white-space:nowrap}
+header.xltitle .bmini{display:none}
+#app.nav-c header.xltitle{padding:0;justify-content:center}
+#app.nav-c header.xltitle .bfull{display:none}
+#app.nav-c header.xltitle .bmini{display:inline}
+.ribbon{grid-column:2;grid-row:1;align-items:center;padding:0 8px;background:#fff;border-bottom:1px solid var(--xlg);gap:2px;height:44px}
+.rgrp{flex-direction:row;align-items:center;padding:0 6px;border-right:1px solid #e6e6e6;height:28px}
+.rgrp:last-of-type{border-right:none}
+.rcap{display:none}
+#rgDrive:not(:has(.btn)){display:none}
+.rbtn{flex-direction:row;gap:5px;min-width:0;height:30px;padding:0 9px;font-size:12.5px;border-radius:6px}
+.rbtn i{font-size:14px;line-height:1}
+.rbtn.ico{padding:0 8px}
+.rbtn.pri{background:var(--acc);color:#fff;border-color:var(--acc);margin-left:4px}
+.rbtn.pri:hover{background:#1a5c38;border-color:#1a5c38}
+.rbtn .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--amb);margin-left:2px}
+.rsp{flex:1;min-width:8px}
+.rmore{border-right:none;padding-right:0}
+.ribbon #psWho{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2);white-space:nowrap;padding:0 6px}
+.ribbon #psWho .btn{padding:2px 9px;font-size:12px}
+.mmenu{position:fixed;top:46px;right:8px;z-index:60;background:#fff;border:1px solid var(--xlg);border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.14);padding:6px;min-width:230px;display:none}
+.mmenu.open{display:block}
+.mmenu .mh{font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#888;padding:8px 10px 3px}
+.mmenu .mi{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:9px;width:100%;padding:6px 10px;border-radius:5px;font-size:13px;color:#333}
+.mmenu .mi i{font-style:normal;width:18px;text-align:center}
+.mmenu .mi:hover{background:#eef4f0}
+.mmenu .mi.on{color:var(--acc);font-weight:600}
+.mmenu .mi.danger{color:var(--red)}
+.mmenu .mfoot{border-top:1px solid var(--line);margin-top:6px;padding:7px 10px 3px;font-size:11px;color:var(--ink3)}
+.fxbar{grid-row:2;display:none}
+body.v-ing .fxbar{display:flex}
+nav#nav{grid-row:2/4}
+#app main{grid-row:3}
+.sheetbar{grid-row:4}
+nav#nav button{padding:9px 10px;font-size:13.5px}
+/* page tabs inside a work area */
+.subtabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:-4px 0 12px;overflow-x:auto}
+.subtabs button{all:unset;cursor:pointer;padding:7px 12px 8px;font-size:13px;color:var(--ink2);border-bottom:2px solid transparent;white-space:nowrap}
+.subtabs button:hover{color:var(--ink)}
+.subtabs button.on{color:var(--acc);font-weight:600;border-bottom-color:var(--acc)}
+.subtabs .stc{font-size:11px;color:var(--ink3);font-weight:400}
+.subtabs .stc.dirty{color:var(--amb);font-weight:700}
+/* formula summary bar: name · key settings · cost, all in one row */
+.fsum{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin:0 0 10px;padding:8px 12px;border:1px solid var(--xlg);border-radius:8px;background:#fbfcfb}
+.fsum input.title{font-size:18px;font-weight:650;border:1px solid transparent;border-bottom:1px dashed #cfd3ca;padding:2px 6px;background:transparent;flex:0 1 260px;min-width:150px}
+.fsum input.title:hover{border-color:var(--line2)}
+.fsum input.title:focus{border-color:var(--acc);background:#fff;outline:none}
+.fchips{display:flex;align-items:center;gap:5px;flex-wrap:wrap;flex:1 1 300px;min-width:0}
+.fchip{font-size:12px;color:var(--ink2);background:#fff;border:1px solid var(--line);border-radius:999px;padding:2px 9px;white-space:nowrap;max-width:240px;overflow:hidden;text-overflow:ellipsis}
+.fchip.warn{color:var(--amb);border-color:#ecc95a;background:var(--ambbg)}
+.fdet{white-space:nowrap}
+.fcost{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-left:auto}
+.fcost .fc{display:flex;flex-direction:column;line-height:1.2}
+.fcost .fl{font-size:11px;color:var(--ink3)}
+.fcost .rc b,.fcost .simv{font-size:16px}
+.fcost .csbtn{white-space:nowrap;width:auto;margin:0;padding:7px 16px;font-size:13px}
+.fsum{row-gap:6px}
+.fsum .fchips{flex:1 1 200px}
+.nutcard .nuttab{width:100%}
+.fgrid>.card>h3 .badge{white-space:nowrap}
+@container (max-width:560px){.fgrid>.card>h3 .sub{display:none}}
+.card.hdr{margin-bottom:10px}
+/* warnings: one chip, details on demand; no highlighter on ingredient names */
+.chip-chk{all:unset;cursor:pointer;font-size:12px;font-weight:600;color:#8a5300;background:var(--ambbg);border:1px solid #ecc95a;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.chip-chk:hover,.chip-chk.on{background:#fbe5b8}
+.nmwarn,.nmwarn.lo{background:none;box-shadow:none;padding:0;margin-left:0}
+.nmwarn::after{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#e0a400;margin-left:6px;vertical-align:1px}
+.nmwarn.lo::after{background:#e88a4a}
+/* nutrients: colour only where something needs attention */
+.nuttab td.cvok b{color:inherit}
+.nuttab td b{font-weight:600}
+.nuttab tr.nrow-bad>td:first-child{box-shadow:inset 3px 0 0 var(--red)}
+.nuttab tr.nrow-tol>td:first-child{box-shadow:inset 3px 0 0 #e0a400}
+.nuttab .gaplo,.nuttab .gaphi{font-weight:500}
+.nuttab tr.nsum td{background:#f7faf8;padding:7px 8px;font-size:12.5px}
+.nuttab .allmet{color:var(--grn);font-weight:600}
+.ibtn.on{background:var(--acc2);color:var(--acc);border-color:#b9d8c4}
+@media (max-width:1000px){.rbtn:not(.pri) .rl{display:none} .rbtn:not(.pri){padding:0 8px} .fcost{gap:10px}}
+/* only three areas now, so the sidebar can be narrow; on small laptops it shows icons only */
+#app{grid-template-columns:156px minmax(0,1fr)}
+@media (max-width:1300px) and (min-width:761px){
+ #app,#app.nav-c{grid-template-columns:52px minmax(0,1fr)}
+ header.xltitle{padding:0;justify-content:center} header.xltitle .bfull{display:none} header.xltitle .bmini{display:inline}
+ nav#nav{padding:8px 4px} nav#nav .nl,nav#nav .navtog,nav#nav .navhd{display:none}
+ nav#nav button{padding:9px 0;justify-content:center;position:relative}
+ nav#nav button .nc{position:absolute;top:1px;right:1px} nav#nav button .nc .cnt{font-size:9px;padding:0 4px}
+}
+@media (max-width:760px){header.xltitle .bfull{display:none} header.xltitle .bmini{display:inline} header.xltitle{padding:0;justify-content:center}}
+@media print{.mmenu,.subtabs,.fsum .fdet,.fsum .csbtn{display:none!important}}
 </style>
 </head>
 <body>
 <div id="app">
   <header class="xltitle">
-    <div class="brand">PathwaySolution<small>feed formulation &amp; review</small></div>
-    <span class="ver" id="verTag" title="Program version and build date">V4.3 · 2026-12-17</span>
-    <div class="sp"></div>
-    <span id="psWho"></span>
+    <div class="brand" title="PathwaySolution · feed formulation &amp; review"><span class="bfull">PathwaySolution</span><span class="bmini">PS</span></div>
   </header>
   <div class="ribbon" id="ribbon">
     <div class="rgrp"><div class="rbody">
-      <button class="rbtn" data-act="undo" id="bUndo" title="Undo (Ctrl+Z)" disabled><i>↶</i>Undo</button>
-      <button class="rbtn" data-act="redo" id="bRedo" title="Redo (Ctrl+Y)" disabled><i>↷</i>Redo</button></div><div class="rcap">Edit</div></div>
-    <div class="rgrp"><div class="rbody">
-      <button class="rbtn" data-act="openFile" title="Import a PathwaySolution data file (.json). Shows what is in it and asks before replacing."><i>📂</i>Open file</button>
-      <button class="rbtn" data-act="saveFile" id="btnSaveFile" title="Export all data (formulas, ingredients and prices, settings) to one .json file (Ctrl+S)"><i>💾</i>Save to file</button>
-      <button class="rbtn" data-act="importXlsx" title="Import a customer formula from an Excel file"><i>📥</i>Import Excel</button></div><div class="rcap">File</div></div>
+      <button class="rbtn ico" data-act="undo" id="bUndo" title="Undo (Ctrl+Z)" disabled><i>↶</i></button>
+      <button class="rbtn ico" data-act="redo" id="bRedo" title="Redo (Ctrl+Y)" disabled><i>↷</i></button>
+      <button class="rbtn" data-act="saveFile" id="btnSaveFile" title="Export all data (formulas, ingredients and prices, settings) to one .json file (Ctrl+S)"><i>💾</i><span class="rl">Save</span></button></div><div class="rcap">Edit</div></div>
     <div class="rgrp" id="rgDrive"><div class="rbody"><span id="driveBar"></span><span id="reconnect"></span></div><div class="rcap">Cloud</div></div>
     <div class="rgrp" id="rgCtx" hidden><div class="rbody" id="ribbonCtx"></div><div class="rcap" id="ribbonCtxCap"></div></div>
     <div class="rgrp" id="rgView" hidden><div class="rbody" id="ribbonView"></div><div class="rcap">View</div></div>
+    <div class="rsp"></div>
+    <span id="psWho"></span>
+    <div class="rgrp rmore"><div class="rbody"><button class="rbtn" data-act="moreMenu" id="bMore" title="More: file, print, export, settings, backup, trash" aria-haspopup="true"><i>⋯</i><span class="rl">More</span></button></div></div>
   </div>
+  <div id="moreMenu" class="mmenu" role="menu"></div>
   <div class="fxbar"><input id="nameBox" readonly tabindex="-1" title="Selected cell"><span class="fxl" title="Value of the selected cell">fx</span><input id="fxIn" autocomplete="off" placeholder="Click a cell to see or edit its value here" disabled></div>
   <nav id="nav" aria-label="Pages"></nav>
   <main id="main"></main>
@@ -655,7 +745,7 @@ const CAT_KO={'곡물·박류':'Grains & meals','미네랄':'Minerals','아미�
 const migrate=d=>{(d.ingredients||[]).forEach(g=>{if(CAT_KO[g.cat])g.cat=CAT_KO[g.cat];if(CAT_KO[g.sub])g.sub=CAT_KO[g.sub]; g.nut=g.nut||{}; if(/^l-?meth/i.test(g.name||'')&&g.nut.Met==null&&g.nut.MC>=90) g.nut.Met=g.nut.MC; if(/^l-?lys/i.test(g.name||'')&&g.nut.Lys==null) g.nut.Lys=78;}); ensureSettings(d); return d;};
 const LSKEY='pathwaysolution.data.v1', OLDKEY='feedFormulation.data.en.v1';
 const TRASH_DAYS=15;
-const APP_VERSION='4.3', APP_BUILD='2026-12-17', DATA_SCHEMA=2;
+const APP_VERSION='4.4', APP_BUILD='2026-12-17', DATA_SCHEMA=2;
 const IS_GAS=(()=>{ try{ return !!(window.google&&google.script&&google.script.run); }catch(e){ return false; } })();
 const DEF_SET={dec:{kg:2,pct:2,price:2,cost:2,amount:0,nut:3,matrix:2,energy:0},cur:{display:'BDT',rates:[{code:'USD',sym:'US$',rate:122.80,date:'2026-12-09'},{code:'KRW',sym:'₩',rate:0.0835,date:'2026-12-09'}]}};
 function ensureSettings(d){ d.settings=d.settings||JSON.parse(JSON.stringify(DEF_SET)); d.settings.dec=Object.assign({},DEF_SET.dec,d.settings.dec||{}); d.settings.cur=d.settings.cur||JSON.parse(JSON.stringify(DEF_SET.cur)); d.settings.cur.rates=d.settings.cur.rates||[]; d.trash=(d.trash||[]).filter(t=>Date.now()-t.deletedAt<TRASH_DAYS*86400000); }
@@ -784,7 +874,7 @@ function saveLocal(){
   if(dataDirty&&storedSavedAt()>knownSavedAt){ showStale(); return; }
   if(dataDirty) driveMark();
   try{ if(dataDirty||(!IS_GAS&&!localStorage.getItem(LSKEY))){ S.savedAt=Math.max(Date.now(),knownSavedAt+1); if(!IS_GAS) localStorage.setItem(LSKEY,JSON.stringify(S)); knownSavedAt=S.savedAt; dataDirty=false; }
-       localStorage.setItem(LSKEY+'.ui',JSON.stringify({view:ui.view,feedId:ui.feedId,pmId:ui.pmId,showArchive:ui.showArchive,revId:ui.revId,stdId:ui.stdId,guideId:ui.guideId,gIntake:ui.gIntake,autoFile:ui.autoFile,userName:ui.userName,autoDrive:ui.autoDrive,navC:ui.navC,listC:ui.listC,archId:ui.archId}));
+       localStorage.setItem(LSKEY+'.ui',JSON.stringify({view:ui.view,feedId:ui.feedId,pmId:ui.pmId,showArchive:ui.showArchive,revId:ui.revId,stdId:ui.stdId,guideId:ui.guideId,gIntake:ui.gIntake,autoFile:ui.autoFile,userName:ui.userName,autoDrive:ui.autoDrive,navC:ui.navC,listC:ui.listC,archId:ui.archId,navLast:ui.navLast,hdrOpen:ui.hdrOpen,nutAll:ui.nutAll,nutExact:ui.nutExact,tolOpen:ui.tolOpen}));
        storageOK=true; lastSaved=new Date(); }
   catch(e){ storageOK=false; }
   if(fileHandle&&ui.autoFile&&dirtySinceFile){ clearTimeout(fileTimer); fileTimer=setTimeout(()=>writeFile(true),1200); }
@@ -801,7 +891,7 @@ function renderSaveState(){
   if(!storageOK){ el.className='warn'; el.textContent='Browser autosave unavailable · use Save to file'; }
   else if(staleTab){ el.className='warn'; el.textContent='Not saving – data changed in another window'; }
   else{ el.className=''; el.textContent=(lastSaved?'Saved in browser '+hm(lastSaved):'Autosave on')+(fileHandle?(ui.autoFile?' · auto-saving to '+fileHandle.name+(lastFileSave?' '+hm(lastFileSave):''):' · file '+fileHandle.name):''); }
-  document.getElementById('btnSaveFile').innerHTML='Save to file'+(dirtySinceFile&&!(fileHandle&&ui.autoFile)?'<span class="dot" title="Changes not yet saved to a file"></span>':'');
+  document.getElementById('btnSaveFile').innerHTML='<i>💾</i><span class="rl">Save</span>'+(dirtySinceFile&&!(fileHandle&&ui.autoFile)?'<span class="dot" title="Changes not yet saved to a file"></span>':'');
   document.getElementById('reconnect').innerHTML=savedHandle&&!fileHandle?`<button class="btn" data-act="reconnect" title="Reconnect to your data file to keep auto-saving to it">Reconnect ${esc(savedHandle.name)}</button>`:'';
 }
 async function linkHandle(h){ fileHandle=h; savedHandle=h; try{ await idb.set('fileHandle',h); }catch(e){} }
@@ -1136,18 +1226,29 @@ const csv=rows=>rows.map(r=>r.map(c=>{c=String(c??'');return /[",\n]/.test(c)?'"
 /* ---------- render: shell ---------- */
 const VIEWS=[['feed','Feed formulas (1,000kg)'],['arch','Formula archive'],['review','Review'],['ing','RM Matrix'],['usual','Usual ranges'],['std','Nutrient standards'],['guides','Breed guides'],['premix','Premixes (50 kg/ton)'],['settings','Settings'],['data','Data & backup'],['trash','Trash']];
 let rendering=false;
+/* V4.4: three work areas in the sidebar; related pages become tabs at the top of the page */
+const NAVG=[['work','📋','Formulas',['feed','arch']],['review','✅','Review',['review']],['lib','📚','Library',['ing','usual','std','guides','premix']],['manage','⚙️','Manage',['settings','data','trash'],false]];
+const SUBL={feed:'Working formulas',arch:'Archive',ing:'RM Matrix',usual:'Usual ranges',std:'Standards',guides:'Breed guides',premix:'Premixes',settings:'Settings',data:'Data & backup',trash:'Trash'};
+const navGroupOf=v=>NAVG.find(g=>g[3].includes(v));
+function subTabs(G){ if(!G||G[3].length<2) return '';
+  const n=k=>k==='arch'&&(S.archive||[]).length?` <span class="stc">${S.archive.length}</span>`:k==='trash'&&(S.trash||[]).length?` <span class="stc">${S.trash.length}</span>`:k==='usual'&&usualDirty()?' <span class="stc dirty" title="Unsaved changes">•</span>':'';
+  return `<div class="subtabs">${G[3].map(k=>`<button data-view="${k}" class="${ui.view===k?'on':''}">${SUBL[k]}${n(k)}</button>`).join('')}</div>`; }
 function render(){ rendering=true; try{ renderInner(); } finally{ rendering=false; } }
 function renderInner(){
   cache={}; applyDec();
   const nav=document.getElementById('nav');
   const pend=S.formulas.filter(x=>x.review&&['pending','changes'].includes(x.review.status)).length;
-  const NICON={arch:'📦',premix:'🧪',feed:'📋',review:'✅',ing:'🌾',usual:'📏',std:'🎯',guides:'📖',settings:'⚙️',data:'💾',trash:'🗑️'};
   document.getElementById('app').classList.toggle('nav-c',!!ui.navC); document.getElementById('app').classList.toggle('nav-m',!!ui.navM); document.getElementById('app').classList.toggle('list-c',!!ui.listC);
-  nav.innerHTML=`<button class="navtog" data-act="navTog" title="Show or hide page names"><span class="ni">☰</span><span class="nl">${ui.navC?'Expand menu':'Collapse menu'}</span></button><div class="navhd">Pages</div>`+VIEWS.map(([k,l])=>`<button data-view="${k}" class="${ui.view===k?'on':''}" title="${l}"><span class="ni">${NICON[k]||'•'}</span><span class="nl">${tabLabel(k)}</span><span class="nc">${k==='arch'&&(S.archive||[]).length?`<span class="muted small">${S.archive.length}</span>`:''}${k==='review'&&pend?`<span class="cnt">${pend}</span>`:''}${k==='usual'&&usualDirty()?'<span class="cnt" title="Unsaved changes">•</span>':''}${k==='trash'&&(S.trash||[]).length?`<span class="muted small">${S.trash.length}</span>`:''}</span></button>`).join('')+
-    `<div class="foot">${S.ingredients.length} ingredients · ${S.formulas.length} formulas<br>${S.premixes.length} feed mixes</div>`;
+  const G=navGroupOf(ui.view); ui.navLast=ui.navLast||{}; if(G) ui.navLast[G[0]]=ui.view;
+  const nb=(k,ic,l,views)=>{ const on=G&&G[0]===k, tgt=views.includes(ui.navLast[k])?ui.navLast[k]:views[0];
+    const badge=k==='review'&&pend?`<span class="cnt">${pend}</span>`:k==='lib'&&usualDirty()?'<span class="cnt" title="Unsaved changes in Usual ranges">•</span>':'';
+    return `<button data-view="${tgt}" class="${on?'on':''}" title="${l}"><span class="ni">${ic}</span><span class="nl">${l}</span><span class="nc">${badge}</span></button>`; };
+  nav.innerHTML=`<button class="navtog" data-act="navTog" title="Show or hide page names"><span class="ni">☰</span><span class="nl">${ui.navC?'Expand menu':'Collapse menu'}</span></button>`
+    +NAVG.filter(g=>g[4]!==false).map(([k,ic,l,views])=>nb(k,ic,l,views)).join('')
+    +`<div class="foot">${S.ingredients.length} ingredients · ${S.formulas.length} formulas<br>${S.premixes.length} feed mixes</div>`;
   const m=document.getElementById('main');
   { const oa=m.querySelector('.split>aside.list'); if(oa&&ui._asView){ ui._asScroll=ui._asScroll||{}; ui._asScroll[ui._asView]=oa.scrollTop; } }
-  m.innerHTML=({arch:viewArch,usual:viewUsual,feed:viewFeed,review:viewReview,premix:viewPremix,ing:viewIng,std:viewStd,guides:viewGuides,settings:viewSettings,data:viewData,trash:viewTrash})[ui.view]();
+  m.innerHTML=subTabs(G)+({arch:viewArch,usual:viewUsual,feed:viewFeed,review:viewReview,premix:viewPremix,ing:viewIng,std:viewStd,guides:viewGuides,settings:viewSettings,data:viewData,trash:viewTrash})[ui.view]();
   const as=m.querySelector('.split>aside.list'); if(as){ as.insertAdjacentHTML('afterbegin',`<button class="listtog" data-act="listTog" title="${ui.listC?'Show list':'Hide list'}">${ui.listC?'»':'« Hide list'}</button>`); if(ui.listC){ const cur=as.querySelector('.item.on b'); if(cur) as.insertAdjacentHTML('beforeend',`<div class="vlab">${esc(cur.textContent)}</div>`); }
     as.scrollTop=(ui._asScroll||{})[ui.view]||0; }
   ui._asView=as?ui.view:null;
@@ -1263,8 +1364,12 @@ const NGROUPS=[['Energy · protein · fat · fibre',['ME','CP','EE','CF']],['Ami
 function groupRows(cols,filter,row){ return NGROUPS.map(([gl,ks])=>{ const ns=ks.map(k=>NUTS.find(n=>n.k===k)).filter(n=>n&&(!filter||filter(n))); return ns.length?`<tr class="ngrp"><td colspan="${cols}">${gl}</td></tr>`+ns.map(row).join(''):''; }).join(''); }
 // gap to the standard: negative = below the minimum, positive = above the maximum, 0 = within
 const gapOf=(v,s)=>{ if(!s||(s.min==null&&s.max==null)) return null; const c=stdStatus(v,s).cls; return c==='b-low'?v-s.min:c==='b-high'?v-s.max:0; };
-const gapCell=(v,s,d)=>{ const g=gapOf(v,s); if(g==null) return '<td class="n gapc"></td>'; if(g===0){ const m=Math.max(0,s.min!=null?v-s.min:s.max-v); return `<td class="n gapc"><span class="gapok" title="Room to the limit">${m>=0?'+':''}${fmt(m,d)}</span></td>`; }
+const gapCell=(v,s,d,dx)=>{ const g=gapOf(v,s); if(g==null) return '<td class="n gapc"></td>'; if(g===0){ const m=Math.max(0,s.min!=null?v-s.min:s.max-v); return `<td class="n gapc"><span class="gapok" title="Room to the limit">${m>=0?'+':''}${fmt(m,d)}</span></td>`; }
+  if(dx!=null&&Math.abs(g)<Math.pow(10,-d)) d=dx;
   return `<td class="n gapc"><b class="${g<0?'gaplo':'gaphi'}">${g>0?'+':''}${fmt(g,d)}</b></td>`; };
+/* V4.4: rounded nutrient values on the formula screen (exact value on hover, or ".000" for all decimals) */
+const NDC={ME:0,CP:1,CF:1,EE:1};
+const ndOf=n=>ui.nutExact?n.d:Math.min(n.d,NDC[n.k]!=null?NDC[n.k]:2);
 /* ---------- least-cost optimizer (two-phase simplex, no library) ---------- */
 function lpSolve(c,rows){
   const n=c.length;
@@ -1549,17 +1654,42 @@ function viewFeed(){
     :`<b>Remaining ${KG(rem)} kg (${PCT(rem/r.batch*100)}%)</b> to reach ${KG(r.batch)} kg`;
   const fillBar=`<div class="fill ${fillState}"><div class="fillbar"><i style="width:${Math.min(100,Math.max(0,pFill))}%"></i>${f.balancer&&fillState==='full'&&rem>0.004?`<i class="balseg" title="${balN} (filler)" style="width:${Math.min(100,rem/r.batch*100)}%"></i>`:''}</div><div class="fillmsg">${fillMsg}</div></div>`;
   const TD=std?tolDraft(f):null, EV=effVals(f,std,TD&&TD.vals), tDirty=std&&tolDirty(f);
-  const nrows=groupRows(6,null,n=>{const v=r.nut[n.k], s=std?std.vals[n.k]:null, st=stdStatus(v,s), se=stdStatus(v,EV[n.k]), lim=s&&(s.min!=null||s.max!=null), tv=TD?(TD.vals[n.k]??''):'', saved=String((f.tol||{})[n.k]??''), ch=String(tv)!==saved;
-    const badge=st.cls==='b-ok'||st.cls==='b-na'?`<span class="badge ${st.cls}">${st.t}</span>`:se.cls==='b-ok'?'<span class="badge b-tol" title="Outside the standard but within your tolerance">OK ±</span>':`<span class="badge ${se.cls}">${se.t}</span>`;
+  const tolOn=!!std&&(ui.tolOpen||hasTol(f)||tDirty||Object.keys(TD.vals).length>0);
+  const nst=n=>{ const v=r.nut[n.k], s=std?std.vals[n.k]:null, st=stdStatus(v,s), se=stdStatus(v,EV[n.k]), tv=TD?(TD.vals[n.k]??''):'', ch=String(tv)!==String((f.tol||{})[n.k]??''); return {v,s,st,se,tv,ch}; };
+  const isMet=n=>{ const x=nst(n); return !x.ch&&(x.st.cls==='b-ok'||x.st.cls==='b-na'); };
+  const fold=!!std&&!ui.nutAll, nMet=std?NUTS.filter(n=>nst(n).st.cls==='b-ok').length:0, nNa=std?NUTS.filter(n=>nst(n).st.cls==='b-na').length:0, nLim=NUTS.length-nNa, nHid=fold?NUTS.filter(isMet).length:0;
+  const NCOLS=tolOn?5:4;
+  const nrows=groupRows(NCOLS,fold?(n=>!isMet(n)):null,n=>{const {v,s,st,se,tv,ch}=nst(n), lim=s&&(s.min!=null||s.max!=null);
+    const bad=!['b-ok','b-na'].includes(st.cls), okTol=bad&&se.cls==='b-ok';
+    let d=ndOf(n); const limV=s?(st.cls==='b-high'?s.max:s.min!=null?s.min:s.max):null; if(bad&&limV!=null&&fmt(v,d)===fmt(limV,d)) d=n.d;
     const amt=lim&&tv?tolShow(tv,s.min!=null?s.min:s.max,n.d):'';
-    const cv=st.cls==='b-ok'||st.cls==='b-na'?(st.cls==='b-ok'?'cvok':''):se.cls==='b-ok'?'cvtol':se.cls==='b-low'?'cvlo':'cvhi';
-    return `<tr class="${ch?'tolchg':''}"><td title="${n.l} (${n.u})"><span class="nlf">${n.l}</span><span class="nls">${/^Dig\./.test(n.l)?n.l.replace('Dig. ',''):n.k}</span> <span class="muted small">${n.u}</span></td><td class="n ${cv}"><b>${fmt(v,n.d)}</b></td><td class="n muted">${stdText(s,n.d)}</td>
-      ${gapCell(v,s,n.d)}
-      <td class="tolc">${lim?`<span class="tolin">±<input class="cell" data-tol="${n.k}" data-key="tol${n.k}" value="${esc(tv)}" placeholder="–" title="Allowed shortfall below the minimum / excess above the maximum. A value in ${n.u} (e.g. 0.02) or a % of the limit (e.g. 2%)">${String(tv).endsWith('%')&&amt?`<em>= ${amt}</em>`:''}</span>`:''}</td><td class="bcol">${badge}</td></tr>`;});
+    const cv=!bad?'':okTol?'cvtol':se.cls==='b-low'?'cvlo':'cvhi';
+    const why=!bad?'':okTol?'Outside the standard but within your tolerance':st.cls==='b-low'?'Below the standard':'Above the standard';
+    return `<tr class="${ch?'tolchg':''} ${bad?(okTol?'nrow-tol':'nrow-bad'):''}" ${why?`title="${why}"`:''}><td title="${n.l} (${n.u})"><span class="nlf">${n.l}</span><span class="nls">${/^Dig\./.test(n.l)?n.l.replace('Dig. ',''):n.k}</span> <span class="muted small">${n.u}</span></td><td class="n ${cv}" title="${fmt(v,n.d)}"><b>${fmt(v,d)}</b></td><td class="n muted">${stdText(s,d)}</td>
+      ${gapCell(v,s,d,n.d)}
+      ${tolOn?`<td class="tolc">${lim?`<span class="tolin">±<input class="cell" data-tol="${n.k}" data-key="tol${n.k}" value="${esc(tv)}" placeholder="–" title="Allowed shortfall below the minimum / excess above the maximum. A value in ${n.u} (e.g. 0.02) or a % of the limit (e.g. 2%)">${String(tv).endsWith('%')&&amt?`<em>= ${amt}</em>`:''}</span>`:''}</td>`:''}</tr>`;});
+  const nsum=!std?'':fold?(nHid?`<tr class="nsum"><td colspan="${NCOLS}">${NUTS.length-nHid===0?`<span class="allmet">✓ All ${nLim} nutrients with a limit meet the standard</span>`:`<span class="pos">✓ ${nMet} of ${nLim} meet the standard</span>`}${nNa?` <span class="muted">· ${nNa} without a limit</span>`:''} <button class="ibtn xs" data-act="nutAll">Show all ${NUTS.length}</button></td></tr>`:'')
+    :`<tr class="nsum"><td colspan="${NCOLS}"><button class="ibtn xs" data-act="nutAll">Show only what needs attention</button></td></tr>`;
   const low=std?NUTS.filter(n=>stdStatus(r.nut[n.k],EV[n.k]).cls==='b-low').length:0, nTol=std?NUTS.filter(n=>!['b-ok','b-na'].includes(stdStatus(r.nut[n.k],std.vals[n.k]).cls)&&stdStatus(r.nut[n.k],EV[n.k]).cls==='b-ok').length:0;
+  const nChk=W.list.length+W.sus.length;
+  const hdrOpen=ui.hdrOpen===true||(ui.hdrOpen!==false&&!f.items.length);
+  const mx=matrixOf(f), chip=(t,ti,c='')=>t?`<span class="fchip ${c}" title="${esc(ti)}">${t}</span>`:'';
+  const chips=(std?chip(esc(std.name),'Nutrient standard'):chip('No standard selected','Select a standard in Details','warn'))
+    +chip(esc(f.type||''),'Feed form')+chip(KG(r.batch)+' kg','Batch size')+chip(esc(f.stage||''),'Stage')+chip(f.customer?'👤 '+esc(f.customer):'','Customer')
+    +(mx?chip('Matrix: '+esc(mx.name),'Customer RM Matrix used for prices and nutrient values'):'')+(f.status==='review'?chip('In review','Status','warn'):'')
+    +(f.balancer&&ing(f.balancer)?chip('Fill: '+esc(ing(f.balancer).name),'Balancer – fills whatever is left to reach the batch size'):'');
+  const tgt=num(f.targetCost)>0?` <span class="small ${r.rawKg>num(f.targetCost)?'neg':'pos'}" title="Difference to your target cost">(${r.rawKg>num(f.targetCost)?'+':'−'}${money(Math.abs(r.rawKg-num(f.targetCost)),'cost')} vs target)</span>`:'';
   return `<div class="split">${list}<section>
-  <div class="titlebar"><input class="title" data-ff="name" data-key="fname" value="${esc(f.name)}" title="Formula name"></div>
-  <div class="card hdr"><div class="hgrid">
+  <div class="fsum">
+   <input class="title" data-ff="name" data-key="fname" value="${esc(f.name)}" title="Formula name">
+   <div class="fchips">${chips}<button class="ibtn xs fdet" data-act="hdrTog" title="${hdrOpen?'Hide':'Show'} stage, feed form, standard, batch size, balancer and lowest-cost options">✎ ${hdrOpen?'Hide details ▴':'Details ▾'}</button></div>
+   <div class="fcost">
+    <div class="fc"><span class="fl">Raw cost</span><span class="rc"><b>${SYM()} ${money(r.rawKg,'cost')}</b><span class="muted small">/kg</span>${tgt}</span></div>
+    <div class="fc" title="Lowest cost that meets the standard (with your tolerance) – updates as you type"><span class="fl">Lowest possible</span><span class="sim" id="simOut"><span class="muted small">calculating…</span></span></div>
+    <button class="btn pri csbtn" data-act="optRun" title="Lowest-cost mix that keeps your Min/Max and the nutrient standard, using current ingredient prices">✦ Find lowest cost</button>
+   </div>
+  </div>
+  ${hdrOpen?`<div class="card hdr"><div class="hgrid">
    <div class="hgrp"><h4>Basic info</h4>
     <label class="hf"><span>Stage</span><input data-ff="stage" data-key="fstage" value="${esc(f.stage)}" placeholder="e.g. 1–21 day"></label>
     <label class="hf"><span>Feed form</span>${formSel(f)}</label>
@@ -1573,30 +1703,27 @@ function viewFeed(){
     <label class="hf"><span>Batch size</span><span class="hu"><input inputmode="decimal" data-ff="batchKg" data-key="fbatch" value="${kgIn(f.batchKg)}"><em>kg</em></span></label>
     <label class="hf" title="This ingredient fills whatever is left to reach the batch size"><span>Balancer</span><select data-ff="balancer"><option value="">(none)</option>${f.items.map(it=>ing(it.ing)).filter(Boolean).map(g=>`<option value="${g.id}" ${g.id===f.balancer?'selected':''}>${esc(g.name)}</option>`).join('')}</select></label>
     <div class="hf"><span>Min/Max in</span><span class="pill" title="Unit of the Min / Max columns"><button class="${f.mmUnit!=='kg'?'on':''}" data-act="mmUnit" data-u="pct">% of batch</button><button class="${f.mmUnit==='kg'?'on':''}" data-act="mmUnit" data-u="kg">kg</button></span></div></div>
-   <div class="hgrp csug"><h4><span class="spark">✦</span> Cost-based suggestion</h4>
-    <div class="hf"><span>Raw cost</span><span class="rc"><b>${SYM()} ${money(r.rawKg,'cost')}</b>/kg${num(f.targetCost)>0?` <span class="${r.rawKg>num(f.targetCost)?'neg':'pos'}">(${r.rawKg>num(f.targetCost)?'+':'−'}${money(Math.abs(r.rawKg-num(f.targetCost)),'cost')} vs target)</span>`:''}</span></div>
-    <div class="hf" title="Lowest cost that meets the standard (with your tolerance) – updates as you type"><span>Lowest possible</span><span class="sim" id="simOut"><span class="muted small">calculating…</span></span></div>
+   <div class="hgrp csug"><h4><span class="spark">✦</span> Lowest-cost options</h4>
     <label class="hf"><span>Target cost</span><span class="hu"><input inputmode="decimal" data-ff="targetCost" data-key="ftarget" value="${blank(f.targetCost)?'':moneyIn(f.targetCost)}" placeholder="optional"><em>${SYM()}/kg</em></span></label>
     <div class="hf"><span></span><span class="ckcol"><label title="Also let the calculation pick grains, meals, minerals and amino acids from the RM Matrix"><input type="checkbox" data-act="optUseAll" ${f.optUseAll?'checked':''}> Use all ingredients in the list</label>
-     <label title="Keep every ingredient within the range used in your existing formulas (your own Min/Max override this)"><input type="checkbox" data-act="optGuard" ${f.optGuard!==false?'checked':''}> Keep usual ranges <button class="ibtn xs" data-act="editUsual" title="View and edit the usual ranges">✏️ Edit</button></label></span></div>
-    <button class="btn csbtn" data-act="optRun" title="Lowest-cost mix that keeps your Min/Max and the nutrient standard, using current ingredient prices">Find the lowest-cost formula →</button></div>
-  </div><datalist id="dlType"><option>Mash</option><option>Pellet</option><option>Crumble</option><option>Powder</option></datalist></div>
+     <label title="Keep every ingredient within the range used in your existing formulas (your own Min/Max override this)"><input type="checkbox" data-act="optGuard" ${f.optGuard!==false?'checked':''}> Keep usual ranges <button class="ibtn xs" data-act="editUsual" title="View and edit the usual ranges">✏️ Edit</button></label></span></div></div>
+  </div><datalist id="dlType"><option>Mash</option><option>Pellet</option><option>Crumble</option><option>Powder</option></datalist></div>`:''}
   ${f.review?`<div class="warnbox">Imported from customer file <b>${esc(f.review.file)}</b> · review status: <b>${(REVST[f.review.status]||[''])[0]}</b> · <button class="ibtn xs" data-act="gotoReview">📝 Open review</button></div>`:''}
   ${warns.map(w=>`<div class="errbox">${w}</div>`).join('')}
-  ${warnHtml(W,'This formula is outside the ranges used in your existing formulas')}
   <div class="fgrid">
-   <div class="card"><h3>Ingredients <span class="sub">per ${KG(r.batch)} kg</span><span class="sp"></span><button class="ibtn xs addib" data-act="addPick" title="Search the RM Matrix and add an ingredient">➕ Add ingredient</button>${f.items.some(it=>!blank(it.min)||!blank(it.max))?'':`<button class="ibtn xs mmbtn" data-act="showMM" title="Show or hide the Min / Max columns">⇔ Min/Max</button>`}</h3>
+   <div class="card"><h3>Ingredients <span class="sub">per ${KG(r.batch)} kg</span><span class="sp"></span>${nChk?`<button class="chip-chk ${ui.showChecks?'on':''}" data-act="chkTog" title="Ingredients outside your usual ranges or with unusual nutrient values. Click to ${ui.showChecks?'hide':'see'} them.">⚠ ${nChk} to check ${ui.showChecks?'▴':'▾'}</button>`:''}<button class="ibtn xs addib" data-act="addPick" title="Search the RM Matrix and add an ingredient">➕ Add ingredient</button>${f.items.some(it=>!blank(it.min)||!blank(it.max))?'':`<button class="ibtn xs mmbtn" data-act="showMM" title="Show or hide the Min / Max columns">⇔ Min/Max</button>`}</h3>
+    ${nChk&&ui.showChecks?warnHtml(W,'Outside the ranges used in your existing formulas'):''}
     ${fillBar}
     <div class="tblwrap"><table class="ingtab ${f.items.some(it=>!blank(it.min)||!blank(it.max)||hasDose(ing(it.ing)))||ui.showMM?'mmon':'mmoff'}"><thead><tr><th>Ingredient</th><th class="n mmc">Min ${mmU(f)}</th><th class="n mmc">Max ${mmU(f)}</th><th class="n">kg</th><th class="n">%</th><th class="n">${SYM()}/kg</th><th class="n">Amount</th><th></th></tr></thead>
     <tbody>${rows}</tbody>
     <tfoot><tr><td class="tcol">Total · raw cost <span class="rawcost">${SYM()} ${money(r.rawKg,'cost')}/kg</span></td><td class="mmc"></td><td class="mmc"></td><td class="n ${Math.abs(r.total-r.batch)>0.001?'neg':''}">${KG(r.total)}</td><td class="n">${PCT(r.total?r.total/r.batch*100:0)}</td><td></td><td class="n">${money(r.raw,'amount')}</td><td></td></tr></tfoot></table></div>
    </div>
-   <div class="card nutcard"><h3>Nutrients <span class="sub">${std?esc(std.name):'no standard selected'}</span><span class="sp"></span>${std?(low?`<span class="badge b-low">${low} below standard</span>`:nTol?`<span class="badge b-tol">Meets with tolerance (${nTol})</span>`:'<span class="badge b-ok">Meets standard</span>'):''}</h3>
-    ${std?`<div class="tolbar"><b>Tolerance</b><span class="muted small">allow each limit to be missed by ±</span>
+   <div class="card nutcard"><h3>Nutrients ${std?'':'<span class="sub">no standard selected</span>'}<span class="sp"></span>${std?(low?`<span class="badge b-low">${low} below standard</span>`:nTol?`<span class="badge b-tol">Meets with tolerance (${nTol})</span>`:'<span class="badge b-ok">Meets standard</span>'):''}${std?`<button class="ibtn xs ${tolOn?'on':''}" data-act="tolTog" ${hasTol(f)||tDirty?'disabled title="Tolerances are set for this formula"':'title="Show the tolerance column (allow a limit to be missed by a small amount)"'}>± Tolerance</button>`:''}<button class="ibtn xs ${ui.nutExact?'on':''}" data-act="nutExact" title="${ui.nutExact?'Show rounded values':'Show all decimals'}">.000</button></h3>
+    ${tolOn?`<div class="tolbar"><b>Tolerance</b><span class="muted small">allow each limit to be missed by ±</span>
       <span class="tolall">all <input class="cell" data-ui="tolAll" data-key="tolAll" value="${esc(ui.tolAll||'')}" placeholder="enter">% <button class="ibtn xs" data-act="tolAll">Set all</button></span>
       <span class="sp"></span>${tDirty?'<span class="small" style="color:var(--amb)">not fixed yet</span>':hasTol(f)?'<span class="small pos">✓ fixed · used by Auto-formulate</span>':''}
       <button class="ibtn" data-act="tolFix" ${tDirty?'':'disabled'}>📌 Fix</button><button class="ibtn" data-act="tolReset" ${hasTol(f)||Object.keys(TD.vals).length?'':'disabled'}>↺ Reset</button></div>`:''}
-    <div class="nutwrap"><table class="nuttab"><thead><tr><th>Nutrient</th><th class="n">Calc.</th><th class="n">Standard</th><th class="n" title="Negative = below the minimum, positive = above the maximum; grey = room left within the limit">Gap</th><th>Allow ±</th><th class="bcol"></th></tr></thead><tbody>${nrows}</tbody></table></div>
+    <div class="nutwrap"><table class="nuttab"><thead><tr><th>Nutrient</th><th class="n">Calc.</th><th class="n">Standard</th><th class="n" title="Negative = below the minimum, positive = above the maximum; grey = room left within the limit">Gap</th>${tolOn?'<th>Allow ±</th>':''}</tr></thead><tbody>${nrows}${nsum}</tbody></table></div>
    </div>
    ${compareCard(f,r,std)}
   </div>
@@ -2468,7 +2595,9 @@ main.addEventListener('change',e=>{
     return; }
   if(t.tagName==='SELECT'||t.type==='date'){ if(setVal(e)) commit(); }
 });
+let menuWasOpen=false;
 document.addEventListener('click',e=>{
+  { const m=document.getElementById('moreMenu'); menuWasOpen=!!m&&m.classList.contains('open'); if(m&&!(e.target.closest('#moreMenu')&&!e.target.closest('[data-act],[data-view]'))) m.classList.remove('open'); }
   const v=e.target.closest('[data-view]'); if(v){ ui.view=v.dataset.view; ui.navM=false; render(); saveLocal(); main.scrollTop=0; return; }
   const fi=e.target.closest('[data-feed]'); if(fi){ ui.feedId=fi.dataset.feed; render(); saveLocal(); return; }
   const pi=e.target.closest('[data-pm]'); if(pi){ ui.pmId=pi.dataset.pm; render(); saveLocal(); return; }
@@ -2556,6 +2685,12 @@ document.addEventListener('click',e=>{
     case 'ingSort': ui.ingSort=b.dataset.k; render(); break;
     case 'gotoPm': ui.view='premix'; ui.pmId=b.dataset.id; render(); main.scrollTop=0; break;
     case 'showMM': ui.showMM=!ui.showMM; render(); break;
+    case 'moreMenu': { const m=document.getElementById('moreMenu'); m.classList.toggle('open',!menuWasOpen); b.setAttribute('aria-expanded',m.classList.contains('open')); break; }
+    case 'hdrTog': { const f0=curFeed(); const open=ui.hdrOpen===true||(ui.hdrOpen!==false&&!(f0&&f0.items.length)); ui.hdrOpen=!open; render(); saveLocal(); break; }
+    case 'chkTog': ui.showChecks=!ui.showChecks; render(); break;
+    case 'nutAll': ui.nutAll=!ui.nutAll; render(); saveLocal(); break;
+    case 'nutExact': ui.nutExact=!ui.nutExact; render(); saveLocal(); break;
+    case 'tolTog': ui.tolOpen=!ui.tolOpen; render(); saveLocal(); break;
     case 'navTog': if(matchMedia('(max-width:760px)').matches){ ui.navM=!ui.navM; render(); } else { ui.navC=!ui.navC; render(); saveLocal(); } break;
     case 'listTog': ui.listC=!ui.listC; render(); saveLocal(); break;
     case 'hideDups': S.settings.hideDups=true; commit(); break;
@@ -2625,7 +2760,7 @@ document.addEventListener('click',e=>{
 main.addEventListener('keydown',e=>{ const t=e.target; if(!(t.dataset&&(t.dataset.fitem!=null||t.dataset.pitem!=null))) return; if(!(e.key==='Tab'||e.key==='Enter')) return;
   e.preventDefault(); const sel=t.dataset.fitem!=null?'[data-fitem]':'[data-pitem]', list=[...document.querySelectorAll(sel)], i=list.indexOf(t), nx=list[i+(e.shiftKey?-1:1)], key=nx&&nx.dataset.key;
   ui.freeze=null; document.getElementById('numtip').classList.remove('on'); flushSave(); render(); if(key){ const el=document.querySelector(`[data-key="${key}"]`); if(el){ el.focus(); el.select(); } } });
-document.addEventListener('keydown',e=>{ const k=e.key.toLowerCase(), mod=e.ctrlKey||e.metaKey; if(mod&&k==='s'){ e.preventDefault(); if(IS_GAS&&drive.ready) driveSave(true); else saveFile(); } if(mod&&k==='z'&&!e.shiftKey){ e.preventDefault(); undoRedo(-1); } if(mod&&(k==='y'||(k==='z'&&e.shiftKey))){ e.preventDefault(); undoRedo(1); } if(e.key==='Escape') closeModal(); if(e.key==='Enter'&&document.getElementById('modal').classList.contains('on')&&mOk){ e.preventDefault(); const fn=mOk; mOk=null; closeModal(); fn(); } });
+document.addEventListener('keydown',e=>{ const k=e.key.toLowerCase(), mod=e.ctrlKey||e.metaKey; if(mod&&k==='s'){ e.preventDefault(); if(IS_GAS&&drive.ready) driveSave(true); else saveFile(); } if(mod&&k==='z'&&!e.shiftKey){ e.preventDefault(); undoRedo(-1); } if(mod&&(k==='y'||(k==='z'&&e.shiftKey))){ e.preventDefault(); undoRedo(1); } if(e.key==='Escape'){ closeModal(); document.getElementById('moreMenu')?.classList.remove('open'); } if(e.key==='Enter'&&document.getElementById('modal').classList.contains('on')&&mOk){ e.preventDefault(); const fn=mOk; mOk=null; closeModal(); fn(); } });
 window.addEventListener('beforeunload',e=>{ flushSave(); if((!storageOK&&dirtySinceFile)||(IS_GAS&&drive.dirty&&drive.file)){ e.preventDefault(); e.returnValue=''; } });
 window.addEventListener('pagehide',flushSave);
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'){ flushSave(); if(fileHandle&&ui.autoFile&&dirtySinceFile) writeFile(true); if(IS_GAS&&drive.dirty&&drive.file&&ui.autoDrive&&!drive.conflict&&!drive.busy) driveSave(false); } });
@@ -2636,21 +2771,32 @@ main.addEventListener('focusout',e=>{ if(rendering) return; document.getElementB
 
 /* ---------- V4.3 spreadsheet chrome: ribbon, status bar, formula bar, arrow-key navigation ---------- */
 function tabLabel(k){ return ({feed:'Formulas',arch:'Archive',review:'Review',ing:'RM Matrix',usual:'Usual ranges',std:'Standards',guides:'Breed guides',premix:'Premixes',settings:'Settings',data:'Data & backup',trash:'Trash'})[k]||k; }
-function rb(act,icon,label,title,cls=''){ return `<button class="rbtn ${cls}" data-act="${act}" title="${esc(title||label)}"><i>${icon}</i>${label}</button>`; }
+function rb(act,icon,label,title,cls=''){ return `<button class="rbtn ${cls}" data-act="${act}" title="${esc(title||label)}"><i>${icon}</i><span class="rl">${label}</span></button>`; }
+function mi(act,icon,label,title,cls=''){ return `<button class="mi ${cls}" data-act="${act}" title="${esc(title||label)}"><i>${icon}</i>${label}</button>`; }
+function mv(view,icon,label){ return `<button class="mi ${ui.view===view?'on':''}" data-view="${view}"><i>${icon}</i>${label}${view==='trash'&&(S.trash||[]).length?` <span class="muted small">${S.trash.length}</span>`:''}</button>`; }
+function moreMenuHtml(){
+  let h='';
+  if(ui.view==='feed'&&curFeed()) h+=`<div class="mh">This formula</div>`+mi('printFeed','🖨️','Print formula')+mi('printProd','🏭','Production order')+mi('csvFeed','⇩','Export CSV')+mi('delFeed','🗑️','Move to Trash','Move this formula to Trash','danger');
+  h+=`<div class="mh">File</div>`+mi('openFile','📂','Open data file…','Import a PathwaySolution data file (.json). Shows what is in it and asks before replacing.')
+    +mi('saveFile','💾','Save to file','Export all data to one .json file (Ctrl+S)')+mi('importXlsx','📥','Import customer Excel','Import a customer formula from an Excel file');
+  h+=`<div class="mh">Manage</div>`+mv('settings','⚙️','Settings')+mv('data','💾','Data & backup')+mv('trash','🗑️','Trash');
+  h+=`<div class="mfoot">PathwaySolution V${APP_VERSION} · ${APP_BUILD}</div>`;
+  return h;
+}
 function xlChrome(){
   const ctx=document.getElementById('ribbonCtx'), g=document.getElementById('rgCtx'), cap=document.getElementById('ribbonCtxCap'), vg=document.getElementById('rgView'), vb=document.getElementById('ribbonView');
   if(!ctx) return;
+  document.body.classList.toggle('v-ing',ui.view==='ing');
   let h='', c='';
   if(ui.view==='feed'){ const f=curFeed(); c='Formula';
-    h=rb('newFeed','📄','New','New formula')+(f?rb('dupFeed','⧉','Duplicate','Copy this formula')+rb('addPick','➕','Add row','Search the RM Matrix and add an ingredient')
-      +rb('optRun','✦','Lowest cost','Lowest-cost mix that keeps your Min/Max and the nutrient standard, using current ingredient prices','pri')
-      +rb('archSave','📦','Archive','Save this formula as a fixed version in the Formula archive')+rb('printFeed','🖨️','Print','Print formula')
-      +rb('printProd','🏭','Production','Production order')+rb('csvFeed','⇩','CSV','Export this formula as CSV')+rb('delFeed','🗑️','Delete','Move this formula to Trash','danger'):''); }
+    h=rb('newFeed','📄','New','New formula')+(f?rb('dupFeed','⧉','Duplicate','Copy this formula')+rb('addPick','➕','Add ingredient','Search the RM Matrix and add an ingredient')
+      +rb('archSave','📦','Archive','Save this formula as a fixed version in the Formula archive'):''); }
   else if(ui.view==='ing'&&!ui.mxView){ c='RM Matrix'; h=rb('newIng','➕','Add row','Add ingredient')+rb('csvIng','⇩','CSV','Export the RM Matrix as CSV'); }
   else if(ui.view==='premix'){ const pm=curPm(); c='Feed mix'; h=rb('newPm','📄','New','New feed mix')+(pm?rb('dupPm','⧉','Duplicate','Copy this feed mix'):''); }
   ctx.innerHTML=h; cap.textContent=c; g.hidden=!h;
+  const mm=document.getElementById('moreMenu'); if(mm) mm.innerHTML=moreMenuHtml();
   const hasList=!!document.querySelector('#main .split>aside.list');
-  vb.innerHTML=hasList?rb('listTog',ui.listC?'▸':'◂',ui.listC?'Show list':'Hide list',ui.listC?'Show the list on the left':'Hide the list on the left for a wider sheet'):'';
+  vb.innerHTML=hasList?rb('listTog',ui.listC?'▸':'◂',ui.listC?'Show list':'Hide list',ui.listC?'Show the list on the left':'Hide the list on the left for a wider sheet','ico'):'';
   vg.hidden=!hasList;
   const st=document.getElementById('xlStats'), cnt=document.getElementById('xlCount');
   let s='';
@@ -2796,7 +2942,7 @@ function psForgotShow(step,msg){
 ensureGuideStandards(S); applyDec();
 baseline=JSON.stringify(S);
 render(); saveLocal(); dirtySinceFile=false; renderSaveState();
-document.getElementById('verTag').textContent='V'+APP_VERSION+' · '+APP_BUILD;
+
 if(IS_GAS) psGateShow();
 (async()=>{ try{ const all=await idb.snaps(); lastSnap=all.reduce((m,x)=>Math.max(m,x.t),0); if(Date.now()-lastSnap>60*1000) snapshot('Program opened'); }catch(e){}
   try{ const h=await idb.get('fileHandle'); if(h){ savedHandle=h; if(await h.queryPermission({mode:'readwrite'})==='granted'){ fileHandle=h; } renderSaveState(); } }catch(e){} })();
