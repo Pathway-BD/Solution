@@ -8,6 +8,7 @@
 - **Find lowest cost with a target cost**: the optimizer now always proposes the lowest-cost formula first, even when your target cost is higher. A green box then shows the room to your target (e.g. Tk 6.04/kg, Tk 6,042 per 1,000 kg) and what spending it would buy (every minimum +4.63% as a safety margin), with a **Use the room** button. Before, it went straight to the target-cost formula.
 - **Nutrients card**: the **Show all N** / **Only what needs attention** switch moved from the bottom of the table to the card header, next to the standard badge. On small laptops the header buttons wrap inside the card.
 - **Nutrient order** (Nutrients card, optimizer result, print): follows the University of Georgia WUFFDA workbooks. Amino acids: Lys, Thr, Met, Met+Cys, Trp, then Arg, Ile, Val. Minerals: Ca, AvP, K, Cl, Na, then DEB. The RM Matrix columns and the Excel template keep their order.
+- **Formula Request template on the Review page**: **Download template** saves the blank Excel form customers fill in, and **Copy link** copies a download link to send by WhatsApp or email. The file is `templates/PathwaySolution-Formula-Request-Template.xlsx`. Because the site is public, its price column is empty: customers enter their own prices. Nutrient values and drop-downs are kept.
 
 ## V4.6.1 (2026-12-17)
 

@@ -212,6 +212,8 @@ html.nosess #app{visibility:hidden}
 .pill button{all:unset;cursor:pointer;padding:3px 10px;border-radius:6px;font-size:12.5px;color:var(--ink2)}
 .pill button.on{background:var(--acc2);color:var(--acc);font-weight:600}
 #print{display:none}
+.tplbtns{display:flex;gap:6px;margin:0 0 10px}.tplbtns .btn{flex:1;justify-content:center;text-decoration:none;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.tplbtns a.btn{color:inherit}.list .tplbtns{flex-direction:column}.card .tplbtns{max-width:420px}.tplsteps{margin:0 0 12px;padding-left:20px;line-height:1.6}
 .optroom{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:10px 12px;background:#eef7f1;border:1px solid #b9dcc5;border-radius:8px;line-height:1.45}.optroom>div{flex:1}.optroom .ri{font-size:18px}
 .optmode{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:8px 10px;background:#f6faf7;border:1px solid #d6e8dc;border-radius:8px}
 .nuttab th:first-child,.nuttab td:first-child{text-align:left;white-space:nowrap;padding-right:14px}
@@ -3076,16 +3078,21 @@ function reviewChecks(f){
   else add('warn',`No target cost. Raw material cost ${SYM()} ${money(r.rawKg,'cost')}/kg.`);
   return out;
 }
+/* V4.6.2: the blank Formula Request template customers fill in (prices left empty: the file is public) */
+const TPL_FILE='templates/PathwaySolution-Formula-Request-Template.xlsx';
+const TPL_URL=(/^https?:$/.test(location.protocol)&&!/script\.google|googleusercontent/.test(location.host))?new URL(TPL_FILE,location.href).href:'https://pathway-bd.github.io/Solution/'+TPL_FILE;
+const tplBtns=()=>`<div class="tplbtns"><a class="btn sm" href="${TPL_URL}" download="PathwaySolution-Formula-Request-Template.xlsx" title="The blank Excel form customers fill in and send back">${svgI('download')} Download template</a><button class="btn sm" data-act="tplLink" title="Copy a download link to send to a customer (WhatsApp, email …)">🔗 Copy link</button></div>`;
 const ICON={ok:'<span class="badge b-ok">OK</span>',warn:'<span class="badge b-high">Check</span>',err:'<span class="badge b-low">Issue</span>'};
 function viewReview(){
   const rl=S.formulas.filter(x=>x.review);
   let f=byId(S.formulas,ui.revId); if(!f||!f.review){ f=rl.find(x=>['pending','changes'].includes(x.review.status))||rl[0]; ui.revId=f&&f.id; }
   const grp=st=>rl.filter(x=>x.review.status===st);
   const li=x=>`<div class="item ${f&&x.id===f.id?'on':''}" data-rev="${x.id}"><b>${esc(x.name)}</b><span>${esc(x.customer||'—')} · ${esc(x.review.importedAt||'')}</span></div>`;
-  const list=`<aside class="list"><button class="btn sm pri" data-act="importXlsx" style="width:100%;margin-bottom:8px">Import customer Excel</button>
+  const list=`<aside class="list"><button class="btn sm pri" data-act="importXlsx" style="width:100%;margin-bottom:8px">Import customer Excel</button>${tplBtns()}
     ${Object.keys(REVST).map(st=>{const g=grp(st); return `<div class="grp">${REVST[st][0]} (${g.length})</div>${g.map(li).join('')}`}).join('')}</aside>`;
   if(!f) return `<div class="split">${list}<div class="card"><h3>No customer requests yet</h3>
-    <p style="margin:0">Send customers the <b>PathwaySolution Formula Request</b> Excel template. When they return it, click <b>Import customer Excel</b>. The formula is created with status "In review" and appears here with automatic checks.</p></div></div>`;
+    <p style="margin:0 0 12px">Send customers the <b>PathwaySolution Formula Request</b> Excel template. When they return it, click <b>Import customer Excel</b>. The formula is created with status "In review" and appears here with automatic checks.</p>
+    <ol class="tplsteps"><li><b>Download template</b> and send the file, or <b>Copy link</b> and send the link (WhatsApp, email …).</li><li>The customer fills in the yellow cells: their ingredients and kg, their prices, and optional Min / Max targets.</li><li>When the file comes back, click <b>Import customer Excel</b>.</li></ol>${tplBtns()}</div></div>`;
   const rv=f.review, r=calcFeed(f), ro=calcFeed(f,null), std=byId(S.standards,f.standard), checks=reviewChecks(f), MXR=matrixOf(f);
   const nrows=NUTS.map(n=>{ const s=std?std.vals[n.k]:null, st=stdStatus(r.nut[n.k],s), tv=ro.nut[n.k], dif=Math.abs(tv-r.nut[n.k])>Math.max(1e-6,Math.abs(r.nut[n.k])*0.005);
     return `<tr><td>${n.l} <span class="muted small">${n.u}</span></td><td class="n"><b>${fmt(r.nut[n.k],n.d)}</b></td><td class="n ${dif?'warn-t':''}">${fmt(tv,n.d)}</td><td class="n muted">${stdText(s,n.d)}</td><td><span class="badge ${st.cls}">${st.t}</span></td></tr>`;}).join('');
@@ -3304,6 +3311,7 @@ document.addEventListener('click',e=>{
     case 'drvOver': closeModal(); driveSave(true,true); break;
     case 'toggleAutoDrive': ui.autoDrive=b.checked; saveLocal(); driveSchedule(); renderDrive(); if(ui.view==='data'&&!document.getElementById('modal').classList.contains('on')) render(); break;
     case 'importXlsx': document.getElementById('xlsxInput').click(); break;
+    case 'tplLink': { const done=()=>toast('Link copied – paste it in WhatsApp or email'); if(navigator.clipboard&&window.isSecureContext!==false) navigator.clipboard.writeText(TPL_URL).then(done,()=>infoBox('Template link',`<input class="field" style="width:100%" readonly value="${esc(TPL_URL)}" onfocus="this.select()">`)); else infoBox('Template link',`<input class="field" style="width:100%" readonly value="${esc(TPL_URL)}" onfocus="this.select()">`); break; }
     case 'reconnect': reconnect(); break;
     case 'toggleAutoFile': ui.autoFile=b.checked; saveLocal(); render(); break;
     case 'snapMore': ui.snapAll=!ui.snapAll; render(); break;
