@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PathwaySolution V4.3 · Feed Formulation</title>
+<title>PathwaySolution V4.4 · Feed Formulation</title>
 <style>
 :root{
   --bg:#f4f5f2; --panel:#fff; --line:#e2e4de; --line2:#cfd3ca; --ink:#1d221e; --ink2:#5b635c; --ink3:#8a918b;
@@ -502,6 +502,10 @@ header .ver{font-size:11px;font-weight:600;color:var(--acc);background:var(--acc
 #driveBar .btn[data-act="driveShow"]{max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #driveBar .btn.warn{border-color:#ecc95a;background:var(--ambbg);color:var(--amb)}
 #driveBar .btn.bad{border-color:#e9b3ad;background:var(--redbg);color:var(--red)}
+.libpick{display:block;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:0 0 8px;cursor:pointer}.libpick:hover{background:var(--acc2)}.libpick input{width:auto;margin-right:6px}
+.liblist{max-height:44vh;overflow:auto;border:1px solid var(--line);border-radius:6px}.liblist table{width:100%}.liblist td{padding:3px 6px}
+.about h4{margin:14px 0 6px}.about ol{padding-left:20px;margin:0}.about li{margin:0 0 4px}
+#statusBar .aboutlnk{border:0;background:none;color:#555;cursor:pointer;padding:0;font:inherit;text-decoration:underline}
 .drvlist{width:100%}.drvlist tr.on td{background:var(--acc2)}
 .kv{width:100%;border-collapse:collapse;margin:6px 0 8px;font-size:13px}.kv td{padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:top}.kv td:first-child{color:var(--ink2);white-space:nowrap;width:1%}
 @media (max-width:760px){header{overflow-x:auto;gap:6px;padding:0 8px} header>*{flex:none} header .sp{flex:1 0 8px}}
@@ -621,7 +625,7 @@ th.xlcol{background:#d3ebdc!important;color:#14532d!important;box-shadow:inset 0
   <div class="fxbar"><input id="nameBox" readonly tabindex="-1" title="Selected cell"><span class="fxl" title="Value of the selected cell">fx</span><input id="fxIn" autocomplete="off" placeholder="Click a cell to see or edit its value here" disabled></div>
   <nav id="nav" aria-label="Pages"></nav>
   <main id="main"></main>
-  <footer class="sheetbar"><div id="statusBar"><span id="xlStats"></span><span id="saveState"></span><span id="xlCount"></span></div></footer>
+  <footer class="sheetbar"><div id="statusBar"><button class="aboutlnk" data-view="about" title="Product information and data sources">About</button><span id="xlStats"></span><span id="saveState"></span><span id="xlCount"></span></div></footer>
 </div>
 <div id="print"></div>
 <div id="toast"></div>
@@ -643,7 +647,8 @@ if(!(window.google&&window.google.script&&window.google.script.run)&&/^https:/.t
 }
 </script>
 <script>
-const SEED = {"version": 1, "ingredients": [{"id": "f7", "name": "Maize", "cat": "Grains & meals", "supplier": "", "price": 0, "nut": {"ME": 3200.0, "CP": 8.5, "CF": 2.2, "EE": 3.5, "Ca": 0.02, "AvP": 0.084, "Na": 0.02, "Met": 0.16, "MC": 0.35, "Lys": 0.24, "Thr": 0.28, "Val": 0.32, "Trp": 0.06, "Arg": 0.37, "Ile": 0.26}}, {"id": "f8", "name": "Soya Meal", "cat": "Grains & meals", "supplier": "", "price": 0, "nut": {"ME": 2100.0, "CP": 43.0, "CF": 7.8, "EE": 1.0, "Ca": 0.29, "AvP": 0.24, "Na": 0.01, "Met": 0.54, "MC": 1.28, "Lys": 2.88, "Thr": 1.83, "Val": 2.25, "Trp": 0.64, "Arg": 3.47, "Ile": 2.16}}, {"id": "f9", "name": "broken rice", "cat": "Grains & meals", "supplier": "", "price": 0, "nut": {"ME": 2900.0, "CP": 13.5, "CF": 3.0, "Ca": 0.05, "AvP": 0.13, "Na": 0.05, "Met": 0.18, "MC": 0.45, "Lys": 0.37}}, {"id": "f10", "name": "Wheat flour", "cat": "Grains & meals", "supplier": "", "price": 0, "nut": {"ME": 2900.0, "CP": 13.0, "CF": 3.0, "Ca": 0.05, "AvP": 0.13, "Na": 0.05, "MC": 0.56, "Lys": 0.28}}, {"id": "f11", "name": "Wheat bran", "cat": "Grains & meals", "supplier": "", "price": 0, "nut": {"ME": 1286.0, "CP": 15.5, "CF": 11.3, "Ca": 0.19, "AvP": 1.12, "Na": 0.05, "MC": 3.0, "Lys": 0.5}}, {"id": "f12", "name": "Rice polish (Grade - A-)", "cat": "Grains & meals", "supplier": "", "price": 0, "nut": {"ME": 2900.0, "CP": 13.0, "CF": 18.0, "EE": 13.0, "Ca": 0.1, "AvP": 0.12, "Na": 0.02, "MC": 0.46, "Lys": 0.56, "Thr": 0.45, "Val": 0.67, "Trp": 0.15, "Arg": 0.94, "Ile": 0.42}}, {"id": "f13", "name": "DDGS", "cat": "Grains & meals", "supplier": "", "price": 0, "nut": {"ME": 3200.0, "CP": 30.9, "CF": 10.4, "Ca": 0.1, "AvP": 0.42, "Na": 0.02, "Met": 0.44, "MC": 1.02, "Lys": 0.79, "Thr": 1.0, "Val": 1.38, "Trp": 0.22, "Arg": 1.2, "Ile": 0.97}}, {"id": "f14", "name": "DORB", "cat": "Grains & meals", "supplier": "", "price": 0, "nut": {"ME": 1286.0, "CP": 15.0, "CF": 18.0, "Ca": 0.1, "AvP": 1.7, "Na": 0.05, "MC": 0.37, "Lys": 0.46}}, {"id": "f15", "name": "Palm Oil", "cat": "Grains & meals", "supplier": "", "price": 0, "nut": {"ME": 7800.0, "EE": 99.0}}, {"id": "f16", "name": "Mustared oil cake", "cat": "Grains & meals", "supplier": "", "price": 0, "nut": {"ME": 1672.0, "CP": 36.0, "CF": 11.6, "Ca": 1.2, "AvP": 0.3, "Na": 0.04, "MC": 1.25, "Lys": 1.37}}, {"id": "f17", "name": "Coconut meal", "cat": "Grains & meals", "supplier": "", "price": 0, "nut": {"ME": 1500.0, "CP": 23.0, "CF": 14.4, "Ca": 0.17, "AvP": 0.19, "Na": 0.04, "MC": 0.5, "Lys": 0.36}}, {"id": "f18", "name": "Till oil cake", "cat": "Grains & meals", "supplier": "", "price": 0, "nut": {"ME": 1600.0, "CP": 23.0, "CF": 3.9, "Ca": 4.2, "AvP": 2.8, "MC": 2.64, "Lys": 4.4}}, {"id": "f19", "name": "Poultry Meal", "cat": "Grains & meals", "supplier": "", "price": 0, "nut": {"ME": 2900.0, "CP": 57.0, "CF": 2.1, "Ca": 3.1, "AvP": 1.5, "Na": 0.2, "MC": 0.53, "Lys": 1.77, "Thr": 1.16, "Val": 1.14, "Arg": 2.51, "Ile": 0.8}}, {"id": "f20", "name": "Dry Fish, Mixed", "cat": "Grains & meals", "supplier": "", "price": 0, "nut": {"ME": 1834.0, "CP": 39.0, "CF": 2.1, "Ca": 5.39, "AvP": 2.99, "Na": 0.65, "MC": 4.0, "Lys": 3.1}}, {"id": "f21", "name": "Meat & bone meal", "cat": "Grains & meals", "supplier": "", "price": 0, "nut": {"ME": 2287.0, "CP": 47.0, "CF": 5.0, "Ca": 8.0, "AvP": 4.0, "MC": 2.0, "Lys": 4.0}}, {"id": "f22", "name": "F.F.Soya", "cat": "Grains & meals", "supplier": "", "price": 0, "nut": {"ME": 3550.0, "CP": 38.0, "CF": 4.6, "EE": 18.0, "Ca": 0.25, "AvP": 0.19, "Na": 0.04, "MC": 0.98, "Lys": 2.16, "Thr": 1.36, "Val": 1.67, "Trp": 0.48, "Arg": 2.59, "Ile": 1.6}}, {"id": "f23", "name": "DCP nita Japan", "cat": "Minerals", "supplier": "", "price": 0, "nut": {"Ca": 22.0, "AvP": 18.0}}, {"id": "f24", "name": "DCP New Hope", "cat": "Minerals", "supplier": "", "price": 0, "nut": {"Ca": 22.0, "AvP": 18.0}}, {"id": "f25", "name": "Valine", "cat": "Amino acids", "supplier": "", "price": 0, "nut": {"Val": 98.0}}, {"id": "f26", "name": "Salt", "cat": "Minerals", "supplier": "", "price": 0, "nut": {"Na": 39.0}}, {"id": "f27", "name": "FeedMix DMC Finisher", "cat": "Feed mix (linked)", "premixId": "pmF", "supplier": "", "price": 0, "nut": {}}, {"id": "f28", "name": "FeedMix DMC Grower", "cat": "Feed mix (linked)", "premixId": "pmG", "supplier": "", "price": 0, "nut": {}}, {"id": "f29", "name": "FeedMix DMC Starter", "cat": "Feed mix (linked)", "premixId": "pmS", "supplier": "", "price": 0, "nut": {}}, {"id": "f30", "name": "Feed Mix Layer", "cat": "Feed mix (linked)", "premixId": "pmL", "supplier": "", "price": 0, "nut": {}}, {"id": "f31", "name": "L-Meth", "cat": "Amino acids", "supplier": "", "price": 0, "nut": {"CP": 58.8, "MC": 99.0, "Met": 99.0}}, {"id": "f32", "name": "L-lysine", "cat": "Amino acids", "supplier": "", "price": 0, "nut": {"Lys": 78.0}}, {"id": "f33", "name": "Threonine", "cat": "Amino acids", "supplier": "", "price": 0, "nut": {"Thr": 98.0}}, {"id": "f34", "name": "LSP", "cat": "Minerals", "supplier": "", "price": 0, "nut": {"Ca": 37.0}}, {"id": "f35", "name": "LS Granular", "cat": "Minerals", "supplier": "", "price": 0, "nut": {"Ca": 37.0}}, {"id": "f36", "name": "Alusil Moss Plus", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f37", "name": "Avsorb Mos", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f38", "name": "Liver Tonic (Livolive/Superlive)", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f39", "name": "Ronozyme Pro Act", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f40", "name": "Lactolase", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f41", "name": "Choline Chloride", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f42", "name": "Bactofort", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f43", "name": "Sodibicurb / Soda", "cat": "Additives", "supplier": "", "price": 0, "nut": {"Na": 27.0}}, {"id": "f44", "name": "A Tox", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f45", "name": "Mold Inhibitor", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f46", "name": "Endox-c", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f47", "name": "Genikan", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f48", "name": "Lipidol Plus", "cat": "Additives", "supplier": "", "price": 0, "nut": {"ME": 100000.0}}, {"id": "f49", "name": "Volamel Extra", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f50", "name": "Haltox", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f51", "name": "Yeamuneup", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f52", "name": "Intest Plus", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f53", "name": "Coccilock", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f54", "name": "Coccidostat", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f55", "name": "Growmax", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f56", "name": "Maduramycine/ robenidine", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f57", "name": "Endophos Plus / phitase 5000 ftu", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f58", "name": "Fermkito", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f59", "name": "Protease", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f60", "name": "ProBe Bac PE", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "f61", "name": "Edopower Plus", "cat": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "m5", "name": "Genikan", "cat": "Feed mix items", "sub": "Additives", "supplier": "", "price": 0, "nut": {"ME": 2900.0, "CP": 22.0}}, {"id": "m6", "name": "ProbeBac PE", "cat": "Feed mix items", "sub": "Additives", "supplier": "Sabur vai", "price": 0, "nut": {}}, {"id": "m7", "name": "Endopower Plus", "cat": "Feed mix items", "sub": "Additives", "supplier": "", "price": 0, "nut": {"ME": 100000.0, "CP": 150.0}}, {"id": "m8", "name": "Lipidol Plus", "cat": "Feed mix items", "sub": "Additives", "supplier": "", "price": 0, "nut": {"ME": 100000.0, "CP": 75.0, "EE": 25.0}}, {"id": "m9", "name": "Endophos Plus", "cat": "Feed mix items", "sub": "Additives", "supplier": "Sabur vai", "price": 0, "nut": {"AvP": 1000.0}}, {"id": "m10", "name": "LSP", "cat": "Feed mix items", "sub": "Minerals", "supplier": "", "price": 0, "nut": {"Ca": 37.0}}, {"id": "m11", "name": "MCP", "cat": "Feed mix items", "sub": "Minerals", "supplier": "", "price": 0, "nut": {"AvP": 22.0}}, {"id": "m12", "name": "Trace Min", "cat": "Feed mix items", "sub": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "m13", "name": "Toxin Binder", "cat": "Feed mix items", "sub": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "m14", "name": "Sodium Bi carb", "cat": "Feed mix items", "sub": "Minerals", "supplier": "", "price": 0, "nut": {"Na": 27.0}}, {"id": "m15", "name": "VIT Min mix", "cat": "Feed mix items", "sub": "Additives", "supplier": "Sabur vai", "price": 0, "nut": {}}, {"id": "m16", "name": "Meth", "cat": "Feed mix items", "sub": "Amino acids", "supplier": "", "price": 0, "nut": {"CP": 99.0, "Met": 99.0, "MC": 99.0}}, {"id": "m17", "name": "Lys", "cat": "Feed mix items", "sub": "Amino acids", "supplier": "", "price": 0, "nut": {"CP": 78.0, "Lys": 78.0}}, {"id": "m24", "name": "Rice polish", "cat": "Feed mix items", "sub": "Grains & meals", "supplier": "", "price": 0, "nut": {"ME": 2900.0, "CP": 13.0, "CF": 18.0, "Ca": 0.1, "AvP": 0.12, "Na": 0.02, "MC": 0.46, "Lys": 0.56, "Thr": 0.45, "Val": 0.67, "Trp": 0.15, "Arg": 0.94, "Ile": 0.42}}, {"id": "m27", "name": "Protease enzyme", "cat": "Feed mix items", "sub": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "m28", "name": "Fermkito", "cat": "Feed mix items", "sub": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "m29", "name": "YeamuneUP", "cat": "Feed mix items", "sub": "Additives", "supplier": "", "price": 0, "nut": {}}, {"id": "m30", "name": "Coccilock", "cat": "Feed mix items", "sub": "Additives", "supplier": "", "price": 0, "nut": {}}], "dups": [["f47", "m5"], ["f60", "m6"], ["f61", "m7"], ["f48", "m8"], ["f57", "m9"], ["f34", "m10"], ["f43", "m14"], ["f31", "m16"], ["f32", "m17"], ["f12", "m24"], ["f59", "m27"], ["f58", "m28"], ["f51", "m29"], ["f53", "m30"]], "premixes": [], "formulas": [], "standards": [{"id": "stdL", "name": "Layer 17–35 wk (110 g/bird)", "vals": {"ME": {"min": 2800}, "CP": {"min": 18}, "CF": {}, "EE": {}, "Ca": {"min": 3.89}, "AvP": {"min": 0.43}, "Na": {"min": 0.17}, "Met": {"min": 0.38}, "MC": {"min": 0.66}, "Lys": {"min": 0.77}, "Thr": {"min": 0.54}, "Val": {"min": 0.53, "max": 0.87}, "Trp": {"min": 0.19}, "Arg": {"min": 0.8}, "Ile": {"min": 0.6}}, "group": "PathwaySolution (from Excel)"}, {"id": "stdS", "name": "Deshi Meat Starter 1–21 d", "vals": {"ME": {"min": 3000}, "CP": {"min": 21.5}, "CF": {"max": 3.5}, "EE": {"min": 4}, "Ca": {"min": 1.05}, "AvP": {"min": 0.5}, "Na": {"min": 0.18}, "Met": {"min": 0.52}, "MC": {"min": 0.92}, "Lys": {"min": 1.25}, "Thr": {"min": 0.8}, "Val": {"min": 0.9}, "Trp": {"min": 0.22}, "Arg": {"min": 1.2}, "Ile": {}}, "group": "PathwaySolution (from Excel)"}, {"id": "stdG", "name": "Deshi Meat Grower 22–35 d", "vals": {"ME": {"min": 3150}, "CP": {"min": 19}, "CF": {"max": 3.8}, "EE": {"min": 5}, "Ca": {"min": 0.88}, "AvP": {"min": 0.42}, "Na": {"min": 0.17}, "Met": {"min": 0.44}, "MC": {"min": 0.8}, "Lys": {"min": 1.22}, "Thr": {"min": 0.74}, "Val": {"min": 0.9}, "Trp": {"min": 0.22}, "Arg": {"min": 1.02}, "Ile": {}}, "group": "PathwaySolution (from Excel)"}, {"id": "stdF", "name": "Deshi Meat Finisher 36–50 d", "vals": {"ME": {"min": 3300}, "CP": {"min": 16.5}, "CF": {"max": 4}, "EE": {"min": 7.5, "max": 8.5}, "Ca": {"min": 0.78}, "AvP": {"min": 0.36}, "Na": {"min": 0.16}, "Met": {"min": 0.38}, "MC": {"min": 0.7}, "Lys": {"min": 1.22}, "Thr": {"min": 0.74}, "Val": {"min": 0.9}, "Trp": {"min": 0.22}, "Arg": {"min": 0.85}, "Ile": {}}, "group": "PathwaySolution (from Excel)"}], "priceLog": [], "meta": {"source": "Feed_Mix_production.xlsx", "imported": "2026-12-09"}};
+/* V4.4: no ingredient or nutrient data in this public page. New members choose starter data (served by the Apps Script after sign-in). */
+const SEED = {"version": 1, "ingredients": [], "dups": [], "premixes": [], "formulas": [], "standards": [], "priceLog": [], "meta": {}};
 
 const NUTS=[
  {k:'ME',l:'ME',u:'kcal/kg',d:0},{k:'CP',l:'CP crude protein',u:'%',d:2},{k:'CF',l:'CF crude fibre',u:'%',d:2},{k:'EE',l:'EE crude fat',u:'%',d:2},
@@ -655,7 +660,7 @@ const CAT_KO={'곡물·박류':'Grains & meals','미네랄':'Minerals','아미�
 const migrate=d=>{(d.ingredients||[]).forEach(g=>{if(CAT_KO[g.cat])g.cat=CAT_KO[g.cat];if(CAT_KO[g.sub])g.sub=CAT_KO[g.sub]; g.nut=g.nut||{}; if(/^l-?meth/i.test(g.name||'')&&g.nut.Met==null&&g.nut.MC>=90) g.nut.Met=g.nut.MC; if(/^l-?lys/i.test(g.name||'')&&g.nut.Lys==null) g.nut.Lys=78;}); ensureSettings(d); return d;};
 const LSKEY='pathwaysolution.data.v1', OLDKEY='feedFormulation.data.en.v1';
 const TRASH_DAYS=15;
-const APP_VERSION='4.3', APP_BUILD='2026-12-17', DATA_SCHEMA=2;
+const APP_VERSION='4.4', APP_BUILD='2026-12-17', DATA_SCHEMA=2;
 const IS_GAS=(()=>{ try{ return !!(window.google&&google.script&&google.script.run); }catch(e){ return false; } })();
 const DEF_SET={dec:{kg:2,pct:2,price:2,cost:2,amount:0,nut:3,matrix:2,energy:0},cur:{display:'BDT',rates:[{code:'USD',sym:'US$',rate:122.80,date:'2026-12-09'},{code:'KRW',sym:'₩',rate:0.0835,date:'2026-12-09'}]}};
 function ensureSettings(d){ d.settings=d.settings||JSON.parse(JSON.stringify(DEF_SET)); d.settings.dec=Object.assign({},DEF_SET.dec,d.settings.dec||{}); d.settings.cur=d.settings.cur||JSON.parse(JSON.stringify(DEF_SET.cur)); d.settings.cur.rates=d.settings.cur.rates||[]; d.trash=(d.trash||[]).filter(t=>Date.now()-t.deletedAt<TRASH_DAYS*86400000); }
@@ -925,6 +930,7 @@ async function driveInit(){
     }catch(e){ drive.file=null; persistDrive(); await driveOpenNewest(); }
   } else await driveOpenNewest();
   renderDrive(); if(ui.view==='data') render();
+  if(drive.file&&dataEmpty()) libStart('first');
 }
 async function driveShow(){
   if(!drive.ready){ infoBox('Google Drive not available',esc(drive.err||'Still connecting – try again in a moment.')); return; }
@@ -987,7 +993,7 @@ async function driveCreate(name){
 const psSess={role:'',user:'',no:'',name:'',token:'',members:[]};
 const psGate=()=>document.getElementById('psGate');
 async function driveOpenNewest(){
-  try{ const l=await gas('psList'); if(l.length) await driveOpen(l[0].id,true); else driveShow(); }catch(e){ drive.err=e.message; renderDrive(); infoBox('Could not open your data',esc(e.message)); }
+  try{ const l=await gas('psList'); if(l.length) await driveOpen(l[0].id,true); else if(dataEmpty()) libStart('first'); else driveShow(); }catch(e){ drive.err=e.message; renderDrive(); infoBox('Could not open your data',esc(e.message)); }
 }
 function psGateShow(msg,ok){
   const g=psGate(); g.classList.add('on');
@@ -1044,7 +1050,7 @@ function psAdminShow(msg){
    <div class="addgrid"><div><label>Member no.</label><input id="psANo" maxlength="20" placeholder="1001"></div><div><label>Name</label><input id="psAName" maxlength="80" placeholder="Customer name"></div>
     <div><label>Email (optional)</label><input id="psAEmail" maxlength="120" placeholder="for your records"></div>
     <div><label>Password</label><input id="psAPw" maxlength="100" placeholder="empty = make one"></div>
-    <div><label>Start with</label><select id="psAFrom"><option value="master">Copy of master data</option><option value="blank">Blank prices</option></select></div>
+    <div><label>Start with</label><select id="psAFrom"><option value="master">Copy of master data</option><option value="blank">Empty – member picks starter data at first sign-in</option></select></div>
     <div><button class="btn pri" data-ps="add">Add</button></div></div>
    <p class="sub" style="margin:8px 0 0">Send the member the program link, their member number and password. Passwords are shown only once.</p>
    <div class="ok" id="psAOk">${psSess.notice||''}</div><div class="err" id="psAErr">${esc(msg||'')}</div>
@@ -1134,20 +1140,20 @@ function download(name,text,type='text/csv;charset=utf-8'){const a=document.crea
 const csv=rows=>rows.map(r=>r.map(c=>{c=String(c??'');return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')).join('\r\n');
 
 /* ---------- render: shell ---------- */
-const VIEWS=[['feed','Feed formulas (1,000kg)'],['arch','Formula archive'],['review','Review'],['ing','RM Matrix'],['usual','Usual ranges'],['std','Nutrient standards'],['guides','Breed guides'],['premix','Premixes (50 kg/ton)'],['settings','Settings'],['data','Data & backup'],['trash','Trash']];
+const VIEWS=[['feed','Feed formulas (1,000kg)'],['arch','Formula archive'],['review','Review'],['ing','RM Matrix'],['usual','Usual ranges'],['std','Nutrient standards'],['guides','Breed guides'],['premix','Premixes (50 kg/ton)'],['settings','Settings'],['data','Data & backup'],['trash','Trash'],['about','About']];
 let rendering=false;
 function render(){ rendering=true; try{ renderInner(); } finally{ rendering=false; } }
 function renderInner(){
   cache={}; applyDec();
   const nav=document.getElementById('nav');
   const pend=S.formulas.filter(x=>x.review&&['pending','changes'].includes(x.review.status)).length;
-  const NICON={arch:'📦',premix:'🧪',feed:'📋',review:'✅',ing:'🌾',usual:'📏',std:'🎯',guides:'📖',settings:'⚙️',data:'💾',trash:'🗑️'};
+  const NICON={arch:'📦',premix:'🧪',feed:'📋',review:'✅',ing:'🌾',usual:'📏',std:'🎯',guides:'📖',settings:'⚙️',data:'💾',trash:'🗑️',about:'ℹ️'};
   document.getElementById('app').classList.toggle('nav-c',!!ui.navC); document.getElementById('app').classList.toggle('nav-m',!!ui.navM); document.getElementById('app').classList.toggle('list-c',!!ui.listC);
   nav.innerHTML=`<button class="navtog" data-act="navTog" title="Show or hide page names"><span class="ni">☰</span><span class="nl">${ui.navC?'Expand menu':'Collapse menu'}</span></button><div class="navhd">Pages</div>`+VIEWS.map(([k,l])=>`<button data-view="${k}" class="${ui.view===k?'on':''}" title="${l}"><span class="ni">${NICON[k]||'•'}</span><span class="nl">${tabLabel(k)}</span><span class="nc">${k==='arch'&&(S.archive||[]).length?`<span class="muted small">${S.archive.length}</span>`:''}${k==='review'&&pend?`<span class="cnt">${pend}</span>`:''}${k==='usual'&&usualDirty()?'<span class="cnt" title="Unsaved changes">•</span>':''}${k==='trash'&&(S.trash||[]).length?`<span class="muted small">${S.trash.length}</span>`:''}</span></button>`).join('')+
     `<div class="foot">${S.ingredients.length} ingredients · ${S.formulas.length} formulas<br>${S.premixes.length} feed mixes</div>`;
   const m=document.getElementById('main');
   { const oa=m.querySelector('.split>aside.list'); if(oa&&ui._asView){ ui._asScroll=ui._asScroll||{}; ui._asScroll[ui._asView]=oa.scrollTop; } }
-  m.innerHTML=({arch:viewArch,usual:viewUsual,feed:viewFeed,review:viewReview,premix:viewPremix,ing:viewIng,std:viewStd,guides:viewGuides,settings:viewSettings,data:viewData,trash:viewTrash})[ui.view]();
+  m.innerHTML=({arch:viewArch,usual:viewUsual,feed:viewFeed,review:viewReview,premix:viewPremix,ing:viewIng,std:viewStd,guides:viewGuides,settings:viewSettings,data:viewData,trash:viewTrash,about:viewAbout})[ui.view]();
   const as=m.querySelector('.split>aside.list'); if(as){ as.insertAdjacentHTML('afterbegin',`<button class="listtog" data-act="listTog" title="${ui.listC?'Show list':'Hide list'}">${ui.listC?'»':'« Hide list'}</button>`); if(ui.listC){ const cur=as.querySelector('.item.on b'); if(cur) as.insertAdjacentHTML('beforeend',`<div class="vlab">${esc(cur.textContent)}</div>`); }
     as.scrollTop=(ui._asScroll||{})[ui.view]||0; }
   ui._asView=as?ui.view:null;
@@ -1941,7 +1947,7 @@ function viewIng(){
   const rows=list.map(g=>{
     const v=valOf(g), L=!!g.premixId, sus=matrixSuspects(g);
     return `<tr class="${L?'linked':''}">
-     <td class="name">${L?`<span style="padding:0 6px">${esc(g.name)}</span>`:`<input class="cell l" data-ing="${g.id}" data-k="name" data-key="in${g.id}" value="${esc(g.name)}">`}</td>
+     <td class="name">${L?`<span style="padding:0 6px">${esc(g.name)}</span>`:`<input class="cell l" data-ing="${g.id}" data-k="name" data-key="in${g.id}" value="${esc(g.name)}"${g.src?` title="Source: ${esc(g.src)}"`:''}>`}</td>
      <td>${L?'<span class="small">linked feed mix</span>':`<select class="cell" data-ing="${g.id}" data-k="cat">${CATS.filter(c=>c!=='Feed mix (linked)').map(c=>`<option ${c===g.cat?'selected':''}>${c}</option>`).join('')}</select>`}</td>
      <td>${L?'':`<input class="cell l" style="min-width:90px" data-ing="${g.id}" data-k="supplier" data-key="is${g.id}" value="${esc(g.supplier||'')}">`}</td>
      <td class="n pc">${L?money(v.price):`<input class="cell" data-ing="${g.id}" data-k="price" data-key="ip${g.id}" data-orig="${num(g.price)}" value="${g.price===''||g.price==null?'':decInG(num(g.price),DEC('price'))}">`}</td>
@@ -1955,7 +1961,8 @@ function viewIng(){
   const log=(S.priceLog||[]).slice(-15).reverse(), allSus=S.ingredients.map(g=>[g,matrixSuspects(g)]).filter(x=>x[1].length);
   return `${mxSwitch()}<div class="toolbar"><input class="field" placeholder="Search ingredient or supplier" data-ui="ingQ" data-key="ingQ" value="${esc(ui.ingQ)}">
     <select class="field" style="min-width:140px" data-ui="ingCat"><option value="">All categories</option>${CATS.map(c=>`<option ${c===ui.ingCat?'selected':''}>${c}</option>`).join('')}</select>
-        <span class="muted small">${list.length} items · price per kg in the currency shown (Cur.) · ME kcal/kg · others %</span></div>
+        ${IS_GAS?'<button class="btn sm" data-act="libMore" title="Pick more ingredients and standards from the reference tables">📚 Add from library</button>':''}<span class="muted small">${list.length} items · price per kg in the currency shown (Cur.) · ME kcal/kg · others %</span></div>
+  ${!S.ingredients.length?`<div class="dosebox">No ingredients yet. ${IS_GAS?'Use <b>Data &amp; backup → Start over with default data</b> to load the default ingredients, or <b>📚 Add from library</b> to pick from the reference tables.':'Sign in to the web app to load starter data, or open a data file.'}</div>`:''}
   ${(()=>{ const nd=S.ingredients.filter(g=>isAdd(g)&&!hasDose(g)); return nd.length?`<div class="dosebox">💊 <b>${nd.length} additive${nd.length>1?'s have':' has'} no dose yet</b> (yellow cells) – enter Dose min / max in kg per tonne. Formulas then use it as Min / Max automatically. <button class="ibtn xs" data-act="doseFilter">${ui.ingCat==='Additives'?'Show all':'Show additives only'}</button></div>`:''; })()}
   ${allSus.length?`<details class="warnbox" ${ui.susOpen?'open':''}><summary style="cursor:pointer" data-act="susToggle"><b>${allSus.reduce((t,x)=>t+x[1].length,0)} nutrient values in ${allSus.length} ingredients look unusual</b> (red cells) – a wrong value makes Auto-formulate pick that ingredient. Click to see the list.</summary>
    <ul class="notes" style="margin:6px 0 0">${allSus.map(([g,x])=>`<li><b>${esc(g.name)}</b>: ${x.map(y=>`${y.l} ${fmt(y.v,y.d)} (typical ${fmt(y.lo,y.d)}–${fmt(y.hi,y.d)})`).join(', ')}</li>`).join('')}</ul>
@@ -1968,6 +1975,102 @@ function viewIng(){
    <div class="toolbar" style="margin:8px 0 0"><button class="btn sm ghost" data-act="hideDups">Don't show this again</button></div></details>`:''}
   ${log.length?`<div class="card" style="margin-top:14px"><h3>Recent price changes</h3><table><thead><tr><th>When</th><th>Ingredient</th><th class="n">Old</th><th class="n">New</th></tr></thead><tbody>
    ${log.map(l=>`<tr><td>${esc(l.t)}</td><td>${esc(l.name)}</td><td class="n">${fmt(l.from,2)}</td><td class="n">${fmt(l.to,2)}</td></tr>`).join('')}</tbody></table></div>`:''}`;
+}
+
+
+/* ---------- V4.4 starter data library (Apps Script psLibraryList / psLibrary, after sign-in only) ---------- */
+const LIB={list:null,sets:{},asked:false};
+const dataEmpty=()=>!S.ingredients.length&&!S.formulas.length&&!S.premixes.length;
+async function libList(){ if(!LIB.list) LIB.list=await gas('psLibraryList'); return LIB.list; }
+async function libSet(id){ if(!LIB.sets[id]) LIB.sets[id]=(await gas('psLibrary',id)).set; return LIB.sets[id]; }
+function libAdd(set,names,withStd){
+  // names are compared with the data as it was before this add, so a set may keep its own same-name items (feed list vs feed-mix list)
+  const before=S.ingredients.slice(), have=new Set(before.map(g=>g.name.trim().toLowerCase())), idMap={}; let nIng=0,nStd=0;
+  set.ingredients.forEach(x=>{ if(names&&!names.has(x.name)) return;
+    const src=x.src||set.src; let nm=x.name;
+    if(have.has(nm.trim().toLowerCase())){ if(before.some(g=>g.name===nm&&g.src===src&&(g.cat===x.cat))) return; nm=x.name+' ['+set.title+']'; if(have.has(nm.toLowerCase())) return; }
+    const g=Object.assign(clone(x),{id:uid('I'),name:nm,supplier:x.supplier||'',price:x.price||0,nut:clone(x.nut||{}),src});
+    if(x.id) idMap[x.id]=g.id; S.ingredients.push(g); nIng++; });
+  (set.dups||[]).forEach(([a,b])=>{ if(idMap[a]&&idMap[b]) (S.dups=S.dups||[]).push([idMap[a],idMap[b]]); });
+  if(withStd) (set.standards||[]).forEach(s=>{ if(S.standards.some(o=>o.name===s.name&&(o.group||'')===(s.group||''))) return;
+    const c=clone(s); c.id=uid('S'); c.src=s.src||set.src; S.standards.push(c); nStd++; });
+  return {nIng,nStd};
+}
+async function libStart(mode){
+  if(mode==='first'){ if(LIB.asked) return; LIB.asked=true; }
+  const go=async()=>{
+    modalMid('<h3>Starter data</h3><p class="muted small">Loading your default ingredients…</p>');
+    let def; try{ def=await libSet('default'); }catch(e){ modalMid(`<h3>Starter data</h3><p class="neg">${esc(e.message)}</p><div class="acts"><button class="btn" data-act="closeModal">Close</button></div>`); return; }
+    if(mode==='reset'){ S=migrate(clone(SEED)); ensureGuideStandards(S); ui.feedId=null; ui.pmId=null; }
+    const r=libAdd(def,null,true); migrate(S); ui.view='ing'; ui.ingQ=''; ui.ingCat=''; commit();
+    if(IS_GAS&&drive.ready&&!drive.file) driveCreate('pathwaysolution-data');
+    libMore(`<b>${r.nIng} default ingredients</b>${r.nStd?` and ${r.nStd} nutrient standards`:''} are loaded.`); };
+  if(mode==='reset'){ confirmBox('Start over with the default data?','All current data is replaced by the PathwaySolution default ingredients. Undo works right after.','Start over',go); }
+  else go();
+}
+/* ask whether to add more: short overview of each library set, then pick ingredients one by one */
+async function libMore(head){
+  mOk=null; let list; try{ list=(await libList()).filter(s=>s.id!=='default'); }catch(e){ closeModal(); toast(head.replace(/<[^>]+>/g,'')); return; }
+  let sets={}; try{ (await Promise.all(list.map(s=>libSet(s.id)))).forEach(s=>sets[s.id]=s); }catch(e){}
+  const peek=s=>{ const x=sets[s.id]; if(!x) return ''; const byCat={}; x.ingredients.forEach(g=>byCat[g.cat]=(byCat[g.cat]||0)+1);
+    return `<div class="small muted" style="margin:3px 0 0">${Object.entries(byCat).map(([c,n])=>`${esc(c)} ${n}`).join(' · ')}</div><div class="small" style="margin:3px 0 0;color:var(--ink2)">e.g. ${x.ingredients.filter(g=>g.cat==='Grains & meals').slice(0,40).filter((g,i)=>i%5===0).slice(0,6).map(g=>esc(g.name)).join(', ')} …</div>`; };
+  modalMid(`<h3>Add more ingredients?</h3>
+   ${head?`<p style="margin:0 0 10px">✔ ${head}</p>`:''}
+   <p class="small muted" style="margin:0 0 10px">You can also pick extra ingredients from these reference tables. Nothing is added until you choose the items. Prices start empty.</p>
+   ${list.map(s=>`<div class="libpick"><div style="display:flex;gap:8px;align-items:center"><b>${esc(s.title)}</b><span class="muted small">${s.nIng} ingredients${s.nStd?` · ${s.nStd} standards`:''} · ${esc(s.src)}</span><button class="btn sm" style="margin-left:auto" data-act="libPick" data-id="${esc(s.id)}">Look and pick…</button></div>${peek(s)}</div>`).join('')}
+   <div class="acts"><button class="btn pri" data-act="closeModal">Not now</button></div>`);
+}
+async function libBrowse(setId){
+  mOk=null; modalMid('<h3>Add from library</h3><p class="muted small">Loading…</p>');
+  let list,set; try{ list=await libList(); setId=setId||LIB.last||list[0].id; set=await libSet(setId); }catch(e){ modalMid(`<h3>Add from library</h3><p class="neg">${esc(e.message)}</p><div class="acts"><button class="btn" data-act="closeModal">Close</button></div>`); return; }
+  LIB.last=setId; const have=new Set(S.ingredients.map(g=>g.name.trim().toLowerCase()));
+  modal(`<h3>Add from library</h3>
+   <div class="toolbar" style="margin:0 0 8px"><select class="field" id="libSetSel">${list.map(s=>`<option value="${esc(s.id)}" ${s.id===setId?'selected':''}>${esc(s.title)} (${s.nIng})</option>`).join('')}</select>
+    <input class="field" id="libQ" placeholder="Search ingredient" style="min-width:180px"><button class="btn sm" id="libAll">Select all shown</button><button class="btn sm" id="libNone">Clear</button>
+    <span class="muted small">${esc(set.src)} · ME kcal/kg, others %</span></div>
+   <div class="liblist"><table><thead><tr><th></th><th>Ingredient</th><th>Category</th><th class="n">ME</th><th class="n">CP</th><th class="n">Dig. Lys</th><th class="n">Ca</th><th class="n">AvP</th></tr></thead><tbody>
+   ${set.ingredients.map((x,i)=>{ const h=have.has(x.name.trim().toLowerCase()); return `<tr data-q="${esc((x.name+' '+x.cat).toLowerCase())}"><td><input type="checkbox" class="libChk" value="${i}" style="width:auto"></td><td>${esc(x.name)}${h?' <span class="muted small">(name already in your list)</span>':''}</td><td class="small">${esc(x.cat)}</td>${['ME','CP','Lys','Ca','AvP'].map(k=>`<td class="n small">${x.nut[k]==null?'<span class="muted">–</span>':fmt(x.nut[k],k==='ME'?0:2)}</td>`).join('')}</tr>`; }).join('')}</tbody></table></div>
+   ${set.standards.length?`<label class="small" style="justify-content:flex-start;margin-top:8px"><input type="checkbox" id="libStd" style="width:auto"> Also add this set's ${set.standards.length} nutrient standards</label>`:''}
+   <p class="small muted" style="margin:6px 0 0">A dash means the source has no value (for example no digestible amino acid value). Names already in your list get the set name added, e.g. <i>Barley [Swine]</i>.</p>
+   <div class="acts"><button class="btn" data-act="libMore">← Back</button><button class="btn" data-act="closeModal">Close</button><button class="btn pri" id="libGo">Add selected</button></div>`,true);
+  const q=document.getElementById('libQ'), rows=[...document.querySelectorAll('.liblist tbody tr')];
+  document.getElementById('libSetSel').onchange=e=>libBrowse(e.target.value);
+  q.oninput=()=>{ const v=q.value.trim().toLowerCase(); rows.forEach(r=>r.hidden=!!v&&!r.dataset.q.includes(v)); };
+  document.getElementById('libAll').onclick=()=>rows.forEach(r=>{ if(!r.hidden) r.querySelector('input').checked=true; });
+  document.getElementById('libNone').onclick=()=>rows.forEach(r=>r.querySelector('input').checked=false);
+  document.getElementById('libGo').onclick=()=>{ const names=new Set([...document.querySelectorAll('.libChk:checked')].map(c=>set.ingredients[+c.value].name)), ws=!!(document.getElementById('libStd')||{}).checked;
+    if(!names.size&&!ws){ toast('Select ingredients first'); return; }
+    const r=libAdd(set,names,ws); closeModal(); migrate(S); ui.view='ing'; commit(); toast(r.nIng||r.nStd?`Added ${r.nIng} ingredient${r.nIng===1?'':'s'}${ws?` and ${r.nStd} standards`:''} from ${set.title}`:'These are already in your list'); };
+  setTimeout(()=>q.focus(),0);
+}
+
+/* ---------- about / product information ---------- */
+function viewAbout(){
+  const srcCount=S.ingredients.reduce((o,g)=>{ const k=g.src||'Own / imported'; o[k]=(o[k]||0)+1; return o; },{});
+  return `<div class="card about" style="max-width:860px"><h3>PathwaySolution <span class="sub">feed formulation for feed mills and nutritionists</span></h3>
+   <table><tbody><tr><td>Version</td><td><b>V${APP_VERSION}</b> · build ${esc(APP_BUILD)} · data format ${DATA_SCHEMA}</td></tr>
+    <tr><td>Your ingredients by source</td><td>${Object.entries(srcCount).map(([k,v])=>`${esc(k)} <b>${v}</b>`).join(' · ')||'<span class="muted">none yet</span>'}</td></tr></tbody></table>
+   <h4>Starter data sets</h4>
+   <table><thead><tr><th>Set</th><th>Content</th><th>Source</th></tr></thead><tbody>
+    <tr><td><b>PathwaySolution default</b></td><td>Local Bangladesh raw materials, feed-mix items and additives; 4 layer/broiler standards</td><td>PathwaySolution in-house data</td></tr>
+    <tr><td><b>Feedstuffs</b></td><td>118 ingredients; digestible amino acids for 26 of them</td><td>Feedstuffs Ingredient Analysis Table, 2001</td></tr>
+    <tr><td><b>Swine</b></td><td>82 ingredients incl. minerals, synthetic amino acids and fats; 11 swine nutrient standards</td><td>NRC Nutrient Requirements of Swine, 10th ed., 1998</td></tr>
+    <tr><td><b>Poultry</b></td><td>72 ingredients; 32 poultry nutrient standards (broiler, layer, turkey, duck, quail, guinea fowl, goose)</td><td>NRC Nutrient Requirements of Poultry, 9th ed., 1994</td></tr></tbody></table>
+   <h4>References</h4>
+   <ol class="small">
+    <li>National Research Council (1994). <i>Nutrient Requirements of Poultry</i>, 9th revised edition. National Academy Press, Washington DC.</li>
+    <li>National Research Council (1998). <i>Nutrient Requirements of Swine</i>, 10th revised edition. National Academy Press, Washington DC.</li>
+    <li>Feedstuffs (2001). <i>Feedstuffs Ingredient Analysis Table: 2001 Edition</i>. Feedstuffs Reference Issue &amp; Buyers Guide. The Miller Publishing Co., Minnetonka, MN.</li>
+    <li>Compiled in the <i>WUFFDA</i> 1.02 feed formulation workbook – G.M. Pesti, Department of Poultry Science, University of Georgia, USA; E. Thomson, Animal Science, University of New England, Australia.</li></ol>
+   <h4>How the data was converted</h4>
+   <ul class="notes small">
+    <li>Energy is shown in kcal/kg (source Mcal/kg × 1000). The Swine set uses swine ME; the Feedstuffs and Poultry sets use poultry ME.</li>
+    <li><b>Dig. Met, Dig. Met+Cys, Dig. Lys, Dig. Thr, Dig. Arg</b> are filled only where the source gives a digestible value (Feedstuffs, 26 ingredients) and for synthetic amino acids (100% digestible). Elsewhere they are left empty – enter your own values before formulating with these limits. Total amino acid values are kept with each ingredient.</li>
+    <li>Val, Trp and Ile are total values, as in the rest of the program.</li>
+    <li>Nutrient standards from NRC carry the total amino acid requirements in their notes; their digestible amino acid limits are left empty on purpose.</li>
+    <li>Prices are not included. Enter your own prices before least-cost formulation.</li></ul>
+   <h4>Disclaimer</h4>
+   <p class="small" style="margin:0">Table values are averages for reference only and may not represent the ingredients you buy. Check them against your own laboratory analyses and supplier specifications before use.</p></div>`;
 }
 
 /* ---------- settings ---------- */
@@ -2017,13 +2120,9 @@ function viewData(){
    <p style="margin:0 0 12px" class="muted small">In Chrome or Edge, choose a location once and "Save to file" (Ctrl+S) then overwrites that same file. Other browsers save a new file to Downloads.</p>
    <div class="toolbar"><button class="btn pri" data-act="saveFile">Save to file</button><button class="btn" data-act="openFile">Open file</button>
    <button class="btn" data-act="csvIng">Ingredients CSV</button><button class="btn" data-act="csvAll">All formulas CSV</button></div></div>
-  <div class="card" style="max-width:760px"><h3>Source data</h3>
-   <p style="margin:0 0 8px">The starting data was imported from the <i>Precision Feed Formulation</i> and <i>Precision Feed Mix Formulation</i> sheets of <b>${esc(S.meta?.source||'Excel')}</b> (${esc(S.meta?.imported||'')}).</p>
-   <ul class="small" style="margin:0 0 12px;padding-left:18px;color:var(--ink2)">
-    <li>The 55 feed ingredients and the feed-mix items keep their separate Excel prices. Use the warning list on the RM Matrix page to make duplicate prices match.</li>
-    <li>L-lysine had no Dig. Lys value in Excel; it was set to 78% (same as the feed-mix sheet).</li>
-    <li>The 15 old formulas (2014–2023) are in the <b>Formula archive</b>, recalculated here instead of using the broken Excel formulas. Their cost settings are defaults.</li></ul>
-   <button class="btn danger" data-act="resetSeed">Reset to original Excel data</button></div>`;
+  <div class="card" style="max-width:760px"><h3>Starter data</h3>
+   <p style="margin:0 0 8px">New members start with the PathwaySolution default ingredients. More can be picked from the reference tables (Feedstuffs, Swine, Poultry). They are delivered by the data server after sign-in and are not part of this page. Sources are listed on the <button class="linkbtn" data-view="about">About</button> page.</p>
+   <div class="toolbar" style="margin:0">${IS_GAS?'<button class="btn" data-act="libMore">Add from library…</button>':''}<button class="btn danger" data-act="resetSeed">Start over with default data…</button></div></div>`;
 }
 
 
@@ -2580,6 +2679,9 @@ document.addEventListener('click',e=>{
         <div class="acts"><button class="btn" data-act="closeModal">Cancel</button><button class="btn pri" data-act="doProd">Print</button></div>`); break;
     case 'doProd': { const pf=ui.prodF||f; ui.prodF=null; const T=num(document.getElementById('mTotal').value), M=num(document.getElementById('mMix').value); if(T<=0||M<=0){ toast('Enter the quantities'); break; } closeModal(); printProd(pf,T,Math.min(M,T)); break; }
     case 'closeModal': closeModal(); break;
+    case 'libBrowse': libBrowse(); break;
+    case 'libPick': libBrowse(b.dataset.id); break;
+    case 'libMore': libMore(''); break;
     case 'csvFeed': { const r=calcFeed(f); download(f.name+'.csv',csv([['Formula',f.name],['Date',f.date],[],['Ingredient','kg','%','Price','Amount'],
         ...f.items.map(it=>{const g=ing(it.ing),kg=it.ing===f.balancer?r.balKg:num(it.kg),v=valOf(g,matrixOf(f));return [g?g.name:'(deleted)',kg.toFixed(3),(kg/r.total*100).toFixed(3),v.price,(kg*v.price).toFixed(2)]}),
         [],['Nutrient','Value'],...NUTS.map(n=>[n.l,r.nut[n.k].toFixed(4)]),[],['Raw cost/kg',r.rawKg.toFixed(3)],['Total cost/kg',r.totalCost.toFixed(3)],['Sale price',f.salePrice],['GP/kg',r.gp.toFixed(3)]])); break; }
@@ -2619,7 +2721,7 @@ document.addEventListener('click',e=>{
     case 'mOk': { const fn=mOk; mOk=null; closeModal(); if(fn) fn(); break; }
     case 'undo': undoRedo(-1); break;
     case 'redo': undoRedo(1); break;
-    case 'resetSeed': confirmBox('Reset to original Excel data?','All current data is replaced. A restore point is made first, and Undo also works.','Reset',()=>{ snapshot('Before reset'); S=migrate(clone(SEED)); ensureGuideStandards(S); ui.feedId=null; ui.pmId=null; commit(); toastUndo('Reset to original data'); }); break;
+    case 'resetSeed': if(IS_GAS){ libStart('reset'); break; } confirmBox('Reset to original Excel data?','All current data is replaced. A restore point is made first, and Undo also works.','Reset',()=>{ snapshot('Before reset'); S=migrate(clone(SEED)); ensureGuideStandards(S); ui.feedId=null; ui.pmId=null; commit(); toastUndo('Reset to original data'); }); break;
   }
 });
 main.addEventListener('keydown',e=>{ const t=e.target; if(!(t.dataset&&(t.dataset.fitem!=null||t.dataset.pitem!=null))) return; if(!(e.key==='Tab'||e.key==='Enter')) return;
@@ -2635,7 +2737,7 @@ main.addEventListener('scroll',()=>document.getElementById('hovtip').classList.r
 main.addEventListener('focusout',e=>{ if(rendering) return; document.getElementById('numtip').classList.remove('on'); flushSave(); if(e.target.dataset&&(e.target.dataset.ing!=null||e.target.dataset.mxr!=null)&&!e.target.classList.contains('bad')) setTimeout(rerenderKeepFocus,0); if(ui.freeze&&e.target.dataset&&e.target.dataset.fitem!=null){ ui.freeze=null; setTimeout(rerenderKeepFocus,0); } });
 
 /* ---------- V4.3 spreadsheet chrome: ribbon, status bar, formula bar, arrow-key navigation ---------- */
-function tabLabel(k){ return ({feed:'Formulas',arch:'Archive',review:'Review',ing:'RM Matrix',usual:'Usual ranges',std:'Standards',guides:'Breed guides',premix:'Premixes',settings:'Settings',data:'Data & backup',trash:'Trash'})[k]||k; }
+function tabLabel(k){ return ({feed:'Formulas',arch:'Archive',review:'Review',ing:'RM Matrix',usual:'Usual ranges',std:'Standards',guides:'Breed guides',premix:'Premixes',settings:'Settings',data:'Data & backup',trash:'Trash',about:'About'})[k]||k; }
 function rb(act,icon,label,title,cls=''){ return `<button class="rbtn ${cls}" data-act="${act}" title="${esc(title||label)}"><i>${icon}</i>${label}</button>`; }
 function xlChrome(){
   const ctx=document.getElementById('ribbonCtx'), g=document.getElementById('rgCtx'), cap=document.getElementById('ribbonCtxCap'), vg=document.getElementById('rgView'), vb=document.getElementById('ribbonView');
