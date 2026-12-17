@@ -632,6 +632,16 @@ th.xlcol{background:#d3ebdc!important;color:#14532d!important;box-shadow:inset 0
 .refb.on{color:#fff;background:#2f7d5a;border:1px solid #2f7d5a}
 .ingtable td.refc{color:#1d6b45;font-style:italic;cursor:pointer;background:#f1f8f3;white-space:nowrap}
 .ingtable td.refc sup{font-size:9px;color:#6b8f7a;margin-left:2px;font-style:normal}
+.ingtable td.srcc{white-space:nowrap;text-align:center;padding:0 4px}
+.ingtable th.srch{text-align:center}
+.infob{all:unset;cursor:pointer;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;font:italic 700 11px Georgia,serif;color:#9aa39d;border:1px solid #cfd6d1;vertical-align:middle}
+.infob:hover{color:var(--acc);border-color:var(--acc)}
+.infob.on{color:#fff;background:#4b7bb5;border-color:#4b7bb5}
+.estb{cursor:pointer;display:inline-block;margin-left:4px;padding:0 4px;border-radius:4px;font-size:10px;font-weight:700;color:#8a5a00;background:#fdf0d3;border:1px solid #f0d49a;vertical-align:middle}
+#modalBox .srcf{display:block;margin:8px 0;font-size:13px;color:var(--ink2)}
+#modalBox .srcf .field{display:block;width:100%;box-sizing:border-box;margin-top:4px;font:inherit;font-size:14px}
+#modalBox .srcf.chk{display:flex;align-items:center;gap:8px}
+#modalBox .srcf.chk input{width:auto;margin:0}
 #modalBox .refhd{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin-bottom:10px;font-size:13px}
 #modalBox .refhd .cell{width:80px;border:1px solid var(--line2);border-radius:6px;padding:5px 7px}
 #modalBox .refhd label{margin:0;display:flex;align-items:center;gap:6px}
@@ -2409,21 +2419,23 @@ function xlsxBlob(sheets){ // sheets: [{name, rows:[[...]], widths:[...], hidden
   return zipStore(files); }
 
 /* ---------- RM Matrix: new, export, import ---------- */
-const MXHEAD=['Ingredient','Category','Price Tk/kg',...NUTS.map(n=>n.k),'ID (do not edit)'];
+const MXHEAD=['Ingredient','Category','Price Tk/kg',...NUTS.map(n=>n.k),'Source','Note','Estimate','ID (do not edit)'];
 function mxRowsOf(mx){ // current values as plain rows {name,cat,price,nut,ing}
-  if(mx) return mx.rows.map(r=>({name:r.name,cat:r.cat||'',price:num(r.price),nut:{...r.nut},ing:r.ing}));
-  return S.ingredients.filter(g=>!g.premixId).map(g=>({name:g.name,cat:g.cat,price:valOf(g).price,nut:{...g.nut},ing:g.id}));
+  const meta=o=>({source:o.source||'',note:o.note||'',est:!!o.est});
+  if(mx) return mx.rows.map(r=>({name:r.name,cat:r.cat||'',price:num(r.price),nut:{...r.nut},ing:r.ing,...meta(r)}));
+  return S.ingredients.filter(g=>!g.premixId).map(g=>({name:g.name,cat:g.cat,price:valOf(g).price,nut:{...g.nut},ing:g.id,...meta(g)}));
 }
 function exportMatrix(mx){
   const rows=mxRowsOf(mx), name=mx?mx.name:'Our RM Matrix';
-  const data=[MXHEAD,...rows.map(r=>[r.name,r.cat,+(+r.price).toFixed(6),...NUTS.map(n=>r.nut[n.k]==null||r.nut[n.k]===''?'':+num(r.nut[n.k])),r.ing||''])];
-  const info=[['PATHWAYSOLUTION_MATRIX',1],['Matrix',name],['Exported',today()],['How to use','Edit prices and nutrient values on the "RM Matrix" sheet, add new rows at the bottom, then use "Import Excel" on the RM Matrix page. Leave a cell empty for "no value". Prices in Tk/kg, ME in kcal/kg, others in %.']];
-  const blob=xlsxBlob([{name:'RM Matrix',rows:data,widths:[32,18,12,...NUTS.map(()=>9),14]},{name:'Info',rows:info,widths:[24,90]}]);
+  const data=[MXHEAD,...rows.map(r=>[r.name,r.cat,+(+r.price).toFixed(6),...NUTS.map(n=>r.nut[n.k]==null||r.nut[n.k]===''?'':+num(r.nut[n.k])),r.source,r.note,r.est?'Y':'',r.ing||''])];
+  const info=[['PATHWAYSOLUTION_MATRIX',1],['Matrix',name],['Exported',today()],['How to use','Edit prices and nutrient values on the "RM Matrix" sheet, add new rows at the bottom, then use "Import Excel" on the RM Matrix page. Leave a cell empty for "no value". Prices in Tk/kg, ME in kcal/kg, Choline in mg/kg, others in %. Source, Note and Estimate (Y = the values are an estimate) are optional.']];
+  const blob=xlsxBlob([{name:'RM Matrix',rows:data,widths:[32,18,12,...NUTS.map(()=>9),24,30,9,14]},{name:'Info',rows:info,widths:[24,90]}]);
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`RM-Matrix-${name.replace(/[^A-Za-z0-9 _.-]+/g,'').trim().replace(/\s+/g,'-')||'export'}-${today()}.xlsx`; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),3000);
   toast('Excel downloaded · edit it and use Import Excel to bring it back');
 }
 const HDRMAP=h=>{ const t=String(h||'').split(/[\n(]/)[0].trim().toLowerCase().replace(/\s+/g,' '); if(!t) return null;
   if(/^id\b/.test(t)) return 'id';
+  if(/^(source|ref|reference)$/.test(t)) return 'source'; if(/^(note|notes|remark|remarks|comment)$/.test(t)) return 'note'; if(/^(estimate|estimated|est\.?)$/.test(t)) return 'est';
   if(/^(ingredient|ingredients|name|customer name|raw material)$/.test(t)) return 'name'; if(/^categ/.test(t)) return 'cat'; if(/^price/.test(t)) return 'price';
   if(t==='m+c'||t==='met+cys') return 'MC'; if(/^(choline|chol)\b/.test(t)) return 'Chol'; if(/^potassium\b/.test(t)) return 'K'; if(/^chlorid/.test(t)) return 'Cl'; const k=t.replace(/^(sid|dig\.?)\s+/,'').split(' ')[0]; const n=NUTS.find(x=>x.k.toLowerCase()===k); return n?n.k:null; };
 async function readMatrixFile(file){
@@ -2432,14 +2444,16 @@ async function readMatrixFile(file){
   const names=Object.keys(sh), pick=names.find(n=>/^rm matrix$/i.test(n))||names.find(n=>/matrix/i.test(n))||names[0], C=sh[pick];
   if(!C) throw new Error('No sheet found.');
   let hr=null, cols={};
-  for(let r=1;r<=15&&hr==null;r++){ const ks=[]; for(let c=0;c<40;c++){ const k=HDRMAP(C[colL(c)+r]); if(k) ks.push(k); } if(ks.includes('name')&&ks.filter(k=>k!=='name'&&k!=='cat'&&k!=='id').length>=2) hr=r; }
+  for(let r=1;r<=15&&hr==null;r++){ const ks=[]; for(let c=0;c<40;c++){ const k=HDRMAP(C[colL(c)+r]); if(k) ks.push(k); } if(ks.includes('name')&&ks.filter(k=>!['name','cat','id','source','note','est'].includes(k)).length>=2) hr=r; }
   if(hr==null) throw new Error('Could not find a header row with "Ingredient" in sheet "'+pick+'".');
   for(let c=0;c<40;c++){ const k=HDRMAP(C[colL(c)+hr]); if(k&&cols[k]==null) cols[k]=c; }
   const rows=[]; for(let r=hr+1;r<=hr+1000;r++){ const nm=C[colL(cols.name)+r]; if(nm==null||String(nm).trim()==='') continue;
     const nut={}; NUTS.forEach(n=>{ if(cols[n.k]!=null){ const v=C[colL(cols[n.k])+r]; if(typeof v==='number') nut[n.k]=v; } });
     const pv=cols.price!=null?C[colL(cols.price)+r]:null;
     const idv=cols.id!=null?C[colL(cols.id)+r]:null;
-    rows.push({id:idv?String(idv).trim():'',name:String(nm).trim(),cat:cols.cat!=null?String(C[colL(cols.cat)+r]||'').trim():'',price:typeof pv==='number'?pv:null,nut,hasCol:cols}); }
+    const tx=k=>cols[k]!=null?String(C[colL(cols[k])+r]==null?'':C[colL(cols[k])+r]).trim():null;
+    const ev=tx('est'); rows.push({id:idv?String(idv).trim():'',name:String(nm).trim(),cat:cols.cat!=null?String(C[colL(cols.cat)+r]||'').trim():'',price:typeof pv==='number'?pv:null,nut,hasCol:cols,
+      source:tx('source'),note:tx('note'),est:ev==null?null:/^(y|yes|true|1|x|est\.?|estimate)$/i.test(ev)}); }
   return {sheet:pick,rows,cols};
 }
 function matchRow(list,n,idOf){ // by ID, then name + category, then name
@@ -2450,6 +2464,8 @@ function diffMatrix(oldRows,newRows,cols){ // returns change list
   const ch=[], added=[];
   newRows.forEach(n=>{ const o=matchRow(oldRows,n,o=>o.ing||''); if(!o){ added.push(n.name); return; }
     if(cols.price!=null&&n.price!=null&&Math.abs(num(o.price)-n.price)>1e-9) ch.push({name:o.name,f:'Price',a:num(o.price),b:n.price});
+    [['source','Source'],['note','Note']].forEach(([k,l])=>{ if(cols[k]!=null&&(o[k]||'')!==(n[k]||'')) ch.push({name:o.name,f:l,a:o[k]||'',b:n[k]||'',txt:true}); });
+    if(cols.est!=null&&!!o.est!==!!n.est) ch.push({name:o.name,f:'Estimate',a:o.est?'Y':'',b:n.est?'Y':'',txt:true});
     NUTS.forEach(k=>{ if(cols[k.k]==null) return; const a=o.nut[k.k], b=n.nut[k.k]; const av=a==null||a===''?null:num(a), bv=b==null?null:b; if(av!==bv&&!(av!=null&&bv!=null&&Math.abs(av-bv)<1e-9)) ch.push({name:o.name,f:k.k,a:av,b:bv}); }); });
   return {ch,added};
 }
@@ -2461,7 +2477,7 @@ async function importMatrixFile(file){
   if(!mx){ const linked=new Set(S.ingredients.filter(g=>g.premixId).map(g=>normName(g.name))); res.skipped=res.rows.filter(r=>linked.has(normName(r.name))||/feed mix \(linked\)/i.test(r.cat)).map(r=>r.name); res.rows=res.rows.filter(r=>!res.skipped.includes(r.name)); }
   const d=diffMatrix(mxRowsOf(mx),res.rows,res.cols);
   mxPending={mxId:mx?mx.id:'',res,file:file.name};
-  const fv=(f,v)=>v==null?'–':fmt(v,f==='ME'?0:f==='Price'?2:3);
+  const fv=(f,v)=>typeof v==='string'?(v===''?'–':esc(v.length>40?v.slice(0,40)+'…':v)):v==null?'–':fmt(v,f==='ME'?0:f==='Price'?2:3);
   modalMid(`<h3>Import into ${esc(mx?mx.name:'Our RM Matrix')}?</h3>
    <div class="impsum"><div><b>${d.ch.length}</b><span>values change</span></div><div><b>${d.added.length}</b><span>new ingredients</span></div><div><b>${res.rows.length}</b><span>rows in file</span></div></div>
    ${d.ch.length?`<div style="max-height:240px;overflow:auto;margin:8px 0"><table><thead><tr><th>Ingredient</th><th>Field</th><th class="n">Now</th><th class="n">From file</th></tr></thead><tbody>${d.ch.slice(0,200).map(c=>`<tr><td>${esc(c.name)}</td><td>${c.f}</td><td class="n muted">${fv(c.f,c.a)}</td><td class="n"><b>${fv(c.f,c.b)}</b></td></tr>`).join('')}</tbody></table></div>`:''}
@@ -2473,14 +2489,15 @@ async function importMatrixFile(file){
 function applyMatrixImport(){
   const P=mxPending; if(!P) return; mxPending=null; const mx=mxById(P.mxId), cols=P.res.cols; let nNew=0;
   P.res.rows.forEach(n=>{ const key=normName(n.name);
-    const setNut=(obj)=>{ NUTS.forEach(k=>{ if(cols[k.k]==null) return; if(n.nut[k.k]==null) delete obj[k.k]; else obj[k.k]=n.nut[k.k]; }); };
+    const setNut=(obj,o2)=>{ NUTS.forEach(k=>{ if(cols[k.k]==null) return; if(n.nut[k.k]==null) delete obj[k.k]; else obj[k.k]=n.nut[k.k]; });
+      ['source','note'].forEach(k=>{ if(cols[k]==null) return; if(n[k]) o2[k]=n[k]; else delete o2[k]; }); if(cols.est!=null){ if(n.est) o2.est=true; else delete o2.est; } };
     if(mx){ let r=matchRow(mx.rows,n,x=>x.ing||'');
       if(!r){ const g=S.ingredients.find(x=>normName(x.name)===key); r={name:n.name,cat:n.cat,ing:g?g.id:null,price:0,nut:{}}; mx.rows.push(r); nNew++; }
-      if(n.price!=null) r.price=n.price; if(n.cat) r.cat=n.cat; setNut(r.nut); }
+      if(n.price!=null) r.price=n.price; if(n.cat) r.cat=n.cat; setNut(r.nut,r); }
     else { let g=matchRow(S.ingredients.filter(x=>!x.premixId),n,x=>x.id);
       if(!g){ const c=CAT_KO[n.cat]||n.cat; g={id:uid('I'),name:n.name,cat:CATS.includes(c)&&c!=='Feed mix (linked)'?c:'Grains & meals',supplier:'',price:0,nut:{}}; S.ingredients.push(g); nNew++; }
       if(n.price!=null&&Math.abs(num(g.price)*curOf(g.cur).rate-n.price)>1e-9){ S.priceLog=S.priceLog||[]; S.priceLog.push({t:new Date().toLocaleString('en-GB',{dateStyle:'short',timeStyle:'short'}),id:g.id,name:g.name,from:num(g.price),to:n.price}); g.price=n.price; g.cur='BDT'; }
-      setNut(g.nut); } });
+      setNut(g.nut,g); } });
   if(mx){ mx.updated=today(); mx.file=P.file; }
   snapshot('Before matrix import '+P.file); commit(); toastUndo(`Imported ${P.file}${nNew?` · ${nNew} new`:''}`);
 }
@@ -2543,6 +2560,7 @@ function viewIng(){
      <td class="name ${A?'hasref':''}">${L?`<span style="padding:0 6px">${esc(g.name)}</span>`:`<input class="cell l" data-ing="${g.id}" data-k="name" data-key="in${g.id}" value="${esc(g.name)}">`}${A?`<button class="refb ${R?'on':''}" data-act="refEdit" data-id="${g.id}" title="${R?esc('Matrix value at reference dose: '+fmt(R.dose,0)+' g/t'+(R.cap?' (capped)':'')+' – click to edit'):'Enter matrix values at a reference dose (e.g. ME +87 kcal/kg at 300 g/t)'}">@</button>`:''}</td>
      <td>${L?'<span class="small">linked feed mix</span>':`<select class="cell" data-ing="${g.id}" data-k="cat">${CATS.filter(c=>c!=='Feed mix (linked)').map(c=>`<option ${c===g.cat?'selected':''}>${c}</option>`).join('')}</select>`}</td>
      <td>${L?'':`<input class="cell l" style="min-width:90px" data-ing="${g.id}" data-k="supplier" data-key="is${g.id}" value="${esc(g.supplier||'')}">`}</td>
+     <td class="srcc">${L?'':srcCell(g)}</td>
      <td class="n pc">${L?money(v.price):`<input class="cell" data-ing="${g.id}" data-k="price" data-key="ip${g.id}" data-orig="${num(g.price)}" value="${g.price===''||g.price==null?'':decInG(num(g.price),DEC('price'))}">`}</td>
      <td class="pc">${L?`<span class="small muted">${CUR().code}</span>`:`<select class="cell" data-ing="${g.id}" data-k="cur">${['BDT',...S.settings.cur.rates.map(r=>r.code)].map(c=>`<option ${c===(g.cur||'BDT')?'selected':''}>${c}</option>`).join('')}</select>`}</td>
      <td class="n rdo">${L||(g.cur||'BDT')===CUR().code?'':money(v.price)}</td>
@@ -2561,8 +2579,8 @@ function viewIng(){
   ${allSus.length?`<details class="warnbox" ${ui.susOpen?'open':''}><summary style="cursor:pointer" data-act="susToggle"><b>${allSus.reduce((t,x)=>t+x[1].length,0)} nutrient values in ${allSus.length} ingredients look unusual</b> (red cells) – a wrong value makes Auto-formulate pick that ingredient. Click to see the list.</summary>
    <ul class="notes" style="margin:6px 0 0">${allSus.map(([g,x])=>`<li><b>${esc(g.name)}</b>: ${x.map(y=>`${y.l} ${fmt(y.v,y.d)} (typical ${fmt(y.lo,y.d)}–${fmt(y.hi,y.d)})`).join(', ')}</li>`).join('')}</ul>
    <div class="small muted" style="margin-top:6px">Typical as-fed values from common feed tables. If your lab analysis really shows this value, keep it.</div></details>`:''}
-  <div class="ingtable"><table><thead><tr class="grp"><th class="name" colspan="3">Ingredient</th><th class="pc" colspan="3">Price per kg</th><th class="nb dosehd" colspan="2" title="Additives only: usual dose in kg per 1,000 kg feed. Linked to Min / Max in formulas.">Dose kg/t (additives)</th><th class="nb" colspan="${NUTS.length}">Nutrients · ME kcal/kg, others %</th><th class="nb" colspan="2"></th></tr>
-   <tr class="hd"><th class="name sortable ${(ui.ingSort||'cat')==='name'?'son':''}" data-act="ingSort" data-k="name" title="Sort by name">Name ${(ui.ingSort||'cat')==='name'?'▲':''}</th><th class="sortable ${(ui.ingSort||'cat')==='cat'?'son':''}" data-act="ingSort" data-k="cat" title="Sort by category, then name">Category ${(ui.ingSort||'cat')==='cat'?'▲':''}</th><th>Supplier</th><th class="n pc sortable ${ui.ingSort==='price'?'son':''}" data-act="ingSort" data-k="price" title="Sort by price, highest first">Price ${ui.ingSort==='price'?'▼':''}</th><th class="pc">Cur.</th><th class="n">= ${SYM()}/kg</th><th class="n nb">Min</th><th class="n">Max</th>${NUTS.map((n,ni)=>`<th class="n ${ni===0?'nb':''}">${n.k==='MC'?'M+C':n.k}</th>`).join('')}<th class="n nb">Used</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+  <div class="ingtable"><table><thead><tr class="grp"><th class="name" colspan="4">Ingredient</th><th class="pc" colspan="3">Price per kg</th><th class="nb dosehd" colspan="2" title="Additives only: usual dose in kg per 1,000 kg feed. Linked to Min / Max in formulas.">Dose kg/t (additives)</th><th class="nb" colspan="${NUTS.length}">Nutrients · ME kcal/kg, others %</th><th class="nb" colspan="2"></th></tr>
+   <tr class="hd"><th class="name sortable ${(ui.ingSort||'cat')==='name'?'son':''}" data-act="ingSort" data-k="name" title="Sort by name">Name ${(ui.ingSort||'cat')==='name'?'▲':''}</th><th class="sortable ${(ui.ingSort||'cat')==='cat'?'son':''}" data-act="ingSort" data-k="cat" title="Sort by category, then name">Category ${(ui.ingSort||'cat')==='cat'?'▲':''}</th><th>Supplier</th><th class="srch" title="Source, note and estimate flag – click a row's i to edit">Info</th><th class="n pc sortable ${ui.ingSort==='price'?'son':''}" data-act="ingSort" data-k="price" title="Sort by price, highest first">Price ${ui.ingSort==='price'?'▼':''}</th><th class="pc">Cur.</th><th class="n">= ${SYM()}/kg</th><th class="n nb">Min</th><th class="n">Max</th>${NUTS.map((n,ni)=>`<th class="n ${ni===0?'nb':''}">${n.k==='MC'?'M+C':n.k}</th>`).join('')}<th class="n nb">Used</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
   ${dups.length&&!S.settings.hideDups?`<details class="card" style="margin-top:14px"><summary class="small muted" style="cursor:pointer">Same ingredient in feed list and feed-mix list with different prices (${dups.length}) – click to view</summary>
    <table style="margin-top:8px"><thead><tr><th>Feed ingredient</th><th class="n">Price</th><th>Feed-mix item</th><th class="n">Price</th></tr></thead><tbody>
    ${dups.map(([a,b])=>`<tr><td>${esc(a.name)}</td><td class="n">${fmt(num(a.price),2)}</td><td>${esc(b.name)}</td><td class="n">${fmt(num(b.price),2)}</td></tr>`).join('')}</tbody></table>
@@ -2690,6 +2708,18 @@ function doPrint(html){ document.getElementById('print').innerHTML=html; setTime
 
 /* ---------- modal ---------- */
 function modal(html,wide){ const b=document.getElementById('modalBox'); b.innerHTML=html; b.className='box'+(wide?' wide':''); markRO(b); document.getElementById('modal').classList.add('on'); }
+/* V4.6: per-ingredient source, note and estimate flag */
+const srcTip=g=>[g.source?'Source: '+g.source:'',g.note?'Note: '+g.note:'',g.est?'Values are an estimate':''].filter(Boolean).join('\n');
+const srcCell=g=>{ const has=!!(g.source||g.note); return `<button class="infob ${has?'on':''}" data-act="srcEdit" data-id="${g.id}" title="${esc(srcTip(g)||'Add the source of these values, a note, or mark them as an estimate')}">i</button>${g.est?`<span class="estb" data-act="srcEdit" data-id="${g.id}" title="${esc(srcTip(g))}">est.</span>`:''}`; };
+function srcEditor(g){
+  modalMid(`<h3>Source and note</h3><p class="small muted" style="margin:0 0 10px"><b>${esc(g.name)}</b></p>
+   <label class="srcf">Source<input id="srcSrc" class="field" maxlength="200" value="${esc(g.source||'')}" placeholder="e.g. Supplier spec sheet 2025, NRC 1994, own lab"></label>
+   <label class="srcf">Note<textarea id="srcNote" class="field" maxlength="1000" rows="3" placeholder="optional">${esc(g.note||'')}</textarea></label>
+   <label class="srcf chk"><input type="checkbox" id="srcEst" ${g.est?'checked':''}> Values are an estimate (not analysed)</label>
+   <div class="acts"><button class="btn" data-act="closeModal">Cancel</button><button class="btn pri" data-act="srcSave" data-id="${g.id}">Save</button></div>`);
+  setTimeout(()=>{ const i=document.getElementById('srcSrc'); if(i) i.focus(); },0); }
+function srcSave(g){ const sv=document.getElementById('srcSrc').value.trim(), nt=document.getElementById('srcNote').value.trim(), es=document.getElementById('srcEst').checked;
+  if(sv) g.source=sv; else delete g.source; if(nt) g.note=nt; else delete g.note; if(es) g.est=true; else delete g.est; closeModal(); commit(); }
 /* V4.6: matrix value at a reference dose (additives and enzymes) */
 function refEditor(g){ const r=g.ref||{}, rn=r.nut||{};
   modalMid(`<h3>Matrix value at reference dose</h3><p class="small muted" style="margin:0 0 10px"><b>${esc(g.name)}</b> – enter what the product adds to the <b>feed</b> at the reference dose, as on the supplier's matrix sheet (e.g. ME +87 kcal/kg at 300 g/t). The calculation scales it with the actual dose. These values replace the per-kg values of the same nutrients in the RM Matrix.</p>
@@ -3233,6 +3263,8 @@ document.addEventListener('click',e=>{
     case 'rmPmItem': pm.items.splice(+b.dataset.i,1); commit(); break;
     case 'printPm': printPm(pm); break;
     case 'newIng': { const id=uid('I'); S.ingredients.unshift({id,name:'New ingredient',cat:ui.ingCat&&ui.ingCat!=='Feed mix (linked)'?ui.ingCat:'Grains & meals',supplier:'',price:0,nut:{}}); ui.ingQ=''; commit(); setTimeout(()=>{const el=document.querySelector(`[data-key="in${id}"]`); if(el){el.focus();el.select();}},0); break; }
+    case 'srcEdit': { const g=ing(b.dataset.id); if(g) srcEditor(g); break; }
+    case 'srcSave': { const g=ing(b.dataset.id); if(g) srcSave(g); break; }
     case 'refEdit': { const g=ing(b.dataset.id); if(g) refEditor(g); break; }
     case 'refSave': { const g=ing(b.dataset.id); if(g) refSave(g); break; }
     case 'refClear': { const g=ing(b.dataset.id); if(g){ delete g.ref; closeModal(); commit(); toast('Reference-dose values removed'); } break; }
