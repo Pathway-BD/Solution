@@ -599,3 +599,76 @@ test('sign-in: forged or edited tokens fail; sign-out and a password change end 
   // the signing key is made once and kept
   assert.match(s.props.sessKey, /^[0-9a-f]{96}$/);
 });
+
+/* ---------- V4.13: faster start-up and saves ---------- */
+function driveServer() {
+  const s = makeServer();
+  const files = {}, reads = { n: 0 };
+  let seq = 0;
+  const folder = { getId: () => 'fold7', files,
+    getFiles: () => { const l = Object.values(files); let i = 0; return { hasNext: () => i < l.length, next: () => l[i++] }; },
+    createFile: (name, text) => mk(name, text) };
+  const mk = (name, text, t) => { const id = 'id' + (++seq); let content = text, desc = '', upd = t || Date.now() + seq;
+    const f = files[id] = { getId: () => id, getName: () => name, isTrashed: () => false, getParents: () => { let d = false; return { hasNext: () => !d, next: () => { d = true; return folder; } }; },
+      getBlob: () => ({ getDataAsString: () => { reads.n++; return content; } }), setContent: x => { content = x; upd = Date.now(); }, getSize: () => Buffer.byteLength(content),
+      getDescription: () => desc, setDescription: x => { desc = x; }, getLastUpdated: () => new Date(upd) };
+    return f; };
+  s.ctx.ctx_ = () => ({ admin: false, member: { no: 'M7', name: 'Member seven' }, folder });
+  s.ctx.DriveApp = { getFileById: id => { if (!files[id]) throw new Error('none'); return files[id]; } };
+  const env = d => JSON.stringify({ app: 'PathwaySolution', schema: 2, data: Object.assign({ ingredients: [], formulas: [] }, d || {}) });
+  return Object.assign(s, { files, reads, mk, env });
+}
+
+test('start-up: psOpen gives folder, file and data in one request; no download when the browser has that version', () => {
+  const s = driveServer();
+  s.mk('old.json', s.env({ v: 1 }), 1000); s.mk('data.json', s.env({ v: 2 }), 2000);
+  let r = J(s.ctx.psOpen({}, {}));
+  assert.strictEqual(r.user, 'M7'); assert.strictEqual(r.folder, 'M7 · Member seven');
+  assert.strictEqual(r.file.name, 'data.json', 'no id: the newest file'); assert.strictEqual(JSON.parse(r.text).data.v, 2);
+  // the page saves; from then on the version token lives in the file description
+  const sv = J(s.ctx.psSave({}, { id: r.file.id, baseToken: r.file.token, text: s.env({ v: 3 }) }));
+  assert.ok(sv.ok); assert.ok(!/\n/.test(s.files[sv.file.id].getBlob().getDataAsString()), 'saved compact');
+  s.reads.n = 0;
+  r = J(s.ctx.psOpen({}, { id: sv.file.id, token: sv.file.token }));
+  assert.strictEqual(r.text, null, 'same version: data not sent again'); assert.strictEqual(r.file.token, sv.file.token);
+  assert.strictEqual(s.reads.n, 0, 'and not even read on the server');
+  r = J(s.ctx.psOpen({}, { id: sv.file.id, token: 'older' }));
+  assert.strictEqual(JSON.parse(r.text).data.v, 3, 'other version: data sent');
+  r = J(s.ctx.psOpen({}, { id: 'gone', token: 'x' }));
+  assert.strictEqual(r.newest, true, 'a missing file falls back to the newest');
+  assert.strictEqual(J(s.ctx.psOpen({}, { id: sv.file.id })).file.token, token(s, sv.file.id));
+});
+function token(s, id) { return s.ctx.token_(s.files[id].getBlob().getDataAsString()); }
+
+test('save: conflict check uses the stored token, and still catches a file changed outside the program', () => {
+  const s = driveServer();
+  const f = s.mk('data.json', s.env({ v: 1 }));
+  const a = J(s.ctx.psSave({}, { id: f.getId(), baseToken: s.ctx.token_(s.env({ v: 1 })), text: s.env({ v: 2 }) }));
+  assert.ok(a.ok);
+  assert.strictEqual(a.file.token, token(s, f.getId()), 'token of what is in the file');
+  s.reads.n = 0;
+  const stale = J(s.ctx.psSave({}, { id: f.getId(), baseToken: 'old', text: s.env({ v: 9 }) }));
+  assert.strictEqual(stale.conflict, true); assert.strictEqual(s.reads.n, 0, 'checked without downloading');
+  f.setContent(s.env({ v: 2, edited: 'by hand in Drive' }));   // size changes, description does not
+  const c = J(s.ctx.psSave({}, { id: f.getId(), baseToken: a.file.token, text: s.env({ v: 3 }) }));
+  assert.strictEqual(c.conflict, true, 'outside change detected'); assert.strictEqual(c.file.token, token(s, f.getId()));
+  assert.strictEqual(J(s.ctx.psMeta({}, f.getId())).token, token(s, f.getId()));
+});
+
+test('board: sheet set-up is checked once, then the cached book is used; frozen formula files are read once', () => {
+  const s = boardServer();
+  const id = s.ctx.psBoardSave(A, { board: 'free', title: 'T', text: 'x', formula: SNAP() }).id;
+  let opens = 0; const real = s.ctx.SpreadsheetApp.openById;
+  s.ctx.SpreadsheetApp = { openById: k => { opens++; return real(k); } };
+  let sheetLookups = 0; const gs = s.book.getSheetByName; s.book.getSheetByName = n => { sheetLookups++; return gs(n); };
+  s.ctx.psBoardList(B, { board: 'free' }); const first = sheetLookups;
+  s.ctx.psBoardList(B, { board: 'free' });
+  assert.ok(sheetLookups - first <= 2, 'second request does not re-check every sheet: ' + (sheetLookups - first));
+  let driveReads = 0; const gf = s.ctx.DriveApp.getFileById; s.ctx.DriveApp.getFileById = x => { driveReads++; return gf(x); };
+  assert.strictEqual(J(s.ctx.psBoardGet(B, id)).formula.name, 'Broiler starter');
+  assert.strictEqual(driveReads, 0, 'snapshot came from the cache (saved there when posted)');
+  for (const k of Object.keys(s.cache)) if (k.startsWith('fj:')) delete s.cache[k];
+  s.ctx.psBoardGet(B, id); s.ctx.psBoardGet(B, id);
+  assert.strictEqual(driveReads, 1, 'read from Drive once, then cached');
+  assert.ok(opens >= 1);
+});

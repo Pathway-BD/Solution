@@ -413,8 +413,21 @@ function boardFolder_(no) {
   const it = base.getFoldersByName(SNAP_FOLDER);
   return it.hasNext() ? it.next() : base.createFolder(SNAP_FOLDER);
 }
-function saveJsonFile_(no, name, obj) { return boardFolder_(no).createFile(name, JSON.stringify(obj), 'application/json').getId(); }
-function readJsonFile_(id) { try { return JSON.parse(DriveApp.getFileById(id).getBlob().getDataAsString('UTF-8')); } catch (e) { return null; } }
+function saveJsonFile_(no, name, obj) {
+  const t = JSON.stringify(obj), id = boardFolder_(no).createFile(name, t, 'application/json').getId();
+  if (t.length < 90000) try { CacheService.getScriptCache().put('fj:' + id, t, 21600); } catch (e) {}
+  return id;
+}
+/** Snapshot and revision files never change once written, so they are kept in the script cache (V4.13). */
+function readJsonFile_(id) {
+  const cache = CacheService.getScriptCache(), k = 'fj:' + id;
+  const hit = cache.get(k);
+  if (hit) { try { return JSON.parse(hit); } catch (e) {} }
+  let t = null;
+  try { t = DriveApp.getFileById(id).getBlob().getDataAsString('UTF-8'); JSON.parse(t); } catch (e) { return null; }
+  if (t.length < 90000) try { cache.put(k, t, 21600); } catch (e) {}
+  return JSON.parse(t);
+}
 /** Older board sheets: add the header cells of columns added later. */
 function ensureHead_(sh, head) {
   const n = sh.getLastColumn();
@@ -429,6 +442,9 @@ function book_(propKey, title, sheets) {
   let ss = null;
   const id = props.getProperty(propKey);
   if (id) { try { ss = SpreadsheetApp.openById(id); } catch (e) { ss = null; } }
+  // V4.13: once the sheets are known to be set up, skip checking them on every request (each check is a slow call)
+  const okKey = 'bk:' + propKey + ':' + Object.keys(sheets).join(',') + ':' + Object.keys(sheets).map(function (n) { return sheets[n].length; }).join(',');
+  if (ss && CacheService.getScriptCache().get(okKey) === id) return ss;
   const names = Object.keys(sheets);
   if (!ss) {
     ss = SpreadsheetApp.create(title);
@@ -444,16 +460,14 @@ function book_(propKey, title, sheets) {
       sh.setFrozenRows(1);
       sh.getRange(1, 1, 1, sheets[n].length).setFontWeight('bold').setBackground('#e3f1e7');
     }
+    ensureHead_(sh, sheets[n]);
   });
+  try { CacheService.getScriptCache().put(okKey, ss.getId(), 21600); } catch (e) {}
   return ss;
 }
 function reqBook_() { return book_('reqBook', 'PathwaySolution account requests', { Requests: REQ_HEAD }); }
 function reqSheet_() { return reqBook_().getSheetByName('Requests'); }
-function boardBook_() {
-  const b = book_('boardBook', 'PathwaySolution board', { Posts: POST_HEAD, Comments: CMT_HEAD, Revisions: REV_HEAD });
-  ensureHead_(b.getSheetByName('Posts'), POST_HEAD); ensureHead_(b.getSheetByName('Comments'), CMT_HEAD);
-  return b;
-}
+function boardBook_() { return book_('boardBook', 'PathwaySolution board', { Posts: POST_HEAD, Comments: CMT_HEAD, Revisions: REV_HEAD }); }
 function rows_(sh) { const n = sh.getLastRow(); return n < 2 ? [] : sh.getRange(2, 1, n - 1, sh.getLastColumn()).getValues(); }
 function findRow_(sh, id) {
   id = String(id || '');

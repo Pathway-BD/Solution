@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PathwaySolution V4.12 · Feed Formulation</title>
+<title>PathwaySolution V4.13 · Feed Formulation</title>
 <link rel="icon" href="favicon.ico?v=3" sizes="any">
 <link rel="icon" type="image/png" href="icons/icon-32.png?v=3">
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=3">
@@ -1174,7 +1174,7 @@ const CAT_KO={'곡물·박류':'Grains & meals','미네랄':'Minerals','아미�
 const migrate=d=>{(d.ingredients||[]).forEach(g=>{if(CAT_KO[g.cat])g.cat=CAT_KO[g.cat];if(CAT_KO[g.sub])g.sub=CAT_KO[g.sub]; g.nut=g.nut||{}; if(/^l-?meth/i.test(g.name||'')&&g.nut.Met==null&&g.nut.MC>=90) g.nut.Met=g.nut.MC; if(/^l-?lys/i.test(g.name||'')&&g.nut.Lys==null) g.nut.Lys=78;}); ensureSettings(d); return d;};
 const LSKEY='pathwaysolution.data.v1', OLDKEY='feedFormulation.data.en.v1';
 const TRASH_DAYS=15;
-const APP_VERSION='4.12', APP_BUILD='2026-12-18', DATA_SCHEMA=2;
+const APP_VERSION='4.13', APP_BUILD='2026-12-18', DATA_SCHEMA=2;
 const IS_GAS=(()=>{ try{ return !!(window.google&&google.script&&google.script.run); }catch(e){ return false; } })();
 if(IS_GAS) document.documentElement.classList.add('nosess');
 const psShell=()=>{ document.documentElement.classList.toggle('nosess',IS_GAS&&!psSess.no); if(document.getElementById('saveState')) renderSaveState(); };
@@ -1458,7 +1458,33 @@ function renderDrive(){ const el=document.getElementById('driveBar'); if(!el||!I
   const ic=cls==='ok'?'✓':cls==='busy'?'↻':'⚠';
   el.innerHTML=`<button class="btn savest ${cls}" data-act="saveSt" title="${esc(tip)}"><b>${ic}</b> ${esc(txt)}</button>`;
 }
+/* V4.13: start-up in one request (psOpen): who/which folder, the open file's version, and its data only when this
+   browser does not have that version yet. Each request to the server costs about a second, so this replaces
+   psInfo + psMeta + psLoad (or psInfo + psList + psLoad). Falls back to the old steps on an older server. */
 async function driveInit(){
+  renderDrive();
+  const f0=drive.file, mine=!!f0&&drive.loadedFor===psFileKey(f0.id);
+  let r;
+  try{ r=await gas('psOpen',{id:f0?f0.id:'',token:mine?f0.token:''}); }
+  catch(e){ if(!psSess.token) return; if(/Unknown request/i.test(e.message)) return driveInitOld();
+    drive.err=e.message; renderDrive(); infoBox('Google Drive not available','The shared Drive folder could not be reached: '+esc(e.message)+'<br>You can keep working: data is kept in this browser. For a backup file use <b>Settings → Data &amp; backup → Save to file</b>.'); return; }
+  drive.user=r.user||''; drive.folder=r.folder||''; drive.ready=true; drive.err='';
+  if(!r.file){ drive.file=null; persistDrive(); renderDrive(); driveShow(); }
+  else if(r.text==null){ drive.file=Object.assign({},drive.file,r.file); persistDrive(); driveSchedule(); }
+  else if(mine&&drive.dirty&&r.file.id===f0.id) showDriveConflict(r.file);
+  else driveApply(r,true);
+  renderDrive(); if(ui.view==='data') render();
+}
+/** Puts a file read from Drive ({id,name,token,savedAt,savedBy,text}) into the program. */
+function driveApply(r,quiet){
+  const p=parseImport(r.text); if(!p) return false;
+  applyData(p.data,'Before opening from Drive'); flushSave(); clearTimeout(drive.timer); drive.timer=null;
+  drive.file={id:r.id,name:r.name,token:r.token,savedAt:r.savedAt,savedBy:r.savedBy}; drive.loadedFor=psFileKey(r.id); drive.dirty=false; drive.conflict=null; drive.err=''; persistDrive(); renderDrive(); if(ui.view==='data') render();
+  if(!quiet) toast('Opened '+r.name+(r.savedBy?' · last saved by '+r.savedBy:''));
+  if(p.warnings.length) infoBox('Opened with warnings',p.warnings.map(esc).join('<br>'));
+  return true;
+}
+async function driveInitOld(){
   renderDrive();
   try{ const info=await gas('psInfo'); drive.user=info.user||''; drive.folder=info.folder||''; drive.ready=true; drive.err=''; }
   catch(e){ if(!psSess.token) return; drive.err=e.message; renderDrive(); infoBox('Google Drive not available','The shared Drive folder could not be reached: '+esc(e.message)+'<br>You can keep working: data is kept in this browser. For a backup file use <b>Settings → Data &amp; backup → Save to file</b>.'); return; }
@@ -1491,12 +1517,8 @@ async function driveOpen(id,force){
   if(!id) return;
   if(!force&&drive.dirty&&drive.file){ confirmBox('Open a different Drive file?',`Your latest changes to <b>${esc(drive.file.name)}</b> are not on Drive yet. If you continue, they are kept only as a restore point in this browser (Data &amp; backup).`,'Open anyway',()=>driveOpen(id,true)); return; }
   mOk=null; modalMid('<h3>Opening from Drive…</h3><p class="muted small">Please wait.</p>');
-  try{ const r=await gas('psLoad',id); const p=parseImport(r.text); if(!p) return;
-    applyData(p.data,'Before opening from Drive'); flushSave(); clearTimeout(drive.timer); drive.timer=null;
-    drive.file={id:r.id,name:r.name,token:r.token,savedAt:r.savedAt,savedBy:r.savedBy}; drive.loadedFor=psFileKey(r.id); drive.dirty=false; drive.conflict=null; drive.err=''; persistDrive(); closeModal(); renderDrive(); if(ui.view==='data') render();
-    toast('Opened '+r.name+(r.savedBy?' · last saved by '+r.savedBy:''));
-    if(p.warnings.length) infoBox('Opened with warnings',p.warnings.map(esc).join('<br>'));
-  }catch(e){ infoBox('Could not open from Drive',esc(e.message)); }
+  try{ const r=await gas('psLoad',id); closeModal(); driveApply(r); }
+  catch(e){ infoBox('Could not open from Drive',esc(e.message)); }
 }
 async function driveSave(manual,force){
   if(!IS_GAS) return; if(!drive.ready){ if(manual) infoBox('Google Drive not available',esc(drive.err||'Still connecting – try again in a moment.')); return; }
@@ -1588,9 +1610,10 @@ async function psStart(no,name){
   drive.file=null; drive.dirty=sameData&&drive.dirty; drive.conflict=null; drive.err=''; drive.ready=false; drive.n=0;
   try{ const t=JSON.parse(localStorage.getItem(LSKEY+'.drive.'+psSess.user+'.'+no)||'null'); if(t&&t.file) drive.file=t.file; }catch(e){}
   psGate().classList.remove('on'); psGate().innerHTML=''; psShell(); psWho();
+  // V4.13: the board lists load at the same time as the data, not after it
+  if(!brd.lists.notice) brdLoad('notice'); if(!brd.lists.free) brdLoad('free');
   await driveInit();
   undoStack=[]; redoStack=[]; baseline=JSON.stringify(S); updUndo();
-  if(!brd.lists.notice) brdLoad('notice');
 }
 function psWho(){
   const el=document.getElementById('psWho'); if(!el) return;
