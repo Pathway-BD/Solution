@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PathwaySolution V4.11 · Feed Formulation</title>
+<title>PathwaySolution V4.11.1 · Feed Formulation</title>
 <link rel="icon" href="favicon.ico?v=3" sizes="any">
 <link rel="icon" type="image/png" href="icons/icon-32.png?v=3">
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=3">
@@ -55,6 +55,7 @@ main{overflow:auto;padding:16px 18px 40px}
 .btn.ghost{border-color:transparent;background:transparent;color:var(--ink2)}
 .btn.ghost:hover{background:#eef0ec}
 .btn.danger{color:var(--red)}
+#psGate .btn.danger{border-color:#e9b4ae;background:#fdf1ef}#psGate .btn.danger:hover{background:#fbe1dd;border-color:var(--red)}
 .btn .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--amb);margin-left:6px;vertical-align:1px}
 .split{--lw:230px;display:grid;grid-template-columns:var(--listw,var(--lw)) minmax(0,1fr);gap:16px;align-items:start;position:relative}
 @media (max-width:1400px){.split{--lw:200px;gap:12px} main{padding:12px 12px 40px} .card{padding:12px 12px}}
@@ -188,6 +189,13 @@ html.nosess #app{visibility:hidden}
 #psGate label{display:block;font-size:13px;margin:10px 0 4px;color:var(--ink2)}
 #psGate input,#psGate select{border:1px solid var(--line2);border-radius:8px;padding:8px 10px;font-size:14px;width:100%;box-sizing:border-box}
 #psGate .err{color:#b3261e;font-size:13px;min-height:18px;margin:10px 0 0}
+.pgbar{display:flex;align-items:center;justify-content:flex-end;gap:4px;margin:8px 0 0;font-size:12.5px;flex-wrap:wrap}
+.pgbar .pgi{color:var(--ink3);margin-right:8px}
+.pgbar .pgb{min-width:28px;height:26px;padding:0 6px;border:1px solid var(--line2);border-radius:6px;background:#fff;cursor:pointer;font:inherit;color:inherit}
+.pgbar .pgb:hover:not(:disabled){border-color:var(--acc);color:var(--acc)}
+.pgbar .pgb.cur{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.pgbar .pgb:disabled{opacity:.35;cursor:default}
+.pgbar .pgd{color:var(--ink3);padding:0 2px}
 #psGate .psarch{margin:14px 0 0;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:#fafbf9}
 #psGate .psarch summary{cursor:pointer;font-weight:600;font-size:14px}
 #psGate .psarch table{margin-top:4px}
@@ -1164,7 +1172,7 @@ const CAT_KO={'곡물·박류':'Grains & meals','미네랄':'Minerals','아미�
 const migrate=d=>{(d.ingredients||[]).forEach(g=>{if(CAT_KO[g.cat])g.cat=CAT_KO[g.cat];if(CAT_KO[g.sub])g.sub=CAT_KO[g.sub]; g.nut=g.nut||{}; if(/^l-?meth/i.test(g.name||'')&&g.nut.Met==null&&g.nut.MC>=90) g.nut.Met=g.nut.MC; if(/^l-?lys/i.test(g.name||'')&&g.nut.Lys==null) g.nut.Lys=78;}); ensureSettings(d); return d;};
 const LSKEY='pathwaysolution.data.v1', OLDKEY='feedFormulation.data.en.v1';
 const TRASH_DAYS=15;
-const APP_VERSION='4.11', APP_BUILD='2026-12-18', DATA_SCHEMA=2;
+const APP_VERSION='4.11.1', APP_BUILD='2026-12-18', DATA_SCHEMA=2;
 const IS_GAS=(()=>{ try{ return !!(window.google&&google.script&&google.script.run); }catch(e){ return false; } })();
 if(IS_GAS) document.documentElement.classList.add('nosess');
 const psShell=()=>{ document.documentElement.classList.toggle('nosess',IS_GAS&&!psSess.no); if(document.getElementById('saveState')) renderSaveState(); };
@@ -1591,7 +1599,7 @@ function psAdminRow(m){
   const last=m.last?dshort(m.last.savedAt)+(m.last.savedBy?' · '+esc(m.last.savedBy):''):'–';
   const st=m.master?'<span class="muted">admin only</span>':!m.hasPw?'<span class="paused">No password</span>':m.active?'Active':'<span class="paused">Paused</span>';
   const acts=`<button class="btn sm pri" data-ps="open" data-no="${esc(m.no)}">Open</button>`+(m.master?'':
-   ` <button class="btn sm" data-ps="edit" data-no="${esc(m.no)}">Edit</button> <button class="btn sm" data-ps="resetpw" data-no="${esc(m.no)}">New password</button> <button class="btn sm" data-ps="${m.active?'pause':'resume'}" data-no="${esc(m.no)}">${m.active?'Pause':'Activate'}</button>`+(m.active?'':` <button class="btn sm" data-ps="archive" data-no="${esc(m.no)}" title="Move this paused member to the archive. Nothing is deleted.">Archive</button>`));
+   ` <button class="btn sm" data-ps="edit" data-no="${esc(m.no)}">Edit</button> <button class="btn sm" data-ps="resetpw" data-no="${esc(m.no)}">New password</button> <button class="btn sm" data-ps="${m.active?'pause':'resume'}" data-no="${esc(m.no)}">${m.active?'Pause':'Activate'}</button>`+(m.active?'':` <button class="btn sm danger" data-ps="archive" data-no="${esc(m.no)}" title="Move this paused member to the archive. Nothing is deleted.">Archive</button>`));
   const vi=m.visits||{}, vl=m.master?'':vi.last?dshort(vi.last):'<span class="muted">never</span>', vn=m.master?'':(vi.n||0).toLocaleString('en-US');
   return `<tr><td><b>${esc(m.no)}</b></td><td>${esc(m.name)}</td><td>${m.master?'':esc(m.email)}</td><td>${st}</td><td class="small">${vl}</td><td class="small" style="text-align:right">${vn}</td><td class="small">${last}</td><td class="acts">${acts}</td></tr>`;
 }
@@ -1603,15 +1611,16 @@ function psArchRow(m){
 }
 function psArchHtml(arch){
   if(!arch.length) return '';
+  const P=pgSlice('psA',arch);
   return `<details id="psArch" class="psarch" ${psSess.archOpen?'open':''}><summary>Archived members (${arch.length})</summary>
    <p class="sub" style="margin:6px 0">Paused accounts kept with all their data. They cannot sign in. <b>Restore</b> puts a member back in the list above (still paused). <b>Delete</b> removes the account for good and moves its Drive folder to the Drive trash (restorable there for 30 days).</p>
-   <table><thead><tr><th>No.</th><th>Name</th><th>Email</th><th>Archived</th><th>Last sign-in</th><th>Last saved</th><th></th></tr></thead><tbody>${arch.map(psArchRow).join('')}</tbody></table></details>`;
+   <table><thead><tr><th>No.</th><th>Name</th><th>Email</th><th>Archived</th><th>Last sign-in</th><th>Last saved</th><th></th></tr></thead><tbody>${P.items.map(psArchRow).join('')}</tbody></table>${P.bar}</details>`;
 }
 function psAdminShow(msg){
   const g=psGate(); g.classList.add('on');
-  const all=psSess.members||[], ms=all.filter(m=>!m.archived), arch=all.filter(m=>m.archived);
+  const all=psSess.members||[], ms=all.filter(m=>!m.archived), arch=all.filter(m=>m.archived), PM=pgSlice('psM',ms);
   g.innerHTML=`<div class="gbox wide"><h2>Members</h2><p class="sub">Administrator. Each member sees only their own price list and formulas. Open any member to view or edit their data.</p>
-   <table><thead><tr><th>No.</th><th>Name</th><th>Email</th><th>Status</th><th title="When the member last signed in (counted since V4.8)">Last sign-in</th><th title="Total sign-ins (counted since V4.8)" style="text-align:right">Sign-ins</th><th>Last saved</th><th></th></tr></thead><tbody>${ms.map(psAdminRow).join('')||'<tr><td colspan="8" class="muted">No members yet.</td></tr>'}</tbody></table>
+   <table><thead><tr><th>No.</th><th>Name</th><th>Email</th><th>Status</th><th title="When the member last signed in (counted since V4.8)">Last sign-in</th><th title="Total sign-ins (counted since V4.8)" style="text-align:right">Sign-ins</th><th>Last saved</th><th></th></tr></thead><tbody>${PM.items.map(psAdminRow).join('')||'<tr><td colspan="8" class="muted">No members yet.</td></tr>'}</tbody></table>${PM.bar}
    ${psArchHtml(arch)}
    <div id="psRq">${psRqHtml()}</div>
    <h3 style="margin:18px 0 0;font-size:15px">Add a member</h3>
@@ -3884,17 +3893,30 @@ function psSignupDone(msg){
   document.getElementById('suBack').onclick=()=>psGateShow();
 }
 /* Administrator: account requests in the Members window */
+/* V4.11.1: long lists show 10 rows a page (Members, Archived members, Account requests, board post lists) */
+const PG_SIZE=10, pgPage={};
+function pgSlice(key,list){ const n=Math.max(1,Math.ceil(list.length/PG_SIZE)), p=Math.min(Math.max(pgPage[key]||0,0),n-1); pgPage[key]=p;
+  return {items:list.slice(p*PG_SIZE,(p+1)*PG_SIZE),bar:list.length>PG_SIZE?pgBar(key,p,n,list.length):''}; }
+function pgBar(key,p,n,total){
+  const b=(i,t,lab,dis,cur)=>`<button type="button" class="pgb${cur?' cur':''}" data-pg="${key}" data-p="${i}"${dis?' disabled':''}${cur?' aria-current="page"':''} aria-label="${lab}">${t}</button>`;
+  let nums=[]; for(let i=0;i<n;i++) if(n<=7||i===0||i===n-1||Math.abs(i-p)<=1) nums.push(i); else if(nums[nums.length-1]!=='…') nums.push('…');
+  return `<div class="pgbar" role="navigation" aria-label="Pages"><span class="pgi">${p*PG_SIZE+1}–${Math.min(total,(p+1)*PG_SIZE)} of ${total}</span>${b(p-1,'‹','Previous page',p===0)}${nums.map(i=>i==='…'?'<span class="pgd">…</span>':b(i,i+1,'Page '+(i+1),false,i===p)).join('')}${b(p+1,'›','Next page',p===n-1)}</div>`;
+}
+document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-pg]'); if(!t||t.disabled) return; e.stopPropagation();
+  const k=t.dataset.pg; pgPage[k]=+t.dataset.p;
+  if(k.startsWith('ps')) psAdminShow(); else { render(); const top=document.querySelector('.brdlist'); if(top&&top.getBoundingClientRect().top<0) top.scrollIntoView({block:'start'}); } },true);
 function psRqHtml(){
   const rq=psSess.requests;
   if(rq===undefined||rq===null) return psSess.rqOff?'':'<p class="sub" style="margin:14px 0 0">Loading account requests…</p>';
   const sheet=psSess.rqSheet?` <a href="${esc(psSess.rqSheet)}" target="_blank" rel="noopener" class="small">Open the request sheet</a>`:'';
   if(!rq.length) return `<p class="sub" style="margin:14px 0 0">No account requests waiting.${sheet}</p>`;
+  const P=pgSlice('psR',rq);
   return `<h3 class="rqh">Account requests <span class="rqn">${rq.length}</span>${sheet}</h3>
-   <table class="rqt"><thead><tr><th>Sent</th><th>Wanted ID</th><th>Name</th><th>Country</th><th>Email · mobile</th><th>Reason</th><th></th></tr></thead><tbody>${rq.map(r=>`<tr>
+   <table class="rqt"><thead><tr><th>Sent</th><th>Wanted ID</th><th>Name</th><th>Country</th><th>Email · mobile</th><th>Reason</th><th></th></tr></thead><tbody>${P.items.map(r=>`<tr>
     <td class="small">${dtm(r.created)}</td><td><b>${esc(r.id)}</b>${r.taken?'<br><span class="paused small">ID already used</span>':''}</td>
     <td>${esc(r.name)}${r.company?`<br><span class="small muted">${esc(r.company)}</span>`:''}</td><td>${esc(r.country)}</td>
     <td class="small">${esc(r.email)}<br>${esc(r.phone)}</td><td class="small rqr" title="${esc(r.reason)}">${esc(r.reason)}</td>
-    <td class="acts"><button class="btn sm pri" data-ps="rqok" data-rid="${esc(r.rid)}">Approve</button> <button class="btn sm" data-ps="rqno" data-rid="${esc(r.rid)}">Decline</button></td></tr>`).join('')}</tbody></table>`;
+    <td class="acts"><button class="btn sm pri" data-ps="rqok" data-rid="${esc(r.rid)}">Approve</button> <button class="btn sm" data-ps="rqno" data-rid="${esc(r.rid)}">Decline</button></td></tr>`).join('')}</tbody></table>${P.bar}`;
 }
 function psRqPaint(){ const el=document.getElementById('psRq'); if(el) el.innerHTML=psRqHtml(); }
 async function psRqLoad(){
@@ -3967,10 +3989,11 @@ function brdListBody(kind,L){
   if(!L) return '<div class="card brdempty">Loading…</div>';
   if(brd.err[kind]) return `<div class="card brdempty neg">${esc(brd.err[kind])}</div>`;
   if(!L.items.length) return `<div class="card brdempty">${kind==='notice'?'No notices yet.':'No posts yet. Be the first to write one.'}</div>`;
-  return `<div class="brdlist">${L.items.map(x=>`<button class="brdrow ${x.pinned?'pin':''}" data-act="brdOpen" data-kind="${kind}" data-id="${esc(x.id)}">
+  const P=pgSlice('brd-'+kind,L.items);
+  return `<div class="brdlist">${P.items.map(x=>`<button class="brdrow ${x.pinned?'pin':''}" data-act="brdOpen" data-kind="${kind}" data-id="${esc(x.id)}">
       <span class="brdt">${x.pinned?'<span class="brdpin" title="Pinned">📌</span>':''}<b>${esc(x.title)}</b>${brdTags(x)}${x.comments?` <span class="brdcc" title="Comments">${svgI('chat')}${x.comments}</span>`:''}</span>
       <span class="brdp">${esc(x.preview)}</span>
-      <span class="brdm">${brdBy(x)} · ${dtm(x.created)}</span></button>`).join('')}</div>`;
+      <span class="brdm">${brdBy(x)} · ${dtm(x.created)}</span></button>`).join('')}</div>${P.bar}`;
 }
 function brdCombined(L,head){
   const F=brd.lists.free; if(!F&&!brd.loading.free) setTimeout(()=>brdLoad('free'),0);
@@ -4031,7 +4054,7 @@ async function brdAct(a,b){
       if(!title){ er.textContent='Enter a title.'; document.getElementById('brdTitle').focus(); break; }
       if(!text){ er.textContent='Write the text of the post.'; document.getElementById('brdText').focus(); break; }
       await run(async()=>{ const r=await gas('psBoardSave',{id:E.id||'',board:kind,title,text,pinned:!!E.pinned,visibility:E.visibility==='private'?'private':'public',formula:!E.id&&kind==='free'&&E.formula||null});
-        ui.brdEdit=null; brd.lists[kind]=null; brd.post=null; ui.brdPost={kind,id:r.id}; render(); toast(E.id?'Saved':'Posted'); }); break; }
+        ui.brdEdit=null; brd.lists[kind]=null; if(!E.id) pgPage['brd-'+kind]=0; brd.post=null; ui.brdPost={kind,id:r.id}; render(); toast(E.id?'Saved':'Posted'); }); break; }
     case 'brdDel': confirmBox('Delete this post?','The post and its comments are no longer shown on the board.','Delete',async()=>{ closeModal();
         try{ await gas('psBoardDelete',ui.brdPost.id); ui.brdPost=null; brd.post=null; brd.lists[kind]=null; render(); toast('Post deleted'); }catch(e){ infoBox('Could not delete',esc(brdMsg(e))); } }); break;
     case 'brdCmt': { const text=(ui.brdCmt||'').trim(); if(!text){ document.getElementById('brdCmt')?.focus(); break; }
