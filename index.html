@@ -1100,6 +1100,8 @@ input.title.tsaved{animation:tsaved 1.4s ease-out}
 .psseg button{border:0;background:#fff;color:#4f5852;font:inherit;font-size:12.5px;font-weight:650;padding:4px 12px;cursor:pointer;min-width:38px}
 .psseg button+button{border-left:1px solid #cfe0d5}
 .psseg button.on{background:#17553a;color:#fff}
+.psbt{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.psseg.sm button{font-size:11.5px;padding:2px 8px;min-width:0}
 .pspie{flex-direction:column;align-items:stretch}
 .psln{font-size:11.5px;font-weight:600;fill:#1d2420}
 .pslp{font-size:11px;fill:#68716a}
@@ -2931,12 +2933,15 @@ function fxSimCalc(f){ const r=calcFeed(f), rows=fxSimRows(f), tot=r.total||1;
   let d=0; rows.forEach(x=>{ x.np=psNew(x); x.p=x.price?(x.np/x.price-1)*100:null; x.eff=x.kg*(x.np-x.price)/tot; x.amt=x.kg*x.np; d+=x.eff; });
   const dTot=d*(1+num(f.cost.wastagePct)/100), sale=num(f.salePrice);
   return {r,rows,d,raw0:r.rawKg,raw1:r.rawKg+d,tot0:r.totalCost,tot1:r.totalCost+dTot,sale,m0:sale?(sale-r.totalCost)/sale*100:null,m1:sale?(sale-r.totalCost-dTot)/sale*100:null,batch:d*tot}; }
-function fxSimSum(f){ const s=fxSimCalc(f), C=SYM()+' ', sg=v=>(v>0?'+':v<0?'−':'')+C+mny(Math.abs(v),1);
-  const box=(l,a,b,d)=>`<div class="psb"><span>${l}</span><b>${b}</b><small>now ${a}${d!=null?` · <em class="${/^\+/.test(d)?'neg':/^−/.test(d)?'pos':''}">${d}</em>`:''}</small></div>`;
-  return `<div class="psg">${box('Raw cost /kg',C+mny(s.raw0,1),C+mny(s.raw1,1),sg(s.raw1-s.raw0))}
-   ${box('Per batch ('+KG(s.r.total)+' kg)',C+money(s.raw0*s.r.total,'cost'),C+money(s.raw1*s.r.total,'cost'),(s.batch>0?'+':s.batch<0?'−':'')+C+money(Math.abs(s.batch),'cost'))}
-   ${box('Total cost /kg',C+mny(s.tot0,1),C+mny(s.tot1,1),sg(s.tot1-s.tot0))}
-   ${s.sale?box('Margin',PCT(s.m0)+'%',PCT(s.m1)+'%',(s.m1-s.m0>=0?'+':'−')+PCT(Math.abs(s.m1-s.m0))+' pt'):''}</div>`; }
+/* summary boxes: 1 decimal, none from 100 up; per batch or per bag (Tk buttons in the box) */
+const psN=v=>{ const d=toDisp(v); return fmt(d,Math.abs(d)>=100?0:1); };
+function fxSimSum(f){ const s=fxSimCalc(f), C=SYM()+' ', sg=v=>(v>0?'+':v<0?'−':'')+C+psN(Math.abs(v)), bag=num(f.bagKg)||50, per=(ui.psim&&ui.psim.per)||'batch', q=per==='bag'?bag:s.r.total;
+  const box=(l,a,b,d,x)=>`<div class="psb"><span class="psbt">${l}${x||''}</span><b>${b}</b><small>now ${a}${d!=null?` · <em class="${/^\+/.test(d)?'neg':/^−/.test(d)?'pos':''}">${d}</em>`:''}</small></div>`;
+  const seg=`<span class="psseg sm" role="group" aria-label="Cost for"><button class="${per==='batch'?'on':''}" data-act="psimPer" data-v="batch" title="Cost of the whole batch">${fmt(s.r.total,0)} kg</button><button class="${per==='bag'?'on':''}" data-act="psimPer" data-v="bag" title="Cost of one bag">${fmt(bag,0)} kg</button></span>`;
+  return `<div class="psg">${box('Raw cost /kg',C+psN(s.raw0),C+psN(s.raw1),sg(s.raw1-s.raw0))}
+   ${box(per==='bag'?'Per bag':'Per batch',C+psN(s.raw0*q),C+psN(s.raw1*q),sg(s.d*q),seg)}
+   ${box('Total cost /kg',C+psN(s.tot0),C+psN(s.tot1),sg(s.tot1-s.tot0))}
+   ${s.sale?box('Margin',fmt(s.m0,1)+'%',fmt(s.m1,1)+'%',(s.m1-s.m0>=0?'+':'−')+fmt(Math.abs(s.m1-s.m0),1)+' pt'):''}</div>`; }
 /* V4.14.5: pie (donut) of the share of the raw cost (Tk) or of the batch (% by kg) – switch with the Tk / % buttons.
    The 3 largest (and any slice of 30% or more) have their own colour and a name on the chart; the smaller ones share
    one calm hue in different strengths. */
@@ -3936,6 +3941,7 @@ document.addEventListener('click',e=>{
       fxSimRows(F).forEach(x=>{ ui.psim.np[x.id]=ui.psim.all===''?'':decIn(toDisp(x.price*k),DEC('price')); }); fxSimShow(F); break; }
     case 'psimReset': { if(!ui.psim) break; ui.psim.np={}; ui.psim.all=''; const F=byId(S.formulas,ui.psim.fid); if(F) fxSimShow(F); break; }
     case 'fxSimBack': { const F=ui.psim&&byId(S.formulas,ui.psim.fid); if(F){ mOk=null; fxSimShow(F); } break; }
+    case 'psimPer': { if(!ui.psim) break; ui.psim.per=b.dataset.v; const F=byId(S.formulas,ui.psim.fid), el=document.getElementById('psSum'); if(F&&el) el.innerHTML=fxSimSum(F); break; }
     case 'psimPie': { if(!ui.psim) break; ui.psim.pie=b.dataset.v; const F=byId(S.formulas,ui.psim.fid); if(!F) break; const h=document.getElementById('psPh'), pi=document.getElementById('psPie'); if(h) h.innerHTML=psPieHead(); if(pi) pi.innerHTML=fxSimPie(F); break; }
     case 'psimSave': { const F=ui.psim&&byId(S.formulas,ui.psim.fid); if(F) fxSimSave(F); break; }
     case 'psimRm': { const F=ui.psim&&byId(S.formulas,ui.psim.fid); if(!F) break; const to=ui.psim.rm!=null?ui.psim.rm:(F.matrix||''); if(to===(F.matrix||'')) break;
