@@ -1,5 +1,11 @@
 # PathwaySolution changelog
 
+## V4.15.3 (2026-12-18)
+
+- Formula history · Summary: the raw-cost chart starts at 0 (top set automatically), and each point shows its value with 1 decimal, without hovering.
+- Formula history · Compare: buttons under the table switch between **kg**, **%** (share of the batch; change in percentage points) and **Tk** (each ingredient's cost in the batch = kg × its price when that version was saved; 1 decimal, none from 100 up), with a Batch cost row in the Tk view. The newest version stays on the left.
+- Client only; no server file changed.
+
 ## V4.15.2 (2026-12-18)
 
 - Formula history: the Key changes sheet is gone; it opens on **Summary**, then **Compare**.
