@@ -1,5 +1,10 @@
 # PathwaySolution changelog
 
+## V4.9.1 (2026-12-18)
+
+- **My account** (Settings and the admin's My account page): the **Change password** and **Email for password reset** sections fold and are closed by default. Each shows only its title row with a chevron; click it, or press Enter or Space on it, to open (`aria-expanded`, `aria-controls`). An error or success message opens its section, so it is always seen. Fields and behaviour are unchanged.
+- UI test: `node --test tests/account.test.js` (Chromium, server stubbed).
+
 ## V4.9 (2026-12-18)
 
 - **Bangladesh default formulas for new members**: accounts created after this update start with 9 recommended formulas (broiler Pre-starter, Starter, Grower, Finisher; layer Starter, Grower, Pre-layer, Layer 1 peak, Layer 2 post-peak). Each formula comes with its own nutrient standard (group "Bangladesh defaults (Pathway 2026-12)"), and maize is the balancer. They are listed above the admin's own formulas.

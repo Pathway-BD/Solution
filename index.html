@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PathwaySolution V4.9 · Feed Formulation</title>
+<title>PathwaySolution V4.9.1 · Feed Formulation</title>
 <link rel="icon" href="favicon.ico?v=3" sizes="any">
 <link rel="icon" type="image/png" href="icons/icon-32.png?v=3">
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=3">
@@ -679,6 +679,14 @@ th.xlcol{background:#d3ebdc!important;color:#14532d!important;box-shadow:inset 0
 .acc-grid .fld{display:flex;flex-direction:column;gap:3px;margin:0 0 8px;font-size:12px;color:var(--ink2)}
 .acc-grid .fld input{border:1px solid var(--line2);border-radius:4px;padding:6px 8px;font-size:13px}
 .acc-grid h4{margin:0 0 8px;font-size:12.5px}
+/* V4.9.1: Password and Email sections fold; closed by default */
+.acc-grid{align-items:start}
+.acc-sec{border:1px solid var(--line);border-radius:8px;padding:0 12px}
+.acc-tog{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;padding:10px 0;cursor:pointer;font-size:12.5px;font-weight:650;color:var(--ink)}
+.acc-tog:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:4px}
+.acc-tog .chev{display:inline-block;transition:transform .15s;color:var(--ink3)}
+.acc-tog[aria-expanded="true"] .chev{transform:rotate(90deg)}
+.acc-body{padding:0 0 12px}
 .acc-msg{font-size:12.5px;min-height:17px;margin:6px 0 0}
 .acc-msg.bad{color:var(--red)}.acc-msg.good{color:var(--grn)}
 .acc-info{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-size:13px;margin:0 0 12px}
@@ -1113,7 +1121,7 @@ const CAT_KO={'곡물·박류':'Grains & meals','미네랄':'Minerals','아미�
 const migrate=d=>{(d.ingredients||[]).forEach(g=>{if(CAT_KO[g.cat])g.cat=CAT_KO[g.cat];if(CAT_KO[g.sub])g.sub=CAT_KO[g.sub]; g.nut=g.nut||{}; if(/^l-?meth/i.test(g.name||'')&&g.nut.Met==null&&g.nut.MC>=90) g.nut.Met=g.nut.MC; if(/^l-?lys/i.test(g.name||'')&&g.nut.Lys==null) g.nut.Lys=78;}); ensureSettings(d); return d;};
 const LSKEY='pathwaysolution.data.v1', OLDKEY='feedFormulation.data.en.v1';
 const TRASH_DAYS=15;
-const APP_VERSION='4.9', APP_BUILD='2026-12-18', DATA_SCHEMA=2;
+const APP_VERSION='4.9.1', APP_BUILD='2026-12-18', DATA_SCHEMA=2;
 const IS_GAS=(()=>{ try{ return !!(window.google&&google.script&&google.script.run); }catch(e){ return false; } })();
 if(IS_GAS) document.documentElement.classList.add('nosess');
 const psShell=()=>{ document.documentElement.classList.toggle('nosess',IS_GAS&&!psSess.no); if(document.getElementById('saveState')) renderSaveState(); };
@@ -3664,22 +3672,32 @@ function accPanel(){
   const adm=a.role==='admin';
   return `<div id="accPanel"><div class="acc-info"><span>${adm?'Sign-in name':'Member no.'}</span><b>${esc(a.no)}</b><span>Name</span><span>${esc(a.name)}</span><span>Email</span><span>${a.email?esc(a.email):'<span class="muted">not set</span>'}</span></div>
    <div class="acc-grid">
-    <form data-accf="pw" autocomplete="off"><h4>Change password</h4>
+    ${accSec('pw','Change password',`<form data-accf="pw" autocomplete="off">
      <label class="fld">Current password<input id="accOld" type="password" maxlength="100" autocomplete="current-password"></label>
      <label class="fld">New password (at least 8 characters)<input id="accNew" type="password" maxlength="100" autocomplete="new-password"></label>
      <label class="fld">New password again<input id="accNew2" type="password" maxlength="100" autocomplete="new-password"></label>
      <button class="btn pri" type="submit" id="accPwGo">Change password</button>
      <div class="acc-msg" id="accPwMsg"></div>
-     <div class="small muted">Other browsers signed in to this account are signed out. This one stays signed in.</div></form>
-    <form data-accf="email" autocomplete="off"><h4>Email for password reset</h4>
+     <div class="small muted">Other browsers signed in to this account are signed out. This one stays signed in.</div></form>`)}
+    ${accSec('email','Email for password reset',`<form data-accf="email" autocomplete="off">
      <label class="fld">Email<input id="accEmail" type="email" maxlength="120" value="${esc(a.email||'')}" placeholder="name@example.com"></label>
      <label class="fld">Current password (to confirm)<input id="accEmPw" type="password" maxlength="100" autocomplete="current-password"></label>
      <button class="btn" type="submit" id="accEmGo">Save email</button>
      <div class="acc-msg" id="accEmMsg"></div>
-     <div class="small muted">${adm?'With an email here you can reset the admin password yourself: on the sign-in screen, click "Forgot your password?" and type admin.':'If you forget your password, a 6-digit code is sent to this email. Leave it empty to remove it.'}</div></form>
+     <div class="small muted">${adm?'With an email here you can reset the admin password yourself: on the sign-in screen, click "Forgot your password?" and type admin.':'If you forget your password, a 6-digit code is sent to this email. Leave it empty to remove it.'}</div></form>`)}
    </div></div>`;
 }
-function accMsg(id,text,good){ const el=document.getElementById(id); if(el){ el.textContent=text; el.className='acc-msg '+(good?'good':'bad'); } }
+/* V4.9.1: a folding section – a title button with a chevron; the open state survives re-renders */
+const ACC_MSG={pw:'accPwMsg',email:'accEmMsg'};
+const accOpen=k=>!!(psSess.accOpen&&psSess.accOpen[k]);
+function accSec(k,title,body){ const o=accOpen(k);
+  return `<section class="acc-sec"><button type="button" class="acc-tog" id="accTog-${k}" data-acctog="${k}" aria-expanded="${o}" aria-controls="accBody-${k}"><span class="chev" aria-hidden="true">▸</span>${title}</button>
+   <div class="acc-body" id="accBody-${k}" role="region" aria-labelledby="accTog-${k}"${o?'':' hidden'}>${body}</div></section>`; }
+function accSetOpen(k,o){ psSess.accOpen=Object.assign({},psSess.accOpen,{[k]:o});
+  const b=document.getElementById('accTog-'+k), body=document.getElementById('accBody-'+k);
+  if(b) b.setAttribute('aria-expanded',String(o)); if(body) body.hidden=!o; }
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-acctog]'); if(!b) return; e.preventDefault(); accSetOpen(b.dataset.acctog,b.getAttribute('aria-expanded')!=='true'); });
+function accMsg(id,text,good){ for(const k in ACC_MSG) if(ACC_MSG[k]===id) accSetOpen(k,true); const el=document.getElementById(id); if(el){ el.textContent=text; el.className='acc-msg '+(good?'good':'bad'); } }
 function accRedraw(id,text,good){ if(psGate().classList.contains('on')&&document.getElementById('accPanel')) psAccountGate(); else render(); accMsg(id,text,good); }
 function psAccountGate(){ const g=psGate(); g.classList.add('on');
   g.innerHTML=`<div class="gbox wide"><h2>My account</h2><p class="sub">Administrator sign-in.</p>${accPanel()}<div class="row"><button class="btn" data-ps="members">Back to members</button></div></div>`;
