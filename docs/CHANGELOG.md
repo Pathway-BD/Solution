@@ -1,5 +1,9 @@
 # PathwaySolution changelog
 
+## V4.14.2 (2026-12-18)
+
+- Visit counting with **Google Tag Manager** (container GTM-WF6W245L), only on the published site pathway-bd.github.io (also when opened as the installed app). Not loaded on test copies, localhost or the Apps Script page. Nothing about the member is sent. For visits to show in Google Analytics, the container needs a GA4 tag (Google tag with the G-… measurement ID) that fires on all pages, and the container must be published. Client only.
+
 ## V4.14.1 (2026-12-18)
 
 Price simulation popup:

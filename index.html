@@ -2,8 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>
+/* V4.14.2: Google Tag Manager (GTM-WF6W245L) to count visits – only on the published site (pathway-bd.github.io),
+   not on test copies or the Apps Script page. Nothing about the member (number, name, data) is sent. */
+(function(){ if(location.hostname!=='pathway-bd.github.io') return;
+  window.dataLayer=window.dataLayer||[]; window.dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});
+  var s=document.createElement('script'); s.async=true; s.src='https://www.googletagmanager.com/gtm.js?id=GTM-WF6W245L'; document.head.appendChild(s); })();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PathwaySolution V4.14.1 · Feed Formulation</title>
+<title>PathwaySolution V4.14.2 · Feed Formulation</title>
 <link rel="icon" href="favicon.ico?v=3" sizes="any">
 <link rel="icon" type="image/png" href="icons/icon-32.png?v=3">
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=3">
@@ -1252,7 +1259,7 @@ const CAT_KO={'곡물·박류':'Grains & meals','미네랄':'Minerals','아미�
 const migrate=d=>{(d.ingredients||[]).forEach(g=>{if(CAT_KO[g.cat])g.cat=CAT_KO[g.cat];if(CAT_KO[g.sub])g.sub=CAT_KO[g.sub]; g.nut=g.nut||{}; if(/^l-?meth/i.test(g.name||'')&&g.nut.Met==null&&g.nut.MC>=90) g.nut.Met=g.nut.MC; if(/^l-?lys/i.test(g.name||'')&&g.nut.Lys==null) g.nut.Lys=78;}); ensureSettings(d); return d;};
 const LSKEY='pathwaysolution.data.v1', OLDKEY='feedFormulation.data.en.v1';
 const TRASH_DAYS=15;
-const APP_VERSION='4.14.1', APP_BUILD='2026-12-18', DATA_SCHEMA=2;
+const APP_VERSION='4.14.2', APP_BUILD='2026-12-18', DATA_SCHEMA=2;
 const IS_GAS=(()=>{ try{ return !!(window.google&&google.script&&google.script.run); }catch(e){ return false; } })();
 if(IS_GAS) document.documentElement.classList.add('nosess');
 const psShell=()=>{ document.documentElement.classList.toggle('nosess',IS_GAS&&!psSess.no); if(document.getElementById('saveState')) renderSaveState(); };
