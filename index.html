@@ -21,7 +21,7 @@ function psMember(no){ try{ if(window.PS_GA&&window.gtag) gtag('set','user_prope
 function psTrack(name,params){ try{ if(window.PS_GA&&window.gtag) gtag('event',name,Object.assign({page_path:location.pathname,send_to:PS_GA},params||{})); }catch(e){} }
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PathwaySolution V4.15 · Feed Formulation</title>
+<title>PathwaySolution V4.15.1 · Feed Formulation</title>
 <link rel="icon" href="favicon.ico?v=3" sizes="any">
 <link rel="icon" type="image/png" href="icons/icon-32.png?v=3">
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=3">
@@ -534,6 +534,7 @@ nav .cnt{background:var(--amb);color:#fff;border-radius:999px;font-size:11px;pad
 .pkrow .pp{font-variant-numeric:tabular-nums;color:var(--ink2);min-width:56px;text-align:right}
 .pkempty{padding:18px;text-align:center;color:var(--ink2)}
 .ibtn.addib{font-weight:700}
+.ibtn.fitbtn{font-weight:700;color:#17553a}
 .mmc input.cell::placeholder{font-size:11px;color:#a9b0a6}
 
 .list .sgrp{border-left:3px solid transparent;padding-left:6px;margin:6px 0 2px -2px;border-radius:2px}
@@ -1316,7 +1317,7 @@ const CAT_KO={'곡물·박류':'Grains & meals','미네랄':'Minerals','아미�
 const migrate=d=>{(d.ingredients||[]).forEach(g=>{if(CAT_KO[g.cat])g.cat=CAT_KO[g.cat];if(CAT_KO[g.sub])g.sub=CAT_KO[g.sub]; g.nut=g.nut||{}; if(/^l-?meth/i.test(g.name||'')&&g.nut.Met==null&&g.nut.MC>=90) g.nut.Met=g.nut.MC; if(/^l-?lys/i.test(g.name||'')&&g.nut.Lys==null) g.nut.Lys=78;}); ensureSettings(d); return d;};
 const LSKEY='pathwaysolution.data.v1', OLDKEY='feedFormulation.data.en.v1';
 const TRASH_DAYS=15;
-const APP_VERSION='4.15', APP_BUILD='2026-12-18', DATA_SCHEMA=2;
+const APP_VERSION='4.15.1', APP_BUILD='2026-12-18', DATA_SCHEMA=2;
 const IS_GAS=(()=>{ try{ return !!(window.google&&google.script&&google.script.run); }catch(e){ return false; } })();
 if(IS_GAS) document.documentElement.classList.add('nosess');
 const psShell=()=>{ document.documentElement.classList.toggle('nosess',IS_GAS&&!psSess.no); if(document.getElementById('saveState')) renderSaveState(); };
@@ -2294,6 +2295,36 @@ const doseTxt=g=>!hasDose(g)?'':(!blank(g.doseMin)&&!blank(g.doseMax)?fmt(num(g.
 // Min/Max in % of batch: the formula's own value, else the additive's dose from the RM Matrix (kg per tonne ÷ 10 = %)
 const effMM=(f,it,k)=>{ const p=mmPct(f,it,k); if(p!=null) return p; const g=ing(it.ing); if(hasDose(g)){ const v=k==='min'?g.doseMin:g.doseMax; if(!blank(v)) return num(v)/10; } return null; };
 const mmPct=(f,it,k)=>blank(it[k])?null:(f.mmUnit==='kg'?num(it[k])/(num(f.batchKg)||1000)*100:num(it[k]));
+/* V4.15.1: Fit Min/Max – moves the kg into each ingredient's own Min/Max with the smallest total change (the balancer
+   moves first). Feed-mix items and additives without limits keep their amount. No nutrient targets are used. */
+function fitMM(f){
+  const r0=calcFeed(f), batch=r0.batch||num(f.batchKg)||1000, items=f.items.filter(it=>ing(it.ing));
+  if(!items.length) return {err:'Add ingredients first.'};
+  const V=items.map(it=>{ const g=ing(it.ing), bal=it.ing===f.balancer, cur=(bal?r0.balKg:num(it.kg))/batch, eMn=effMM(f,it,'min'), eMx=effMM(f,it,'max');
+    let lo=eMn==null?0:eMn/100, hi=eMx==null?1:eMx/100;
+    if(!bal&&(g.premixId||['Additives','Enzymes','Feed mix items','Customer added'].includes(g.cat))&&eMn==null&&eMx==null){ lo=hi=cur; }
+    return {it,g,bal,cur,lo,hi}; });
+  const issues=[], nm=v=>'<b>'+esc(v.g.name)+'</b>';
+  V.forEach(v=>{ if(v.lo>v.hi+1e-9) issues.push(`${nm(v)}: Min ${PCT(v.lo*100)}% is above its Max ${PCT(v.hi*100)}%.`); });
+  const sMin=V.reduce((t,v)=>t+v.lo,0), sMax=V.reduce((t,v)=>t+Math.min(1,v.hi),0);
+  if(sMin>1+1e-9){ const top=V.filter(v=>v.lo>0).sort((a,b)=>b.lo-a.lo).slice(0,5); issues.push(`The Min values${V.some(v=>v.lo===v.hi&&v.lo>0&&blank(v.it.min))?' and fixed amounts':''} add up to <b>${PCT(sMin*100)}%</b> of the batch. Largest: ${top.map(v=>esc(v.g.name)+' '+PCT(v.lo*100)+'%').join(', ')}.`); }
+  if(sMax<1-1e-9) issues.push(`The Max values add up to only <b>${PCT(sMax*100)}%</b> – the batch cannot be filled. Raise a Max or leave the balancer without a Max.`);
+  if(issues.length) return {issues};
+  const n=V.length, c=[...new Array(n).fill(0),...V.map(v=>v.bal?0.3:1),...V.map(v=>v.bal?0.3:1)], rows=[{a:[...new Array(n).fill(1),...new Array(2*n).fill(0)],op:'=',b:1}];
+  V.forEach((v,j)=>{ const a=new Array(3*n).fill(0); a[j]=1; a[n+j]=-1; a[2*n+j]=1; rows.push({a,op:'=',b:v.cur});
+    if(v.lo>0){ const b=new Array(3*n).fill(0); b[j]=1; rows.push({a:b,op:'>=',b:v.lo}); } if(v.hi<1){ const b=new Array(3*n).fill(0); b[j]=1; rows.push({a:b,op:'<=',b:v.hi}); } });
+  const sol=lpSolve(c,rows); if(sol.status!=='optimal') return {issues:['These limits cannot all be met together. Check the Min/Max values.']};
+  const ch=[]; V.forEach((v,j)=>{ const kg=Math.round(sol.x[j]*batch*100)/100, was=Math.round(v.cur*batch*100)/100; if(Math.abs(kg-was)>=0.01) ch.push({v,kg,was}); });
+  return {ch,V,x:sol.x,batch};
+}
+function fitMMRun(f){ const o=fitMM(f);
+  if(o.err){ toast(o.err); return; }
+  if(o.issues){ infoBox('Fit Min/Max – limits conflict',`These limits cannot all be met:<ul class="notes">${o.issues.map(t=>`<li>${t}</li>`).join('')}</ul>Change the limits above, then click <b>Fit Min/Max</b> again.`); return; }
+  if(!o.ch.length){ toast('Every ingredient is already inside its Min / Max'); return; }
+  snapshot('Before Fit Min/Max on '+f.name);
+  o.ch.forEach(c=>{ if(!c.v.bal) c.v.it.kg=c.kg; });
+  if(!f.balancer){ const tot=f.items.reduce((t,it)=>t+num(it.kg),0), d=Math.round((o.batch-tot)*100)/100; if(Math.abs(d)>0){ const big=f.items.reduce((m,it)=>num(it.kg)>num(m.kg)?it:m); big.kg=Math.round((num(big.kg)+d)*100)/100; } }
+  commit(); toastUndo('Fitted to Min/Max: '+o.ch.slice(0,4).map(c=>c.v.g.name+' '+KG(c.was)+' → '+KG(c.kg)+' kg').join(', ')+(o.ch.length>4?` and ${o.ch.length-4} more`:'')); }
 function optimizeFeed(f,opts={}){
   const std=byId(S.standards,f.standard), r0=calcFeed(f), guard=f.optGuard!==false&&!opts.noGuard, useG=f.optGuard!==false, H=histRanges(f);
   const items=f.items.filter(it=>ing(it.ing));
@@ -2309,7 +2340,7 @@ function optimizeFeed(f,opts={}){
     o.usual=guardable(o.g)?usualOf(o.g,H):null;
     // limits: automatic usual ranges when guarding; the user's saved limits always (also in the fallback without automatic ranges)
     const U=o.usual, G=(!U||o.fixed||!useG)?null:o.g.cat==='Amino acids'?(U.custom?{lo:U.cLo||0,hi:U.cHi}:null):guard?{lo:U.lo,hi:U.hi}:(U.custom?{lo:U.cLo||0,hi:U.cHi}:null);
-    if(G){ if(blank(o.it.max)&&G.hi!=null&&G.hi<100){ hi=o.autoMax?Math.max(lo,G.hi/100):Math.min(hi,G.hi/100); o.autoMax=false; o.guardHi=true; } if(blank(o.it.min)&&G.lo>0){ lo=Math.max(lo,Math.min(hi,G.lo/100)); o.guardLo=true; } }
+    if(G){ if(blank(o.it.max)&&G.hi!=null&&G.hi<100){ hi=o.autoMax?Math.max(lo,G.hi/100):Math.max(lo,Math.min(hi,G.hi/100)); o.autoMax=false; o.guardHi=true; } if(blank(o.it.min)&&G.lo>0){ lo=Math.max(lo,Math.min(hi,G.lo/100)); o.guardLo=true; } }
     return [lo,hi]; });
   const SV=effVals(f,std,opts.tol), nutRows=[], capped=[]; NUTS.forEach(n=>{ const s=SV[n.k]; if(!s) return;
     if(s.min!=null) nutRows.push({k:n.k,op:'>=',b:s.min*1.0005,show:s.min});
@@ -2327,6 +2358,7 @@ function optimizeFeed(f,opts={}){
     if(mn!=null&&mn>cap+1e-9) issues.push(`${nm}: Min ${fx(mn)} ${u} is more than the whole batch (${fx(cap)} ${u}).${f.mmUnit!=='kg'?` Min/Max are <b>% of the batch</b> – if you meant ${KG(mn)} kg, switch "Min/Max in" to <b>kg</b>.`:''}`);
     else if(mx!=null&&mx>cap+1e-9&&f.mmUnit!=='kg') issues.push(`${nm}: Max ${fx(mx)}% is over 100% – did you mean kg? Switch "Min/Max in" to <b>kg</b>.`);
     if(v.dosed&&!blank(v.g.doseMin)&&!blank(v.g.doseMax)&&num(v.g.doseMin)>num(v.g.doseMax)) issues.push(`${nm}: dose in RM Matrix – min ${fmt(num(v.g.doseMin),2)} is larger than max ${fmt(num(v.g.doseMax),2)} kg/t.`); });
+  V.forEach((v,j)=>{ const [lo,hi]=bounds[j]; if(lo>hi+1e-9&&!issues.some(t=>t.includes('<b>'+esc(v.g.name)+'</b>'))) issues.push(`<b>${esc(v.g.name)}</b>: its lowest amount (${PCT(lo*100)}%) is above its highest (${PCT(hi*100)}%).`); });
   const sumMin=bounds.reduce((t,b)=>t+Math.min(b[0],1e9),0), sumMax=bounds.reduce((t,b)=>t+Math.min(1,b[1]),0);
   if(sumMin>1+1e-9){ const top=V.map((v,j)=>({v,lo:bounds[j][0]})).filter(z=>z.lo>0).sort((a,b)=>b.lo-a.lo).slice(0,4);
     issues.push(`Minimums add up to <b>${PCT(sumMin*100)}%</b> of the batch – more than 100%. Largest: ${top.map(z=>esc(z.v.g.name)+' '+PCT(z.lo*100)+'%'+(z.v.fixed?' (fixed)':'')).join(', ')}.`); }
@@ -2342,7 +2374,8 @@ function optimizeFeed(f,opts={}){
     nutRows.forEach((nr,i)=>{ const d=Math.abs(nr.b)>1e-9?Math.abs(nr.b):1; rows[i+1]={a:V.map(v=>(v.nut[nr.k]||0)/d),op:nr.op,b:nr.b/d}; });
     const rows2=rows.map((r,ri)=>{ const ext=new Array(m).fill(0); if(ri>=1&&ri<=m) ext[ri-1]=r.op==='>='?1:-1; return {a:[...r.a,...ext],op:r.op,b:r.b}; });
     const ss=lpSolve([...cost.map(c=>c/cmax),...new Array(m).fill(P)],rows2);
-    if(ss.status!=='optimal'||issues.some(t=>/larger than its Max|more than the whole batch|add up to/.test(t))&&ss.status!=='optimal'){ out.status='infeasible'; out.limitsOnly=true; return out; }
+    if(ss.status!=='optimal'){ if(guard){ const o4=optimizeFeed(f,{...opts,noGuard:true}); if(!o4.limitsOnly&&!o4.err){ o4.guardFailed=true; return o4; } }
+      out.status='infeasible'; out.limitsOnly=true; return out; }
     out.status='soft'; out.x=ss.x.slice(0,n); out.cost=out.x.reduce((t,x,j)=>t+x*cost[j],0);
     out.short=[]; nutRows.forEach(nr=>{ const val=V.reduce((t,v,j)=>t+(v.nut[nr.k]||0)*out.x[j],0); const bad=nr.op==='>='?val<nr.show-Math.max(1e-6,Math.abs(nr.show)*1e-4):val>nr.show+Math.max(1e-6,Math.abs(nr.show)*1e-4); if(bad) out.short.push({...nr,val}); });
     const inF=new Set(V.map(v=>v.g.id)), lows=out.short.filter(sh=>sh.op==='>=');
@@ -2402,7 +2435,7 @@ function optCard(f){
   if(o.status==='infeasible'&&o.limitsOnly){
     return `<div class="card optcard"><h3>Auto-formulate <span class="badge b-low">Limits conflict</span><span class="sp"></span>${close}</h3>
      <p style="margin:0 0 8px">The ingredient limits contradict each other, so no formula can be made. Main issues:</p>
-     <ul class="notes">${(o.issues&&o.issues.length?o.issues:['Your Min values add up to more than 100%, or a fixed item (feed mix / additive) leaves no room. Lower some Min values and try again.']).map(t=>`<li>${t}</li>`).join('')}</ul>
+     <ul class="notes">${(o.issues&&o.issues.length?o.issues:['No single limit is wrong, but together they leave no room (Min/Max, fixed feed-mix and additive amounts). Click <b>Fit Min/Max</b> next to Add ingredient to see which ones, or widen some limits.']).map(t=>`<li>${t}</li>`).join('')}</ul>
      <div class="optacts"><button class="btn pri" data-act="optClose">OK</button></div></div>`; }
   if(o.status==='infeasible'){
     return `<div class="card optcard"><h3>Optimizer result <span class="badge b-low">Not possible</span><span class="sp"></span>${close}</h3>
@@ -2621,7 +2654,7 @@ function viewFeed(){
   ${f.review?`<div class="warnbox">Imported from customer file <b>${esc(f.review.file)}</b> · review status: <b>${(REVST[f.review.status]||[''])[0]}</b> · <button class="ibtn xs" data-act="gotoReview">📝 Open review</button></div>`:''}
   ${warns.map(w=>`<div class="errbox">${w}</div>`).join('')}
   <div class="fgrid">
-   <div class="card"><h3>${svgI('flask','h3i')}Ingredients <span class="sub">per ${KG(r.batch)} kg</span><span class="sp"></span>${nChk?`<button class="chip-chk ${ui.showChecks?'on':''}" data-act="chkTog" title="Ingredients outside your usual ranges or with unusual nutrient values. Click to ${ui.showChecks?'hide':'see'} them.">⚠ ${nChk} to check ${ui.showChecks?'▴':'▾'}</button>`:''}<button class="ibtn xs addib" data-act="addPick" title="Search the RM Matrix and add an ingredient">➕ Add ingredient</button>${f.items.some(it=>!blank(it.min)||!blank(it.max))?'':`<button class="ibtn xs mmbtn" data-act="showMM" title="Show or hide the Min / Max columns">⇔ Min/Max</button>`}</h3>
+   <div class="card"><h3>${svgI('flask','h3i')}Ingredients <span class="sub">per ${KG(r.batch)} kg</span><span class="sp"></span>${nChk?`<button class="chip-chk ${ui.showChecks?'on':''}" data-act="chkTog" title="Ingredients outside your usual ranges or with unusual nutrient values. Click to ${ui.showChecks?'hide':'see'} them.">⚠ ${nChk} to check ${ui.showChecks?'▴':'▾'}</button>`:''}<button class="ibtn xs addib" data-act="addPick" title="Search the RM Matrix and add an ingredient">➕ Add ingredient</button>${f.items.some(it=>!blank(it.min)||!blank(it.max))?`<button class="ibtn xs fitbtn" data-act="fitMM" title="Change the kg so every ingredient is inside its Min / Max, with as little change as possible (the balancer takes up the rest)">✓ Fit Min/Max</button>`:`<button class="ibtn xs mmbtn" data-act="showMM" title="Show or hide the Min / Max columns">⇔ Min/Max</button>`}</h3>
     ${nChk&&ui.showChecks?warnHtml(W,'Outside the ranges used in your existing formulas'):''}
     ${fillBar}
     <div class="tblwrap"><table class="ingtab ${f.items.some(it=>!blank(it.min)||!blank(it.max)||hasDose(ing(it.ing)))||ui.showMM?'mmon':'mmoff'}"><thead><tr><th>Ingredient</th><th class="n mmc">Min ${mmU(f)}</th><th class="n mmc">Max ${mmU(f)}</th><th class="n">kg</th><th class="n">%</th><th class="n">${SYM()}/kg</th><th class="n">Amount</th><th></th></tr></thead>
@@ -3969,6 +4002,7 @@ document.addEventListener('click',e=>{
     case 'optApply': if(ui.opt&&ui.opt.fid===f.id&&ui.opt.x&&ui.opt.warnN&&!ui.opt.confirmed){ const n=ui.opt.warnN; confirmBox('Apply an unusual formula?',`This formula has <b>${n} inclusion${n>1?'s':''}</b> outside the ranges used in your existing formulas. It may not be practical to produce. Apply it anyway?`,'Apply anyway',()=>{ ui.opt.confirmed=true; document.querySelector('[data-act="optApplyGo"]')?.click(); },false); const a=document.querySelector('#modal .acts'); if(a){ const h=document.createElement('button'); h.hidden=true; h.dataset.act='optApplyGo'; a.appendChild(h); } break; }
     case 'optApplyGo': { if(ui.opt&&ui.opt.fid===f.id&&ui.opt.x){ snapshot('Before applying optimizer to '+f.name); applyOpt(f,ui.opt); ui.opt=null; closeModal(); commit(); toastUndo('Proposed formula applied'); } break; }
     case 'optClose': ui.opt=null; closeModal(); break;
+    case 'fitMM': if(f) fitMMRun(f); break;
     case 'optWhy': { e.preventDefault(); const d=document.getElementById('optWhy'); if(d){ d.open=true; setTimeout(()=>d.scrollIntoView({behavior:'smooth',block:'start'}),30); } break; }
     case 'mmUnit': { const to=b.dataset.u==='kg'?'kg':'pct', from=f.mmUnit==='kg'?'kg':'pct'; if(to!==from){ const B=num(f.batchKg)||1000, typedKg=to==='kg'&&f.items.some(i=>['min','max'].some(k=>!blank(i[k])&&num(i[k])>100));
       if(!typedKg) f.items.forEach(i=>['min','max'].forEach(k=>{ if(!blank(i[k])) i[k]=Math.round((to==='kg'?num(i[k])*B/100:num(i[k])/B*100)*10000)/10000; }));

@@ -1,5 +1,11 @@
 # PathwaySolution changelog
 
+## V4.15.1 (2026-12-18)
+
+- New **Fit Min/Max** button next to Add ingredient (shown once any Min or Max is typed): it changes the kg so every ingredient is inside its own Min/Max, with as little change as possible – the balancer moves first; feed-mix items and additives without limits keep their amount. No nutrient targets are used. Undo puts it back. When the limits cannot all be met, it names them (e.g. "The Min values add up to 100.5% … Largest: Soya Meal 99.5%, Salt 1.0%").
+- Fix – Auto-formulate said "Limits conflict" with no real reason: with "keep usual ranges" on, the automatic usual Max of an ingredient could be lower than the Min the user typed. The user's Min now wins over the automatic range; if the closest-possible search still fails with the automatic ranges, it is tried without them; and an ingredient whose lowest amount is above its highest is named. The general message now points to Fit Min/Max.
+- Client only; no server file changed.
+
 ## V4.15 (2026-12-18)
 
 - Formula history has three sheets, switched with buttons at the top (next to X):
