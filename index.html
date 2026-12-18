@@ -8,9 +8,18 @@
 (function(){ if(location.hostname!=='pathway-bd.github.io') return;
   window.dataLayer=window.dataLayer||[]; window.dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});
   var s=document.createElement('script'); s.async=true; s.src='https://www.googletagmanager.com/gtm.js?id=GTM-WF6W245L'; document.head.appendChild(s); })();
+/* V4.14.3: Google Analytics 4 (gtag.js, G-VTL7HPKJYM), only on the published site. page_path (/Solution/…) is sent so this
+   program can be told apart from the other site on the same stream. Events (psTrack below): login (member number only),
+   formula_save, formula_calculate, board_post. Never a name, email, password, formula, price or other data. */
+window.PS_GA=location.hostname==='pathway-bd.github.io'?'G-VTL7HPKJYM':'';
+(function(){ if(!window.PS_GA) return;
+  window.dataLayer=window.dataLayer||[]; window.gtag=function(){ dataLayer.push(arguments); };
+  var s=document.createElement('script'); s.async=true; s.src='https://www.googletagmanager.com/gtag/js?id='+PS_GA; document.head.appendChild(s);
+  gtag('js',new Date()); gtag('config',PS_GA,{page_path:location.pathname,page_title:'PathwaySolution'}); })();
+function psTrack(name,params){ try{ if(window.PS_GA&&window.gtag) gtag('event',name,Object.assign({page_path:location.pathname,send_to:PS_GA},params||{})); }catch(e){} }
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PathwaySolution V4.14.2 · Feed Formulation</title>
+<title>PathwaySolution V4.14.3 · Feed Formulation</title>
 <link rel="icon" href="favicon.ico?v=3" sizes="any">
 <link rel="icon" type="image/png" href="icons/icon-32.png?v=3">
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=3">
@@ -1259,7 +1268,7 @@ const CAT_KO={'곡물·박류':'Grains & meals','미네랄':'Minerals','아미�
 const migrate=d=>{(d.ingredients||[]).forEach(g=>{if(CAT_KO[g.cat])g.cat=CAT_KO[g.cat];if(CAT_KO[g.sub])g.sub=CAT_KO[g.sub]; g.nut=g.nut||{}; if(/^l-?meth/i.test(g.name||'')&&g.nut.Met==null&&g.nut.MC>=90) g.nut.Met=g.nut.MC; if(/^l-?lys/i.test(g.name||'')&&g.nut.Lys==null) g.nut.Lys=78;}); ensureSettings(d); return d;};
 const LSKEY='pathwaysolution.data.v1', OLDKEY='feedFormulation.data.en.v1';
 const TRASH_DAYS=15;
-const APP_VERSION='4.14.2', APP_BUILD='2026-12-18', DATA_SCHEMA=2;
+const APP_VERSION='4.14.3', APP_BUILD='2026-12-18', DATA_SCHEMA=2;
 const IS_GAS=(()=>{ try{ return !!(window.google&&google.script&&google.script.run); }catch(e){ return false; } })();
 if(IS_GAS) document.documentElement.classList.add('nosess');
 const psShell=()=>{ document.documentElement.classList.toggle('nosess',IS_GAS&&!psSess.no); if(document.getElementById('saveState')) renderSaveState(); };
@@ -1739,7 +1748,9 @@ function psGateShow(msg,ok){
     const b=document.getElementById('psGo'); b.disabled=true; b.textContent='Checking…';
     const rem=!!document.getElementById('psKeepIn')?.checked; try{ localStorage.setItem(PS_SKEY+'.pref',rem?'1':'0'); }catch(e){}
     try{ const r=await gas('psLogin',v,pw,rem); document.getElementById('psPw').value=''; psSess.rem=rem;
-      try{ localStorage.setItem(PS_LAST,JSON.stringify(r.role==='admin'?{id:v,label:'Admin'}:{id:String(r.member.no),label:r.member.no+' · '+r.member.name})); }catch(e){} psSess.role=r.role; psSess.user=r.user||''; psSess.token=r.token; psKeep();
+      try{ localStorage.setItem(PS_LAST,JSON.stringify(r.role==='admin'?{id:v,label:'Admin'}:{id:String(r.member.no),label:r.member.no+' · '+r.member.name})); }catch(e){}
+      psTrack('login',{method:'password',member_no:r.role==='admin'?'admin':String(r.member.no)});   // member number only
+      psSess.role=r.role; psSess.user=r.user||''; psSess.token=r.token; psKeep();
       if(r.role==='admin'){ psSess.members=r.members||[]; psAdminShow(); }
       else { psSess.name=r.member.name; await psStart(r.member.no,r.member.name); }
     }catch(err){ const pe=document.getElementById('psErr'); pe.className='err'; pe.textContent=err.message; b.disabled=false; b.textContent='Continue'; } });
@@ -3842,12 +3853,12 @@ document.addEventListener('click',e=>{
     case 'printReview': printReview(byId(S.formulas,ui.revId)); break;
     case 'pkgReview': pkgStart(byId(S.formulas,ui.revId)); break;
     case 'pkgSave': case 'pkgDraft': { const pf=byId(S.formulas,ui.pkgFid); if(!pf){ closeModal(); break; }
-      if(a==='pkgSave'){ const v=fVer(pf), note=((document.getElementById('pkgNote')||{}).value||'').trim(); S.archive=S.archive||[]; S.archive.push(makeArch(pf,{version:v.n,note:note||'Formula package'})); commit(); }
+      if(a==='pkgSave'){ const v=fVer(pf), note=((document.getElementById('pkgNote')||{}).value||'').trim(); S.archive=S.archive||[]; S.archive.push(makeArch(pf,{version:v.n,note:note||'Formula package'})); commit(); psTrack('formula_save'); }
       closeModal(); exportPackage(pf); break; }
     case 'revApprove': case 'revChanges': case 'revReject': case 'revReopen': case 'revComment': reviewAction(byId(S.formulas,ui.revId),a); break;
     case 'useGuide': useGuide(b.dataset.g,+b.dataset.p); break;
     case 'optRun': { if(f.standard&&ui.tolDraft&&ui.tolDraft.fid===f.id&&tolDirty(f)){ const D=ui.tolDraft.vals, c={}; for(const k in D){ if(String(D[k]).trim()) c[k]=String(D[k]).trim(); } f.tol=c; ui.tolDraft=null; commit(); toast('Tolerance fixed and used'); }
-      flushSave(); const res=optimizeFeed(f); ui.opt=res; showOpt(f); break; }
+      flushSave(); const res=optimizeFeed(f); ui.opt=res; showOpt(f); psTrack('formula_calculate'); break; }
     case 'optApply': if(ui.opt&&ui.opt.fid===f.id&&ui.opt.x&&ui.opt.warnN&&!ui.opt.confirmed){ const n=ui.opt.warnN; confirmBox('Apply an unusual formula?',`This formula has <b>${n} inclusion${n>1?'s':''}</b> outside the ranges used in your existing formulas. It may not be practical to produce. Apply it anyway?`,'Apply anyway',()=>{ ui.opt.confirmed=true; document.querySelector('[data-act="optApplyGo"]')?.click(); },false); const a=document.querySelector('#modal .acts'); if(a){ const h=document.createElement('button'); h.hidden=true; h.dataset.act='optApplyGo'; a.appendChild(h); } break; }
     case 'optApplyGo': { if(ui.opt&&ui.opt.fid===f.id&&ui.opt.x){ snapshot('Before applying optimizer to '+f.name); applyOpt(f,ui.opt); ui.opt=null; closeModal(); commit(); toastUndo('Proposed formula applied'); } break; }
     case 'optClose': ui.opt=null; closeModal(); break;
@@ -3900,7 +3911,7 @@ document.addEventListener('click',e=>{
       F.matrix=to; ui.psim.rm=null; ui.psim.np={}; ui.psim.all=''; commit(); fxSimShow(F); toast('This formula now uses '+psMxName(mxById(to))); break; }
     case 'archSave': { const fs=f; mOk=null; const vers=(S.archive||[]).filter(x=>x.fid===fs.id), nv=vers.reduce((m,x)=>Math.max(m,x.version),0)+1;
       modalMid(`<h3>Save "${esc(fs.name)}" as version v${nv}?</h3><p>The ingredients and kg are fixed in this version. Costs and nutrients are recalculated with the current RM Matrix when you view or print it, and compared with today's values.</p><label>Version note<input id="archNote" placeholder="optional, e.g. sent to customer" style="width:260px"></label><div class="acts"><button class="btn" data-act="closeModal">Cancel</button><button class="btn pri" data-act="archSaveGo">📦 Save v${nv}</button></div>`); setTimeout(()=>document.getElementById('archNote')?.focus(),30); break; }
-    case 'archSaveGo': { const note=(document.getElementById('archNote')||{}).value||''; const vers=(S.archive||[]).filter(x=>x.fid===f.id), nv=vers.reduce((m,x)=>Math.max(m,x.version),0)+1; S.archive=S.archive||[]; const a=makeArch(f,{version:nv,note:note.trim()}); S.archive.push(a); closeModal(); commit(); toastUndo(`Saved "${f.name}" as v${nv} in Version history`); break; }
+    case 'archSaveGo': { const note=(document.getElementById('archNote')||{}).value||''; const vers=(S.archive||[]).filter(x=>x.fid===f.id), nv=vers.reduce((m,x)=>Math.max(m,x.version),0)+1; S.archive=S.archive||[]; const a=makeArch(f,{version:nv,note:note.trim()}); S.archive.push(a); closeModal(); commit(); psTrack('formula_save'); toastUndo(`Saved "${f.name}" as v${nv} in Version history`); break; }
     case 'archLoad': { const a=(S.archive||[]).find(x=>x.id===ui.archId); if(!a) break; const nf=Object.assign({id:uid('F'),name:`${a.name} (from v${a.version})`,status:'active',date:today(),review:undefined},clone(a.snap)); nf.id=uid('F'); nf.name=`${a.name} (from v${a.version})`; nf.status='active'; nf.date=today(); nf.items=nf.items||[]; nf.cost=nf.cost||{...DEFAULT_COST}; delete nf.review; S.formulas.unshift(nf); ui.view='feed'; ui.feedId=nf.id; commit(); main.scrollTop=0; toastUndo(`Loaded v${a.version} as a new working formula`); break; }
     case 'archPrint': { const a=(S.archive||[]).find(x=>x.id===ui.archId); if(a) printFeed(archF(a)); break; }
     case 'archProd': { const a=(S.archive||[]).find(x=>x.id===ui.archId); if(!a) break; ui.prodF=archF(a); modal(`<h3>Production order · ${esc(a.name)} v${a.version}</h3><label>Total quantity (kg)<input id="mTotal" inputmode="decimal" value="1000"></label><label>Mixer capacity (kg)<input id="mMix" inputmode="decimal" value="500"></label><div class="acts"><button class="btn" data-act="closeModal">Cancel</button><button class="btn pri" data-act="doProd">Print</button></div>`); break; }
@@ -4424,7 +4435,7 @@ async function brdAct(a,b){
       if(!title){ er.textContent='Enter a title.'; document.getElementById('brdTitle').focus(); break; }
       if(!text){ er.textContent='Write the text of the post.'; document.getElementById('brdText').focus(); break; }
       await run(async()=>{ const r=await gas('psBoardSave',{id:E.id||'',board:kind,title,text,pinned:!!E.pinned,visibility:E.visibility==='private'?'private':'public',formula:!E.id&&kind==='free'&&E.formula||null});
-        ui.brdEdit=null; brd.lists[kind]=null; if(!E.id) pgPage['brd-'+kind]=0; brd.post=null; ui.brdPost={kind,id:r.id}; render(); toast(E.id?'Saved':'Posted'); }); break; }
+        ui.brdEdit=null; brd.lists[kind]=null; if(!E.id){ pgPage['brd-'+kind]=0; psTrack('board_post',{board:kind}); } brd.post=null; ui.brdPost={kind,id:r.id}; render(); toast(E.id?'Saved':'Posted'); }); break; }
     case 'brdDel': confirmBox('Delete this post?','The post and its comments are no longer shown on the board.','Delete',async()=>{ closeModal();
         try{ await gas('psBoardDelete',ui.brdPost.id); ui.brdPost=null; brd.post=null; brd.lists[kind]=null; render(); toast('Post deleted'); }catch(e){ infoBox('Could not delete',esc(brdMsg(e))); } }); break;
     case 'brdCmt': { const text=(ui.brdCmt||'').trim(); if(!text){ document.getElementById('brdCmt')?.focus(); break; }

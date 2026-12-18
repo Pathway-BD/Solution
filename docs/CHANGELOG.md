@@ -1,5 +1,12 @@
 # PathwaySolution changelog
 
+## V4.14.3 (2026-12-18)
+
+- **Google Analytics 4** (gtag.js, measurement ID G-VTL7HPKJYM) in the page head, only on the published site pathway-bd.github.io. Page views carry `page_path` (/Solution/…) so this program's traffic can be filtered from the other site on the same stream.
+- Events: `login` (with `member_no` only – never name, email or password; `admin` for the administrator), `formula_save` (Save version, Package), `formula_calculate` (Find lowest cost), `board_post` (new post, with `board`: notice/free). No formula data, prices or personal details are sent.
+- The Google Tag Manager container from V4.14.2 stays.
+- Client only; no server file changed.
+
 ## V4.14.2 (2026-12-18)
 
 - Visit counting with **Google Tag Manager** (container GTM-WF6W245L), only on the published site pathway-bd.github.io (also when opened as the installed app). Not loaded on test copies, localhost or the Apps Script page. Nothing about the member is sent. For visits to show in Google Analytics, the container needs a GA4 tag (Google tag with the G-… measurement ID) that fires on all pages, and the container must be published. Client only.
