@@ -55,7 +55,8 @@ function doPost(e) {
       // V4.6 (Board.gs): account requests and the member board
       psSignupRequest: psSignupRequest, psAdminRequests: psAdminRequests, psAdminDecide: psAdminDecide,
       psBoardList: psBoardList, psBoardGet: psBoardGet, psBoardSave: psBoardSave, psBoardDelete: psBoardDelete,
-      psCommentAdd: psCommentAdd, psCommentDelete: psCommentDelete };
+      psCommentAdd: psCommentAdd, psCommentDelete: psCommentDelete,
+      psRevisionAdd: psRevisionAdd };   // V4.10: suggested revision of a formula attached to a Free board post
     if (typeof req.fn !== 'string' || !Object.prototype.hasOwnProperty.call(fns, req.fn)) throw new Error('Unknown request.');
     out = { ok: true, result: fns[req.fn].apply(null, Array.isArray(req.args) ? req.args : []) };
   } catch (err) {

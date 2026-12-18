@@ -1,5 +1,19 @@
 # PathwaySolution changelog
 
+## V4.10 (2026-12-18)
+
+- **Formula review on the Free board.**
+  - **Import formula** in the new-post editor lists your own formulas (not customer review requests). The chosen formula is copied at that moment. Later edits to the formula do not change the copy.
+  - **No prices:** the copy holds only ingredient names, inclusion % and nutrient values against the formula's standard. The server rebuilds it from those fields only, so prices, costs, amounts, supplier, sale price and customer name are never saved, whatever the page sends.
+  - **Storage:** the copy is a JSON file in a `Board formulas` subfolder of the author's member folder on Drive. The post row keeps only the file id.
+  - **Visibility per post:** *Public (all members)* or *Private (author and admin only)*. The server enforces it for the post, its formula, its comments and its suggested revisions; private posts are not listed for other members. The author can change it when editing.
+  - **Popup viewer:** click the attached formula to open the inclusion table and nutrients vs target (OK / Low / High).
+  - **Line comments:** the 💬 marker on an ingredient or nutrient row comments on that row. Markers show the count; such comments are listed under the post as "on <row>".
+  - **Suggested revision:** a reviewer can change the inclusion rates in the popup (they must add up to 100%) and save them with a note, also price-free.
+  - **Apply to my formula:** the author sees each suggestion's changed rows (posted %, suggested %, change). This button saves the suggestion as a **new version** of the original formula. If the formula had changes not saved as a version, they are saved first as their own version, so nothing is overwritten silently.
+- Needs the updated `server/Board.gs` and `server/Code.gs` in Apps Script (see `server/배포_안내_V4.6.md`, V4.10).
+- Tests: `node --test tests/server.test.js` (price stripping, visibility, revision checks, old sheets) and `node --test tests/board.test.js` (Chromium: import, line comment, suggest, apply as new version).
+
 ## V4.9.1 (2026-12-18)
 
 - **My account** (Settings and the admin's My account page): the **Change password** and **Email for password reset** sections fold and are closed by default. Each shows only its title row with a chevron; click it, or press Enter or Space on it, to open (`aria-expanded`, `aria-controls`). An error or success message opens its section, so it is always seen. Fields and behaviour are unchanged.

@@ -16,6 +16,16 @@
  *  - Authors can edit or delete their own posts and comments; the administrator can delete any of them
  *    and pin posts to the top. Deleted rows stay in the sheet, marked as deleted.
  *
+ * V4.10: formula review on the Free board
+ *  - A post can carry a frozen snapshot of one of the author's formulas: ingredient names, inclusion % and the
+ *    nutrients against their targets. It is kept as a JSON file in the author's "Board formulas" subfolder;
+ *    the post row keeps only the file id. cleanSnapshot_ rebuilds it from allowed fields, so no price or cost
+ *    ever reaches the file, whatever the page sends.
+ *  - Visibility per post: public (all members) or private (author and administrator). Enforced here for the
+ *    post, its snapshot, its comments and its suggested revisions.
+ *  - Comments can point at one ingredient or nutrient row (Target column). Suggested revisions (new inclusion %,
+ *    price-free) are files in the same subfolder, listed in the Revisions sheet.
+ *
  * After adding this file, run authorizeV46() once in the editor and allow, then deploy a new version.
  */
 
@@ -29,8 +39,10 @@ const POSTS_PER_HOUR = 20, CMTS_PER_HOUR = 60;
 const BOARDS = ['notice', 'free'];
 
 const REQ_HEAD = ['Submitted', 'Request ID', 'Wanted ID', 'Name', 'Country', 'Email', 'Mobile', 'Company / farm', 'Reason', 'Status', 'Decided', 'Member no.'];
-const POST_HEAD = ['ID', 'Board', 'Title', 'Text', 'Author no.', 'Author name', 'Created', 'Updated', 'Pinned', 'Deleted'];
-const CMT_HEAD = ['ID', 'Post ID', 'Text', 'Author no.', 'Author name', 'Created', 'Deleted'];
+const POST_HEAD = ['ID', 'Board', 'Title', 'Text', 'Author no.', 'Author name', 'Created', 'Updated', 'Pinned', 'Deleted', 'Visibility', 'Formula file'];
+const CMT_HEAD = ['ID', 'Post ID', 'Text', 'Author no.', 'Author name', 'Created', 'Deleted', 'Target'];
+const REV_HEAD = ['ID', 'Post ID', 'Author no.', 'Author name', 'Created', 'File ID', 'Note', 'Deleted'];
+const SNAP_FOLDER = 'Board formulas', SNAP_MAX_ITEMS = 200, SNAP_MAX_NUTS = 60, REV_PER_HOUR = 30, REV_MAX_NOTE = 500;
 
 /* ---------------- account requests ---------------- */
 /** From the sign-in page, no session. p = {id, password, name, country, email, dial, phone, company, reason, website} */
@@ -211,9 +223,10 @@ function psBoardList(sess, p) {
   const book = boardBook_();
   const n = {};
   rows_(book.getSheetByName('Comments')).forEach(function (c) { if (c[6] !== true) n[String(c[1])] = (n[String(c[1])] || 0) + 1; });
-  const items = rows_(book.getSheetByName('Posts')).filter(function (r) { return String(r[1]) === board && r[9] !== true; }).map(function (r) {
+  const items = rows_(book.getSheetByName('Posts')).filter(function (r) { return String(r[1]) === board && r[9] !== true && canSee_(w, r); }).map(function (r) {
     return { id: String(r[0]), title: String(r[2]), preview: String(r[3]).slice(0, 160), authorNo: String(r[4]), author: String(r[5]),
-      created: ms_(r[6]), updated: ms_(r[7]), pinned: r[8] === true, comments: n[String(r[0])] || 0, mine: String(r[4]) === w.no };
+      created: ms_(r[6]), updated: ms_(r[7]), pinned: r[8] === true, comments: n[String(r[0])] || 0, mine: String(r[4]) === w.no,
+      private: isPrivate_(r), formula: !!String(r[11] || '') };
   });
   items.sort(function (a, b) { return (b.pinned - a.pinned) || (b.created - a.created); });
   return { board: board, items: items.slice(0, LIST_MAX), canPost: board === 'free' || w.admin, admin: w.admin, me: w.no };
@@ -223,19 +236,22 @@ function psBoardList(sess, p) {
 function psBoardGet(sess, id) {
   const w = who_(sess);
   const book = boardBook_();
-  const r = findRow_(book.getSheetByName('Posts'), id);
-  if (!r || r.v[9] === true) throw new Error('This post was deleted.');
-  const v = r.v;
+  const v = visiblePost_(w, book, id).v;
   const comments = rows_(book.getSheetByName('Comments')).filter(function (c) { return String(c[1]) === String(v[0]) && c[6] !== true; })
     .map(function (c) { return { id: String(c[0]), text: String(c[2]), authorNo: String(c[3]), author: String(c[4]), created: ms_(c[5]),
-      canDelete: w.admin || String(c[3]) === w.no }; })
+      canDelete: w.admin || String(c[3]) === w.no, target: String(c[7] || '') }; })
+    .sort(function (a, b) { return a.created - b.created; });
+  const formula = v[11] ? readJsonFile_(String(v[11])) : null;
+  const revisions = !formula ? [] : rows_(book.getSheetByName('Revisions')).filter(function (x) { return String(x[1]) === String(v[0]) && x[7] !== true; })
+    .map(function (x) { const d = readJsonFile_(String(x[5])) || {};
+      return { id: String(x[0]), authorNo: String(x[2]), author: String(x[3]), created: ms_(x[4]), note: String(x[6] || ''), items: d.items || [] }; })
     .sort(function (a, b) { return a.created - b.created; });
   return { id: String(v[0]), board: String(v[1]), title: String(v[2]), text: String(v[3]), authorNo: String(v[4]), author: String(v[5]),
-    created: ms_(v[6]), updated: ms_(v[7]), pinned: v[8] === true,
-    canEdit: w.admin || String(v[4]) === w.no, canPin: w.admin, admin: w.admin, comments: comments };
+    created: ms_(v[6]), updated: ms_(v[7]), pinned: v[8] === true, private: isPrivate_(v), mine: String(v[4]) === w.no,
+    canEdit: w.admin || String(v[4]) === w.no, canPin: w.admin, admin: w.admin, comments: comments, formula: formula, revisions: revisions };
 }
 
-/** New post or edit. p = {id?, board, title, text, pinned} */
+/** New post or edit. p = {id?, board, title, text, pinned, visibility:'public'|'private', formula?: snapshot (new posts only)} */
 function psBoardSave(sess, p) {
   const w = who_(sess);
   p = p || {};
@@ -246,6 +262,8 @@ function psBoardSave(sess, p) {
   if (title.length > POST_MAX_TITLE) throw new Error('Title: at most ' + POST_MAX_TITLE + ' characters.');
   if (!text) throw new Error('Write the post.');
   if (text.length > POST_MAX_TEXT) throw new Error('Post: at most ' + POST_MAX_TEXT + ' characters.');
+  const vis = board === 'free' && p.visibility === 'private' ? 'private' : 'public';
+  const snap = board === 'free' && p.formula && !p.id ? cleanSnapshot_(p.formula) : null;
   const sh = boardBook_().getSheetByName('Posts');
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(20000)) throw new Error('Busy, please try again in a few seconds.');
@@ -258,11 +276,13 @@ function psBoardSave(sess, p) {
       const pinned = w.admin ? !!p.pinned : r.v[8] === true;
       sh.getRange(r.row, 3, 1, 2).setValues([[txt_(title), txt_(text)]]);
       sh.getRange(r.row, 8, 1, 2).setValues([[now, pinned]]);
+      if (String(r.v[1]) === 'free') sh.getRange(r.row, 11).setValue(vis);
       return { id: String(r.v[0]) };
     }
     rate_('bp:' + w.no, POSTS_PER_HOUR, 'You have written many posts in the last hour. Please try again later.');
     const id = newId_();
-    sh.appendRow([id, board, txt_(title), txt_(text), txt_(w.no), txt_(w.name), now, now, w.admin ? !!p.pinned : false, false]);
+    const fileId = snap ? saveJsonFile_(w.no, 'post-' + id + '-formula.json', snap) : '';
+    sh.appendRow([id, board, txt_(title), txt_(text), txt_(w.no), txt_(w.name), now, now, w.admin ? !!p.pinned : false, false, vis, fileId]);
     return { id: id };
   } finally { lock.releaseLock(); }
 }
@@ -275,13 +295,13 @@ function psBoardDelete(sess, id) {
   try {
     const r = findRow_(sh, id);
     if (!r || r.v[9] === true) return { ok: true };
-    if (!(w.admin || String(r.v[4]) === w.no)) throw new Error('You can only delete your own posts.');
+    if (!(w.admin || String(r.v[4]) === w.no)) throw new Error(canSee_(w, r.v) ? 'You can only delete your own posts.' : 'This post is private.');
     sh.getRange(r.row, 10).setValue(true);
     return { ok: true, board: String(r.v[1]) };
   } finally { lock.releaseLock(); }
 }
 
-/** p = {postId, text} → the post with its comments */
+/** p = {postId, text, target?: 'ing:<key>' | 'nut:<key>' (a row of the attached formula)} → the post with its comments */
 function psCommentAdd(sess, p) {
   const w = who_(sess);
   p = p || {};
@@ -289,10 +309,17 @@ function psCommentAdd(sess, p) {
   if (!text) throw new Error('Write a comment.');
   if (text.length > CMT_MAX) throw new Error('Comment: at most ' + CMT_MAX + ' characters.');
   const book = boardBook_();
-  const post = findRow_(book.getSheetByName('Posts'), p.postId);
-  if (!post || post.v[9] === true) throw new Error('This post was deleted.');
+  const post = visiblePost_(w, book, p.postId);
+  let target = '';
+  if (p.target) {
+    const snap = post.v[11] ? readJsonFile_(String(post.v[11])) : null, t = String(p.target);
+    const ok = snap && ((t.indexOf('ing:') === 0 && snap.items.some(function (x) { return 'ing:' + x.key === t; })) ||
+      (t.indexOf('nut:') === 0 && snap.nutrients.some(function (x) { return 'nut:' + x.k === t; })));
+    if (!ok) throw new Error('That row is not in the attached formula.');
+    target = t;
+  }
   rate_('bc:' + w.no, CMTS_PER_HOUR, 'You have written many comments in the last hour. Please try again later.');
-  book.getSheetByName('Comments').appendRow([newId_(), String(post.v[0]), txt_(text), txt_(w.no), txt_(w.name), new Date(), false]);
+  book.getSheetByName('Comments').appendRow([newId_(), String(post.v[0]), txt_(text), txt_(w.no), txt_(w.name), new Date(), false, txt_(target)]);
   return psBoardGet(sess, String(post.v[0]));
 }
 
@@ -306,12 +333,93 @@ function psCommentDelete(sess, id) {
     const r = findRow_(sh, id);
     if (!r) throw new Error('Comment not found.');
     postId = String(r.v[1]);
+    visiblePost_(w, boardBook_(), postId, true);
     if (r.v[6] !== true) {
       if (!(w.admin || String(r.v[3]) === w.no)) throw new Error('You can only delete your own comments.');
       sh.getRange(r.row, 7).setValue(true);
     }
   } finally { lock.releaseLock(); }
   return psBoardGet(sess, postId);
+}
+
+/** V4.10: p = {postId, items:[{key, pct}], note} → the post. A reviewer's new inclusion rates for the attached formula. */
+function psRevisionAdd(sess, p) {
+  const w = who_(sess);
+  p = p || {};
+  const book = boardBook_(), post = visiblePost_(w, book, p.postId);
+  const snap = post.v[11] ? readJsonFile_(String(post.v[11])) : null;
+  if (!snap) throw new Error('This post has no attached formula.');
+  const items = cleanRevision_(snap, p.items);
+  const note = String(p.note || '').replace(/\r/g, '').trim().slice(0, REV_MAX_NOTE);
+  rate_('br:' + w.no, REV_PER_HOUR, 'You have saved many suggestions in the last hour. Please try again later.');
+  const id = newId_();
+  const fileId = saveJsonFile_(String(post.v[4]), 'post-' + String(post.v[0]) + '-rev-' + id + '.json',
+    { kind: 'revision', postId: String(post.v[0]), authorNo: w.no, author: w.name, created: Date.now(), note: note, items: items });
+  book.getSheetByName('Revisions').appendRow([id, String(post.v[0]), txt_(w.no), txt_(w.name), new Date(), fileId, txt_(note), false]);
+  return psBoardGet(sess, String(post.v[0]));
+}
+
+/* ---------------- V4.10: formula snapshots ---------------- */
+function isPrivate_(v) { return String(v[10] || '') === 'private'; }
+function canSee_(w, v) { return !isPrivate_(v) || w.admin || String(v[4]) === w.no; }
+/** The post row, if it exists, is not deleted and this person may see it. */
+function visiblePost_(w, book, id, allowDeleted) {
+  const r = findRow_(book.getSheetByName('Posts'), id);
+  if (!r || (r.v[9] === true && !allowDeleted)) throw new Error('This post was deleted.');
+  if (!canSee_(w, r.v)) throw new Error('This post is private.');
+  return r;
+}
+const snapNum_ = function (v, lo, hi) { if (v === '' || v == null) return null; v = +v; return isFinite(v) && v >= lo && v <= hi ? v : null; };
+/** Rebuilds a snapshot from allowed fields only: names, inclusion % and nutrients vs targets. Anything else
+ *  (prices, costs, amounts, supplier, sale price, matrix rows…) is dropped, at any depth. */
+function cleanSnapshot_(f) {
+  if (!f || typeof f !== 'object') throw new Error('No formula to attach.');
+  const items = (Array.isArray(f.items) ? f.items : []).slice(0, SNAP_MAX_ITEMS).map(function (it) {
+    const key = oneLine_(it && it.key, 40), pct = snapNum_(it && it.pct, 0, 100);
+    return /^[A-Za-z0-9_.-]+$/.test(key) && pct != null ? { key: key, name: oneLine_(it.name, 120) || key, pct: Math.round(pct * 10000) / 10000 } : null;
+  }).filter(Boolean);
+  if (!items.length) throw new Error('The formula has no ingredients.');
+  const seen = {};
+  const nutrients = (Array.isArray(f.nutrients) ? f.nutrients : []).slice(0, SNAP_MAX_NUTS).map(function (n) {
+    const k = oneLine_(n && n.k, 12);
+    if (!/^[A-Za-z0-9]+$/.test(k) || seen[k]) return null; seen[k] = true;
+    return { k: k, label: oneLine_(n.label, 60) || k, unit: oneLine_(n.unit, 16), v: snapNum_(n.v, -1e9, 1e9), min: snapNum_(n.min, -1e9, 1e9), max: snapNum_(n.max, -1e9, 1e9) };
+  }).filter(Boolean);
+  return { kind: 'formula', name: oneLine_(f.name, 120) || 'Formula', stage: oneLine_(f.stage, 120), type: oneLine_(f.type, 40),
+    batchKg: snapNum_(f.batchKg, 0, 1e7), standard: oneLine_(f.standard, 120), basis: f.basis === 'sid' ? 'sid' : 'total',
+    sourceId: /^[A-Za-z0-9_-]{1,40}$/.test(String(f.sourceId || '')) ? String(f.sourceId) : '', takenAt: Date.now(), items: items, nutrients: nutrients };
+}
+/** A suggested revision: only rows of the snapshot, inclusion % 0–100, adding up to 100 (± 0.5). */
+function cleanRevision_(snap, list) {
+  const byKey = {}; snap.items.forEach(function (x) { byKey[x.key] = x; });
+  const seen = {};
+  const items = (Array.isArray(list) ? list : []).map(function (it) {
+    const key = String(it && it.key || ''), pct = snapNum_(it && it.pct, 0, 100);
+    if (!byKey[key]) throw new Error('A suggested row is not in the attached formula.');
+    if (pct == null) throw new Error('Inclusion rates must be numbers from 0 to 100.');
+    if (seen[key]) throw new Error('A row is listed twice.'); seen[key] = true;
+    return { key: key, name: byKey[key].name, pct: Math.round(pct * 10000) / 10000 };
+  });
+  if (!items.length) throw new Error('Change at least one inclusion rate.');
+  const sum = items.reduce(function (t, x) { return t + x.pct; }, 0) + snap.items.filter(function (x) { return !seen[x.key]; }).reduce(function (t, x) { return t + x.pct; }, 0);
+  if (Math.abs(sum - 100) > 0.5) throw new Error('The suggested rates add up to ' + (Math.round(sum * 100) / 100) + '%. They must add up to 100%.');
+  snap.items.forEach(function (x) { if (!seen[x.key]) items.push({ key: x.key, name: x.name, pct: x.pct }); });
+  return items;
+}
+/** "Board formulas" subfolder of the member's folder (the administrator's is in the members folder). */
+function boardFolder_(no) {
+  const base = no === ADMIN_LOGIN ? root_() : folderOf_(no);
+  if (!base) throw new Error('Member folder not found.');
+  const it = base.getFoldersByName(SNAP_FOLDER);
+  return it.hasNext() ? it.next() : base.createFolder(SNAP_FOLDER);
+}
+function saveJsonFile_(no, name, obj) { return boardFolder_(no).createFile(name, JSON.stringify(obj), 'application/json').getId(); }
+function readJsonFile_(id) { try { return JSON.parse(DriveApp.getFileById(id).getBlob().getDataAsString('UTF-8')); } catch (e) { return null; } }
+/** Older board sheets: add the header cells of columns added later. */
+function ensureHead_(sh, head) {
+  const n = sh.getLastColumn();
+  if (n >= head.length) return;
+  sh.getRange(1, n + 1, 1, head.length - n).setValues([head.slice(n)]).setFontWeight('bold').setBackground('#e3f1e7');
 }
 
 /* ---------------- sheets ---------------- */
@@ -341,7 +449,11 @@ function book_(propKey, title, sheets) {
 }
 function reqBook_() { return book_('reqBook', 'PathwaySolution account requests', { Requests: REQ_HEAD }); }
 function reqSheet_() { return reqBook_().getSheetByName('Requests'); }
-function boardBook_() { return book_('boardBook', 'PathwaySolution board', { Posts: POST_HEAD, Comments: CMT_HEAD }); }
+function boardBook_() {
+  const b = book_('boardBook', 'PathwaySolution board', { Posts: POST_HEAD, Comments: CMT_HEAD, Revisions: REV_HEAD });
+  ensureHead_(b.getSheetByName('Posts'), POST_HEAD); ensureHead_(b.getSheetByName('Comments'), CMT_HEAD);
+  return b;
+}
 function rows_(sh) { const n = sh.getLastRow(); return n < 2 ? [] : sh.getRange(2, 1, n - 1, sh.getLastColumn()).getValues(); }
 function findRow_(sh, id) {
   id = String(id || '');

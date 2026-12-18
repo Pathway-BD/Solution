@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PathwaySolution V4.9.1 · Feed Formulation</title>
+<title>PathwaySolution V4.10 · Feed Formulation</title>
 <link rel="icon" href="favicon.ico?v=3" sizes="any">
 <link rel="icon" type="image/png" href="icons/icon-32.png?v=3">
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=3">
@@ -781,6 +781,33 @@ th.xlcol{background:#d3ebdc!important;color:#14532d!important;box-shadow:inset 0
 .brded .req{color:#b3261e}
 .brded label.brdchk{display:flex;align-items:center;gap:6px}
 .brded .err{min-height:18px;margin-top:8px;font-size:13px}
+/* V4.10: formula review on the Free board */
+.brdtag{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:600;border-radius:4px;padding:0 6px;flex:none}
+.brdtag.prv{background:#fdecea;color:#8a1c14}.brdtag.fx{background:#e3f1e7;color:#1d6b45}
+.brdvis{display:flex;gap:16px;flex-wrap:wrap;font-size:14px}.brdvis label{display:flex;align-items:center;gap:5px;margin:0;color:inherit}
+.brdfxbox{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px dashed var(--line2);border-radius:8px;padding:8px 10px;font-size:13.5px}
+.brdfx{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;margin-top:10px;border:1px solid #b9dcc6;background:#f3faf5;border-radius:8px;padding:8px 12px;font-size:14px}
+.brdfx:hover{border-color:var(--acc)}.brdfx:focus-visible{outline:2px solid var(--acc)}
+.brdfx small{color:var(--ink2)}
+.brdon{display:inline-block;font-size:11.5px;color:#1d6b45;background:#e3f1e7;border-radius:4px;padding:0 6px;margin-left:4px}
+.fxp h3{margin:0 0 2px}.fxp .muted{font-size:12.5px}
+.fxg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:14px;margin-top:10px}
+@media (max-width:900px){.fxg{grid-template-columns:1fr}}
+.fxt{width:100%;border-collapse:collapse;font-size:13px}
+.fxt th{text-align:left;font-weight:600;color:var(--ink2);border-bottom:1px solid var(--line);padding:4px 6px;font-size:12px}
+.fxt td{border-bottom:1px solid var(--line);padding:3px 6px}
+.fxt td.n,.fxt th.n{text-align:right;font-variant-numeric:tabular-nums}
+.fxt tr.sel td{background:#fff8e1}
+#modal .fxt input{width:72px;text-align:right;padding:2px 6px;font:inherit}
+.fxt .up{color:#1d6b45}.fxt .dn{color:#b3261e}
+.fxmk{all:unset;cursor:pointer;font-size:12px;opacity:.35;padding:0 3px;border-radius:4px;white-space:nowrap}
+.fxmk.on{opacity:1}.fxmk:hover,.fxmk.sel{opacity:1;background:#fff1c2}.fxmk:focus-visible{outline:2px solid var(--acc)}
+.fxmk b{font-size:11px;color:#8a5a00;margin-left:1px}
+.fxc{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.fxc .brdc{padding:6px 0}
+.fxsum{font-size:13px}.fxsum.bad{color:#b3261e;font-weight:600}
+.brdrev{border-top:1px solid var(--line);padding:10px 0}
+.brdrev .fxt{max-width:520px;margin-top:6px}
 #psGate .hint{font-size:12.5px;color:var(--ink2);margin:8px 0 0}
 @media (max-width:900px){#nameBox{width:120px} .rbtn{min-width:44px;padding:3px 4px} #statusBar #xlStats{display:none}}
 @media print{.ribbon,.fxbar,.sheetbar,nav#nav{display:none!important}}
@@ -1121,7 +1148,7 @@ const CAT_KO={'곡물·박류':'Grains & meals','미네랄':'Minerals','아미�
 const migrate=d=>{(d.ingredients||[]).forEach(g=>{if(CAT_KO[g.cat])g.cat=CAT_KO[g.cat];if(CAT_KO[g.sub])g.sub=CAT_KO[g.sub]; g.nut=g.nut||{}; if(/^l-?meth/i.test(g.name||'')&&g.nut.Met==null&&g.nut.MC>=90) g.nut.Met=g.nut.MC; if(/^l-?lys/i.test(g.name||'')&&g.nut.Lys==null) g.nut.Lys=78;}); ensureSettings(d); return d;};
 const LSKEY='pathwaysolution.data.v1', OLDKEY='feedFormulation.data.en.v1';
 const TRASH_DAYS=15;
-const APP_VERSION='4.9.1', APP_BUILD='2026-12-18', DATA_SCHEMA=2;
+const APP_VERSION='4.10', APP_BUILD='2026-12-18', DATA_SCHEMA=2;
 const IS_GAS=(()=>{ try{ return !!(window.google&&google.script&&google.script.run); }catch(e){ return false; } })();
 if(IS_GAS) document.documentElement.classList.add('nosess');
 const psShell=()=>{ document.documentElement.classList.toggle('nosess',IS_GAS&&!psSess.no); if(document.getElementById('saveState')) renderSaveState(); };
@@ -3905,7 +3932,7 @@ function brdListBody(kind,L){
   if(brd.err[kind]) return `<div class="card brdempty neg">${esc(brd.err[kind])}</div>`;
   if(!L.items.length) return `<div class="card brdempty">${kind==='notice'?'No notices yet.':'No posts yet. Be the first to write one.'}</div>`;
   return `<div class="brdlist">${L.items.map(x=>`<button class="brdrow ${x.pinned?'pin':''}" data-act="brdOpen" data-kind="${kind}" data-id="${esc(x.id)}">
-      <span class="brdt">${x.pinned?'<span class="brdpin" title="Pinned">📌</span>':''}<b>${esc(x.title)}</b>${x.comments?` <span class="brdcc" title="Comments">${svgI('chat')}${x.comments}</span>`:''}</span>
+      <span class="brdt">${x.pinned?'<span class="brdpin" title="Pinned">📌</span>':''}<b>${esc(x.title)}</b>${brdTags(x)}${x.comments?` <span class="brdcc" title="Comments">${svgI('chat')}${x.comments}</span>`:''}</span>
       <span class="brdp">${esc(x.preview)}</span>
       <span class="brdm">${brdBy(x)} · ${dtm(x.created)}</span></button>`).join('')}</div>`;
 }
@@ -3923,12 +3950,13 @@ function brdPostView(){
   const P=brd.post, id=ui.brdPost.id;
   if(!P||P.id!==id){ if(brd.postFor!==id) setTimeout(()=>brdOpenPost(id),0); return '<div class="card brdempty">Loading…</div>'; }
   return `<article class="card brdpost"><h3>${P.pinned?'<span class="brdpin">📌</span>':''}${esc(P.title)}</h3>
-    <div class="brdm">${brdBy(P)} · ${brdWhen(P.created,P.updated)}</div>
+    <div class="brdm">${brdBy(P)} · ${brdWhen(P.created,P.updated)}${P.private?' · <span class="brdtag prv" title="Only the author and the administrator can see this post">🔒 Private</span>':''}</div>
     <div class="brdtext">${esc(P.text)}</div>
+    ${P.formula?`<button class="brdfx" data-act="brdFx" title="Open the attached formula">📊 <b>${esc(P.formula.name)}</b> <small>${P.formula.items.length} ingredients${P.formula.standard?' · '+esc(P.formula.standard):''} · taken ${dtm(P.formula.takenAt)}</small></button>`:''}
     ${P.canEdit?`<div class="acts"><button class="btn" data-act="brdEdit">Edit</button><button class="btn danger" data-act="brdDel">Delete</button></div>`:''}</article>
    <section class="card brdcm"><h4>Comments <span class="muted">${P.comments.length}</span></h4>
-    ${P.comments.map(c=>`<div class="brdc"><div class="brdm">${brdBy(c)} · ${dtm(c.created)}${c.canDelete?` <button class="brdx" data-act="brdCmtDel" data-id="${esc(c.id)}" title="Delete this comment">Delete</button>`:''}</div><div class="brdtext">${esc(c.text)}</div></div>`).join('')||'<p class="muted small">No comments yet.</p>'}
-    <div class="brdcf"><textarea id="brdCmt" maxlength="1000" rows="2" placeholder="Write a comment">${esc(ui.brdCmt||'')}</textarea><button class="btn pri" data-act="brdCmt">Comment</button></div></section>`;
+    ${P.comments.map(c=>`<div class="brdc"><div class="brdm">${brdBy(c)} · ${dtm(c.created)}${c.target?`<button class="brdon" data-act="brdFx" data-t="${esc(c.target)}" title="Open this row in the formula">on ${esc(brdTgtName(P,c.target))}</button>`:''}${c.canDelete?` <button class="brdx" data-act="brdCmtDel" data-id="${esc(c.id)}" title="Delete this comment">Delete</button>`:''}</div><div class="brdtext">${esc(c.text)}</div></div>`).join('')||'<p class="muted small">No comments yet.</p>'}
+    <div class="brdcf"><textarea id="brdCmt" maxlength="1000" rows="2" placeholder="Write a comment">${esc(ui.brdCmt||'')}</textarea><button class="btn pri" data-act="brdCmt">Comment</button></div></section>${brdRevs(P)}`;
 }
 function brdEditor(kind){
   const E=ui.brdEdit, admin=brd.lists[kind]&&brd.lists[kind].admin;
@@ -3936,13 +3964,14 @@ function brdEditor(kind){
    <label for="brdTitle">Title <b class="req">*</b></label><input id="brdTitle" maxlength="120" value="${esc(E.title||'')}">
    <label for="brdText">Text <b class="req">*</b></label><textarea id="brdText" maxlength="5000" rows="12">${esc(E.text||'')}</textarea>
    ${admin?`<label class="brdchk"><input type="checkbox" id="brdPin" ${E.pinned?'checked':''}> Pin to the top of the list</label>`:''}
+   ${kind==='free'?brdEdFormula(E):''}
    <div class="err neg" id="brdErr"></div>
    <div class="acts"><button class="btn" data-act="brdCancel">Cancel</button><button class="btn pri" data-act="brdSave">${E.id?'Save':'Post'}</button></div></div>`;
 }
 main.addEventListener('input',e=>{ const t=e.target;
   if(t.id==='brdTitle'&&ui.brdEdit) ui.brdEdit.title=t.value; else if(t.id==='brdText'&&ui.brdEdit) ui.brdEdit.text=t.value; else if(t.id==='brdCmt') ui.brdCmt=t.value;
   else if(t.id==='brdPin'&&ui.brdEdit) ui.brdEdit.pinned=t.checked; },true);
-main.addEventListener('change',e=>{ if(e.target.id==='brdPin'&&ui.brdEdit) ui.brdEdit.pinned=e.target.checked; },true);
+main.addEventListener('change',e=>{ if(e.target.id==='brdPin'&&ui.brdEdit) ui.brdEdit.pinned=e.target.checked; else if(e.target.name==='brdVis'&&ui.brdEdit) ui.brdEdit.visibility=e.target.value; },true);
 /* Ctrl+Z / Ctrl+Y in the board fields undo the typing, not the formula data */
 main.addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey)&&/^[zy]$/i.test(e.key)&&e.target.closest&&e.target.closest('.brd')) e.stopPropagation(); });
 async function brdAct(a,b){
@@ -3952,29 +3981,143 @@ async function brdAct(a,b){
   /* V4.6: a free-board post opened from the Notices page opens in Free board; Back returns to where it was opened */
   if((a==='brdOpen'||a==='brdNew')&&kind!==ui.view){ ui.brdFrom=ui.view; ui.view=kind; }
   if(a==='brdRefresh'&&ui.view==='notice'&&!ui.brdAllN){ brd.lists.notice=null; brd.lists.free=null; render(); return; }
-  const run=async(fn)=>{ if(brd.busy) return; brd.busy=true; b.disabled=true; try{ await fn(); }catch(e){ const er=document.getElementById('brdErr'); if(er&&ui.brdEdit) er.textContent=brdMsg(e); else infoBox('Could not save',esc(brdMsg(e))); } finally{ brd.busy=false; if(document.contains(b)) b.disabled=false; } };
+  const run=async(fn)=>{ if(brd.busy) return; brd.busy=true; b.disabled=true; try{ await fn(); }catch(e){ const er=document.getElementById('brdErr'), fe=document.getElementById('brdFxErr'); if(fe&&brdFxShown()) fe.textContent=brdMsg(e); else if(er&&ui.brdEdit) er.textContent=brdMsg(e); else infoBox('Could not save',esc(brdMsg(e))); } finally{ brd.busy=false; if(document.contains(b)) b.disabled=false; } };
   switch(a){
     case 'brdRefresh': brd.lists[kind]=null; render(); break;
-    case 'brdNew': ui.brdEdit={board:kind,title:'',text:'',pinned:false}; render(); setTimeout(()=>document.getElementById('brdTitle')?.focus(),0); break;
+    case 'brdNew': ui.brdEdit={board:kind,title:'',text:'',pinned:false,visibility:'public',formula:null}; render(); setTimeout(()=>document.getElementById('brdTitle')?.focus(),0); break;
     case 'brdOpen': ui.brdPost={kind,id:b.dataset.id}; ui.brdCmt=''; render(); main.scrollTop=0; break;
     case 'brdBack': ui.brdPost=null; brd.post=null; brd.lists[kind]=null; if(ui.brdFrom&&BRD[ui.brdFrom]){ ui.view=ui.brdFrom; } ui.brdFrom=null; render(); break;
-    case 'brdEdit': if(brd.post){ const P=brd.post; ui.brdEdit={id:P.id,board:kind,title:P.title,text:P.text,pinned:P.pinned}; render(); } break;
-    case 'brdCancel': { const E=ui.brdEdit; const P=E&&E.id&&brd.post; const changed=E&&(P?(E.title!==P.title||E.text!==P.text):((E.title||'').trim()||(E.text||'').trim()));
+    case 'brdEdit': if(brd.post){ const P=brd.post; ui.brdEdit={id:P.id,board:kind,title:P.title,text:P.text,pinned:P.pinned,visibility:P.private?'private':'public',hasFormula:!!P.formula,wasPrivate:!!P.private}; render(); } break;
+    case 'brdCancel': { const E=ui.brdEdit; const P=E&&E.id&&brd.post; const changed=E&&(P?(E.title!==P.title||E.text!==P.text||E.visibility!==(P.private?'private':'public')):((E.title||'').trim()||(E.text||'').trim()||E.formula));
       if(changed&&!confirm('Discard what you wrote?')) break; ui.brdEdit=null; if(!E||!E.id){ if(ui.brdFrom&&BRD[ui.brdFrom]) ui.view=ui.brdFrom; ui.brdFrom=null; } render(); break; }
     case 'brdSave': { const E=ui.brdEdit, er=document.getElementById('brdErr'); if(!E) break;
       const title=(E.title||'').trim(), text=(E.text||'').trim();
       if(!title){ er.textContent='Enter a title.'; document.getElementById('brdTitle').focus(); break; }
       if(!text){ er.textContent='Write the text of the post.'; document.getElementById('brdText').focus(); break; }
-      await run(async()=>{ const r=await gas('psBoardSave',{id:E.id||'',board:kind,title,text,pinned:!!E.pinned});
+      await run(async()=>{ const r=await gas('psBoardSave',{id:E.id||'',board:kind,title,text,pinned:!!E.pinned,visibility:E.visibility==='private'?'private':'public',formula:!E.id&&kind==='free'&&E.formula||null});
         ui.brdEdit=null; brd.lists[kind]=null; brd.post=null; ui.brdPost={kind,id:r.id}; render(); toast(E.id?'Saved':'Posted'); }); break; }
     case 'brdDel': confirmBox('Delete this post?','The post and its comments are no longer shown on the board.','Delete',async()=>{ closeModal();
         try{ await gas('psBoardDelete',ui.brdPost.id); ui.brdPost=null; brd.post=null; brd.lists[kind]=null; render(); toast('Post deleted'); }catch(e){ infoBox('Could not delete',esc(brdMsg(e))); } }); break;
     case 'brdCmt': { const text=(ui.brdCmt||'').trim(); if(!text){ document.getElementById('brdCmt')?.focus(); break; }
       await run(async()=>{ brd.post=await gas('psCommentAdd',{postId:ui.brdPost.id,text}); ui.brdCmt=''; brd.lists[kind]=null; render(); }); break; }
     case 'brdCmtDel': { if(!confirm('Delete this comment?')) break; const id=b.dataset.id;
-      await run(async()=>{ brd.post=await gas('psCommentDelete',id); brd.lists[kind]=null; render(); }); break; }
+      await run(async()=>{ brd.post=await gas('psCommentDelete',id); brd.lists[kind]=null; render(); if(brdFxShown()) brdFxOpen(); }); break; }
+    default: return brdFxAct(a,b,kind,run);
   }
 }
+
+/* ---------- V4.10: formula review on the Free board ----------
+   A post can carry a frozen, price-free copy of one of the author's formulas (the server keeps it as a file and
+   rebuilds it from allowed fields only). Reviewers comment on a row or save a suggested revision of the inclusion
+   rates; the author can apply one, which is saved as a new version of the formula (never a silent overwrite). */
+const BRD_KEYNUT=['ME','CP','Ca','AvP','Na','Lys','Met','MC','Thr'];
+const brdTags=x=>(x.private?' <span class="brdtag prv" title="Only the author and the administrator can see this post">🔒 Private</span>':'')+(x.formula?' <span class="brdtag fx" title="A formula is attached">📊 Formula</span>':'');
+/** Inclusion % and nutrients vs the formula's standard. No prices, costs or amounts. */
+function brdSnap(f){
+  const r=calcFeed(f), std=byId(S.standards,f.standard), tot=r.total||0;
+  const items=Object.keys(r.q).filter(id=>r.q[id]>1e-9&&ing(id)).map(id=>({key:id,name:ing(id).name,pct:tot?Math.round(r.q[id]/tot*1e6)/1e4:0})).sort((a,b)=>b.pct-a.pct);
+  const withStd=NUTS.filter(n=>{ const v=std&&std.vals&&std.vals[n.k]; return v&&(v.min!=null||v.max!=null); });
+  const nutrients=(withStd.length?withStd:NUTS.filter(n=>BRD_KEYNUT.includes(n.k))).map(n=>{ const v=(std&&std.vals&&std.vals[n.k])||{};
+    return {k:n.k,label:n.l,unit:n.u,v:Math.round((r.nut[n.k]||0)*1e4)/1e4,min:v.min??null,max:v.max??null}; });
+  return {name:f.name,stage:f.stage||'',type:f.type||'',batchKg:r.batch,standard:std?std.name:'',sourceId:f.id,items,nutrients};
+}
+const brdMyFormulas=()=>S.formulas.filter(f=>!f.review&&f.status!=='archive'&&f.items.length);
+function brdEdFormula(E){
+  const vis=`<label>Who can see this post</label><div class="brdvis" role="radiogroup">
+    <label><input type="radio" name="brdVis" value="public" ${E.visibility!=='private'?'checked':''}> Public (all members)</label>
+    <label><input type="radio" name="brdVis" value="private" ${E.visibility==='private'?'checked':''}> Private (author and admin only)</label></div>`;
+  const fx=E.id?(E.hasFormula?'<p class="muted small" style="margin:8px 0 0">The attached formula stays as it was when posted.</p>':'')
+    :`<label>Formula for review</label>${E.formula?`<div class="brdfxbox">📊 <b>${esc(E.formula.name)}</b><span class="muted">${E.formula.items.length} ingredients · inclusion % and nutrients only, no prices</span><span class="sp" style="flex:1"></span><button class="btn sm" data-act="brdFxImport">Change</button><button class="btn sm" data-act="brdFxDrop">Remove</button></div>`
+      :`<div class="brdfxbox"><button class="btn sm" data-act="brdFxImport">📊 Import formula</button><span class="muted">Attach one of your formulas for other members to review. Prices are never shared.</span></div>`}`;
+  return vis+fx;
+}
+const brdFxShown=()=>!!document.querySelector('#modalBox .fxp');
+const brdNutDef=k=>NUTS.find(n=>n.k===k)||{d:3};
+function brdTgtName(P,t){ const F=P&&P.formula; if(!F) return t; const k=t.slice(4);
+  const x=t.startsWith('ing:')?F.items.find(i=>i.key===k):F.nutrients.find(n=>n.k===k); return x?(x.name||x.label):k; }
+function brdCmtCount(P){ const o={}; P.comments.forEach(c=>{ if(c.target) o[c.target]=(o[c.target]||0)+1; }); return o; }
+function brdFxHtml(){
+  const P=brd.post, F=P&&P.formula; if(!F) return '';
+  const X=ui.brdFx||(ui.brdFx={tgt:'',sug:null,note:'',cmt:''}), cm=brdCmtCount(P), sug=X.sug;
+  const mk=t=>{ const n=cm[t]||0; return `<button class="fxmk ${n?'on':''} ${X.tgt===t?'sel':''}" data-act="brdFxTgt" data-t="${esc(t)}" title="${n?n+' comment'+(n>1?'s':'')+' on this row – show':'Comment on this row'}" aria-label="${n?n+' comments, show':'Comment on this row'}">💬${n?`<b>${n}</b>`:''}</button>`; };
+  const ingRows=F.items.map(x=>{ const t='ing:'+x.key; return `<tr class="${X.tgt===t?'sel':''}"><td>${esc(x.name)}</td><td class="n">${PCT(x.pct)}</td>${sug?`<td class="n"><input data-fxk="${esc(x.key)}" inputmode="decimal" value="${esc(sug[x.key])}" aria-label="Suggested % for ${esc(x.name)}"></td>`:''}<td>${mk(t)}</td></tr>`; }).join('');
+  const nutRows=F.nutrients.map(n=>{ const t='nut:'+n.k, d=brdNutDef(n.k).d, s={min:n.min,max:n.max}, st=stdStatus(n.v,s);
+    return `<tr class="${X.tgt===t?'sel':''}"><td>${esc(n.label)} <span class="muted">${esc(n.unit)}</span></td><td class="n">${n.v==null?'–':fmt(n.v,d)}</td><td class="n">${stdText(s,d)}</td><td><span class="badge ${st.cls}">${st.t}</span></td><td>${mk(t)}</td></tr>`; }).join('');
+  const sum=sug?F.items.reduce((a,x)=>a+num(sug[x.key]),0):0;
+  const tc=X.tgt?P.comments.filter(c=>c.target===X.tgt):[];
+  const cBox=X.tgt?`<div class="fxc"><b>Comments on ${esc(brdTgtName(P,X.tgt))}</b>
+     ${tc.map(c=>`<div class="brdc"><div class="brdm">${brdBy(c)} · ${dtm(c.created)}${c.canDelete?` <button class="brdx" data-act="brdCmtDel" data-id="${esc(c.id)}">Delete</button>`:''}</div><div class="brdtext">${esc(c.text)}</div></div>`).join('')||'<p class="muted small">No comments on this row yet.</p>'}
+     <div class="brdcf"><textarea id="brdFxCmt" maxlength="1000" rows="2" placeholder="Comment on this row">${esc(X.cmt||'')}</textarea><button class="btn pri" data-act="brdFxCmt">Comment</button></div></div>`:'';
+  const sBox=sug?`<div class="fxc"><b>Your suggested revision</b> <span class="fxsum ${Math.abs(sum-100)>0.5?'bad':''}" id="brdFxSum">Total ${PCT(sum)}%</span>
+     <label style="display:block;margin-top:6px">Note <input id="brdFxNote" maxlength="500" value="${esc(X.note||'')}" placeholder="optional, e.g. why the change" style="width:100%;box-sizing:border-box"></label>
+     <div class="err neg" id="brdFxErr"></div>
+     <div class="acts"><button class="btn" data-act="brdFxSugOff">Cancel</button><button class="btn pri" data-act="brdFxSugSave">Save suggestion</button></div></div>`:'';
+  return `<div class="fxp"><h3>📊 ${esc(F.name)}</h3><div class="muted">${[F.stage,F.type,F.batchKg?KG(F.batchKg)+' kg batch':'',F.standard?'Standard: '+F.standard:''].filter(Boolean).map(esc).join(' · ')} · copy taken ${dtm(F.takenAt)} · no prices</div>
+    <div class="fxg"><div><table class="fxt"><thead><tr><th>Ingredient</th><th class="n">Inclusion %</th>${sug?'<th class="n">Suggested %</th>':''}<th></th></tr></thead><tbody>${ingRows}</tbody></table></div>
+    <div><table class="fxt"><thead><tr><th>Nutrient</th><th class="n">Value</th><th class="n">Target</th><th>Status</th><th></th></tr></thead><tbody>${nutRows}</tbody></table></div></div>
+    ${cBox}${sBox}
+    <div class="acts">${!sug&&!P.mine?'<button class="btn" data-act="brdFxSugOn">✎ Suggest a revision</button>':''}<button class="btn pri" data-act="closeModal">Close</button></div></div>`;
+}
+function brdFxOpen(){ if(!brd.post||!brd.post.formula) return; modal(brdFxHtml(),true); }
+function brdRevDiff(F,r){ const o={}; F.items.forEach(x=>o[x.key]={name:x.name,a:x.pct,b:x.pct}); r.items.forEach(x=>{ (o[x.key]||(o[x.key]={name:x.name,a:0})).b=x.pct; });
+  return Object.values(o).filter(x=>Math.abs(x.b-x.a)>1e-9); }
+function brdRevs(P){
+  if(!P.formula||!(P.revisions||[]).length) return '';
+  return `<section class="card brdcm"><h4>Suggested revisions <span class="muted">${P.revisions.length}</span></h4>${P.revisions.map(r=>{ const d=brdRevDiff(P.formula,r);
+    return `<div class="brdrev"><div class="brdm">${brdBy(r)} · ${dtm(r.created)}</div>${r.note?`<div class="brdtext">${esc(r.note)}</div>`:''}
+      <table class="fxt"><thead><tr><th>Ingredient</th><th class="n">Posted %</th><th class="n">Suggested %</th><th class="n">Change</th></tr></thead><tbody>${d.map(x=>`<tr><td>${esc(x.name)}</td><td class="n">${PCT(x.a)}</td><td class="n">${PCT(x.b)}</td><td class="n ${x.b>x.a?'up':'dn'}">${x.b>x.a?'+':''}${PCT(x.b-x.a)}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">No change</td></tr>'}</tbody></table>
+      ${P.mine?`<div class="acts"><button class="btn pri" data-act="brdFxApply" data-id="${esc(r.id)}">Apply to my formula</button></div>`:''}</div>`; }).join('')}</section>`;
+}
+/** The author applies a suggested revision: the current formula is kept as a version first (if it has unsaved
+    changes), then the suggested rates are set and saved as the next version. */
+function brdApplyRev(P,r){
+  const F=P.formula, f=byId(S.formulas,F.sourceId);
+  if(!f) return {err:`Your formula <b>${esc(F.name)}</b> is no longer in your formula list, so the suggestion cannot be applied to it.`};
+  const miss=r.items.filter(x=>x.pct>0&&!ing(x.key)); if(miss.length) return {err:`These ingredients are no longer in your ingredient list: <b>${miss.map(x=>esc(x.name)).join(', ')}</b>.`};
+  S.archive=S.archive||[];
+  const nextV=()=>S.archive.filter(a=>a.fid===f.id).reduce((m,a)=>Math.max(m,a.version),0)+1;
+  let kept=null; if(!fVer(f).saved){ kept=nextV(); S.archive.push(makeArch(f,{version:kept,note:'Before applying a suggested revision'})); }
+  const batch=num(f.batchKg)||1000, by={}, kg=p=>Math.round(p/100*batch*10000)/10000; r.items.forEach(x=>by[x.key]=x.pct);
+  f.items.forEach(it=>{ it.kg=by[it.ing]!=null?kg(by[it.ing]):0; });
+  r.items.forEach(x=>{ if(x.pct>0&&!f.items.some(i=>i.ing===x.key)) f.items.push({ing:x.key,kg:kg(x.pct)}); });
+  cache={};
+  const v=nextV(); S.archive.push(makeArch(f,{version:v,note:('Suggested revision by '+(r.author||r.authorNo)+' – board: '+P.title).slice(0,200)}));
+  return {f,v,kept};
+}
+function brdFxAct(a,b,kind,run){
+  const P=brd.post, X=ui.brdFx||(ui.brdFx={tgt:'',sug:null,note:'',cmt:''});
+  switch(a){
+    case 'brdFxImport': { const L=brdMyFormulas();
+      modalMid(`<h3>Import formula</h3><p class="muted small" style="margin:0 0 8px">A copy is taken now: later edits to the formula do not change it. Only ingredient names, inclusion % and nutrients vs target are shared – never prices or costs.</p>
+        ${L.length?`<div class="brdlist" style="max-height:50vh;overflow:auto">${L.map(f=>`<button class="brdrow" data-act="brdFxPick" data-id="${esc(f.id)}"><span class="brdt"><b>${esc(f.name)}</b> <span class="muted small">${verTxt(fVer(f))}</span></span><span class="brdp">${esc([f.stage,f.type,f.customer].filter(Boolean).join(' · ')||'–')}</span></button>`).join('')}</div>`:'<p>You have no saved formulas yet.</p>'}
+        <div class="acts"><button class="btn" data-act="closeModal">Cancel</button></div>`); return; }
+    case 'brdFxPick': { const f=byId(S.formulas,b.dataset.id); if(f&&ui.brdEdit){ ui.brdEdit.formula=brdSnap(f); closeModal(); render(); } return; }
+    case 'brdFxDrop': if(ui.brdEdit){ ui.brdEdit.formula=null; render(); } return;
+    case 'brdFx': if(!P||!P.formula) return; ui.brdFx={tgt:b.dataset.t||'',sug:null,note:'',cmt:''}; brdFxOpen(); return;
+    case 'brdFxTgt': X.tgt=X.tgt===b.dataset.t?'':b.dataset.t; X.cmt=''; brdFxOpen(); setTimeout(()=>document.getElementById('brdFxCmt')?.focus(),0); return;
+    case 'brdFxCmt': { const text=(X.cmt||'').trim(); if(!text){ document.getElementById('brdFxCmt')?.focus(); return; }
+      return run(async()=>{ brd.post=await gas('psCommentAdd',{postId:P.id,text,target:X.tgt}); X.cmt=''; brd.lists[kind]=null; render(); brdFxOpen(); }); }
+    case 'brdFxSugOn': X.sug={}; P.formula.items.forEach(x=>X.sug[x.key]=String(x.pct)); X.note=''; brdFxOpen(); return;
+    case 'brdFxSugOff': X.sug=null; brdFxOpen(); return;
+    case 'brdFxSugSave': { const er=document.getElementById('brdFxErr'), F=P.formula;
+      const bad=F.items.find(x=>{ const v=String(X.sug[x.key]??'').trim(); return v===''||!isFinite(+v)||+v<0||+v>100; });
+      if(bad){ er.textContent=`Enter a % from 0 to 100 for ${bad.name}.`; return; }
+      const items=F.items.filter(x=>Math.abs(+X.sug[x.key]-x.pct)>1e-9).map(x=>({key:x.key,pct:+X.sug[x.key]}));
+      if(!items.length){ er.textContent='Change at least one inclusion rate.'; return; }
+      const sum=F.items.reduce((t,x)=>t+(+X.sug[x.key]),0); if(Math.abs(sum-100)>0.5){ er.textContent=`The rates add up to ${PCT(sum)}%. They must add up to 100%.`; return; }
+      return run(async()=>{ brd.post=await gas('psRevisionAdd',{postId:P.id,items,note:X.note||''}); X.sug=null; render(); closeModal(); toast('Suggestion saved'); }); }
+    case 'brdFxApply': { const r=(P.revisions||[]).find(x=>x.id===b.dataset.id), f=r&&byId(S.formulas,P.formula.sourceId); if(!r) return;
+      if(!f){ infoBox('Formula not found',`Your formula <b>${esc(P.formula.name)}</b> is no longer in your formula list, so the suggestion cannot be applied to it.`); return; }
+      const v=fVer(f), d=brdRevDiff(P.formula,r);
+      confirmBox('Apply to my formula?',`The suggested rates (${d.length} change${d.length===1?'':'s'}) go into <b>${esc(f.name)}</b> and are saved as a <b>new version</b> in Version history.
+        ${v.saved?`Your current v${v.n} stays in Version history.`:`Your formula has changes not saved as a version, so it is saved first as <b>v${v.n}</b>.`} Ingredients not in the suggestion are set to 0 kg.`,'Apply',()=>{ closeModal();
+        const res=brdApplyRev(P,r); if(res.err){ infoBox('Could not apply',res.err); return; } commit(); toast(`Saved as v${res.v} of ${res.f.name}`); },false); return; }
+  }
+}
+document.getElementById('modal').addEventListener('input',e=>{ const t=e.target, X=ui.brdFx; if(!X) return;
+  if(t.id==='brdFxCmt') X.cmt=t.value; else if(t.id==='brdFxNote') X.note=t.value;
+  else if(t.dataset.fxk!=null&&X.sug){ X.sug[t.dataset.fxk]=t.value; const s=brd.post.formula.items.reduce((a,x)=>a+num(X.sug[x.key]),0), el=document.getElementById('brdFxSum'); if(el){ el.textContent='Total '+PCT(s)+'%'; el.classList.toggle('bad',Math.abs(s-100)>0.5); } } });
+document.getElementById('modal').addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey)&&/^[zy]$/i.test(e.key)&&e.target.closest&&e.target.closest('.fxp')) e.stopPropagation(); });
 
 ensureGuideStandards(S); applyDec();
 baseline=JSON.stringify(S);

@@ -375,3 +375,138 @@ test('BD defaults: recalculated nutrients match the package check within 0.5%, a
     assert.ok(Math.abs(raw / tot - ck.memberRawCostTkKg) < 0.011, `${id} member raw cost ${raw / tot} vs ${ck.memberRawCostTkKg}`);
   }
 });
+
+/* ---------- V4.10: formula review on the Free board ---------- */
+function boardServer() {
+  const s = makeServer();
+  const sheets = {}, files = {}, folders = {};
+  let fid = 0;
+  const mkSheet = name => {
+    const data = [];
+    const cell = v => (typeof v === 'string' && v[0] === "'" ? v.slice(1) : v);   // Sheets keeps the text, not the '
+    const sh = { name, data,
+      getLastRow: () => data.length,
+      getLastColumn: () => data.reduce((m, r) => Math.max(m, r.length), 0),
+      appendRow: r => { data.push(r.map(cell)); },
+      setFrozenRows() {},
+      getRange: (r, c, nr, nc) => ({
+        getValues: () => data.slice(r - 1, r - 1 + (nr || 1)).map(row => { const o = []; for (let i = 0; i < (nc || 1); i++) o.push(row[c - 1 + i] === undefined ? '' : row[c - 1 + i]); return o; }),
+        setValues: v => { v.forEach((row, i) => row.forEach((x, j) => { data[r - 1 + i][c - 1 + j] = cell(x); })); return { setFontWeight: () => ({ setBackground() {} }) }; },
+        setValue: x => { data[r - 1][c - 1] = cell(x); },
+        setFontWeight: () => ({ setBackground() {} }) }) };
+    return sh;
+  };
+  const book = { getSheetByName: n => sheets[n] || null, insertSheet: n => (sheets[n] = mkSheet(n)), getSheets: () => Object.values(sheets), getId: () => 'bk' };
+  s.props.boardBook = 'bk';
+  s.ctx.SpreadsheetApp = { openById: () => book };
+  const mkFolder = name => {
+    const f = { name, sub: {}, files: [],
+      getFoldersByName: n => { let done = !f.sub[n]; return { hasNext: () => !done, next: () => { done = true; return f.sub[n]; } }; },
+      createFolder: n => (f.sub[n] = mkFolder(n)),
+      createFile: (n, text, mime) => { const id = 'file' + (++fid); files[id] = { name: n, text, mime, folder: f }; f.files.push(id); return { getId: () => id }; } };
+    return f;
+  };
+  ['1001', '1002'].forEach(no => { folders[no] = mkFolder('member ' + no); });
+  folders.root = mkFolder('members');
+  s.ctx.folderOf_ = no => folders[no] || null;
+  s.ctx.root_ = () => folders.root;
+  s.ctx.DriveApp = { getFileById: id => { if (!files[id]) throw new Error('gone'); return { getBlob: () => ({ getDataAsString: () => files[id].text }) }; } };
+  // who_ checks the session against the member records; here the session object is the person
+  s.ctx.who_ = sess => sess;
+  return Object.assign(s, { sheets, files, folders, book });
+}
+const A = { admin: false, no: '1001', name: 'Green Farm' }, B = { admin: false, no: '1002', name: 'Blue Feeds' }, ADM = { admin: true, no: 'admin', name: 'Administrator' };
+const SNAP = () => ({
+  name: 'Broiler starter', stage: 'Starter', type: 'Crumble', batchKg: 1000, standard: 'Ross 308', sourceId: 'F1abc',
+  price: 987.65, cost: { packing: 4321.5, mfg: 3 }, salePrice: 55.55, rawKg: 44.44, totalCost: 66.66, supplier: 'Secret supplier Ltd',
+  items: [
+    { key: 'f7', name: 'Maize', pct: 58.5, price: 31.25, kg: 585, amt: 18281.25, cost: 777.77, supplier: 'Secret supplier Ltd' },
+    { key: 'f8', name: 'Soya Meal', pct: 36.5, price: 62.5, kg: 365, priceHistory: [{ price: 61 }] },
+    { key: 'f20', name: 'Premix', pct: 5, price: 250, cur: 'BDT' }],
+  nutrients: [{ k: 'ME', label: 'ME', unit: 'kcal/kg', v: 2990, min: 2975, max: null, price: 12.34 },
+    { k: 'CP', label: 'CP crude protein', unit: '%', v: 22.1, min: 21.5, max: 23, cost: 1 }],
+  extra: { prices: { f7: 31.25 } } });
+const PRICE_KEY = /price|cost|amt|supplier|sale|kg$|^cur$|^extra$|prices|raw/i;
+function keysDeep(o, out) { out = out || []; if (o && typeof o === 'object') for (const k in o) { out.push(k); keysDeep(o[k], out); } return out; }
+
+test('formula review: the snapshot is saved price-free as a file in the "Board formulas" subfolder; the row keeps only its id', () => {
+  const s = boardServer();
+  const r = s.ctx.psBoardSave(A, { board: 'free', title: 'Please check', text: 'My starter', visibility: 'public', formula: SNAP() });
+  const row = s.sheets.Posts.data.find(x => x[0] === r.id);
+  const fileId = row[11];
+  assert.match(fileId, /^file\d+$/, 'the post row keeps a file id, not the formula');
+  const f = s.files[fileId];
+  assert.ok(s.folders['1001'].sub['Board formulas'].files.includes(fileId), 'file in the author\'s Board formulas subfolder');
+  assert.strictEqual(s.folders['1001'].files.length, 0, 'nothing in the member folder itself (newestJson_ reads that)');
+  const saved = JSON.parse(f.text);
+  const bad = keysDeep(saved).filter(k => PRICE_KEY.test(k) && k !== 'batchKg');
+  assert.deepStrictEqual(bad, [], 'no price / cost keys at any depth');
+  ['987.65', '4321.5', '55.55', '31.25', '62.5', '250', '18281', '777.77', '12.34', 'Secret supplier'].forEach(v => assert.ok(!f.text.includes(v), v + ' must not be saved'));
+  assert.deepStrictEqual(saved.items, [{ key: 'f7', name: 'Maize', pct: 58.5 }, { key: 'f8', name: 'Soya Meal', pct: 36.5 }, { key: 'f20', name: 'Premix', pct: 5 }]);
+  assert.deepStrictEqual(saved.nutrients[0], { k: 'ME', label: 'ME', unit: 'kcal/kg', v: 2990, min: 2975, max: null });
+  assert.strictEqual(saved.sourceId, 'F1abc');
+  // the snapshot is frozen: an edit of the post does not take a new formula
+  s.ctx.psBoardSave(A, { id: r.id, board: 'free', title: 'Please check', text: 'edited', formula: Object.assign(SNAP(), { name: 'Other' }) });
+  assert.strictEqual(J(s.ctx.psBoardGet(A, r.id)).formula.name, 'Broiler starter');
+  // notices never carry a formula
+  const n = s.ctx.psBoardSave(ADM, { board: 'notice', title: 'N', text: 't', formula: SNAP() });
+  assert.strictEqual(s.sheets.Posts.data.find(x => x[0] === n.id)[11], '');
+});
+
+test('formula review: a suggested revision is saved price-free too, and only with rows of the snapshot adding to 100%', () => {
+  const s = boardServer();
+  const id = s.ctx.psBoardSave(A, { board: 'free', title: 'T', text: 'x', formula: SNAP() }).id;
+  const add = items => s.ctx.psRevisionAdd(B, { postId: id, items, note: 'less soya' });
+  assert.throws(() => add([{ key: 'f99', pct: 10 }]), /not in the attached formula/);
+  assert.throws(() => add([{ key: 'f7', pct: 101 }]), /from 0 to 100/);
+  assert.throws(() => add([{ key: 'f7', pct: 70 }]), /add up to 111\.5%/);
+  assert.throws(() => add([]), /at least one/);
+  const P = J(add([{ key: 'f7', pct: 60.5, price: 31.25, cost: 9 }, { key: 'f8', pct: 34.5, kg: 345 }]));
+  assert.strictEqual(P.revisions.length, 1);
+  assert.deepStrictEqual(P.revisions[0].items, [{ key: 'f7', name: 'Maize', pct: 60.5 }, { key: 'f8', name: 'Soya Meal', pct: 34.5 }, { key: 'f20', name: 'Premix', pct: 5 }]);
+  assert.strictEqual(P.revisions[0].author, 'Blue Feeds');
+  const rf = Object.values(s.files).find(f => /-rev-/.test(f.name));
+  assert.ok(s.folders['1001'].sub['Board formulas'].files.length === 2, 'revision stored next to the snapshot of the post');
+  assert.deepStrictEqual(keysDeep(JSON.parse(rf.text)).filter(k => PRICE_KEY.test(k)), []);
+  assert.ok(!/31\.25|345/.test(rf.text));
+});
+
+test('formula review: private posts, their formula, comments and revisions are only for the author and the administrator', () => {
+  const s = boardServer();
+  const prv = s.ctx.psBoardSave(A, { board: 'free', title: 'Private one', text: 'x', visibility: 'private', formula: SNAP() }).id;
+  const pub = s.ctx.psBoardSave(A, { board: 'free', title: 'Public one', text: 'y', formula: SNAP() }).id;
+  const ids = w => J(s.ctx.psBoardList(w, { board: 'free' })).items.map(x => x.id).sort();
+  assert.deepStrictEqual(ids(B), [pub], 'another member does not see the private post in the list');
+  assert.deepStrictEqual(ids(A), [prv, pub].sort());
+  assert.deepStrictEqual(ids(ADM), [prv, pub].sort());
+  assert.throws(() => s.ctx.psBoardGet(B, prv), /private/);
+  assert.throws(() => s.ctx.psCommentAdd(B, { postId: prv, text: 'hi' }), /private/);
+  assert.throws(() => s.ctx.psCommentAdd(B, { postId: prv, text: 'hi', target: 'ing:f7' }), /private/);
+  assert.throws(() => s.ctx.psRevisionAdd(B, { postId: prv, items: [{ key: 'f7', pct: 60.5 }, { key: 'f8', pct: 34.5 }] }), /private/);
+  assert.throws(() => s.ctx.psBoardDelete(B, prv), /private/);
+  assert.throws(() => s.ctx.psBoardSave(B, { id: prv, board: 'free', title: 'x', text: 'y' }));
+  const c = J(s.ctx.psCommentAdd(ADM, { postId: prv, text: 'Lower the soya', target: 'ing:f8' }));
+  assert.strictEqual(c.comments[0].target, 'ing:f8');
+  assert.throws(() => s.ctx.psCommentDelete(B, s.sheets.Comments.data[1][0]), /private|own/);
+  const g = J(s.ctx.psBoardGet(A, prv));
+  assert.strictEqual(g.private, true); assert.strictEqual(g.formula.items.length, 3); assert.strictEqual(g.comments.length, 1);
+  // public post: everyone, line comments only on rows of the formula
+  assert.strictEqual(J(s.ctx.psBoardGet(B, pub)).formula.name, 'Broiler starter');
+  assert.throws(() => s.ctx.psCommentAdd(B, { postId: pub, text: 'x', target: 'ing:f99' }), /not in the attached formula/);
+  assert.strictEqual(J(s.ctx.psCommentAdd(B, { postId: pub, text: 'ME ok', target: 'nut:ME' })).comments[0].target, 'nut:ME');
+  // the author can make it private later; then B loses access
+  s.ctx.psBoardSave(A, { id: pub, board: 'free', title: 'Public one', text: 'y', visibility: 'private' });
+  assert.throws(() => s.ctx.psBoardGet(B, pub), /private/);
+});
+
+test('formula review: older board sheets get the new header cells; old posts stay public', () => {
+  const s = boardServer();
+  const old = ['ID', 'Board', 'Title', 'Text', 'Author no.', 'Author name', 'Created', 'Updated', 'Pinned', 'Deleted'];
+  s.book.insertSheet('Posts').appendRow(old); s.sheets.Posts.appendRow(['p1', 'free', 'Old', 'text', '1001', 'Green Farm', new Date(), new Date(), false, false]);
+  s.book.insertSheet('Comments').appendRow(['ID', 'Post ID', 'Text', 'Author no.', 'Author name', 'Created', 'Deleted']);
+  const L = J(s.ctx.psBoardList(B, { board: 'free' }));
+  assert.deepStrictEqual(s.sheets.Posts.data[0].slice(10), ['Visibility', 'Formula file']);
+  assert.strictEqual(s.sheets.Comments.data[0][7], 'Target');
+  assert.ok(s.sheets.Revisions, 'Revisions sheet made');
+  assert.deepStrictEqual(L.items.map(x => [x.id, x.private, x.formula]), [['p1', false, false]]);
+});
