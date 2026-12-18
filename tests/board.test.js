@@ -83,6 +83,17 @@ test('Free board: import formula, popup line comment, suggest and apply a revisi
     await page.click('.brdfx');
     await page.waitForSelector('#modalBox .fxp');
     assert.strictEqual(await page.locator('#modalBox .fxp tbody tr').count(), 3 + save.formula.nutrients.length);
+    const shot = n => process.env.SHOT && page.screenshot({ path: path.join(process.env.SHOT, n + '.png') });
+    // V4.10.2: compact popup, as wide as its tables, side by side; stacked below 760 px
+    const geo = () => page.evaluate(() => { const b = document.getElementById('modalBox').getBoundingClientRect(), t = [...document.querySelectorAll('#modalBox .fxg .fxt')].map(x => x.getBoundingClientRect());
+      return { w: b.width, gap: t[1].left - t[0].right, side: Math.abs(t[0].top - t[1].top) < 2, stacked: t[1].top >= t[0].bottom - 1 }; });
+    let g = await geo();
+    assert.ok(g.w <= 960 && g.w < 1366 * 0.8, 'popup sized to its content: ' + g.w);
+    assert.ok(g.side && Math.abs(g.gap - 24) < 2, 'side by side, 24 px apart: ' + JSON.stringify(g));
+    await shot('popup-1366');
+    await page.setViewportSize({ width: 700, height: 800 }); g = await geo();
+    assert.ok(g.stacked, 'stacked on narrow screens'); await shot('popup-700');
+    await page.setViewportSize({ width: 1366, height: 768 });
     await page.click('#modalBox [data-act="brdFxTgt"][data-t="ing:f8"]');
     await page.fill('#brdFxCmt', 'Soya can go down 2%');
     await page.click('[data-act="brdFxCmt"]');
@@ -92,7 +103,6 @@ test('Free board: import formula, popup line comment, suggest and apply a revisi
     const li = await page.textContent('#modalBox .fxcl li');
     assert.match(li, /Blue Feeds.*on Soya Meal.*Soya can go down 2%/s, 'popup lists every comment: who, where, what');
 
-    const shot = n => process.env.SHOT && page.screenshot({ path: path.join(process.env.SHOT, n + '.png') });
     await page.click('[data-act="brdFxSugOn"]'); await shot('popup');
     await page.fill('[data-fxk="f8"]', '33');
     await page.click('[data-act="brdFxSugSave"]');

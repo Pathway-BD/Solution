@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PathwaySolution V4.10.1 · Feed Formulation</title>
+<title>PathwaySolution V4.10.2 · Feed Formulation</title>
 <link rel="icon" href="favicon.ico?v=3" sizes="any">
 <link rel="icon" type="image/png" href="icons/icon-32.png?v=3">
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=3">
@@ -791,27 +791,30 @@ th.xlcol{background:#d3ebdc!important;color:#14532d!important;box-shadow:inset 0
 .brdfx small{color:var(--ink2)}
 .brdon{display:inline-block;font-size:11.5px;color:#1d6b45;background:#e3f1e7;border-radius:4px;padding:0 6px;margin-left:4px}
 .fxp h3{margin:0 0 2px}.fxp .muted{font-size:12.5px}
-.fxg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;margin-top:10px}
-@media (max-width:860px){.fxg{grid-template-columns:1fr}}
-#modal .box.wide.fxbox{width:min(900px,96vw);padding-bottom:4px}
+/* V4.10.2: the popup is as wide as its two tables (no stretching); other parts wrap inside that width */
+.fxg{display:flex;align-items:flex-start;gap:24px;margin-top:10px}
+@media (max-width:759px){.fxg{flex-direction:column;gap:14px}}
+#modal .box.wide.fxbox{width:fit-content;max-width:min(960px,96vw);padding-bottom:4px}
+.fxp>:not(.fxg){width:0;min-width:100%;box-sizing:border-box}
 .fxbox .fxp>.acts{position:sticky;bottom:0;background:#fff;padding:10px 0 12px;margin:0}
 .fxt td:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px}
-.fxt td:last-child,.fxt th:last-child{width:34px;text-align:center}
+.fxt td:last-child,.fxt th:last-child{padding-left:2px}
 .fxcl{list-style:none;margin:6px 0 0;padding:0}
 .fxcl li{border-top:1px solid var(--line);padding:6px 0;display:grid;grid-template-columns:auto 1fr;gap:2px 10px}
 .fxcl li.sel{background:#fff8e1}
 .fxcl .brdm{grid-column:1/-1}
 .fxcl .brdtext{grid-column:1/-1;margin:0}
 .fxcl .brdon.gen{background:#eef0ec;color:var(--ink2);cursor:default}
-.fxt{width:100%;border-collapse:collapse;font-size:13px}
-.fxt th{text-align:left;font-weight:600;color:var(--ink2);border-bottom:1px solid var(--line);padding:4px 6px;font-size:12px}
-.fxt td{border-bottom:1px solid var(--line);padding:3px 6px}
+.fxt{width:auto;border-collapse:collapse;font-size:13px}
+.fxt th{text-align:left;font-weight:600;color:var(--ink2);border-bottom:1px solid var(--line);padding:4px 8px;font-size:12px;white-space:nowrap}
+.fxt td{border-bottom:1px solid var(--line);padding:4px 8px;white-space:nowrap}
+.fxt td.n{min-width:0}
 .fxt td.n,.fxt th.n{text-align:right;font-variant-numeric:tabular-nums}
 .fxt tr.sel td{background:#fff8e1}
 #modal .fxt input{width:72px;text-align:right;padding:2px 6px;font:inherit}
 .fxt .up{color:#1d6b45}.fxt .dn{color:#b3261e}
-.fxmk{all:unset;cursor:pointer;font-size:12px;opacity:.35;padding:0 3px;border-radius:4px;white-space:nowrap}
-.fxmk.on{opacity:1}.fxmk:hover,.fxmk.sel{opacity:1;background:#fff1c2}.fxmk:focus-visible{outline:2px solid var(--acc)}
+.fxmk{all:unset;cursor:pointer;font-size:12px;opacity:.2;padding:0 3px;border-radius:4px;white-space:nowrap}
+.fxmk.on{opacity:1}.fxt tr:hover .fxmk{opacity:.8}.fxmk:hover,.fxmk.sel{opacity:1;background:#fff1c2}.fxmk:focus-visible{outline:2px solid var(--acc)}
 .fxmk b{font-size:11px;color:#8a5a00;margin-left:1px}
 .fxc{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
 .fxc .brdc{padding:6px 0}
@@ -1158,7 +1161,7 @@ const CAT_KO={'곡물·박류':'Grains & meals','미네랄':'Minerals','아미�
 const migrate=d=>{(d.ingredients||[]).forEach(g=>{if(CAT_KO[g.cat])g.cat=CAT_KO[g.cat];if(CAT_KO[g.sub])g.sub=CAT_KO[g.sub]; g.nut=g.nut||{}; if(/^l-?meth/i.test(g.name||'')&&g.nut.Met==null&&g.nut.MC>=90) g.nut.Met=g.nut.MC; if(/^l-?lys/i.test(g.name||'')&&g.nut.Lys==null) g.nut.Lys=78;}); ensureSettings(d); return d;};
 const LSKEY='pathwaysolution.data.v1', OLDKEY='feedFormulation.data.en.v1';
 const TRASH_DAYS=15;
-const APP_VERSION='4.10.1', APP_BUILD='2026-12-18', DATA_SCHEMA=2;
+const APP_VERSION='4.10.2', APP_BUILD='2026-12-18', DATA_SCHEMA=2;
 const IS_GAS=(()=>{ try{ return !!(window.google&&google.script&&google.script.run); }catch(e){ return false; } })();
 if(IS_GAS) document.documentElement.classList.add('nosess');
 const psShell=()=>{ document.documentElement.classList.toggle('nosess',IS_GAS&&!psSess.no); if(document.getElementById('saveState')) renderSaveState(); };

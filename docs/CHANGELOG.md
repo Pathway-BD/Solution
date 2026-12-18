@@ -1,5 +1,9 @@
 # PathwaySolution changelog
 
+## V4.10.2 (2026-12-18)
+
+- **Board formula popup, compact**: the popup is as wide as its two tables (at most 960 px, centered) instead of stretching across the screen. Both tables size their columns to the content, with the numbers right next to the names, small cell padding and a 24 px gap between the tables. The 💬 comment icon sits right after the value / status and shows faintly until the row is hovered (rows with comments keep it bold). Below 760 px wide the two tables stack. Behaviour is unchanged; client only.
+
 ## V4.10.1 (2026-12-18)
 
 - **Board formula popup**: narrower (at most 900 px wide) so the % and values sit next to their names; the Close button stays in view at the bottom.
