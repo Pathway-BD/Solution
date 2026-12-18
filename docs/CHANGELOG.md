@@ -1,5 +1,16 @@
 # PathwaySolution changelog
 
+## V4.15 (2026-12-18)
+
+- Formula history has three sheets, switched with buttons at the top (next to X):
+  - **Key changes** (opens first): one card per save, newest first – which ingredients changed (kg before → after, added / removed), the raw cost change, and the date and time of the save (and its note).
+  - **Summary**: raw cost per kg on the left; on the right two charts – the top 3 ingredients, and the other ingredients on their own scale (so small changes show).
+  - **Compare**: the kg table per version, with date and time under each version.
+- Only the latest 10 versions are shown ("Latest 10 of 12 versions").
+- Shorter texts in Formula history and Price simulation.
+- Price simulation: the per-batch box opens on one bag (e.g. 50 kg); the 50 kg button comes first. "Price now" and "New price" show the unit (Tk/kg).
+- Client only; no server file changed.
+
 ## V4.14.9 (2026-12-18)
 
 - New versions go in by themselves: when the site is updated, an open page (and a page opened from the cache) reloads on its own to the new version – no Reload button to click. It waits while something could be lost (cloud changes not saved yet, a popup open, or typing in a box) and reloads as soon as that is over. Right after such a reload it does not reload again; in that rare case the old "new version" bar is shown instead.

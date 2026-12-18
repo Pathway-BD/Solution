@@ -25,14 +25,21 @@ test('formula history and price simulation popups', { skip: !pw && 'playwright n
     });
     // history: v1, v2 and the unsaved current formula
     await p.click('[data-act="fxHist"]');
+    // V4.15: opens on Key changes – newest first, with date and time
+    await p.waitForSelector('.fxc');
+    const cards = await p.$$eval('.fxc .fxct b', b => b.map(x => x.textContent));
+    assert.deepStrictEqual(cards, ['v2 → Now', 'v1 → v2']);
+    assert.match(await p.textContent('.fxc:nth-child(2)'), /▲ 20/);
+    await p.click('[data-act="fxhTab"][data-v="summary"]');
     await p.waitForSelector('#lcCost svg'); await p.waitForSelector('#lcIng svg');
+    await p.hover('#lcCost rect[data-i="1"]');
+    assert.match(await p.textContent('#lcCost .lctip'), /v2/);
+    await p.click('[data-act="fxhTab"][data-v="compare"]');
     const heads = await p.$$eval('.fxht thead th', t => t.map(x => x.childNodes[0] && x.childNodes[0].textContent.trim()));
     assert.deepStrictEqual(heads.slice(1), ['v1', 'v2', 'Now']);
     const row = await p.$$eval('.fxht tbody tr', r => r.map(x => [...x.children].map(c => c.textContent.trim())));
     const soy = row.find(r => r[0] && r.length === 4 && /320/.test(r[2]));
     assert.ok(soy && /▲ 20/.test(soy[2]), 'kg change shown: ' + JSON.stringify(row));
-    await p.hover('#lcCost rect[data-i="1"]');
-    assert.match(await p.textContent('#lcCost .lctip'), /v2/);
     await p.click('#modal [data-act="closeModal"]');
     // simulation: type a new price (double) for one ingredient → raw cost goes up by its share
     await p.click('[data-act="fxSim"]'); await p.waitForSelector('.psi');
