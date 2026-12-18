@@ -1,5 +1,20 @@
 # PathwaySolution changelog
 
+## V4.7 (2026-12-18)
+
+- **Formula package (.xlsx)**: a **Package** button in the Formulas ribbon (next to Print) and **Package (.xlsx)** on the Review detail page. One file serves both the internal review report and the file sent to the customer:
+  - *Info*: formula, customer, stage, batch, version, status (Approved only when the review is approved), prepared by, approved by/at, exported at, standard, matrix used (ours / customer), amino acid basis, currency and rate, raw cost per t, missing prices, notes.
+  - *Formula*: Ingredient, Inclusion kg, Inclusion %, Price (USD/kg), Cost contribution (USD/t), Flag. Total row; rows with price 0 are flagged "Price 0".
+  - *Nutrients*: Nutrient, Unit, Calculated, Target min, Target max, Difference, Status (OK / Low / High).
+  - *Matrix*: only the ingredients in this formula, one column per nutrient they carry, plus Basis, Source and Estimate.
+  - Column headers are fixed English so other tools can map them. Prices are in USD at the USD rate in Settings (BDT if no USD rate is set).
+  - File name: `Customer_Formula_vN_YYYYMMDD.xlsx`.
+- **Formula version**: the version is the formula's latest **Save version**. The formula header shows **v3**, or **v4 draft** once ingredients or kg change after v3. If the formula has changed, Package first offers **Save vN and export** (or **Export as draft**), so the file, the print-outs and Version history carry the same number.
+- **Print-outs**: Formulation Sheet, Production Order and Formula Review show the version.
+- **Review history** records who approved, commented or rejected (when signed in); the Review print-out shows it.
+- Excel files written by the app now include the default "Normal" cell style.
+- Tests: `node --test tests/package.test.js` (headers, totals, zero-price flag, openpyxl read-back, and the real page in Chromium).
+
 ## V4.6.1 (2026-12-17)
 
 - **Account request acknowledgement**: right after a request is saved, the applicant gets an automatic email ("We received your PathwaySolution account request") with their Wanted ID and name, saying the request is under review and a confirmation will follow. A mail failure never blocks the request. The admin notice is unchanged.
