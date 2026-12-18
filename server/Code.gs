@@ -51,6 +51,7 @@ function doPost(e) {
   try {
     const req = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     const fns = { psLogin: psLogin, psLogout: psLogout, psInfo: psInfo, psList: psList, psMeta: psMeta, psLoad: psLoad, psSave: psSave,
+      psOpen: psOpen,   // V4.13: start-up in one request
       psAdminList: psAdminList, psAdminAdd: psAdminAdd, psAdminUpdate: psAdminUpdate, psAdminResetPw: psAdminResetPw,
       psAdminArchive: psAdminArchive, psAdminDelete: psAdminDelete,   // V4.11: archive paused members, then delete
       psAccount: psAccount, psChangePassword: psChangePassword, psSetEmail: psSetEmail, psResetRequest: psResetRequest, psResetConfirm: psResetConfirm,
@@ -127,8 +128,26 @@ function psList(sess) {
 
 function psMeta(sess, id) {
   const c = ctx_(sess);
-  const f = fileIn_(c.folder, id);
-  return metaOf_(f, readText_(f));
+  return metaFast_(fileIn_(c.folder, id));
+}
+
+/** V4.13: everything the page needs at start-up in one request (each request costs about a second).
+ *  p = {id, token}: the file this browser had open and the version it holds. Returns {user, folder, file, text}:
+ *  text only when the browser does not have that version yet. Without a usable id, the newest file is opened. */
+function psOpen(sess, p) {
+  const c = ctx_(sess);
+  p = p || {};
+  const out = { user: c.admin ? 'admin' : c.member.no, folder: c.member.no + ' · ' + c.member.name, file: null, text: null };
+  let f = null;
+  if (p.id) { try { f = fileIn_(c.folder, p.id); if (f.isTrashed()) f = null; } catch (e) { f = null; } }
+  if (f) {
+    out.file = metaFast_(f);
+    if (out.file.token !== String(p.token || '')) { out.text = readText_(f); out.file = metaOf_(f, out.text); }
+    return out;
+  }
+  f = newestJson_(c.folder);
+  if (f) { out.text = readText_(f); out.file = metaOf_(f, out.text); out.newest = true; }
+  return out;
 }
 
 function psLoad(sess, id) {
@@ -155,25 +174,28 @@ function psSave(sess, req) {
   if (!lock.tryLock(20000)) throw new Error('Drive is busy with another save. Please try again in a few seconds.');
   try {
     const now = Date.now();
+    // V4.13: compact JSON (smaller file, faster to load); the version token is kept in the file description,
+    // so the conflict check and start-up do not have to download the whole file
     const text = JSON.stringify({
       app: 'PathwaySolution', schema: env.schema, appVersion: env.appVersion, build: env.build,
       exportedAt: env.exportedAt, exportedBy: env.exportedBy, member: c.member.no,
       savedBy: by, savedAt: new Date(now).toISOString(), data: env.data
-    }, null, 1);
+    });
     let f;
     if (req.id) {
       f = fileIn_(c.folder, req.id);
       if (!req.force) {
-        const cur = metaOf_(f, readText_(f));
+        const cur = metaFast_(f);
         if (cur.token !== req.baseToken) return { ok: false, conflict: true, file: cur };
       }
       f.setContent(text);
     } else {
       f = c.folder.createFile(uniqueName_(c.folder, cleanName_(req.name)), text, 'application/json');
     }
-    const saved = readText_(f);
-    f.setDescription(JSON.stringify({ savedBy: by, savedAt: now, size: f.getSize() }));
-    return { ok: true, file: { id: f.getId(), name: f.getName(), token: token_(saved), savedAt: now, savedBy: by } };
+    const tok = token_(text);
+    f.setDescription(JSON.stringify({ savedBy: by, savedAt: now, size: f.getSize(), token: tok }));
+    try { CacheService.getScriptCache().put('ls:' + c.member.no.toLowerCase(), JSON.stringify({ savedAt: now, savedBy: by }), SESSION_SECONDS); } catch (e) {}
+    return { ok: true, file: { id: f.getId(), name: f.getName(), token: tok, savedAt: now, savedBy: by } };
   } finally {
     lock.releaseLock();
   }
@@ -621,7 +643,12 @@ function putMember_(m) { PropertiesService.getScriptProperties().setProperty('m:
 function adminList_() {
   return allMembers_().map(function (m) {
     let last = null;
-    try { const f = newestJson_(DriveApp.getFolderById(m.folderId)); if (f) { const d = readDesc_(f); last = { savedAt: d.savedAt || f.getLastUpdated().getTime(), savedBy: d.savedBy || '' }; } } catch (e) {}
+    const cached = CacheService.getScriptCache().get('ls:' + m.no.toLowerCase());   // V4.13: set on each save
+    if (cached) { try { last = JSON.parse(cached); } catch (e) {} }
+    if (!last) {
+      try { const f = newestJson_(DriveApp.getFolderById(m.folderId)); if (f) { const d = readDesc_(f); last = { savedAt: d.savedAt || f.getLastUpdated().getTime(), savedBy: d.savedBy || '' }; } } catch (e) {}
+      if (last) try { CacheService.getScriptCache().put('ls:' + m.no.toLowerCase(), JSON.stringify(last), SESSION_SECONDS); } catch (e) {}
+    }
     const v = visitsOf_(m.no);
     return { no: m.no, name: m.name, email: m.email || '', active: m.active, archived: m.archived || null, master: m.no === MASTER_NO, hasPw: !!m.pw, last: last,
       visits: { n: v.n, last: v.last, first: v.first } };
@@ -673,6 +700,13 @@ function stamp_(text, no, by, now) {
 function readText_(f) { return f.getBlob().getDataAsString('UTF-8'); }
 function readDesc_(f) { try { return JSON.parse(f.getDescription() || '{}') || {}; } catch (e) { return {}; } }
 function token_(text) { return hex_(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, text, Utilities.Charset.UTF_8)); }
+/** V4.13: meta without downloading the file when its description holds the token of the current content
+ *  (the size must still match, so a file changed outside the program is read again). */
+function metaFast_(f) {
+  const d = readDesc_(f);
+  if (d.token && +d.size === f.getSize()) return { id: f.getId(), name: f.getName(), token: d.token, savedAt: d.savedAt || f.getLastUpdated().getTime(), savedBy: d.savedBy || '' };
+  return metaOf_(f, readText_(f));
+}
 function metaOf_(f, text) {
   const d = readDesc_(f);
   return { id: f.getId(), name: f.getName(), token: token_(text), savedAt: d.savedAt || f.getLastUpdated().getTime(), savedBy: d.savedBy || '' };

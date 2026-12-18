@@ -1,5 +1,16 @@
 # PathwaySolution changelog
 
+## V4.13 (2026-12-18)
+
+Faster loading. Each request to the Apps Script server costs about 0.6–1.5 s before any work is done (measured on the live server), so the main change is fewer requests in a row.
+
+- **Start-up in one request**: after sign-in (or a page reload) the page asks `psOpen` once for the folder, the open file's version and, only if this browser does not already have that version, its data. Before, it took two or three requests in a row (`psInfo`, then `psMeta` and `psLoad`, or `psList` and `psLoad`). With an older server the page falls back to the old steps.
+- **Board lists load together with the data**: Notices and Free board are requested right after sign-in, at the same time as the data, instead of after it.
+- **No download to check a version**: each save stores the version token and size in the file description, so start-up and the save conflict check read only the description. A file changed outside the program (size differs) is still read in full.
+- **Saves write compact JSON** (no indentation): smaller files, faster to load. Saves no longer read the file back after writing.
+- **Board server**: the board spreadsheet's sheet and header check runs once every 6 hours instead of on every request. Attached formula and suggestion files, which never change, are kept in the script cache. The Members page uses each member's last-saved time from the cache when there is one.
+- Needs the updated `server/Code.gs` and `server/Board.gs` (see `server/배포_안내_V4.6.md`, V4.13).
+
 ## V4.12 (2026-12-18)
 
 - **Keep me signed in (12 months)**: the sign-in page has a *Keep me signed in on this computer (12 months)* box, ticked by default; the last choice is remembered.
