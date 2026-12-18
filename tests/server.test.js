@@ -510,3 +510,39 @@ test('formula review: older board sheets get the new header cells; old posts sta
   assert.ok(s.sheets.Revisions, 'Revisions sheet made');
   assert.deepStrictEqual(L.items.map(x => [x.id, x.private, x.formula]), [['p1', false, false]]);
 });
+
+/* ---------- V4.11: archive paused members, then delete ---------- */
+test('members: only paused members can be archived; archived ones cannot be activated or sign in; restore keeps them paused', () => {
+  const s = makeServer();
+  s.ctx.requireAdmin_ = () => {}; s.ctx.newSession_ = () => 'tok';
+  s.ctx.DriveApp = { getFolderById() { throw new Error('none'); } };
+  s.props['m:m7'] = JSON.stringify({ no: 'M7', name: 'Member seven', active: true, folderId: 'f7', pw: s.ctx.hashPw_('goodpass1', 1) });
+  assert.throws(() => s.ctx.psAdminArchive({}, { no: 'M7', archived: true }), /Pause M7 first/);
+  s.ctx.psAdminUpdate({}, { no: 'M7', active: false });
+  const L = J(s.ctx.psAdminArchive({}, { no: 'M7', archived: true })).members;
+  assert.ok(L[0].archived > 0 && L[0].active === false);
+  assert.throws(() => s.ctx.psAdminUpdate({}, { no: 'M7', active: true }), /Restore M7 from the archive first/);
+  assert.throws(() => s.ctx.psLogin('m7', 'goodpass1'), /paused/);
+  const R = J(s.ctx.psAdminArchive({}, { no: 'M7', archived: false })).members[0];
+  assert.strictEqual(R.archived, null); assert.strictEqual(R.active, false, 'restored as paused');
+  assert.throws(() => s.ctx.psAdminArchive({}, { no: '0000', archived: true }), /not found/);
+});
+
+test('members: delete needs the archive and the typed number; it removes the record and counts and trashes the folder', () => {
+  const s = makeServer();
+  s.ctx.requireAdmin_ = () => {};
+  const trashed = [];
+  s.ctx.DriveApp = { getFolderById: id => ({ setTrashed: t => trashed.push([id, t]), getFiles: () => ({ hasNext: () => false }) }) };
+  s.props['m:m7'] = JSON.stringify({ no: 'M7', name: 'Member seven', active: false, folderId: 'f7' });
+  s.props['v:m7'] = JSON.stringify({ n: 3 });
+  s.props['m:m8'] = JSON.stringify({ no: 'M8', name: 'Member eight', active: true, folderId: 'f8' });
+  assert.throws(() => s.ctx.psAdminDelete({}, { no: 'M7', confirm: 'M7' }), /Archive M7 first/);
+  s.ctx.psAdminArchive({}, { no: 'M7', archived: true });
+  assert.throws(() => s.ctx.psAdminDelete({}, { no: 'M7', confirm: 'M8' }), /Type the member number M7/);
+  assert.ok(s.props['m:m7'], 'nothing removed on a wrong confirmation');
+  const r = J(s.ctx.psAdminDelete({}, { no: 'M7', confirm: 'm7' }));
+  assert.strictEqual(r.deleted, 'M7'); assert.strictEqual(r.trashed, true);
+  assert.deepStrictEqual(trashed, [['f7', true]], 'only M7\'s folder goes to the trash');
+  assert.strictEqual(s.props['m:m7'], undefined); assert.strictEqual(s.props['v:m7'], undefined);
+  assert.deepStrictEqual(r.members.map(m => m.no), ['M8']);
+});
