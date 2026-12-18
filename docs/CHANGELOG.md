@@ -1,5 +1,12 @@
 # PathwaySolution changelog
 
+## V4.8 (2026-12-18)
+
+- **Member sign-ins**: every successful member sign-in is recorded on the server: last sign-in, total count, and a count per month (kept for a later year / month summary). Wrong passwords and admin sign-ins are not counted.
+- **Members page** (admin): new **Last sign-in** and **Sign-ins** columns.
+- Needs the updated `server/Code.gs` in Apps Script (see `server/배포_안내_V4.6.md`, V4.8). Counting starts from that update.
+- Server tests: `node --test tests/server.test.js`.
+
 ## V4.7 (2026-12-18)
 
 - **Formula package (.xlsx)**: a **Package** button in the Formulas ribbon (next to Print) and **Package (.xlsx)** on the Review detail page. One file serves both the internal review report and the file sent to the customer:

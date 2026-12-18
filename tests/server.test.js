@@ -29,13 +29,14 @@ function makeServer(opts) {
     LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }) },
     Utilities: {
       getUuid: () => crypto.randomUUID(),
+      formatDate: (d, tz, f) => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit' }).formatToParts(d).map(x => [x.type, x.value])); if (f !== 'yyyy-MM') throw new Error('format ' + f); return p.year + '-' + p.month; },
       sleep() {},
       DigestAlgorithm: { SHA_256: 'sha256', MD5: 'md5' },
       Charset: { UTF_8: 'utf8' },
       computeDigest: (alg, s) => Array.from(crypto.createHash(alg).update(String(s), 'utf8').digest()).map(b => (b > 127 ? b - 256 : b)),
     },
     MailApp: { sendEmail(m) { if (opts.mailFails) throw new Error('quota'); mails.push(m); }, getRemainingDailyQuota: () => 100 },
-    Session: { getEffectiveUser: () => ({ getEmail: () => 'admin@example.com' }) },
+    Session: { getEffectiveUser: () => ({ getEmail: () => 'admin@example.com' }), getScriptTimeZone: () => 'Asia/Dhaka' },
   };
   vm.createContext(ctx);
   vm.runInContext(SRC, ctx);
@@ -233,4 +234,43 @@ test('existing members: the one-time clean-up keeps their own customer formulas,
   assert.deepStrictEqual(out.formulas.map(f => f.id), ['f1', 'f2']);
   assert.deepStrictEqual(out.formulas[1].items.map(i => i.ing), ['a1']);
   assert.ok(!out.ingredients.some(g => g.name === 'Ronozyme Pro Act'));
+});
+
+/* ---------- V4.8: member sign-ins (last sign-in, total, per month) ---------- */
+test('sign-ins: each successful member sign-in is counted with its date; failures are not', () => {
+  const s = makeServer();
+  s.ctx.newSession_ = () => 'tok';
+  s.props['m:m7'] = JSON.stringify({ no: 'M7', name: 'Member seven', active: true, pw: s.ctx.hashPw_('goodpass1', 1) });
+  assert.throws(() => s.ctx.psLogin('m7', 'wrongpass'), /Wrong member number/);
+  assert.strictEqual(s.props['v:m7'], undefined, 'a wrong password is not a sign-in');
+  const t0 = Date.now();
+  s.ctx.psLogin('m7', 'goodpass1'); s.ctx.psLogin('Member seven', 'goodpass1');
+  const v = JSON.parse(s.props['v:m7']);
+  assert.strictEqual(v.n, 2);
+  assert.ok(v.last >= t0 && v.first >= t0 && v.first <= v.last);
+  const mk = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka', year: 'numeric', month: '2-digit' }).format(new Date(v.last)).slice(0, 7);
+  assert.deepStrictEqual(v.months, { [mk]: 2 });
+  assert.ok(!('visits' in JSON.parse(s.props['m:m7'])), 'the member record itself is not changed');
+});
+
+test('sign-ins: months are counted in the script time zone and the admin list shows total and last', () => {
+  const s = makeServer();
+  s.ctx.noteVisit_('M7', Date.UTC(2026, 11, 31, 20, 0));   // 1 Jan 2027 02:00 in Dhaka
+  s.ctx.noteVisit_('M7', Date.UTC(2026, 11, 15, 8, 0));
+  const v = JSON.parse(s.props['v:m7']);
+  assert.deepStrictEqual(v.months, { '2027-01': 1, '2026-12': 1 });
+  s.props['m:m7'] = JSON.stringify({ no: 'M7', name: 'Member seven', active: true, folderId: 'nofolder' });
+  s.props['m:m8'] = JSON.stringify({ no: 'M8', name: 'Member eight', active: true, folderId: 'nofolder' });
+  s.ctx.DriveApp = { getFolderById() { throw new Error('none'); } };
+  const list = J(s.ctx.adminList_());
+  assert.deepStrictEqual(list.find(m => m.no === 'M7').visits, { n: 2, first: Date.UTC(2026, 11, 15, 8, 0), last: Date.UTC(2026, 11, 31, 20, 0) });
+  assert.deepStrictEqual(list.find(m => m.no === 'M8').visits, { n: 0, first: null, last: null });
+});
+
+test('sign-ins: a counting error never blocks the sign-in', () => {
+  const s = makeServer();
+  s.ctx.newSession_ = () => 'tok';
+  s.props['m:m7'] = JSON.stringify({ no: 'M7', name: 'Member seven', active: true, pw: s.ctx.hashPw_('goodpass1', 1) });
+  s.ctx.Utilities.formatDate = () => { throw new Error('boom'); };
+  assert.strictEqual(s.ctx.psLogin('m7', 'goodpass1').user, 'M7');
 });
