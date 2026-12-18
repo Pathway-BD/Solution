@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PathwaySolution V4.13 · Feed Formulation</title>
+<title>PathwaySolution V4.13.1 · Feed Formulation</title>
 <link rel="icon" href="favicon.ico?v=3" sizes="any">
 <link rel="icon" type="image/png" href="icons/icon-32.png?v=3">
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=3">
@@ -1037,6 +1037,12 @@ input.title.tsaved{animation:tsaved 1.4s ease-out}
 .fhr .csbtn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;font-size:15px;font-weight:650;border-radius:10px;background:linear-gradient(180deg,#22714d,#17553a);border-color:#17553a;color:#fff;box-shadow:0 3px 8px rgba(23,85,58,.28)}
 .fhr .csbtn:hover{background:#134a32}
 .fhr .csbtn .si{width:19px;height:19px}
+/* V4.13.1: Save version sits next to Find lowest cost (moved from the top bar) */
+.fhr .svbtn{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:10px;border:1.5px solid #9fcbb2;background:#fff;color:#17553a;font-weight:650;font-size:14px;line-height:1.15;white-space:nowrap}
+.fhr .svbtn:hover{background:#f1f8f3;border-color:#17553a}
+.fhr .svbtn .si{width:18px;height:18px}
+.fhr .svbtn span{display:flex;flex-direction:column;align-items:flex-start}
+.fhr .svbtn small{font-size:11px;font-weight:500;color:#68716a}
 @container (max-width:760px){.fhr{margin-left:0;width:100%;flex-wrap:wrap;justify-content:space-between;gap:12px}.fbig .rc b{font-size:23px}}
 /* four cards: settings · calculation · cost · lowest-cost options (always last, under the button) */
 .fdeck{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.15fr) minmax(0,.95fr) minmax(0,1fr);gap:12px;margin:0 0 12px;align-items:stretch}
@@ -1067,7 +1073,7 @@ input.title.tsaved{animation:tsaved 1.4s ease-out}
 @container (max-width:540px){.fdeck{grid-template-columns:minmax(0,1fr)}}
 /* calmer table headers */
 .ingtab th,.nuttab th,.cmptab th,.archtab th,.utab th,.stdtab th,.snaptab th,.gtab th,.ingtable th{background:#f5f7f4;color:#3f4a43}
-@media print{.fhead .fdet,.fhead .csbtn,.fdeck,.navco,#instBanner{display:none!important}}
+@media print{.fhead .fdet,.fhead .csbtn,.fhead .svbtn,.fdeck,.navco,#instBanner{display:none!important}}
 /* V4.5.1 install on desktop */
 #instBanner{position:fixed;right:18px;bottom:46px;z-index:95;width:min(420px,calc(100vw - 36px));background:#fff;border:1px solid #cfe0d5;border-radius:14px;box-shadow:0 14px 40px rgba(12,40,26,.22);padding:14px 16px;display:flex;gap:12px;align-items:flex-start;opacity:0;transform:translateY(12px);transition:opacity .2s,transform .2s}
 #instBanner.on{opacity:1;transform:none}
@@ -1174,7 +1180,7 @@ const CAT_KO={'곡물·박류':'Grains & meals','미네랄':'Minerals','아미�
 const migrate=d=>{(d.ingredients||[]).forEach(g=>{if(CAT_KO[g.cat])g.cat=CAT_KO[g.cat];if(CAT_KO[g.sub])g.sub=CAT_KO[g.sub]; g.nut=g.nut||{}; if(/^l-?meth/i.test(g.name||'')&&g.nut.Met==null&&g.nut.MC>=90) g.nut.Met=g.nut.MC; if(/^l-?lys/i.test(g.name||'')&&g.nut.Lys==null) g.nut.Lys=78;}); ensureSettings(d); return d;};
 const LSKEY='pathwaysolution.data.v1', OLDKEY='feedFormulation.data.en.v1';
 const TRASH_DAYS=15;
-const APP_VERSION='4.13', APP_BUILD='2026-12-18', DATA_SCHEMA=2;
+const APP_VERSION='4.13.1', APP_BUILD='2026-12-18', DATA_SCHEMA=2;
 const IS_GAS=(()=>{ try{ return !!(window.google&&google.script&&google.script.run); }catch(e){ return false; } })();
 if(IS_GAS) document.documentElement.classList.add('nosess');
 const psShell=()=>{ document.documentElement.classList.toggle('nosess',IS_GAS&&!psSess.no); if(document.getElementById('saveState')) renderSaveState(); };
@@ -2350,6 +2356,7 @@ function viewFeed(){
    <div class="fhr">
     <div class="fc fbig"><span class="fl">Raw cost</span><span class="rc"><b>${SYM()} ${money(r.rawKg,'cost')}</b><small>/kg</small></span>${W.noPrice.length?`<span class="incomp" title="${W.noPrice.length} ingredient${W.noPrice.length>1?'s have':' has'} no price: ${esc(W.noPrice.map(g=>g.name).join(', '))}">incomplete – ${W.noPrice.length} without price</span>`:''}${tgt}</div>
     <div class="fc fsim" title="Lowest cost that meets the standard (with your tolerance) – updates as you type"><span class="fl">Lowest possible</span><span class="sim" id="simOut"><span class="muted small">calculating…</span></span></div>
+    ${(()=>{ const v=fVer(f); return `<button class="btn svbtn" data-act="archSave" title="${esc(v.saved?`This formula is saved as v${v.n} in Version history. Save again to keep another fixed copy.`:`Save this formula as v${v.n}: a fixed copy in Version history, for printing and reference`)}">${svgI('archive')}<span>Save version<small>${v.saved?`v${v.n} saved`:`as v${v.n}`}</small></span></button>`; })()}
     <button class="btn pri csbtn" data-act="optRun" title="Lowest-cost mix that keeps your Min/Max and the nutrient standard, using current ingredient prices">${svgI('sparkle')} Find lowest cost</button>
    </div>
   </div>
@@ -3680,7 +3687,6 @@ function xlChrome(){
   let h='', c='';
   if(ui.view==='feed'){ const f=curFeed(); c='Formula';
     h=rb('newFeed','filePlus','New','New formula')+(f?rb('dupFeed','copy','Duplicate','Copy this formula','sec')+rb('addPick','plus','Add ingredient','Search the RM Matrix and add an ingredient','sec')
-      +rb('archSave','archive','Save version','Save this formula as a fixed version in Version history','sec')
       +rb('printFeed','print','Print','Print formula','sec')+rb('pkgFeed','download','Package','Formula package (.xlsx): Info, Formula, Nutrients and Matrix sheets in one file for the internal report and the customer','sec')+rb('printProd','factory','Production order','Production order','sec')
       +rb('csvFeed','download','CSV','Export this formula as CSV','ico')+rb('delFeed','trash','Delete','Move this formula to Trash','ico danger'):''); }
   else if(ui.view==='ing'&&!ui.mxView){ c='RM Matrix'; h=rb('newIng','plus','Add row','Add ingredient')+rb('csvIng','download','CSV','Export the RM Matrix as CSV'); }
