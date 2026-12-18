@@ -89,6 +89,8 @@ test('Free board: import formula, popup line comment, suggest and apply a revisi
     await page.waitForFunction(() => document.querySelector('#modalBox [data-t="ing:f8"] b')?.textContent === '1');
     assert.deepStrictEqual((await page.evaluate(() => __calls.find(c => c.fn === 'psCommentAdd').args[0])), { postId: 'p1', text: 'Soya can go down 2%', target: 'ing:f8' });
     assert.match(await page.textContent('.brdcm'), /on Soya Meal/, 'line comment listed under the post');
+    const li = await page.textContent('#modalBox .fxcl li');
+    assert.match(li, /Blue Feeds.*on Soya Meal.*Soya can go down 2%/s, 'popup lists every comment: who, where, what');
 
     const shot = n => process.env.SHOT && page.screenshot({ path: path.join(process.env.SHOT, n + '.png') });
     await page.click('[data-act="brdFxSugOn"]'); await shot('popup');

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PathwaySolution V4.10 · Feed Formulation</title>
+<title>PathwaySolution V4.10.1 · Feed Formulation</title>
 <link rel="icon" href="favicon.ico?v=3" sizes="any">
 <link rel="icon" type="image/png" href="icons/icon-32.png?v=3">
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=3">
@@ -791,8 +791,18 @@ th.xlcol{background:#d3ebdc!important;color:#14532d!important;box-shadow:inset 0
 .brdfx small{color:var(--ink2)}
 .brdon{display:inline-block;font-size:11.5px;color:#1d6b45;background:#e3f1e7;border-radius:4px;padding:0 6px;margin-left:4px}
 .fxp h3{margin:0 0 2px}.fxp .muted{font-size:12.5px}
-.fxg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:14px;margin-top:10px}
-@media (max-width:900px){.fxg{grid-template-columns:1fr}}
+.fxg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;margin-top:10px}
+@media (max-width:860px){.fxg{grid-template-columns:1fr}}
+#modal .box.wide.fxbox{width:min(900px,96vw);padding-bottom:4px}
+.fxbox .fxp>.acts{position:sticky;bottom:0;background:#fff;padding:10px 0 12px;margin:0}
+.fxt td:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px}
+.fxt td:last-child,.fxt th:last-child{width:34px;text-align:center}
+.fxcl{list-style:none;margin:6px 0 0;padding:0}
+.fxcl li{border-top:1px solid var(--line);padding:6px 0;display:grid;grid-template-columns:auto 1fr;gap:2px 10px}
+.fxcl li.sel{background:#fff8e1}
+.fxcl .brdm{grid-column:1/-1}
+.fxcl .brdtext{grid-column:1/-1;margin:0}
+.fxcl .brdon.gen{background:#eef0ec;color:var(--ink2);cursor:default}
 .fxt{width:100%;border-collapse:collapse;font-size:13px}
 .fxt th{text-align:left;font-weight:600;color:var(--ink2);border-bottom:1px solid var(--line);padding:4px 6px;font-size:12px}
 .fxt td{border-bottom:1px solid var(--line);padding:3px 6px}
@@ -1148,7 +1158,7 @@ const CAT_KO={'곡물·박류':'Grains & meals','미네랄':'Minerals','아미�
 const migrate=d=>{(d.ingredients||[]).forEach(g=>{if(CAT_KO[g.cat])g.cat=CAT_KO[g.cat];if(CAT_KO[g.sub])g.sub=CAT_KO[g.sub]; g.nut=g.nut||{}; if(/^l-?meth/i.test(g.name||'')&&g.nut.Met==null&&g.nut.MC>=90) g.nut.Met=g.nut.MC; if(/^l-?lys/i.test(g.name||'')&&g.nut.Lys==null) g.nut.Lys=78;}); ensureSettings(d); return d;};
 const LSKEY='pathwaysolution.data.v1', OLDKEY='feedFormulation.data.en.v1';
 const TRASH_DAYS=15;
-const APP_VERSION='4.10', APP_BUILD='2026-12-18', DATA_SCHEMA=2;
+const APP_VERSION='4.10.1', APP_BUILD='2026-12-18', DATA_SCHEMA=2;
 const IS_GAS=(()=>{ try{ return !!(window.google&&google.script&&google.script.run); }catch(e){ return false; } })();
 if(IS_GAS) document.documentElement.classList.add('nosess');
 const psShell=()=>{ document.documentElement.classList.toggle('nosess',IS_GAS&&!psSess.no); if(document.getElementById('saveState')) renderSaveState(); };
@@ -4044,10 +4054,13 @@ function brdFxHtml(){
   const nutRows=F.nutrients.map(n=>{ const t='nut:'+n.k, d=brdNutDef(n.k).d, s={min:n.min,max:n.max}, st=stdStatus(n.v,s);
     return `<tr class="${X.tgt===t?'sel':''}"><td>${esc(n.label)} <span class="muted">${esc(n.unit)}</span></td><td class="n">${n.v==null?'–':fmt(n.v,d)}</td><td class="n">${stdText(s,d)}</td><td><span class="badge ${st.cls}">${st.t}</span></td><td>${mk(t)}</td></tr>`; }).join('');
   const sum=sug?F.items.reduce((a,x)=>a+num(sug[x.key]),0):0;
-  const tc=X.tgt?P.comments.filter(c=>c.target===X.tgt):[];
-  const cBox=X.tgt?`<div class="fxc"><b>Comments on ${esc(brdTgtName(P,X.tgt))}</b>
-     ${tc.map(c=>`<div class="brdc"><div class="brdm">${brdBy(c)} · ${dtm(c.created)}${c.canDelete?` <button class="brdx" data-act="brdCmtDel" data-id="${esc(c.id)}">Delete</button>`:''}</div><div class="brdtext">${esc(c.text)}</div></div>`).join('')||'<p class="muted small">No comments on this row yet.</p>'}
-     <div class="brdcf"><textarea id="brdFxCmt" maxlength="1000" rows="2" placeholder="Comment on this row">${esc(X.cmt||'')}</textarea><button class="btn pri" data-act="brdFxCmt">Comment</button></div></div>`:'';
+  /* every comment on the post: who, where (row, or the post in general), what */
+  const all=P.comments.slice().sort((a,b)=>(a.created||0)-(b.created||0));
+  const where=c=>c.target?`<button class="brdon" data-act="brdFxTgt" data-t="${esc(c.target)}" title="Show this row">on ${esc(brdTgtName(P,c.target))}</button>`:'<span class="brdon gen">General</span>';
+  const cBox=`<div class="fxc"><b>All comments</b> <span class="muted">${all.length}</span>
+     ${all.length?`<ul class="fxcl">${all.map(c=>`<li class="${X.tgt&&c.target===X.tgt?'sel':''}"><div class="brdm">${brdBy(c)} ${where(c)} · ${dtm(c.created)}${c.canDelete?` <button class="brdx" data-act="brdCmtDel" data-id="${esc(c.id)}">Delete</button>`:''}</div><div class="brdtext">${esc(c.text)}</div></li>`).join('')}</ul>`:'<p class="muted small" style="margin:6px 0">No comments yet.</p>'}
+     ${X.tgt?`<div class="brdcf"><textarea id="brdFxCmt" maxlength="1000" rows="2" placeholder="Comment on ${esc(brdTgtName(P,X.tgt))}">${esc(X.cmt||'')}</textarea><button class="btn pri" data-act="brdFxCmt">Comment</button></div>`
+       :'<p class="muted small" style="margin:6px 0">Click 💬 on an ingredient or nutrient row to comment on that row.</p>'}</div>`;
   const sBox=sug?`<div class="fxc"><b>Your suggested revision</b> <span class="fxsum ${Math.abs(sum-100)>0.5?'bad':''}" id="brdFxSum">Total ${PCT(sum)}%</span>
      <label style="display:block;margin-top:6px">Note <input id="brdFxNote" maxlength="500" value="${esc(X.note||'')}" placeholder="optional, e.g. why the change" style="width:100%;box-sizing:border-box"></label>
      <div class="err neg" id="brdFxErr"></div>
@@ -4058,7 +4071,7 @@ function brdFxHtml(){
     ${cBox}${sBox}
     <div class="acts">${!sug&&!P.mine?'<button class="btn" data-act="brdFxSugOn">✎ Suggest a revision</button>':''}<button class="btn pri" data-act="closeModal">Close</button></div></div>`;
 }
-function brdFxOpen(){ if(!brd.post||!brd.post.formula) return; modal(brdFxHtml(),true); }
+function brdFxOpen(){ if(!brd.post||!brd.post.formula) return; modal(brdFxHtml(),true); document.getElementById('modalBox').classList.add('fxbox'); }
 function brdRevDiff(F,r){ const o={}; F.items.forEach(x=>o[x.key]={name:x.name,a:x.pct,b:x.pct}); r.items.forEach(x=>{ (o[x.key]||(o[x.key]={name:x.name,a:0})).b=x.pct; });
   return Object.values(o).filter(x=>Math.abs(x.b-x.a)>1e-9); }
 function brdRevs(P){

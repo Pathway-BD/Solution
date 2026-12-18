@@ -1,5 +1,10 @@
 # PathwaySolution changelog
 
+## V4.10.1 (2026-12-18)
+
+- **Board formula popup**: narrower (at most 900 px wide) so the % and values sit next to their names; the Close button stays in view at the bottom.
+- The popup ends with **All comments**: every comment on the post, oldest first, each with who wrote it, where (the ingredient or nutrient row, or *General*) and the text. Clicking a row name highlights that row's comments and opens the comment box for it.
+
 ## V4.10 (2026-12-18)
 
 - **Formula review on the Free board.**
