@@ -1,5 +1,19 @@
 # PathwaySolution changelog
 
+## V4.14.2 (2026-12-18)
+
+- Visit counting with **Google Tag Manager** (container GTM-WF6W245L), only on the published site pathway-bd.github.io (also when opened as the installed app). Not loaded on test copies, localhost or the Apps Script page. Nothing about the member is sent. For visits to show in Google Analytics, the container needs a GA4 tag (Google tag with the G-… measurement ID) that fires on all pages, and the container must be published. Client only.
+
+## V4.14.1 (2026-12-18)
+
+Price simulation popup:
+- Type the **new price** of each ingredient (instead of a % change); the % change is shown next to it. "Change all prices by %" still fills every new price.
+- The chart on the right is now a **pie (donut) of each ingredient's share of the raw cost** at the new prices.
+- The bottom bar stays visible (the Close button was cut off). It has **RM** (choose an RM) + **Change RM** on the left and **Update RM with new prices** on the right; close with × at the top or by clicking outside.
+- **Update RM with new prices** writes the typed prices into the RM the formula uses (customer RM rows, or our ingredient prices with an entry in the price history), after a check that lists every change (Back / Update RM). Feed-mix ingredients keep their feed-mix price.
+- **Change RM** makes the formula use the chosen RM. If that RM has no data for an ingredient of the formula, it says which ones ("… has no data for …. This formula cannot be changed to this RM.") and does not change it.
+- Client only; no server file changed.
+
 ## V4.14 (2026-12-18)
 
 **Formula history and price simulation** (two buttons under Save version and Find lowest cost, each opens a popup):
