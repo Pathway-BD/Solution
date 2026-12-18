@@ -21,7 +21,7 @@ function psMember(no){ try{ if(window.PS_GA&&window.gtag) gtag('set','user_prope
 function psTrack(name,params){ try{ if(window.PS_GA&&window.gtag) gtag('event',name,Object.assign({page_path:location.pathname,send_to:PS_GA},params||{})); }catch(e){} }
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PathwaySolution V4.15.1 · Feed Formulation</title>
+<title>PathwaySolution V4.15.2 · Feed Formulation</title>
 <link rel="icon" href="favicon.ico?v=3" sizes="any">
 <link rel="icon" type="image/png" href="icons/icon-32.png?v=3">
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=3">
@@ -1135,17 +1135,6 @@ input.title.tsaved{animation:tsaved 1.4s ease-out}
 .lcleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#3c4540;margin:2px 0 4px}
 .fxhd{margin-top:14px}
 .fxhsum{flex:1 0 100%;font-size:12.5px;color:#4f5852}
-.fxcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
-.fxc{border:1px solid #dde5df;border-left:4px solid #257de0;border-radius:10px;background:#f6f9fd;padding:8px 12px}
-.fxct{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:13px}
-.fxct span{font-size:12px;color:#68716a}
-.fxct em{font-style:normal;font-size:12px;color:#4f5852;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
-.fxck{font-size:12px;color:#4f5852;margin:2px 0 4px}
-.fxct2{border-collapse:collapse;font-size:12.5px;width:100%}
-.fxct2 th,.fxct2 td{padding:2px 4px;text-align:right;white-space:nowrap;border-top:1px solid #e6edf5}
-.fxct2 th{text-align:left;font-weight:500;white-space:normal}
-.fxct2 td.ar{color:#9aa39d;padding:2px 0}
-.fxct2 td.up{color:#b3261e}.fxct2 td.dn{color:#1f6b47}
 .fxhcmp thead th:first-child{color:#68716a;font-weight:500}
 .fxhd summary{cursor:pointer;font-weight:600;font-size:13px}
 .fxhs{overflow:auto;max-height:66vh;margin-top:6px}
@@ -1317,7 +1306,7 @@ const CAT_KO={'곡물·박류':'Grains & meals','미네랄':'Minerals','아미�
 const migrate=d=>{(d.ingredients||[]).forEach(g=>{if(CAT_KO[g.cat])g.cat=CAT_KO[g.cat];if(CAT_KO[g.sub])g.sub=CAT_KO[g.sub]; g.nut=g.nut||{}; if(/^l-?meth/i.test(g.name||'')&&g.nut.Met==null&&g.nut.MC>=90) g.nut.Met=g.nut.MC; if(/^l-?lys/i.test(g.name||'')&&g.nut.Lys==null) g.nut.Lys=78;}); ensureSettings(d); return d;};
 const LSKEY='pathwaysolution.data.v1', OLDKEY='feedFormulation.data.en.v1';
 const TRASH_DAYS=15;
-const APP_VERSION='4.15.1', APP_BUILD='2026-12-18', DATA_SCHEMA=2;
+const APP_VERSION='4.15.2', APP_BUILD='2026-12-18', DATA_SCHEMA=2;
 const IS_GAS=(()=>{ try{ return !!(window.google&&google.script&&google.script.run); }catch(e){ return false; } })();
 if(IS_GAS) document.documentElement.classList.add('nosess');
 const psShell=()=>{ document.documentElement.classList.toggle('nosess',IS_GAS&&!psSess.no); if(document.getElementById('saveState')) renderSaveState(); };
@@ -2973,55 +2962,47 @@ function fxHistCols(f){
   const v=fVer(f); if(!v.saved){ const r=calcFeed(f); cols.push({label:'Now',draft:true,date:Date.now(),note:'not saved as a version',q:r.q,total:r.total,then:r.rawKg,now:r.rawKg}); }
   return cols;
 }
-/* V4.15: three sheets – Key changes (what changed at each save, with date and time), Summary (charts), Compare (kg table).
+/* V4.15.2: two sheets – Summary (charts, opens first) and Compare (kg table, newest version on the left).
    Only the latest 10 versions are shown. */
 const FXH_MAX=10;
 const fxhDT=t=>new Date(t).toLocaleString('en-GB',{day:'2-digit',month:'short',year:'2-digit',hour:'2-digit',minute:'2-digit'});
 function fxHistHtml(f){
-  const all=fxHistCols(f), cols=all.slice(-FXH_MAX), C=SYM()+' ', fc=v=>C+money(v,'cost'), tab=(ui.fxh&&ui.fxh.fid===f.id&&ui.fxh.tab)||'changes';
+  const all=fxHistCols(f), cols=all.slice(-FXH_MAX), C=SYM()+' ', fc=v=>C+money(v,'cost'), tab=(ui.fxh&&ui.fxh.fid===f.id&&ui.fxh.tab)||'summary';
   const x=`<button type="button" class="psx" data-act="closeModal" title="Close" aria-label="Close">${svgI('close')}</button>`;
   if(all.length<2) return `<div class="pshead"><h3>${svgI('chart')} Formula history · ${esc(f.name)}</h3><div class="psha">${x}</div></div><p>${all.length?'Only one version':'No saved version'} yet. Click <b>Save version</b> after each change to build the history.</p><div style="height:16px"></div>`;
   const xs=cols.map(c=>c.label), sub=cols.map(c=>c.draft?'not saved':fxhDT(c.date));
   const ids=[...new Set(cols.flatMap(c=>Object.keys(c.q).filter(id=>c.q[id]>1e-9)))].filter(id=>ing(id));
   const pct=(c,id)=>c.total?(c.q[id]||0)/c.total*100:0, kgOf=(c,id)=>c.total?(c.q[id]||0):0;
   const rank=ids.map(id=>[id,Math.max(...cols.map(c=>pct(c,id)))]).sort((a,b)=>b[1]-a[1]);
-  const first=cols[0], last=cols[cols.length-1], dn=last.now-first.now, sg=d=>(d>0?'+':d<0?'−':'±')+money(Math.abs(d),'cost');
-  const tabs=[['changes','Key changes'],['summary','Summary'],['compare','Compare']].map(([k,l])=>`<button class="${tab===k?'on':''}" data-act="fxhTab" data-v="${k}">${l}</button>`).join('');
+  const first=cols[0], last=cols[cols.length-1], dn=(last.then??last.now)-(first.then??first.now), sg=d=>(d>0?'+':d<0?'−':'±')+money(Math.abs(d),'cost');
+  const tabs=[['summary','Summary'],['compare','Compare']].map(([k,l])=>`<button class="${tab===k?'on':''}" data-act="fxhTab" data-v="${k}">${l}</button>`).join('');
   const nv=all.length>cols.length?`Latest ${cols.length} of ${all.length} versions`:`${cols.length} versions`;
   const head=`<div class="pshead"><h3>${svgI('chart')} Formula history · ${esc(f.name)}</h3><div class="psha"><span class="psseg" role="tablist">${tabs}</span>${x}</div>
-   <div class="fxhsum">${nv} · ${esc(sub[0])} → ${esc(sub[sub.length-1])} · Raw cost ${fc(first.now)} → ${fc(last.now)}/kg at today's prices <b class="${dn>0?'neg':dn<0?'pos':''}">(${sg(dn)})</b></div></div>`;
+   <div class="fxhsum">${nv} · ${esc(sub[0])} → ${esc(sub[sub.length-1])} · Raw cost ${fc(first.then??first.now)} → ${fc(last.then??last.now)}/kg when saved <b class="${dn>0?'neg':dn<0?'pos':''}">(${sg(dn)})</b></div></div>`;
   let body='';
-  if(tab==='changes'){
-    // newest first: for each version, what changed against the one before
-    const cards=[]; for(let i=cols.length-1;i>0;i--){ const a=cols[i-1], b=cols[i];
-      const ch=ids.map(id=>{ const k0=kgOf(a,id), k1=kgOf(b,id); return {id,k0,k1,d:k1-k0}; }).filter(r=>Math.abs(r.d)>1e-6).sort((p,q)=>Math.abs(q.d)-Math.abs(p.d));
-      const dS=(b.then!=null&&a.then!=null)?b.then-a.then:null, dT=b.now-a.now;
-      cards.push(`<div class="fxc"><div class="fxct"><b>${esc(a.label)} → ${esc(b.label)}</b><span>${esc(b.draft?'current, not saved':fxhDT(b.date))}</span>${b.note&&!b.draft?`<em title="${esc(b.note)}">${esc(b.note)}</em>`:''}</div>
-        <div class="fxck"><span>Raw cost/kg${dS!=null?` <b class="${dS>0?'neg':dS<0?'pos':''}">${sg(dS)}</b> when saved`:''} · <b class="${dT>0?'neg':dT<0?'pos':''}">${sg(dT)}</b> formula only</span></div>
-        ${ch.length?`<table class="fxct2"><tbody>${ch.map(r=>`<tr><th>${esc(ing(r.id).name)}${r.k0<1e-9?' <span class="tag">added</span>':r.k1<1e-9?' <span class="tag">removed</span>':''}</th><td>${r.k0>1e-9?KG(r.k0):'–'}</td><td class="ar">→</td><td>${r.k1>1e-9?KG(r.k1):'–'}</td><td class="${r.d>0?'up':'dn'}">${r.d>0?'▲':'▼'} ${KG(Math.abs(r.d))}</td></tr>`).join('')}</tbody></table>`:'<p class="small muted" style="margin:4px 0 0">No ingredient changed (kg); prices only.</p>'}</div>`); }
-    body=`<div class="fxcs">${cards.join('')}</div>`;
-  } else if(tab==='summary'){
+  if(tab==='summary'){
     const top=rank.slice(0,3).map(r=>r[0]), rest=rank.slice(3).map(r=>r[0]);
     const s1=top.map((id,i)=>({name:ing(id).name,color:VZ[i],vals:cols.map(c=>pct(c,id))}));
     const rs=rest.slice(0,rest.length>5?4:5), ro=rest.slice(rs.length);
     const s2=rs.map((id,i)=>({name:ing(id).name,color:VZ[3+i],vals:cols.map(c=>pct(c,id))}));
     if(ro.length) s2.push({name:'Other ('+ro.length+')',color:'#8a918c',vals:cols.map(c=>ro.reduce((t,id)=>t+pct(c,id),0))});
-    const cost=[{name:'When saved',color:VZ[0],vals:cols.map(c=>c.then)},{name:"Today's prices",color:VZ[1],vals:cols.map(c=>c.now),dash:true}];
+    const cost=[{name:'Raw cost',color:VZ[0],vals:cols.map(c=>c.then??c.now)}];
     const po={sub,zero:true,h:170,ft:(v,d)=>fmt(v,d)+'%'};
-    body=`<div class="fxh"><section><h4>Raw cost per kg</h4><p class="small muted">Solid: prices when saved · dashed: today's prices (formula change only)</p>${lineChart('lcCost',xs,cost,v=>C+mny(v,1),{sub,h:330,label:'Raw cost per kg by version',ft:(v,d)=>fmt(toDisp(v),Math.max(d,DEC('cost')))})}</section>
+    body=`<div class="fxh"><section><h4>Raw cost per kg, when saved</h4>${lineChart('lcCost',xs,cost,v=>C+mny(v,1),{sub,h:390,label:'Raw cost per kg by version',ft:(v,d)=>fmt(toDisp(v),Math.max(d,DEC('cost')))})}</section>
      <section><h4>Top 3 ingredients (% of batch)</h4>${lineChart('lcIng',xs,s1,v=>PCT(v)+'%',Object.assign({label:'Top 3 ingredients by version'},po))}
      ${s2.length?`<h4 style="margin-top:8px">Other ingredients (% of batch)</h4>${lineChart('lcIng2',xs,s2,v=>PCT(v)+'%',Object.assign({label:'Other ingredients by version'},po))}`:''}</section></div>`;
   } else {
-    const row=id=>`<tr><th>${esc(ing(id).name)}</th>${cols.map((c,i)=>{ const v=kgOf(c,id), p=i?kgOf(cols[i-1],id):v, d=v-p;
+    const row=id=>`<tr><th>${esc(ing(id).name)}</th>${cols.map((c,i)=>i).reverse().map(i=>{ const c=cols[i], v=kgOf(c,id), p=i?kgOf(cols[i-1],id):v, d=v-p;
       return `<td class="${Math.abs(d)>1e-6?(d>0?'up':'dn'):''}">${v>1e-9?KG(v):'<span class="muted">–</span>'}${i&&Math.abs(d)>1e-6?`<small>${d>0?'▲':'▼'} ${KG(Math.abs(d))}</small>`:''}</td>`; }).join('')}</tr>`;
-    const crow=(lab,k)=>`<tr class="tot"><th>${lab}</th>${cols.map((c,i)=>{ const v=c[k], p=i?cols[i-1][k]:v, d=v!=null&&p!=null?v-p:0;
+    const crow=(lab,k)=>`<tr class="tot"><th>${lab}</th>${cols.map((c,i)=>i).reverse().map(i=>{ const c=cols[i], v=c[k], p=i?cols[i-1][k]:v, d=v!=null&&p!=null?v-p:0;
       return `<td class="${Math.abs(d)>1e-9?(d>0?'up':'dn'):''}">${v!=null?fc(v):'–'}${i&&Math.abs(d)>1e-9?`<small>${d>0?'▲':'▼'} ${money(Math.abs(d),'cost')}</small>`:''}</td>`; }).join('')}</tr>`;
-    body=`<div class="fxhs"><table class="fxht fxhcmp"><thead><tr><th>kg in the batch</th>${cols.map((c,i)=>`<th title="${esc(c.note)}">${esc(c.label)}<small>${esc(sub[i])}</small></th>`).join('')}</tr></thead>
-     <tbody>${rank.map(r=>row(r[0])).join('')}${crow('Cost/kg when saved','then')}${crow("Cost/kg, today's prices",'now')}</tbody></table></div>`;
+    const ord=cols.map((c,i)=>i).reverse();   // newest version on the left
+    body=`<div class="fxhs"><table class="fxht fxhcmp"><thead><tr><th>kg in the batch</th>${ord.map(i=>`<th title="${esc(cols[i].note)}">${esc(cols[i].label)}<small>${esc(sub[i])}</small></th>`).join('')}</tr></thead>
+     <tbody>${rank.map(r=>row(r[0])).join('')}${crow('Cost/kg when saved','then')}</tbody></table></div>`;
   }
   return head+body+'<div style="height:16px"></div>';
 }
-function fxHistOpen(f,tab){ if(!f){ toast('Open a formula first'); return; } mOk=null; ui.fxh={fid:f.id,tab:tab||'changes'}; modal(fxHistHtml(f),true); document.getElementById('modalBox').classList.add('fxhbox','psbox'); }
+function fxHistOpen(f,tab){ if(!f){ toast('Open a formula first'); return; } mOk=null; ui.fxh={fid:f.id,tab:tab||'summary'}; modal(fxHistHtml(f),true); document.getElementById('modalBox').classList.add('fxhbox','psbox'); }
 
 /* V4.14.1 price simulation: type the new price of each ingredient (or change all by %) and see the cost. The formula
    (kg) stays as it is. "Update RM with new prices" writes the typed prices into the RM the formula uses; "Change RM"
