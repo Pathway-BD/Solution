@@ -35,13 +35,15 @@ async function signIn(oldServer) {
 }
 
 test('start-up: one data request after sign-in, board lists load alongside', { skip: !pw && 'playwright not found', timeout: 60000 }, async () => {
-  const { browser, calls, errs } = await signIn(false);
+  const { browser, page, calls, errs } = await signIn(false);
   try {
     const names = calls.map(c => c.fn);
     assert.deepStrictEqual(names.filter(n => /^ps(Open|Info|Meta|Load|List)$/.test(n)), ['psOpen'], 'only psOpen: ' + names.join(','));
     assert.strictEqual(names.filter(n => n === 'psBoardList').length, 2, 'notices and free board');
     const open = calls.find(c => c.fn === 'psOpen'), lists = calls.filter(c => c.fn === 'psBoardList');
     assert.ok(lists.every(c => c.t <= open.t + 5), 'board lists are asked for no later than the data');
+    const f = await page.evaluate(() => drive.file);
+    assert.strictEqual(f.id, 'file1', 'the opened file keeps its id (V4.14 fix)'); assert.strictEqual(f.token, 'T1');
     assert.deepStrictEqual(errs, []);
   } finally { await browser.close(); }
 });
