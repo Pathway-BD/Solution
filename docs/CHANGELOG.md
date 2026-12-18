@@ -1,5 +1,9 @@
 # PathwaySolution changelog
 
+## V4.13.3 (2026-12-18)
+
+- **Install suggestion on the 1st and 5th visit**: the "Install app" banner now shows on a person's first visit in a browser and again on the 5th. A visit is opening the page; a reload in the same tab does not count. "Not now" only closes it for that visit. It never shows once the app is installed or when the page is opened as the installed app. The **Install app** button in the menu always works. Replaces the old 30-day snooze. Client only; test `tests/install.test.js`.
+
 ## V4.13.2 (2026-12-18)
 
 - Formula header: **Save version** and **Find lowest cost** have the same height (46 px) and line up top and bottom. Client only.
