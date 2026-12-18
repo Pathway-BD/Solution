@@ -1,5 +1,11 @@
 # PathwaySolution changelog
 
+## V4.14.8 (2026-12-18)
+
+- Price simulation: "Cost effect /kg" shows 1 decimal.
+- "Change all prices by" moved to the right column, above the pie chart and as wide as it; the cost boxes and the ingredient table fill the full left column, and the popup is a little wider – no empty gap in the middle.
+- Client only; no server file changed.
+
 ## V4.14.7 (2026-12-18)
 
 - Price simulation: the Margin box is gone. The pie chart card now starts at the top on the right, beside the cost boxes, "Change all prices by" and the ingredient table, so the space beside the boxes is used.

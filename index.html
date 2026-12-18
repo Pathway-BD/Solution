@@ -21,7 +21,7 @@ function psMember(no){ try{ if(window.PS_GA&&window.gtag) gtag('set','user_prope
 function psTrack(name,params){ try{ if(window.PS_GA&&window.gtag) gtag('event',name,Object.assign({page_path:location.pathname,send_to:PS_GA},params||{})); }catch(e){} }
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PathwaySolution V4.14.7 · Feed Formulation</title>
+<title>PathwaySolution V4.14.8 · Feed Formulation</title>
 <link rel="icon" href="favicon.ico?v=3" sizes="any">
 <link rel="icon" type="image/png" href="icons/icon-32.png?v=3">
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=3">
@@ -1075,6 +1075,7 @@ input.title.tsaved{animation:tsaved 1.4s ease-out}
 .fhr .fhs .si{width:15px;height:15px}
 @media print{.fhead .fhs{display:none!important}}
 #modal .box.wide.fxhbox{width:min(1040px,96vw);max-width:96vw}
+#modal .box.wide.fxhbox.psbox{width:min(1180px,96vw)}
 /* V4.14.1: price simulation – buttons stay visible at the bottom; pie of the cost share */
 #modal .box.wide.psbox{padding-top:0;padding-bottom:0}
 .psbox .psl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -1145,11 +1146,13 @@ input.title.tsaved{animation:tsaved 1.4s ease-out}
 #modal .fxht td{background:none}
 #modal .fxht th,#modal .fxht td{padding:4px 8px;height:auto;line-height:1.3}
 .pstop{display:flex;flex-wrap:wrap;align-items:stretch;gap:10px;margin:0 0 12px}
-.psg{display:flex;flex-wrap:wrap;gap:10px}
+.psg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:0 0 12px}
+.psleft .fxht{width:100%}
+.psright{display:flex;flex-direction:column;gap:10px;min-width:0}
 .psb{border:1px solid #cfe0d5;border-left:4px solid #2f7d57;border-radius:10px;padding:8px 12px;display:flex;flex-direction:column;gap:2px;background:#f3f8f5;min-width:210px}
 .psb:nth-child(2){border-left-color:#257de0;background:#f2f7fd;border-color:#cfe0f3}
 .psb:nth-child(3){border-left-color:#f2a600;background:#fdf8ec;border-color:#efe2bf}
-.pstop .psall{margin:0;align-self:flex-end;background:#f6f8f7;border:1px solid #e1e7e3;border-radius:10px;padding:8px 12px}
+.psright .psall{margin:0;background:#f6f8f7;border:1px solid #e1e7e3;border-radius:10px;padding:8px 12px}
 .pscard{background:#f7f9f8;border:1px solid #e1e7e3;border-radius:10px;padding:10px 12px}
 .psb span{font-size:12px;color:#68716a}.psb b{font-size:19px}.psb small{font-size:11.5px;color:#68716a}.psb em{font-style:normal;font-weight:650}
 .psall{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;font-size:13px}
@@ -1298,7 +1301,7 @@ const CAT_KO={'곡물·박류':'Grains & meals','미네랄':'Minerals','아미�
 const migrate=d=>{(d.ingredients||[]).forEach(g=>{if(CAT_KO[g.cat])g.cat=CAT_KO[g.cat];if(CAT_KO[g.sub])g.sub=CAT_KO[g.sub]; g.nut=g.nut||{}; if(/^l-?meth/i.test(g.name||'')&&g.nut.Met==null&&g.nut.MC>=90) g.nut.Met=g.nut.MC; if(/^l-?lys/i.test(g.name||'')&&g.nut.Lys==null) g.nut.Lys=78;}); ensureSettings(d); return d;};
 const LSKEY='pathwaysolution.data.v1', OLDKEY='feedFormulation.data.en.v1';
 const TRASH_DAYS=15;
-const APP_VERSION='4.14.7', APP_BUILD='2026-12-18', DATA_SCHEMA=2;
+const APP_VERSION='4.14.8', APP_BUILD='2026-12-18', DATA_SCHEMA=2;
 const IS_GAS=(()=>{ try{ return !!(window.google&&google.script&&google.script.run); }catch(e){ return false; } })();
 if(IS_GAS) document.documentElement.classList.add('nosess');
 const psShell=()=>{ document.documentElement.classList.toggle('nosess',IS_GAS&&!psSess.no); if(document.getElementById('saveState')) renderSaveState(); };
@@ -3013,14 +3016,14 @@ function fxSimHtml(f){ const s=fxSimCalc(f), P=ui.psim, mx=psMx(f);
    <div class="psha"><div class="psl">${fxSimRm(f)}</div><button class="btn pri" data-act="psimSave" id="psSave">${svgI('save')} Update RM with new prices</button><button type="button" class="psx" data-act="closeModal" title="Close" aria-label="Close">${svgI('close')}</button></div>
    <div class="psmsg" id="psMsg"></div></div>
    <p class="small muted" style="margin:0 0 10px">Type new prices to see what the formula would cost. The formula (kg) stays as it is. Nothing changes until you click <b>Update RM with new prices</b>. Prices from <b>${esc(psMxName(mx))}</b>.</p>
-   <div class="psw"><div class="psleft"><div class="pstop"><div id="psSum">${fxSimSum(f)}</div>
-   <div class="psall"><label>Change all prices by <input id="psAll" inputmode="decimal" value="${esc(P.all||'')}" placeholder="0" style="width:64px"> %</label><button class="btn sm" data-act="psimAll">Apply to all</button><button class="btn sm" data-act="psimReset">Reset</button></div></div>
+   <div class="psw"><div class="psleft"><div id="psSum">${fxSimSum(f)}</div>
    <div class="pst"><table class="fxht"><thead><tr><th>Ingredient</th><th>kg</th><th>Share</th><th>Price now</th><th>New price</th><th>Change</th><th>Cost effect /kg</th></tr></thead><tbody>
     ${s.rows.map(x=>`<tr><th>${esc(x.name)}</th><td>${KG(x.kg)}</td><td>${PCT(x.share)}%</td><td>${money(x.price)}</td><td><input class="psi" data-psim="${esc(x.id)}" inputmode="decimal" value="${esc((P.np||{})[x.id]??'')}" placeholder="${esc(decIn(toDisp(x.price),DEC('price')))}"></td><td id="psP_${esc(x.id)}">${psPct(x)}</td><td id="psE_${esc(x.id)}" class="${x.eff>1e-12?'neg':x.eff<-1e-12?'pos':''}">${psEff(x)}</td></tr>`).join('')}</tbody></table></div></div>
-    <section class="pscard"><div id="psPh">${psPieHead()}</div><div id="psPie">${fxSimPie(f)}</div></section></div>
+    <div class="psright"><div class="psall"><label>Change all prices by <input id="psAll" inputmode="decimal" value="${esc(P.all||'')}" placeholder="0" style="width:64px"> %</label><button class="btn sm" data-act="psimAll">Apply to all</button><button class="btn sm" data-act="psimReset">Reset</button></div>
+    <section class="pscard"><div id="psPh">${psPieHead()}</div><div id="psPie">${fxSimPie(f)}</div></section></div></div>
    <div style="height:16px"></div>`; }
 const psPct=x=>x.p==null||Math.abs(x.p)<1e-9?'–':`<span class="${x.p>0?'neg':'pos'}">${x.p>0?'+':'−'}${PCT(Math.abs(x.p))}%</span>`;
-const psEff=x=>Math.abs(x.eff)>1e-12?(x.eff>0?'+':'−')+mny(Math.abs(x.eff),2):'–';
+const psEff=x=>Math.abs(x.eff)>1e-12?(x.eff>0?'+':'−')+fmt(toDisp(Math.abs(x.eff)),1):'–';
 function fxSimShow(f){ modal(fxSimHtml(f),true); document.getElementById('modalBox').classList.add('fxhbox','psbox'); fxSimMsg(f); fxSimBtn(f); }
 function fxSimOpen(f){ if(!f){ toast('Open a formula first'); return; } if(!ui.psim||ui.psim.fid!==f.id) ui.psim={fid:f.id,np:{},all:'',rm:null}; ui.psim.rm=null; mOk=null; fxSimShow(f); }
 function fxSimBtn(f){ const b=document.getElementById('psSave'); if(b) b.disabled=!fxSimCalc(f).rows.some(x=>Math.abs(x.np-x.price)>1e-12); }
