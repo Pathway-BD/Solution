@@ -36,6 +36,16 @@ test('formula history and price simulation popups', { skip: !pw && 'playwright n
     const row = await p.$$eval('.fxht tbody tr', r => r.map(x => [...x.children].map(c => c.textContent.trim())));
     const soy = row.find(r => r[0] && r.length === 4 && /320/.test(r[2]));
     assert.ok(soy && /▲ 20/.test(soy[2]), 'kg change shown: ' + JSON.stringify(row));
+    // V4.15.3: % and cost views
+    await p.click('[data-act="fxhCmp"][data-v="pct"]');
+    assert.match(await p.textContent('.fxhcmp tbody'), /%/);
+    await p.click('[data-act="fxhCmp"][data-v="cost"]');
+    assert.match(await p.textContent('.fxhcmp tbody'), /Batch cost/);
+    const v2 = await p.$$eval('.fxhcmp tbody tr', r => r.map(x => [...x.children].map(c => c.textContent.trim())));
+    const s2 = v2.find(r => /▲/.test(r[2]) && !/Batch|Cost/.test(r[0]));
+    assert.ok(s2, 'cost change shown: ' + JSON.stringify(v2));
+    await p.click('[data-act="fxhTab"][data-v="summary"]');
+    assert.ok(await p.$('#lcCost .lcv'), 'values on the cost chart');
     await p.click('#modal [data-act="closeModal"]');
     // simulation: type a new price (double) for one ingredient → raw cost goes up by its share
     await p.click('[data-act="fxSim"]'); await p.waitForSelector('.psi');
