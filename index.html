@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PathwaySolution V4.7 · Feed Formulation</title>
+<title>PathwaySolution V4.8 · Feed Formulation</title>
 <link rel="icon" href="favicon.ico?v=3" sizes="any">
 <link rel="icon" type="image/png" href="icons/icon-32.png?v=3">
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=3">
@@ -1113,7 +1113,7 @@ const CAT_KO={'곡물·박류':'Grains & meals','미네랄':'Minerals','아미�
 const migrate=d=>{(d.ingredients||[]).forEach(g=>{if(CAT_KO[g.cat])g.cat=CAT_KO[g.cat];if(CAT_KO[g.sub])g.sub=CAT_KO[g.sub]; g.nut=g.nut||{}; if(/^l-?meth/i.test(g.name||'')&&g.nut.Met==null&&g.nut.MC>=90) g.nut.Met=g.nut.MC; if(/^l-?lys/i.test(g.name||'')&&g.nut.Lys==null) g.nut.Lys=78;}); ensureSettings(d); return d;};
 const LSKEY='pathwaysolution.data.v1', OLDKEY='feedFormulation.data.en.v1';
 const TRASH_DAYS=15;
-const APP_VERSION='4.7', APP_BUILD='2026-12-18', DATA_SCHEMA=2;
+const APP_VERSION='4.8', APP_BUILD='2026-12-18', DATA_SCHEMA=2;
 const IS_GAS=(()=>{ try{ return !!(window.google&&google.script&&google.script.run); }catch(e){ return false; } })();
 if(IS_GAS) document.documentElement.classList.add('nosess');
 const psShell=()=>{ document.documentElement.classList.toggle('nosess',IS_GAS&&!psSess.no); if(document.getElementById('saveState')) renderSaveState(); };
@@ -1539,13 +1539,14 @@ function psAdminRow(m){
   const st=m.master?'<span class="muted">admin only</span>':!m.hasPw?'<span class="paused">No password</span>':m.active?'Active':'<span class="paused">Paused</span>';
   const acts=`<button class="btn sm pri" data-ps="open" data-no="${esc(m.no)}">Open</button>`+(m.master?'':
    ` <button class="btn sm" data-ps="edit" data-no="${esc(m.no)}">Edit</button> <button class="btn sm" data-ps="resetpw" data-no="${esc(m.no)}">New password</button> <button class="btn sm" data-ps="${m.active?'pause':'resume'}" data-no="${esc(m.no)}">${m.active?'Pause':'Activate'}</button>`);
-  return `<tr><td><b>${esc(m.no)}</b></td><td>${esc(m.name)}</td><td>${m.master?'':esc(m.email)}</td><td>${st}</td><td class="small">${last}</td><td class="acts">${acts}</td></tr>`;
+  const vi=m.visits||{}, vl=m.master?'':vi.last?dtm(vi.last):'<span class="muted">never</span>', vn=m.master?'':(vi.n||0).toLocaleString('en-US');
+  return `<tr><td><b>${esc(m.no)}</b></td><td>${esc(m.name)}</td><td>${m.master?'':esc(m.email)}</td><td>${st}</td><td class="small">${vl}</td><td class="small" style="text-align:right">${vn}</td><td class="small">${last}</td><td class="acts">${acts}</td></tr>`;
 }
 function psAdminShow(msg){
   const g=psGate(); g.classList.add('on');
   const ms=psSess.members||[];
   g.innerHTML=`<div class="gbox wide"><h2>Members</h2><p class="sub">Administrator. Each member sees only their own price list and formulas. Open any member to view or edit their data.</p>
-   <table><thead><tr><th>No.</th><th>Name</th><th>Email</th><th>Status</th><th>Last saved</th><th></th></tr></thead><tbody>${ms.map(psAdminRow).join('')||'<tr><td colspan="6" class="muted">No members yet.</td></tr>'}</tbody></table>
+   <table><thead><tr><th>No.</th><th>Name</th><th>Email</th><th>Status</th><th title="When the member last signed in (counted since V4.8)">Last sign-in</th><th title="Total sign-ins (counted since V4.8)" style="text-align:right">Sign-ins</th><th>Last saved</th><th></th></tr></thead><tbody>${ms.map(psAdminRow).join('')||'<tr><td colspan="8" class="muted">No members yet.</td></tr>'}</tbody></table>
    <div id="psRq">${psRqHtml()}</div>
    <h3 style="margin:18px 0 0;font-size:15px">Add a member</h3>
    <div class="addgrid"><div><label>Member no.</label><input id="psANo" maxlength="20" placeholder="1001"></div><div><label>Name</label><input id="psAName" maxlength="80" placeholder="Customer name"></div>

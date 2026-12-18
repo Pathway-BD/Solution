@@ -91,6 +91,7 @@ function psLogin(input, password) {
   if (!m || !m.pw || !pwOk_(pw, m.pw)) { fail_(cache, key); throw new Error('Wrong member number or password.'); }
   if (!m.active) throw new Error('This member account is paused. Please contact the administrator.');
   cache.remove('fail:' + key);
+  noteVisit_(m.no, Date.now());   // V4.8: last sign-in and sign-in count
   const token = newSession_({ role: 'member', no: m.no, v: m.pw.v });
   return { role: 'member', user: m.no, token: token, member: { no: m.no, name: m.name } };
 }
@@ -538,8 +539,28 @@ function adminList_() {
   return allMembers_().map(function (m) {
     let last = null;
     try { const f = newestJson_(DriveApp.getFolderById(m.folderId)); if (f) { const d = readDesc_(f); last = { savedAt: d.savedAt || f.getLastUpdated().getTime(), savedBy: d.savedBy || '' }; } } catch (e) {}
-    return { no: m.no, name: m.name, email: m.email || '', active: m.active, master: m.no === MASTER_NO, hasPw: !!m.pw, last: last };
+    const v = visitsOf_(m.no);
+    return { no: m.no, name: m.name, email: m.email || '', active: m.active, master: m.no === MASTER_NO, hasPw: !!m.pw, last: last,
+      visits: { n: v.n, last: v.last, first: v.first } };
   });
+}
+/* ---------------- V4.8: member sign-ins ----------------
+   Kept apart from the member record, as script property 'v:<no>' = {n, first, last, months:{'yyyy-MM': n}}.
+   n is the total; months is kept for a later year / month summary (dates in the script's time zone). */
+function visitsOf_(no) {
+  const t = PropertiesService.getScriptProperties().getProperty('v:' + String(no).toLowerCase());
+  let v = null; try { v = t ? JSON.parse(t) : null; } catch (e) {}
+  return v && typeof v === 'object' ? { n: +v.n || 0, first: v.first || null, last: v.last || null, months: v.months || {} } : { n: 0, first: null, last: null, months: {} };
+}
+function noteVisit_(no, now) {
+  const lock = LockService.getScriptLock(), locked = lock.tryLock(3000);   // a busy lock never blocks the sign-in
+  try {
+    const v = visitsOf_(no), mk = Utilities.formatDate(new Date(now), Session.getScriptTimeZone(), 'yyyy-MM');
+    v.n += 1; v.last = Math.max(v.last || 0, now); v.first = v.first ? Math.min(v.first, now) : now; v.months[mk] = (v.months[mk] || 0) + 1;
+    PropertiesService.getScriptProperties().setProperty('v:' + String(no).toLowerCase(), JSON.stringify(v));
+  } catch (e) {
+    // counting must never stop a member from signing in
+  } finally { if (locked) lock.releaseLock(); }
 }
 function root_() {
   const id = PropertiesService.getScriptProperties().getProperty('rootId');
