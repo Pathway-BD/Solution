@@ -1,5 +1,10 @@
 # PathwaySolution changelog
 
+## V4.11.1 (2026-12-18)
+
+- **Archive** button on the Members page is red (red text, border and tint), so it no longer looks like *Activate* next to it.
+- **10 rows a page**: the Members list, Archived members, Account requests and the board post lists (Free board, All notices) show 10 rows at a time, with a page bar (‹ 1 2 3 ›, "11–20 of 34") under the list. The 5 newest notices on the Notices page are unchanged. Client only.
+
 ## V4.11 (2026-12-18)
 
 - **Members page: archive, then delete.**

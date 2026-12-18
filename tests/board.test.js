@@ -141,3 +141,35 @@ test('Free board: import formula, popup line comment, suggest and apply a revisi
     assert.deepStrictEqual(errs, []);
   } finally { await browser.close(); }
 });
+
+test('Lists show 10 rows a page: Free board posts and the Members page', { skip: !pw && 'playwright not found', timeout: 60000 }, async () => {
+  const browser = await pw.chromium.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
+    const errs = []; page.on('pageerror', e => errs.push(String(e)));
+    await page.addInitScript(() => {
+      const items = Array.from({ length: 23 }, (_, i) => ({ id: 'p' + i, title: 'Post ' + (i + 1), preview: '', authorNo: '1001', author: 'A', created: Date.now() - i * 1000, updated: 0, pinned: false, comments: 0 }));
+      const run = () => { let ok = () => {}, px = null; const api = { withSuccessHandler(f) { ok = f; return px; }, withFailureHandler() { return px; } };
+        return px = new Proxy(api, { get(t, fn) { if (fn in t) return t[fn]; return () => setTimeout(() => ok(fn === 'psBoardList' ? { items, canPost: true } : {}), 5); } }); };
+      window.google = { script: { get run() { return run(); } } };
+    });
+    await page.goto('file://' + path.join(__dirname, '..', 'index.html'));
+    await page.waitForFunction(() => typeof pgSlice === 'function');
+    await page.evaluate(() => { psSess.token = 't'; psSess.role = 'member'; document.getElementById('psGate').classList.remove('on'); document.documentElement.classList.remove('nosess'); ui.view = 'free'; ui.brdAllN = true; render(); });
+    await page.waitForSelector('#main .brdrow');
+    const titles = () => page.$$eval('#main .brdrow b', b => b.map(x => x.textContent));
+    assert.strictEqual((await titles()).length, 10);
+    assert.match(await page.textContent('#main .pgbar'), /1–10 of 23/);
+    await page.click('#main .pgbar [aria-label="Next page"]');
+    assert.deepStrictEqual((await titles()).slice(0, 1), ['Post 11']);
+    await page.click('#main .pgbar [aria-label="Page 3"]');
+    assert.deepStrictEqual(await titles(), ['Post 21', 'Post 22', 'Post 23']);
+
+    await page.evaluate(() => { psSess.role = 'admin'; psSess.requests = []; psSess.members = Array.from({ length: 12 }, (_, i) => ({ no: String(1001 + i), name: 'M' + i, active: i !== 0, hasPw: true })); psAdminShow(); });
+    assert.strictEqual(await page.locator('#psGate > .gbox > table tbody tr').count(), 10);
+    assert.match(await page.getAttribute('[data-ps="archive"]', 'class'), /danger/, 'Archive is red');
+    await page.click('#psGate .pgbar [aria-label="Page 2"]');
+    assert.strictEqual(await page.locator('#psGate > .gbox > table tbody tr').count(), 2);
+    assert.deepStrictEqual(errs, []);
+  } finally { await browser.close(); }
+});
