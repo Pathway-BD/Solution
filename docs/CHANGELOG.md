@@ -1,5 +1,18 @@
 # PathwaySolution changelog
 
+## V4.12 (2026-12-18)
+
+- **Keep me signed in (12 months)**: the sign-in page has a *Keep me signed in on this computer (12 months)* box, ticked by default; the last choice is remembered.
+  - **Ticked:** the sign-in lasts 12 months and survives closing the browser.
+  - **Not ticked:** it lasts 6 hours and ends when the tab or browser closes (as before).
+- **Sign-in tokens are now signed** (HMAC-SHA256 with a random key the server makes once, script property `sessKey`), because the script cache cannot keep anything longer than 6 hours.
+- **A sign-in still ends:**
+  - on **Sign out** (that token is refused from then on);
+  - on every device when the **password changes**;
+  - when the member is **paused, archived or deleted**.
+- Sign-ins made before this update keep working until their 6 hours are over.
+- Needs the updated `server/Code.gs` in Apps Script (see `server/배포_안내_V4.6.md`, V4.12).
+
 ## V4.11.1 (2026-12-18)
 
 - **Archive** button on the Members page is red (red text, border and tint), so it no longer looks like *Activate* next to it.
