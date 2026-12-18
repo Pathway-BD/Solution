@@ -1,5 +1,13 @@
 # PathwaySolution changelog
 
+## V4.15.2 (2026-12-18)
+
+- Formula history: the Key changes sheet is gone; it opens on **Summary**, then **Compare**.
+- Summary and Compare show the raw cost only at the prices of the day each version was saved (the "today's prices" line and row are gone); the cost chart is a little taller.
+- Compare: the newest version is on the left.
+- Fix: the V4.15 card style reused a class name of the Board's comment box (`.fxc`); removed with the Key changes sheet.
+- Client only; no server file changed.
+
 ## V4.15.1 (2026-12-18)
 
 - New **Fit Min/Max** button next to Add ingredient (shown once any Min or Max is typed): it changes the kg so every ingredient is inside its own Min/Max, with as little change as possible – the balancer moves first; feed-mix items and additives without limits keep their amount. No nutrient targets are used. Undo puts it back. When the limits cannot all be met, it names them (e.g. "The Min values add up to 100.5% … Largest: Soya Meal 99.5%, Salt 1.0%").
