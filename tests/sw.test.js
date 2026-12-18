@@ -1,6 +1,6 @@
 /*
  * Service worker test (V4.14): the page opens from the cache (cache-first), a newer page on the server is stored for
- * the next visit and announced with a "new version" bar, and the page still opens when the server cannot be reached.
+ * the next visit and put in by reloading on its own (V4.14.9), and the page still opens when the server cannot be reached.
  * Run: node --test tests/sw.test.js   (skipped if playwright is missing)
  */
 const test = require('node:test');
@@ -30,8 +30,9 @@ test('service worker: cache-first page, update notice, works offline', { skip: !
     await p.reload();
     assert.ok(await p.evaluate(() => !!navigator.serviceWorker.controller), 'page is controlled');
     ver = 'v1'; await p.reload();
-    assert.strictEqual(await p.textContent('#ver'), 'v0', 'cache-first: the stored page is shown at once');
-    await p.waitForSelector('#updBar', { timeout: 6000 });
+    // cache-first: the stored page (v0) opens at once; the newer one follows by a reload of its own a moment later
+    await p.waitForFunction(() => document.getElementById('ver') && document.getElementById('ver').textContent === 'v1', null, { timeout: 8000 });
+    assert.ok(!(await p.$('#updBar')), 'V4.14.9: the new version is put in by itself, no bar to click');
     await p.reload();
     assert.strictEqual(await p.textContent('#ver'), 'v1', 'the newer page was stored for the next visit');
     up = false; await p.reload();

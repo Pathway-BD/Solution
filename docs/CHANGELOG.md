@@ -1,5 +1,12 @@
 # PathwaySolution changelog
 
+## V4.14.9 (2026-12-18)
+
+- New versions go in by themselves: when the site is updated, an open page (and a page opened from the cache) reloads on its own to the new version – no Reload button to click. It waits while something could be lost (cloud changes not saved yet, a popup open, or typing in a box) and reloads as soon as that is over. Right after such a reload it does not reload again; in that rare case the old "new version" bar is shown instead.
+- Newer data from another computer already loads on its own when this browser has no unsaved changes (only then is the "Newer data on the server" bar shown).
+- Price simulation: the left and right columns are the same height – the pie card stretches to fill, so there is no empty space beside or under it.
+- Client only; no server file changed.
+
 ## V4.14.8 (2026-12-18)
 
 - Price simulation: "Cost effect /kg" shows 1 decimal.
