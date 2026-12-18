@@ -21,7 +21,7 @@ function psMember(no){ try{ if(window.PS_GA&&window.gtag) gtag('set','user_prope
 function psTrack(name,params){ try{ if(window.PS_GA&&window.gtag) gtag('event',name,Object.assign({page_path:location.pathname,send_to:PS_GA},params||{})); }catch(e){} }
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PathwaySolution V4.14.5 · Feed Formulation</title>
+<title>PathwaySolution V4.14.6 · Feed Formulation</title>
 <link rel="icon" href="favicon.ico?v=3" sizes="any">
 <link rel="icon" type="image/png" href="icons/icon-32.png?v=3">
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=3">
@@ -1093,8 +1093,8 @@ input.title.tsaved{animation:tsaved 1.4s ease-out}
 .pspie svg{flex:0 0 auto}
 .pspc{font-size:16px;font-weight:700;text-anchor:middle;fill:#1d2420}
 .pspu{font-size:10px;text-anchor:middle;fill:#68716a}
-.psleg{list-style:none;margin:0;padding:0;font-size:12.5px;flex:1 1 150px;min-width:150px}
-.psleg li{display:grid;grid-template-columns:12px 1fr auto;gap:7px;align-items:center;padding:2px 0}
+.psleg{list-style:none;margin:0;padding:0;font-size:12.5px;display:flex;flex-wrap:wrap;gap:3px 14px}
+.psleg li{display:inline-flex;gap:5px;align-items:center;min-width:0;max-width:100%}
 .psleg i{width:10px;height:10px;border-radius:3px}
 .psleg span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .psleg b{font-weight:600}
@@ -1103,14 +1103,14 @@ input.title.tsaved{animation:tsaved 1.4s ease-out}
 .psseg button{border:0;background:#fff;color:#4f5852;font:inherit;font-size:12.5px;font-weight:650;padding:4px 12px;cursor:pointer;min-width:38px}
 .psseg button+button{border-left:1px solid #cfe0d5}
 .psseg button.on{background:#17553a;color:#fff}
-.psbt{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.psbt{display:flex;align-items:center;gap:10px}
 .psb small.psnote{font-size:11px;color:#8a918c;line-height:1.3}
 .psnn{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:4px}
 .psb .psnn>span{display:flex;flex-direction:column;line-height:1.15;color:#4f5852;font-size:14px}
 .psb .psnn>span small{font-size:10.5px;color:#8a918c;text-transform:uppercase;letter-spacing:.03em}
 .psb .psnn>span b{font-size:19px;color:#1d2420}
 .psb .psnn>i{font-style:normal;color:#9aa39d;padding-bottom:2px}
-.psb .psnn>em{font-size:12.5px;padding-bottom:2px;margin-left:auto}
+.psb .psnn>em{font-size:12.5px;padding:1px 7px;margin-bottom:1px;border-radius:999px;background:#fff;border:1px solid #dde5df}
 .psseg.sm button{font-size:11.5px;padding:2px 8px;min-width:0}
 .pspie{flex-direction:column;align-items:stretch}
 .psln{font-size:11.5px;font-weight:600;fill:#1d2420}
@@ -1142,8 +1142,13 @@ input.title.tsaved{animation:tsaved 1.4s ease-out}
 #modal .fxht .psi{width:82px;min-width:0;text-align:right;padding:3px 6px;height:auto}
 #modal .fxht td{background:none}
 #modal .fxht th,#modal .fxht td{padding:4px 8px;height:auto;line-height:1.3}
-.psg{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:0 0 12px}
-.psb{border:1px solid var(--cardb,#dde5df);border-radius:10px;padding:8px 12px;display:flex;flex-direction:column;gap:2px;background:#fff}
+.pstop{display:flex;flex-wrap:wrap;align-items:stretch;gap:10px;margin:0 0 12px}
+.psg{display:flex;flex-wrap:wrap;gap:10px}
+.psb{border:1px solid #cfe0d5;border-left:4px solid #2f7d57;border-radius:10px;padding:8px 12px;display:flex;flex-direction:column;gap:2px;background:#f3f8f5;min-width:210px}
+.psb:nth-child(2){border-left-color:#257de0;background:#f2f7fd;border-color:#cfe0f3}
+.psb:nth-child(3){border-left-color:#f2a600;background:#fdf8ec;border-color:#efe2bf}
+.pstop .psall{margin:0;align-self:flex-end;background:#f6f8f7;border:1px solid #e1e7e3;border-radius:10px;padding:8px 12px}
+.pscard{background:#f7f9f8;border:1px solid #e1e7e3;border-radius:10px;padding:10px 12px}
 .psb span{font-size:12px;color:#68716a}.psb b{font-size:19px}.psb small{font-size:11.5px;color:#68716a}.psb em{font-style:normal;font-weight:650}
 .psall{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;font-size:13px}
 .psall label{display:inline-flex;align-items:center;gap:6px}
@@ -1290,7 +1295,7 @@ const CAT_KO={'곡물·박류':'Grains & meals','미네랄':'Minerals','아미�
 const migrate=d=>{(d.ingredients||[]).forEach(g=>{if(CAT_KO[g.cat])g.cat=CAT_KO[g.cat];if(CAT_KO[g.sub])g.sub=CAT_KO[g.sub]; g.nut=g.nut||{}; if(/^l-?meth/i.test(g.name||'')&&g.nut.Met==null&&g.nut.MC>=90) g.nut.Met=g.nut.MC; if(/^l-?lys/i.test(g.name||'')&&g.nut.Lys==null) g.nut.Lys=78;}); ensureSettings(d); return d;};
 const LSKEY='pathwaysolution.data.v1', OLDKEY='feedFormulation.data.en.v1';
 const TRASH_DAYS=15;
-const APP_VERSION='4.14.5', APP_BUILD='2026-12-18', DATA_SCHEMA=2;
+const APP_VERSION='4.14.6', APP_BUILD='2026-12-18', DATA_SCHEMA=2;
 const IS_GAS=(()=>{ try{ return !!(window.google&&google.script&&google.script.run); }catch(e){ return false; } })();
 if(IS_GAS) document.documentElement.classList.add('nosess');
 const psShell=()=>{ document.documentElement.classList.toggle('nosess',IS_GAS&&!psSess.no); if(document.getElementById('saveState')) renderSaveState(); };
@@ -2952,7 +2957,6 @@ function fxSimSum(f){ const s=fxSimCalc(f), C=SYM()+' ', sg=v=>(v>0?'+':v<0?'−
   const seg=`<span class="psseg sm" role="group" aria-label="Cost for"><button class="${per==='batch'?'on':''}" data-act="psimPer" data-v="batch" title="Cost of the whole batch">${fmt(s.r.total,0)} kg</button><button class="${per==='bag'?'on':''}" data-act="psimPer" data-v="bag" title="Cost of one bag">${fmt(bag,0)} kg</button></span>`;
   return `<div class="psg">${box('Raw cost /kg',C+psN(s.raw0),C+psN(s.raw1),sg(s.raw1-s.raw0),'','ingredients only')}
    ${box(per==='bag'?'Raw cost per bag':'Raw cost per batch',C+psN(s.raw0*q),C+psN(s.raw1*q),sg(s.d*q),seg,'ingredients only')}
-   ${box('Total cost /kg',C+psN(s.tot0),C+psN(s.tot1),sg(s.tot1-s.tot0),'','raw cost + wastage, packing, mfg, transport, loading, commission, marketing')}
    ${s.sale?box('Margin',fmt(s.m0,1)+'%',fmt(s.m1,1)+'%',(s.m1-s.m0>0.05?'+':s.m1-s.m0<-0.05?'−':'')+fmt(Math.abs(s.m1-s.m0),1)+' pt','','of the sale price'):''}</div>`; }
 /* V4.14.5: pie (donut) of the share of the raw cost (Tk) or of the batch (% by kg) – switch with the Tk / % buttons.
    The 3 largest (and any slice of 30% or more) have their own colour and a name on the chart; the smaller ones share
@@ -3006,11 +3010,11 @@ function fxSimHtml(f){ const s=fxSimCalc(f), P=ui.psim, mx=psMx(f);
    <div class="psha"><div class="psl">${fxSimRm(f)}</div><button class="btn pri" data-act="psimSave" id="psSave">${svgI('save')} Update RM with new prices</button><button type="button" class="psx" data-act="closeModal" title="Close" aria-label="Close">${svgI('close')}</button></div>
    <div class="psmsg" id="psMsg"></div></div>
    <p class="small muted" style="margin:0 0 10px">Type new prices to see what the formula would cost. The formula (kg) stays as it is. Nothing changes until you click <b>Update RM with new prices</b>. Prices from <b>${esc(psMxName(mx))}</b>.</p>
-   <div id="psSum">${fxSimSum(f)}</div>
-   <div class="psall"><label>Change all prices by <input id="psAll" inputmode="decimal" value="${esc(P.all||'')}" placeholder="0" style="width:64px"> %</label><button class="btn sm" data-act="psimAll">Apply to all</button><button class="btn sm" data-act="psimReset">Reset</button></div>
+   <div class="pstop"><div id="psSum">${fxSimSum(f)}</div>
+   <div class="psall"><label>Change all prices by <input id="psAll" inputmode="decimal" value="${esc(P.all||'')}" placeholder="0" style="width:64px"> %</label><button class="btn sm" data-act="psimAll">Apply to all</button><button class="btn sm" data-act="psimReset">Reset</button></div></div>
    <div class="psw"><div class="pst"><table class="fxht"><thead><tr><th>Ingredient</th><th>kg</th><th>Share</th><th>Price now</th><th>New price</th><th>Change</th><th>Cost effect /kg</th></tr></thead><tbody>
     ${s.rows.map(x=>`<tr><th>${esc(x.name)}</th><td>${KG(x.kg)}</td><td>${PCT(x.share)}%</td><td>${money(x.price)}</td><td><input class="psi" data-psim="${esc(x.id)}" inputmode="decimal" value="${esc((P.np||{})[x.id]??'')}" placeholder="${esc(decIn(toDisp(x.price),DEC('price')))}"></td><td id="psP_${esc(x.id)}">${psPct(x)}</td><td id="psE_${esc(x.id)}" class="${x.eff>1e-12?'neg':x.eff<-1e-12?'pos':''}">${psEff(x)}</td></tr>`).join('')}</tbody></table></div>
-    <section><div id="psPh">${psPieHead()}</div><div id="psPie">${fxSimPie(f)}</div></section></div>
+    <section class="pscard"><div id="psPh">${psPieHead()}</div><div id="psPie">${fxSimPie(f)}</div></section></div>
    <div style="height:16px"></div>`; }
 const psPct=x=>x.p==null||Math.abs(x.p)<1e-9?'–':`<span class="${x.p>0?'neg':'pos'}">${x.p>0?'+':'−'}${PCT(Math.abs(x.p))}%</span>`;
 const psEff=x=>Math.abs(x.eff)>1e-12?(x.eff>0?'+':'−')+mny(Math.abs(x.eff),2):'–';
