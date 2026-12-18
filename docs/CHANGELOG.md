@@ -1,5 +1,17 @@
 # PathwaySolution changelog
 
+## V4.6.2 (2026-12-17)
+
+- **Add ingredient picker keeps its place**: after adding an ingredient (or closing the picker), it opens again at the same spot in the list instead of at the top. The added ingredient leaves the list, so the next one in RM Matrix order takes its place.
+- **Number cells format as soon as you leave them**: a value typed into Min %, Max %, kg or any other number cell shows with its decimals (30 → 30.00) right away, instead of only after a later edit.
+- **Titles confirm like Enter**: press Enter (or click away) after renaming a formula and the name flashes green with "✓ Saved". Esc undoes the typing.
+- **Find lowest cost with a target cost**: the optimizer now always proposes the lowest-cost formula first, even when your target cost is higher. A green box then shows the room to your target (e.g. Tk 6.04/kg, Tk 6,042 per 1,000 kg) and what spending it would buy (every minimum +4.63% as a safety margin), with a **Use the room** button. Before, it went straight to the target-cost formula.
+- **Nutrients card**: the **Show all N** / **Only what needs attention** switch moved from the bottom of the table to the card header, next to the standard badge. On small laptops the header buttons wrap inside the card.
+- **Nutrient order** (Nutrients card, optimizer result, print): follows the University of Georgia WUFFDA workbooks. Amino acids: Lys, Thr, Met, Met+Cys, Trp, then Arg, Ile, Val. Minerals: Ca, AvP, K, Cl, Na, then DEB. The RM Matrix columns and the Excel template keep their order.
+- **Formula Request template on the Review page**: **Download template** saves the blank Excel form customers fill in, and **Copy link** copies a download link to send by WhatsApp or email. The file is `templates/PathwaySolution-Formula-Request-Template.xlsx`. Because the site is public, its price column is empty: customers enter their own prices. Nutrient values and drop-downs are kept.
+- **Additives in shared data**: the built-in ingredient list, the customer template and every member's data now hold only our own additives (Lipidol Plus, Endopower Plus, ProBe-Bac PE, Genikan, Coccilock, Q-life, Growmax, Fermkito, Endophos Plus, StreX, Yeamune-Up), all at price 0. Other companies' additives are removed, also from formulas, feed mixes, saved versions, customer RM Matrices and the price log. Choline chloride and sodium bicarbonate stay as plain nutrient sources. Supplier names are cleared in the built-in list. The admin's master data (0000) is unchanged. Server: new members are cleaned automatically; run `cleanMemberDataV462()` once for existing members.
+- **Customer data stays with the admin**: new members no longer get the admin's customer requests, customer formulas (with a customer name or on a customer RM Matrix) and their saved versions, customer RM Matrices, customer target standards or ingredients added from customer files. The admin's other formulas are still copied. The one-time clean-up of existing members touches only additives, since their customer formulas may be their own.
+
 ## V4.6.1 (2026-12-17)
 
 - **Account request acknowledgement**: right after a request is saved, the applicant gets an automatic email ("We received your PathwaySolution account request") with their Wanted ID and name, saying the request is under review and a confirmation will follow. A mail failure never blocks the request. The admin notice is unchanged.
