@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PathwaySolution V4.13.1 · Feed Formulation</title>
+<title>PathwaySolution V4.13.2 · Feed Formulation</title>
 <link rel="icon" href="favicon.ico?v=3" sizes="any">
 <link rel="icon" type="image/png" href="icons/icon-32.png?v=3">
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=3">
@@ -1043,6 +1043,7 @@ input.title.tsaved{animation:tsaved 1.4s ease-out}
 .fhr .svbtn .si{width:18px;height:18px}
 .fhr .svbtn span{display:flex;flex-direction:column;align-items:flex-start}
 .fhr .svbtn small{font-size:11px;font-weight:500;color:#68716a}
+.fhr .svbtn,.fhr .csbtn{height:46px;margin:0;align-self:center;box-sizing:border-box}
 @container (max-width:760px){.fhr{margin-left:0;width:100%;flex-wrap:wrap;justify-content:space-between;gap:12px}.fbig .rc b{font-size:23px}}
 /* four cards: settings · calculation · cost · lowest-cost options (always last, under the button) */
 .fdeck{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.15fr) minmax(0,.95fr) minmax(0,1fr);gap:12px;margin:0 0 12px;align-items:stretch}
@@ -1180,7 +1181,7 @@ const CAT_KO={'곡물·박류':'Grains & meals','미네랄':'Minerals','아미�
 const migrate=d=>{(d.ingredients||[]).forEach(g=>{if(CAT_KO[g.cat])g.cat=CAT_KO[g.cat];if(CAT_KO[g.sub])g.sub=CAT_KO[g.sub]; g.nut=g.nut||{}; if(/^l-?meth/i.test(g.name||'')&&g.nut.Met==null&&g.nut.MC>=90) g.nut.Met=g.nut.MC; if(/^l-?lys/i.test(g.name||'')&&g.nut.Lys==null) g.nut.Lys=78;}); ensureSettings(d); return d;};
 const LSKEY='pathwaysolution.data.v1', OLDKEY='feedFormulation.data.en.v1';
 const TRASH_DAYS=15;
-const APP_VERSION='4.13.1', APP_BUILD='2026-12-18', DATA_SCHEMA=2;
+const APP_VERSION='4.13.2', APP_BUILD='2026-12-18', DATA_SCHEMA=2;
 const IS_GAS=(()=>{ try{ return !!(window.google&&google.script&&google.script.run); }catch(e){ return false; } })();
 if(IS_GAS) document.documentElement.classList.add('nosess');
 const psShell=()=>{ document.documentElement.classList.toggle('nosess',IS_GAS&&!psSess.no); if(document.getElementById('saveState')) renderSaveState(); };
