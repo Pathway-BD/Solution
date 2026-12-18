@@ -4,6 +4,7 @@
 
 - Price simulation pie: **Tk / %** buttons switch between the share of the raw cost (at the new prices) and the share of the batch by weight. The 3 largest ingredients (and any of 30% or more) carry their name and % on the chart; the smaller ones share one green tone in different strengths. The cost in the middle shows 1 decimal (e.g. Tk 51.4).
 - Price simulation summary: amounts with 1 decimal, and none from 100 up (e.g. Tk 53.3, Tk 53,339). Each box shows Now → New and the difference, with a note on what it includes (raw cost: ingredients only; total cost: raw cost + wastage, packing, mfg, transport, loading, commission, marketing). The per-batch box has buttons for the whole batch (e.g. 1,000 kg) or one bag (the formula's bag size, e.g. 50 kg).
+- Price simulation buttons (RM, Change RM, Update RM with new prices) moved from the bottom to the top bar, next to a new X close button; the bar stays in view while scrolling, and the RM message shows under it.
 - Default decimals: inclusion % now 1 place, nutrient values 2 places. Data still on the old defaults (% 2, nutrients 3) moves to the new ones once; other numbers set in Settings → Decimal places stay.
 - Client only; no server file changed.
 
