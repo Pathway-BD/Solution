@@ -21,7 +21,7 @@ function psMember(no){ try{ if(window.PS_GA&&window.gtag) gtag('set','user_prope
 function psTrack(name,params){ try{ if(window.PS_GA&&window.gtag) gtag('event',name,Object.assign({page_path:location.pathname,send_to:PS_GA},params||{})); }catch(e){} }
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PathwaySolution V4.14.4 · Feed Formulation</title>
+<title>PathwaySolution V4.14.5 · Feed Formulation</title>
 <link rel="icon" href="favicon.ico?v=3" sizes="any">
 <link rel="icon" type="image/png" href="icons/icon-32.png?v=3">
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=3">
@@ -1088,13 +1088,21 @@ input.title.tsaved{animation:tsaved 1.4s ease-out}
 .psx{font-size:22px;line-height:1;width:32px;height:32px;border-radius:8px;color:#4f5852}
 .pspie{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .pspie svg{flex:0 0 auto}
-.pspc{font-size:15px;font-weight:700;text-anchor:middle;fill:#1d2420}
+.pspc{font-size:16px;font-weight:700;text-anchor:middle;fill:#1d2420}
 .pspu{font-size:10px;text-anchor:middle;fill:#68716a}
 .psleg{list-style:none;margin:0;padding:0;font-size:12.5px;flex:1 1 150px;min-width:150px}
 .psleg li{display:grid;grid-template-columns:12px 1fr auto;gap:7px;align-items:center;padding:2px 0}
 .psleg i{width:10px;height:10px;border-radius:3px}
 .psleg span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .psleg b{font-weight:600}
+.psph{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.psseg{display:inline-flex;border:1px solid #cfe0d5;border-radius:8px;overflow:hidden}
+.psseg button{border:0;background:#fff;color:#4f5852;font:inherit;font-size:12.5px;font-weight:650;padding:4px 12px;cursor:pointer;min-width:38px}
+.psseg button+button{border-left:1px solid #cfe0d5}
+.psseg button.on{background:#17553a;color:#fff}
+.pspie{flex-direction:column;align-items:stretch}
+.psln{font-size:11.5px;font-weight:600;fill:#1d2420}
+.pslp{font-size:11px;fill:#68716a}
 .fxh{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 .fxh section,.psw section{min-width:0}
 .fxh h4,.psw h4{margin:0 0 4px;font-size:14px}
@@ -1270,14 +1278,17 @@ const CAT_KO={'곡물·박류':'Grains & meals','미네랄':'Minerals','아미�
 const migrate=d=>{(d.ingredients||[]).forEach(g=>{if(CAT_KO[g.cat])g.cat=CAT_KO[g.cat];if(CAT_KO[g.sub])g.sub=CAT_KO[g.sub]; g.nut=g.nut||{}; if(/^l-?meth/i.test(g.name||'')&&g.nut.Met==null&&g.nut.MC>=90) g.nut.Met=g.nut.MC; if(/^l-?lys/i.test(g.name||'')&&g.nut.Lys==null) g.nut.Lys=78;}); ensureSettings(d); return d;};
 const LSKEY='pathwaysolution.data.v1', OLDKEY='feedFormulation.data.en.v1';
 const TRASH_DAYS=15;
-const APP_VERSION='4.14.4', APP_BUILD='2026-12-18', DATA_SCHEMA=2;
+const APP_VERSION='4.14.5', APP_BUILD='2026-12-18', DATA_SCHEMA=2;
 const IS_GAS=(()=>{ try{ return !!(window.google&&google.script&&google.script.run); }catch(e){ return false; } })();
 if(IS_GAS) document.documentElement.classList.add('nosess');
 const psShell=()=>{ document.documentElement.classList.toggle('nosess',IS_GAS&&!psSess.no); if(document.getElementById('saveState')) renderSaveState(); };
 const PS_LAST=LSKEY+'.lastLogin';
 const psLast=()=>{ try{ const v=JSON.parse(localStorage.getItem(PS_LAST)||'null'); return v&&v.id?v:null; }catch(e){ return null; } };
-const DEF_SET={nut:{aa:'total'},dec:{kg:2,pct:2,price:2,cost:2,amount:0,nut:3,matrix:2,energy:0},cur:{display:'BDT',rates:[{code:'USD',sym:'US$',rate:122.80,date:'2026-12-09'},{code:'KRW',sym:'₩',rate:0.0835,date:'2026-12-09'}]}};
-function ensureSettings(d){ d.settings=d.settings||JSON.parse(JSON.stringify(DEF_SET)); d.settings.dec=Object.assign({},DEF_SET.dec,d.settings.dec||{}); d.settings.nut=Object.assign({},DEF_SET.nut,d.settings.nut||{}); d.settings.cur=d.settings.cur||JSON.parse(JSON.stringify(DEF_SET.cur)); d.settings.cur.rates=d.settings.cur.rates||[]; d.trash=(d.trash||[]).filter(t=>Date.now()-t.deletedAt<TRASH_DAYS*86400000); }
+const DEF_SET={nut:{aa:'total'},dec:{kg:2,pct:1,price:2,cost:2,amount:0,nut:2,matrix:2,energy:0},cur:{display:'BDT',rates:[{code:'USD',sym:'US$',rate:122.80,date:'2026-12-09'},{code:'KRW',sym:'₩',rate:0.0835,date:'2026-12-09'}]}};
+function ensureSettings(d){ d.settings=d.settings||JSON.parse(JSON.stringify(DEF_SET)); d.settings.dec=Object.assign({},DEF_SET.dec,d.settings.dec||{});
+  /* V4.14.5: new default decimals – % with 1 place, nutrient values with 2. Data still on the old defaults (% 2, nutrients 3)
+     moves once to the new ones; a number someone chose in Settings stays. */
+  if(!d.settings.decV){ if(+d.settings.dec.pct===2) d.settings.dec.pct=1; if(+d.settings.dec.nut===3) d.settings.dec.nut=2; d.settings.decV=2; } d.settings.nut=Object.assign({},DEF_SET.nut,d.settings.nut||{}); d.settings.cur=d.settings.cur||JSON.parse(JSON.stringify(DEF_SET.cur)); d.settings.cur.rates=d.settings.cur.rates||[]; d.trash=(d.trash||[]).filter(t=>Date.now()-t.deletedAt<TRASH_DAYS*86400000); }
 
 /* ---------- state ---------- */
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -2926,21 +2937,39 @@ function fxSimSum(f){ const s=fxSimCalc(f), C=SYM()+' ', sg=v=>(v>0?'+':v<0?'−
    ${box('Per batch ('+KG(s.r.total)+' kg)',C+money(s.raw0*s.r.total,'cost'),C+money(s.raw1*s.r.total,'cost'),(s.batch>0?'+':s.batch<0?'−':'')+C+money(Math.abs(s.batch),'cost'))}
    ${box('Total cost /kg',C+mny(s.tot0,1),C+mny(s.tot1,1),sg(s.tot1-s.tot0))}
    ${s.sale?box('Margin',PCT(s.m0)+'%',PCT(s.m1)+'%',(s.m1-s.m0>=0?'+':'−')+PCT(Math.abs(s.m1-s.m0))+' pt'):''}</div>`; }
-/* pie (donut) of each ingredient's share of the raw cost at the new prices; 7 largest + Other */
-function fxSimPie(f){ const s=fxSimCalc(f), C=SYM()+' ', tot=s.rows.reduce((t,x)=>t+Math.max(0,x.amt),0);
-  if(!(tot>0)) return '<p class="muted small">No prices yet.</p>';
-  const L=s.rows.map(x=>({n:x.name,v:Math.max(0,x.amt)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);
+/* V4.14.5: pie (donut) of the share of the raw cost (Tk) or of the batch (% by kg) – switch with the Tk / % buttons.
+   The 3 largest (and any slice of 30% or more) have their own colour and a name on the chart; the smaller ones share
+   one calm hue in different strengths. */
+const PS_TAIL=['#3f7d63','#5f9a80','#82b39c','#a5cbb8','#c3dccf'];
+function fxSimPie(f){ const s=fxSimCalc(f), C=SYM()+' ', mode=(ui.psim&&ui.psim.pie)||'cost';
+  const L=s.rows.map(x=>({n:x.name,v:Math.max(0,mode==='cost'?x.amt:x.kg)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v), tot=L.reduce((t,x)=>t+x.v,0);
+  if(!(tot>0)) return `<p class="muted small">${mode==='cost'?'No prices yet.':'No ingredients yet.'}</p>`;
   const top=L.length>8?L.slice(0,7).concat([{n:'Other ('+(L.length-7)+')',v:L.slice(7).reduce((t,x)=>t+x.v,0),o:1}]):L;
-  const R=70, r0=42, cx=80, cy=80; let a0=-Math.PI/2;
-  const arc=(a,b)=>{ const big=b-a>Math.PI?1:0, P=(rr,t)=>(cx+rr*Math.cos(t)).toFixed(2)+' '+(cy+rr*Math.sin(t)).toFixed(2);
-    return `M${P(R,a)} A${R} ${R} 0 ${big} 1 ${P(R,b)} L${P(r0,b)} A${r0} ${r0} 0 ${big} 0 ${P(r0,a)}Z`; };
-  const seg=top.map((x,i)=>{ const a=a0, b=a0+x.v/tot*Math.PI*2; a0=b; const col=x.o?'#8a918c':VZ[i];
-    const tip=`${x.n}: ${PCT(x.v/tot*100)}% of the raw cost (${C}${money(x.v/(s.r.total||1),'cost')}/kg)`;
-    return top.length===1?`<circle cx="${cx}" cy="${cy}" r="${(R+r0)/2}" fill="none" stroke="${col}" stroke-width="${R-r0}"><title>${esc(tip)}</title></circle>`
-      :`<path d="${arc(a,b)}" fill="${col}" stroke="#fff" stroke-width="2"><title>${esc(tip)}</title></path>`; }).join('');
-  return `<div class="pspie"><svg viewBox="0 0 160 160" width="160" height="160" role="img" aria-label="Share of the raw cost by ingredient">${seg}
-    <text x="80" y="76" class="pspc">${esc(C+mny(s.raw1,1))}</text><text x="80" y="93" class="pspu">per kg</text></svg>
-   <ul class="psleg">${top.map((x,i)=>`<li><i style="background:${x.o?'#8a918c':VZ[i]}"></i><span>${esc(x.n)}</span><b>${PCT(x.v/tot*100)}%</b></li>`).join('')}</ul></div>`; }
+  const col=(x,i)=>i<3&&!x.o?VZ[i]:x.o?'#d3dbd6':PS_TAIL[Math.min(i-3,PS_TAIL.length-1)];
+  const W=360, H=200, cx=180, cy=100, R=70, r0=42; let a0=-Math.PI/2;
+  const P=(rr,t)=>[cx+rr*Math.cos(t),cy+rr*Math.sin(t)];
+  const arc=(a,b)=>{ const big=b-a>Math.PI?1:0, f2=p=>p[0].toFixed(2)+' '+p[1].toFixed(2);
+    return `M${f2(P(R,a))} A${R} ${R} 0 ${big} 1 ${f2(P(R,b))} L${f2(P(r0,b))} A${r0} ${r0} 0 ${big} 0 ${f2(P(r0,a))}Z`; };
+  const lab=[];
+  const seg=top.map((x,i)=>{ const a=a0, b=a0+x.v/tot*Math.PI*2; a0=b; const c=col(x,i), pct=x.v/tot*100;
+    const tip=mode==='cost'?`${x.n}: ${PCT(pct)}% of the raw cost (${C}${money(x.v/(s.r.total||1),'cost')}/kg)`:`${x.n}: ${PCT(pct)}% of the batch (${KG(x.v)} kg)`;
+    if((i<3||pct>=30)&&!x.o) lab.push({n:x.n,pct,m:(a+b)/2});
+    return top.length===1?`<circle cx="${cx}" cy="${cy}" r="${(R+r0)/2}" fill="none" stroke="${c}" stroke-width="${R-r0}"><title>${esc(tip)}</title></circle>`
+      :`<path d="${arc(a,b)}" fill="${c}" stroke="#fff" stroke-width="2"><title>${esc(tip)}</title></path>`; }).join('');
+  // names of the big slices beside the ring, with a short line; labels on one side are spread so they do not overlap
+  const out=[]; ['r','l'].forEach(side=>{ const g=lab.filter(x=>(Math.cos(x.m)>=0)===(side==='r')).map(x=>({...x,y:P(R+14,x.m)[1]})).sort((a,b)=>a.y-b.y);
+    for(let k=1;k<g.length;k++) if(g[k].y-g[k-1].y<30) g[k].y=g[k-1].y+30;
+    g.forEach(x=>{ const p1=P(R+2,x.m), p2=P(R+12,x.m), xe=side==='r'?cx+R+22:cx-R-22, ty=Math.max(12,Math.min(H-18,x.y)), nm=x.n.length>14?x.n.slice(0,13)+'…':x.n;
+      out.push(`<polyline points="${p1[0].toFixed(1)},${p1[1].toFixed(1)} ${p2[0].toFixed(1)},${ty.toFixed(1)} ${xe},${ty.toFixed(1)}" fill="none" stroke="#9aa39d" stroke-width="1"/>
+        <text x="${side==='r'?xe+4:xe-4}" y="${(ty-2).toFixed(1)}" class="psln" text-anchor="${side==='r'?'start':'end'}">${esc(nm)}</text>
+        <text x="${side==='r'?xe+4:xe-4}" y="${(ty+11).toFixed(1)}" class="pslp" text-anchor="${side==='r'?'start':'end'}">${PCT(x.pct)}%</text>`); }); });
+  const mid=mode==='cost'?`<text x="${cx}" y="${cy-3}" class="pspc">${esc(C+fmt(toDisp(s.raw1),1))}</text><text x="${cx}" y="${cy+14}" class="pspu">per kg</text>`
+    :`<text x="${cx}" y="${cy-3}" class="pspc">${esc(fmt(s.r.total,0))}</text><text x="${cx}" y="${cy+14}" class="pspu">kg batch</text>`;
+  return `<div class="pspie"><svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px" role="img" aria-label="${mode==='cost'?'Share of the raw cost':'Share of the batch'} by ingredient">${seg}${out.join('')}${mid}</svg>
+   <ul class="psleg">${top.map((x,i)=>`<li><i style="background:${col(x,i)}"></i><span>${esc(x.n)}</span><b>${PCT(x.v/tot*100)}%</b></li>`).join('')}</ul></div>`; }
+const psPieHead=()=>{ const m=(ui.psim&&ui.psim.pie)||'cost';
+  return `<div class="psph"><h4>${m==='cost'?'Share of the raw cost':'Share of the batch'}</h4><span class="psseg" role="group" aria-label="Show the share of"><button class="${m==='cost'?'on':''}" data-act="psimPie" data-v="cost" title="Share of the raw cost, at the new prices">${esc(SYM())}</button><button class="${m==='kg'?'on':''}" data-act="psimPie" data-v="kg" title="Share of the batch by weight (kg)">%</button></span></div>
+   <p class="small muted">${m==='cost'?"Each ingredient's part of the raw cost, at the new prices.":"Each ingredient's part of the batch by weight."}</p>`; };
 function fxSimRm(f){ const cur=f.matrix||'', sel=ui.psim.rm!=null?ui.psim.rm:cur;
   return `<label class="psrm" title="Prices and nutrient values this formula uses">RM <select id="psRm"><option value="" ${sel===''?'selected':''}>Our RM Matrix</option>${(S.matrices||[]).map(m=>`<option value="${m.id}" ${sel===m.id?'selected':''}>${esc(m.name)}</option>`).join('')}</select></label>
    <button class="btn" data-act="psimRm" ${sel===cur?'disabled':''}>Change RM</button>`; }
@@ -2962,7 +2991,7 @@ function fxSimHtml(f){ const s=fxSimCalc(f), P=ui.psim, mx=psMx(f);
    <div class="psall"><label>Change all prices by <input id="psAll" inputmode="decimal" value="${esc(P.all||'')}" placeholder="0" style="width:64px"> %</label><button class="btn sm" data-act="psimAll">Apply to all</button><button class="btn sm" data-act="psimReset">Reset</button></div>
    <div class="psw"><div class="pst"><table class="fxht"><thead><tr><th>Ingredient</th><th>kg</th><th>Share</th><th>Price now</th><th>New price</th><th>Change</th><th>Cost effect /kg</th></tr></thead><tbody>
     ${s.rows.map(x=>`<tr><th>${esc(x.name)}</th><td>${KG(x.kg)}</td><td>${PCT(x.share)}%</td><td>${money(x.price)}</td><td><input class="psi" data-psim="${esc(x.id)}" inputmode="decimal" value="${esc((P.np||{})[x.id]??'')}" placeholder="${esc(decIn(toDisp(x.price),DEC('price')))}"></td><td id="psP_${esc(x.id)}">${psPct(x)}</td><td id="psE_${esc(x.id)}" class="${x.eff>1e-12?'neg':x.eff<-1e-12?'pos':''}">${psEff(x)}</td></tr>`).join('')}</tbody></table></div>
-    <section><h4>Share of the raw cost</h4><p class="small muted">Each ingredient's part of the raw cost, at the new prices.</p><div id="psPie">${fxSimPie(f)}</div></section></div>
+    <section><div id="psPh">${psPieHead()}</div><div id="psPie">${fxSimPie(f)}</div></section></div>
    <div class="psmsg" id="psMsg"></div>
    <div class="acts psacts"><div class="psl">${fxSimRm(f)}</div><button class="btn pri" data-act="psimSave" id="psSave">${svgI('save')} Update RM with new prices</button></div>`; }
 const psPct=x=>x.p==null||Math.abs(x.p)<1e-9?'–':`<span class="${x.p>0?'neg':'pos'}">${x.p>0?'+':'−'}${PCT(Math.abs(x.p))}%</span>`;
@@ -3907,6 +3936,7 @@ document.addEventListener('click',e=>{
       fxSimRows(F).forEach(x=>{ ui.psim.np[x.id]=ui.psim.all===''?'':decIn(toDisp(x.price*k),DEC('price')); }); fxSimShow(F); break; }
     case 'psimReset': { if(!ui.psim) break; ui.psim.np={}; ui.psim.all=''; const F=byId(S.formulas,ui.psim.fid); if(F) fxSimShow(F); break; }
     case 'fxSimBack': { const F=ui.psim&&byId(S.formulas,ui.psim.fid); if(F){ mOk=null; fxSimShow(F); } break; }
+    case 'psimPie': { if(!ui.psim) break; ui.psim.pie=b.dataset.v; const F=byId(S.formulas,ui.psim.fid); if(!F) break; const h=document.getElementById('psPh'), pi=document.getElementById('psPie'); if(h) h.innerHTML=psPieHead(); if(pi) pi.innerHTML=fxSimPie(F); break; }
     case 'psimSave': { const F=ui.psim&&byId(S.formulas,ui.psim.fid); if(F) fxSimSave(F); break; }
     case 'psimRm': { const F=ui.psim&&byId(S.formulas,ui.psim.fid); if(!F) break; const to=ui.psim.rm!=null?ui.psim.rm:(F.matrix||''); if(to===(F.matrix||'')) break;
       const miss=psMissing(F,to); if(miss.length){ fxSimMsg(F); break; }

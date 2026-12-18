@@ -1,5 +1,11 @@
 # PathwaySolution changelog
 
+## V4.14.5 (2026-12-18)
+
+- Price simulation pie: **Tk / %** buttons switch between the share of the raw cost (at the new prices) and the share of the batch by weight. The 3 largest ingredients (and any of 30% or more) carry their name and % on the chart; the smaller ones share one green tone in different strengths. The cost in the middle shows 1 decimal (e.g. Tk 51.4).
+- Default decimals: inclusion % now 1 place, nutrient values 2 places. Data still on the old defaults (% 2, nutrients 3) moves to the new ones once; other numbers set in Settings → Decimal places stay.
+- Client only; no server file changed.
+
 ## V4.14.4 (2026-12-18)
 
 - Google Tag Manager (GTM-WF6W245L, from V4.14.2) removed: visits are counted once, in GA4 G-VTL7HPKJYM.
