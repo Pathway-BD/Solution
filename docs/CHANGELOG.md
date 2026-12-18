@@ -1,5 +1,22 @@
 # PathwaySolution changelog
 
+## V4.14 (2026-12-18)
+
+**Formula history and price simulation** (two buttons under Save version and Find lowest cost, each opens a popup):
+- **Formula history**: all saved versions of the formula (and the current one if it changed since), with a chart of the raw cost per kg by version (at the prices when each version was saved, and at today's prices), a chart of each ingredient's share of the batch, and a table of kg per version with the change from the version before.
+- **Price simulation**: change ingredient prices by % (one by one or all at once) and see the raw cost per kg, per batch, total cost and margin. The formula stays as it is and nothing is saved. A chart shows which ingredients' prices matter most (+10% each).
+
+**Start-up from this browser** (target: data on screen in under 1 second):
+- After each load from or save to the server, the member's data, its version and the Notices / Free board lists are kept in this browser (IndexedDB; localStorage if that fails), only for the member who is signed in.
+- With a saved sign-in, the work screen and board lists show from there at once; the page then asks the server (psOpen) in the background whether the version is still current. Unchanged: nothing visible changes. Changed: the new data is swapped in quietly; if there are unsaved edits, a "Newer data on the server – Reload" bar is shown instead and nothing is overwritten.
+- Saving waits until the server has confirmed the version ("Syncing…" → "Up to date" in the save status).
+- The kept data is removed on Sign out, password change, when another member signs in, and when the server says the session or member is no longer valid (then the sign-in screen shows).
+- Service worker: the page, manifest and icons now open from the cache (cache-first); a newer page is fetched in the background for the next visit and a "A new version is ready – Reload" bar is shown. The data server is not touched.
+- Board lists and the admin member list load after the first paint when the screen already shows data.
+- Browser console: `first data on screen: N ms` and `sync done: N ms`.
+- Fix: since V4.13 the file opened at start-up lost its id, so the first save after opening the page could make a new Drive file instead of updating the open one.
+- Client only; no server file changed. Tests: `tests/localfirst.test.js`, `tests/sw.test.js`, `tests/history.test.js`.
+
 ## V4.13.3 (2026-12-18)
 
 - **Install suggestion on the 1st and 5th visit**: the "Install app" banner now shows on a person's first visit in a browser and again on the 5th. A visit is opening the page; a reload in the same tab does not count. "Not now" only closes it for that visit. It never shows once the app is installed or when the page is opened as the installed app. The **Install app** button in the menu always works. Replaces the old 30-day snooze. Client only; test `tests/install.test.js`.

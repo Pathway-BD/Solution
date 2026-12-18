@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PathwaySolution V4.13.3 · Feed Formulation</title>
+<title>PathwaySolution V4.14 · Feed Formulation</title>
 <link rel="icon" href="favicon.ico?v=3" sizes="any">
 <link rel="icon" type="image/png" href="icons/icon-32.png?v=3">
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=3">
@@ -1044,6 +1044,57 @@ input.title.tsaved{animation:tsaved 1.4s ease-out}
 .fhr .svbtn span{display:flex;flex-direction:column;align-items:flex-start}
 .fhr .svbtn small{font-size:11px;font-weight:500;color:#68716a}
 .fhr .svbtn,.fhr .csbtn{height:46px;margin:0;align-self:center;box-sizing:border-box}
+/* V4.14: newer data on the server / new version bars */
+#syncBar,#updBar{position:fixed;left:50%;transform:translateX(-50%);bottom:40px;z-index:96;display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:min(680px,94vw);background:#fff;border:1px solid #e0b25b;border-left:4px solid #d08a00;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.16);padding:9px 12px;font-size:13px}
+#updBar{border-color:#9fcbb2;border-left-color:#1f6b47;bottom:92px}
+#syncBar span,#updBar span{display:inline-flex;align-items:center;gap:6px;flex:1 1 260px}
+#syncBar .si{width:16px;height:16px}
+/* V4.14: Formula history / Price simulation under the two buttons */
+.fhr .fhb{display:flex;flex-direction:column;align-items:stretch;gap:6px;align-self:center}
+.fhr .fhb>.svbtn,.fhr .fhb>.csbtn{align-self:stretch;justify-content:center}
+.fhr .fhs{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:30px;padding:0 12px;font-size:12.5px;font-weight:600;border-radius:8px;border:1px solid #cfe0d5;background:#f7faf8;color:#17553a;white-space:nowrap}
+.fhr .fhs:hover{background:#eaf4ee;border-color:#17553a}
+.fhr .fhs .si{width:15px;height:15px}
+@media print{.fhead .fhs{display:none!important}}
+#modal .box.wide.fxhbox{width:min(1040px,96vw);max-width:96vw}
+.fxh{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.fxh section,.psw section{min-width:0}
+.fxh h4,.psw h4{margin:0 0 4px;font-size:14px}
+@media (max-width:820px){.fxh,.psw{grid-template-columns:1fr!important}}
+.lcw{position:relative}
+.lcw svg{display:block;overflow:visible}
+.lcg{stroke:#e6ebe7;stroke-width:1}
+.lcy{font-size:11px;fill:#68716a;text-anchor:end}
+.lcx{font-size:11px;fill:#68716a;text-anchor:middle}
+.lcn{font-size:11px;fill:#3c4540}
+.lcc{stroke:#9aa39d;stroke-width:1}
+.lctip{display:none;position:absolute;top:6px;pointer-events:none;background:#fff;border:1px solid #d5ddd8;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.12);padding:6px 9px;font-size:12px;line-height:1.45;white-space:nowrap;z-index:2}
+.lctip i,.lcleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.lcleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#3c4540;margin:2px 0 4px}
+.fxhd{margin-top:14px}
+.fxhd summary{cursor:pointer;font-weight:600;font-size:13px}
+.fxhs{overflow:auto;max-height:42vh;margin-top:6px}
+.fxht{border-collapse:collapse;font-size:12.5px;width:auto}
+.fxht th,.fxht td{padding:4px 8px;border-bottom:1px solid #edf1ee;text-align:right;white-space:nowrap}
+.fxht th:first-child{text-align:left;font-weight:500}
+.fxht thead th{font-weight:650;position:sticky;top:0;background:#fff}
+.fxht thead th small,.fxht td small{display:block;font-size:10.5px;font-weight:500;color:#68716a}
+.fxht td.up small{color:#b3261e}.fxht td.dn small{color:#1f6b47}
+.fxht tr.tot th,.fxht tr.tot td{font-weight:650;border-top:1px solid #cfd8d2}
+#modal .fxht .psi{width:60px;min-width:0;text-align:right;padding:3px 6px;height:auto}
+#modal .fxht td{background:none}
+#modal .fxht th,#modal .fxht td{padding:4px 8px;height:auto;line-height:1.3}
+.psg{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:0 0 12px}
+.psb{border:1px solid var(--cardb,#dde5df);border-radius:10px;padding:8px 12px;display:flex;flex-direction:column;gap:2px;background:#fff}
+.psb span{font-size:12px;color:#68716a}.psb b{font-size:19px}.psb small{font-size:11.5px;color:#68716a}.psb em{font-style:normal;font-weight:650}
+.psall{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;font-size:13px}
+.psall label{display:inline-flex;align-items:center;gap:6px}
+.psw{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:20px;align-items:start}
+.pst{overflow:auto;max-height:50vh}
+.psbar>div{display:grid;grid-template-columns:minmax(80px,140px) 1fr auto;align-items:center;gap:8px;font-size:12px;margin:0 0 6px}
+.psbar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.psbar i{display:block;height:12px;background:#257de0;border-radius:0 4px 4px 0;min-width:2px}
+.psbar b{font-weight:600;color:#3c4540}
 @container (max-width:760px){.fhr{margin-left:0;width:100%;flex-wrap:wrap;justify-content:space-between;gap:12px}.fbig .rc b{font-size:23px}}
 /* four cards: settings · calculation · cost · lowest-cost options (always last, under the button) */
 .fdeck{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.15fr) minmax(0,.95fr) minmax(0,1fr);gap:12px;margin:0 0 12px;align-items:stretch}
@@ -1181,7 +1232,7 @@ const CAT_KO={'곡물·박류':'Grains & meals','미네랄':'Minerals','아미�
 const migrate=d=>{(d.ingredients||[]).forEach(g=>{if(CAT_KO[g.cat])g.cat=CAT_KO[g.cat];if(CAT_KO[g.sub])g.sub=CAT_KO[g.sub]; g.nut=g.nut||{}; if(/^l-?meth/i.test(g.name||'')&&g.nut.Met==null&&g.nut.MC>=90) g.nut.Met=g.nut.MC; if(/^l-?lys/i.test(g.name||'')&&g.nut.Lys==null) g.nut.Lys=78;}); ensureSettings(d); return d;};
 const LSKEY='pathwaysolution.data.v1', OLDKEY='feedFormulation.data.en.v1';
 const TRASH_DAYS=15;
-const APP_VERSION='4.13.3', APP_BUILD='2026-12-18', DATA_SCHEMA=2;
+const APP_VERSION='4.14', APP_BUILD='2026-12-18', DATA_SCHEMA=2;
 const IS_GAS=(()=>{ try{ return !!(window.google&&google.script&&google.script.run); }catch(e){ return false; } })();
 if(IS_GAS) document.documentElement.classList.add('nosess');
 const psShell=()=>{ document.documentElement.classList.toggle('nosess',IS_GAS&&!psSess.no); if(document.getElementById('saveState')) renderSaveState(); };
@@ -1446,7 +1497,7 @@ function loadData(txt,quiet,onOk){
 /* ---------- shared Google Drive: only when served by the Google Apps Script web app ---------- */
 const drive={loadedFor:'',user:'',folder:'',file:null,dirty:false,n:0,busy:false,again:false,timer:null,conflict:null,err:'',ready:false};
 function persistDrive(){ if(!psSess.no) return; try{ localStorage.setItem(LSKEY+'.drive.'+psSess.user+'.'+psSess.no,JSON.stringify({file:drive.file,dirty:drive.dirty})); }catch(e){} }
-const gas=(fn,...a)=>new Promise((res,rej)=>{ if(!['psLogin','psResetRequest','psResetConfirm','psSignupRequest'].includes(fn)) a.unshift({no:psSess.no,token:psSess.token}); google.script.run.withSuccessHandler(res).withFailureHandler(e=>{ const er=e instanceof Error?e:new Error(String((e&&e.message)||e)); if(/session has ended/i.test(er.message)&&fn!=='psLogout') psSessionEnded(er.message); rej(er); })[fn](...a); });
+const gas=(fn,...a)=>new Promise((res,rej)=>{ if(!['psLogin','psResetRequest','psResetConfirm','psSignupRequest'].includes(fn)) a.unshift({no:psSess.no,token:psSess.token}); google.script.run.withSuccessHandler(res).withFailureHandler(e=>{ const er=e instanceof Error?e:new Error(String((e&&e.message)||e)); if(/session has ended|account is paused|Member not found/i.test(er.message)&&fn!=='psLogout'&&!/^psAdmin/.test(fn)) psSessionEnded(er.message); rej(er); })[fn](...a); });
 function driveMark(){ if(!IS_GAS) return; drive.n++; if(!drive.dirty){ drive.dirty=true; persistDrive(); } driveSchedule(); renderDrive(); }
 function driveSchedule(){ clearTimeout(drive.timer); drive.timer=null;
   if(!IS_GAS||!drive.ready||!drive.file||!ui.autoDrive||drive.conflict||!drive.dirty) return;
@@ -1454,13 +1505,14 @@ function driveSchedule(){ clearTimeout(drive.timer); drive.timer=null;
 function renderDrive(){ const el=document.getElementById('driveBar'); if(!el||!IS_GAS) return;
   /* V4.6: one save status – Saved to cloud / Saving… / Offline – saved in browser */
   const f=drive.file, hhmm=t=>{ const x=new Date(t); return isNaN(x)?'':x.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}); };
-  const [cls,txt,act]=!drive.ready?(drive.err?['warn','Offline – saved in browser','click to try again']:['busy','Connecting…','']):
+  const fresh=drive.syncAt&&Date.now()-drive.syncAt<3000;
+  const [cls,txt,act]=!drive.ready?(drive.err?['warn','Offline – saved in browser','click to try again']:['busy',drive.cached?'Syncing…':'Connecting…','']):
     drive.conflict?['bad','Conflict – click to resolve','']:
     drive.busy?['busy','Saving…','']:
     drive.err?['warn','Offline – saved in browser','click to try again']:
     !f?['warn','Choose a cloud file','click to choose']:
     drive.dirty?(ui.autoDrive?['busy','Saving…','click to save now']:['warn','Not saved to cloud','click to save now (Ctrl+S)']):
-    ['ok','Saved to cloud'+(f.savedAt?' '+hhmm(f.savedAt):''),'click to see your cloud files'];
+    fresh?['ok','Up to date','click to see your cloud files']:['ok','Saved to cloud'+(f.savedAt?' '+hhmm(f.savedAt):''),'click to see your cloud files'];
   const tip=[f?`${f.name} · last saved ${dtm(f.savedAt)}${f.savedBy?' by '+f.savedBy:''}`:'',drive.err?'Problem: '+drive.err:'',drive.dirty?'Your latest changes are kept in this browser until they reach the cloud.':'',act?'– '+act:'','Backup file: Settings → Data & backup.'].filter(Boolean).join('\n');
   const ic=cls==='ok'?'✓':cls==='busy'?'↻':'⚠';
   el.innerHTML=`<button class="btn savest ${cls}" data-act="saveSt" title="${esc(tip)}"><b>${ic}</b> ${esc(txt)}</button>`;
@@ -1474,19 +1526,24 @@ async function driveInit(){
   let r;
   try{ r=await gas('psOpen',{id:f0?f0.id:'',token:mine?f0.token:''}); }
   catch(e){ if(!psSess.token) return; if(/Unknown request/i.test(e.message)) return driveInitOld();
-    drive.err=e.message; renderDrive(); infoBox('Google Drive not available','The shared Drive folder could not be reached: '+esc(e.message)+'<br>You can keep working: data is kept in this browser. For a backup file use <b>Settings → Data &amp; backup → Save to file</b>.'); return; }
+    drive.err=e.message; renderDrive(); psMark('sync','failed: '+e.message); if(drive.cached){ toast('Could not reach the server – showing the data saved in this browser'); return; } infoBox('Google Drive not available','The shared Drive folder could not be reached: '+esc(e.message)+'<br>You can keep working: data is kept in this browser. For a backup file use <b>Settings → Data &amp; backup → Save to file</b>.'); return; }
   drive.user=r.user||''; drive.folder=r.folder||''; drive.ready=true; drive.err='';
-  if(!r.file){ drive.file=null; persistDrive(); renderDrive(); driveShow(); }
-  else if(r.text==null){ drive.file=Object.assign({},drive.file,r.file); persistDrive(); driveSchedule(); }
-  else if(mine&&drive.dirty&&r.file.id===f0.id) showDriveConflict(r.file);
-  else driveApply(r,true);
+  let how;
+  if(!r.file){ drive.file=null; persistDrive(); renderDrive(); driveShow(); how='no file'; }
+  else if(r.text==null){ drive.file=Object.assign({},drive.file,r.file); persistDrive(); driveSchedule(); how='unchanged';
+    pcache.save(drive.dirty?{file:drive.file}:{file:drive.file,text:exportText()}); }
+  else if(mine&&drive.dirty&&r.file.id===f0.id){ drive.conflict=r.file; drive.pending=r; clearTimeout(drive.timer); drive.timer=null; syncBar(r); how='newer on server, kept the unsaved changes'; }
+  else { driveApply(Object.assign({},r.file,{text:r.text}),true); how=drive.cached?'updated from server':'loaded from server'; psMark('first','from server'); }
+  drive.syncAt=Date.now(); setTimeout(renderDrive,3200); psMark('sync',how);
   renderDrive(); if(ui.view==='data') render();
 }
 /** Puts a file read from Drive ({id,name,token,savedAt,savedBy,text}) into the program. */
 function driveApply(r,quiet){
   const p=parseImport(r.text); if(!p) return false;
-  applyData(p.data,'Before opening from Drive'); flushSave(); clearTimeout(drive.timer); drive.timer=null;
+  if(quiet) swapData(p.data); else applyData(p.data,'Before opening from Drive');
+  flushSave(); clearTimeout(drive.timer); drive.timer=null; syncBar(null); drive.pending=null;
   drive.file={id:r.id,name:r.name,token:r.token,savedAt:r.savedAt,savedBy:r.savedBy}; drive.loadedFor=psFileKey(r.id); drive.dirty=false; drive.conflict=null; drive.err=''; persistDrive(); renderDrive(); if(ui.view==='data') render();
+  pcache.save({file:drive.file,text:r.text});
   if(!quiet) toast('Opened '+r.name+(r.savedBy?' · last saved by '+r.savedBy:''));
   if(p.warnings.length) infoBox('Opened with warnings',p.warnings.map(esc).join('<br>'));
   return true;
@@ -1528,14 +1585,15 @@ async function driveOpen(id,force){
   catch(e){ infoBox('Could not open from Drive',esc(e.message)); }
 }
 async function driveSave(manual,force){
-  if(!IS_GAS) return; if(!drive.ready){ if(manual) infoBox('Google Drive not available',esc(drive.err||'Still connecting – try again in a moment.')); return; }
+  if(!IS_GAS) return; if(!drive.ready){ if(manual){ if(!drive.err) toast('Checking with the server first – your changes are saved as soon as that is done'); else infoBox('Google Drive not available',esc(drive.err)); } return; }
   if(!drive.file){ if(manual) driveNew(); return; }
   if(drive.conflict&&!force){ if(manual) showDriveConflict(drive.conflict); return; }
   if(drive.busy){ drive.again=true; return; }
   clearTimeout(drive.timer); drive.timer=null; flushSave();
   drive.busy=true; const n0=drive.n; renderDrive();
-  try{ const r=await gas('psSave',{id:drive.file.id,name:drive.file.name,text:exportText(),baseToken:drive.file.token,force:!!force});
-    if(r.ok){ drive.file=r.file; drive.conflict=null; drive.err=''; if(drive.n===n0) drive.dirty=false; persistDrive(); if(manual) toast('Saved to Drive · '+r.file.name); }
+  const text=exportText();
+  try{ const r=await gas('psSave',{id:drive.file.id,name:drive.file.name,text,baseToken:drive.file.token,force:!!force});
+    if(r.ok){ drive.file=r.file; drive.conflict=null; drive.err=''; syncBar(null); drive.pending=null; if(drive.n===n0) drive.dirty=false; persistDrive(); pcache.save({file:r.file,text}); if(manual) toast('Saved to Drive · '+r.file.name); }
     else if(r.conflict) showDriveConflict(r.file);
   }catch(e){ drive.err=e.message; if(manual) infoBox('Could not save to Drive',esc(e.message)+'<br>Your data is still kept in this browser.'); }
   finally{ drive.busy=false; renderDrive(); if(ui.view==='data') render(); if(drive.again||drive.dirty){ drive.again=false; driveSchedule(); } }
@@ -1558,9 +1616,59 @@ function driveNew(){
 }
 async function driveCreate(name){
   flushSave(); drive.busy=true; const n0=drive.n; renderDrive();
-  try{ const r=await gas('psSave',{id:null,name,text:exportText()}); if(r.ok){ drive.file=r.file; drive.loadedFor=psFileKey(r.file.id); drive.conflict=null; drive.err=''; if(drive.n===n0) drive.dirty=false; persistDrive(); toast('Saved to Drive as '+r.file.name); } }
+  const text=exportText();
+  try{ const r=await gas('psSave',{id:null,name,text}); if(r.ok){ drive.file=r.file; drive.loadedFor=psFileKey(r.file.id); drive.conflict=null; drive.err=''; syncBar(null); drive.pending=null; if(drive.n===n0) drive.dirty=false; persistDrive(); pcache.save({file:r.file,text}); toast('Saved to Drive as '+r.file.name); } }
   catch(e){ infoBox('Could not save to Drive',esc(e.message)); }
   finally{ drive.busy=false; renderDrive(); if(ui.view==='data') render(); }
+}
+/* ---------- V4.14: local-first start-up – show the cached data at once, then check it with the server ----------
+   One record per signed-in member (key mc:<user>.<no>) in IndexedDB (localStorage if IndexedDB fails): the data as
+   last loaded from or saved to the server, its version (file token) and the Notices / Free board lists. Only the
+   current member's record is kept; it is removed on Sign out, password change and when the server says the session or
+   the member is no longer valid. Saving waits until the server has confirmed the version (drive.ready). */
+const pcache={
+  key:()=>psSess.user&&psSess.no?'mc:'+psSess.user+'.'+psSess.no:'',
+  ls:k=>LSKEY+'.'+k,
+  async get(k){ if(!k) return null; try{ const v=await idb.get(k); if(v) return v; }catch(e){} try{ return JSON.parse(localStorage.getItem(this.ls(k))||'null'); }catch(e){ return null; } },
+  async put(k,v){ try{ await idb.set(k,v); try{ localStorage.removeItem(this.ls(k)); }catch(e){} return; }catch(e){} try{ localStorage.setItem(this.ls(k),JSON.stringify(v)); }catch(e){} },
+  async keys(){ let a=[]; try{ a=(await idb.keys()).filter(k=>String(k).startsWith('mc:')); }catch(e){}
+    try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&k.startsWith(LSKEY+'.mc:')) a.push(k.slice(LSKEY.length+1)); } }catch(e){} return [...new Set(a)]; },
+  async del(k){ if(!k) return; try{ await idb.del(k); }catch(e){} try{ localStorage.removeItem(this.ls(k)); }catch(e){} },
+  async clearAll(keep){ for(const k of await this.keys()) if(k!==keep) await this.del(k); },
+  q:Promise.resolve(),
+  /** merges patch into the current member's record (writes run one after another) */
+  save(patch){ const k=this.key(); if(!k||!IS_GAS||!psSess.token) return Promise.resolve(); return this.q=this.q.then(async()=>{ if(k!==this.key()||!psSess.token) return;
+    const c=(await this.get(k))||{}; if(patch.file&&c.file&&c.file.id!==patch.file.id&&patch.text==null) return;
+    const v=Object.assign({},c,patch,{no:psSess.no,user:psSess.user,at:Date.now()}); if(patch.lists) v.lists=Object.assign({},c.lists,patch.lists); await this.put(k,v); }).catch(()=>{}); }
+};
+const psPerf={first:0,sync:0};
+function psMark(what,how){ const ms=Math.round(performance.now()); if(what==='first'){ if(psPerf.first) return; psPerf.first=ms; console.info('[PathwaySolution] first data on screen: '+ms+' ms ('+how+')'); }
+  else { if(psPerf.sync) return; psPerf.sync=ms; console.info('[PathwaySolution] sync done: '+ms+' ms ('+how+')'); } }
+const afterPaint=fn=>requestAnimationFrame(()=>setTimeout(fn,0));
+/** puts data into the program without changing what is open, and without marking it as changed */
+function swapData(d){
+  S=migrate(d); ensureGuideStandards(S); S.priceLog=S.priceLog||[]; S.dups=S.dups||[]; freshStart=false;
+  [['feedId','formulas'],['pmId','premixes'],['stdId','standards']].forEach(([k,a])=>{ if(ui[k]&&!byId(S[a]||[],ui[k])) ui[k]=null; });
+  if(ui.archId&&!(S.archive||[]).some(x=>x.id===ui.archId)) ui.archId=null; ui.revId=null;
+  cache={}; dataDirty=false; dirtySinceFile=false; knownSavedAt=S.savedAt||0; baseline=JSON.stringify(S); undoStack=[]; redoStack=[]; updUndo(); render(); renderSaveState();
+}
+/** shows the cached data of this member at once; true if there was some */
+async function psFromCache(){
+  const k=pcache.key(); let c=null; try{ c=await pcache.get(k); }catch(e){}
+  if(!c||!c.file||!c.text||c.no!==psSess.no||c.user!==psSess.user||k!==pcache.key()) return false;
+  let p=null; try{ p=unwrapData(JSON.parse(c.text)); }catch(e){ pcache.del(k); return false; }
+  if(c.lists) ['notice','free'].forEach(b=>{ if(c.lists[b]&&!brd.lists[b]) brd.lists[b]=c.lists[b]; });
+  drive.file=Object.assign({},c.file); drive.loadedFor=psFileKey(c.file.id); drive.dirty=false; drive.cached=true; drive.conflict=null;
+  swapData(p.data); brdNavBadge(); psMark('first','from this browser');
+  return true;
+}
+/** the server has newer data but this browser has changes that are not saved: offer to reload instead of overwriting */
+function syncBar(r){
+  let b=document.getElementById('syncBar'); if(!r){ if(b) b.remove(); return; }
+  if(!b){ b=document.createElement('div'); b.id='syncBar'; b.setAttribute('role','status'); document.body.appendChild(b); }
+  b.innerHTML=`<span>${svgI('cloud')} Newer data on the server${r.file&&r.file.savedBy?' (saved by '+esc(r.file.savedBy)+')':''}. Your changes here are not saved yet.</span><button class="btn sm pri" id="syncReload">Reload</button><button class="btn sm" id="syncMine">Keep mine…</button>`;
+  b.querySelector('#syncReload').onclick=()=>{ const t=drive.pending; syncBar(null); drive.pending=null; if(t) driveApply(t,true); };
+  b.querySelector('#syncMine').onclick=()=>{ syncBar(null); showDriveConflict(drive.conflict||r.file); };
 }
 /* ---------- V4.0 member login (web app only) ---------- */
 const psSess={role:'',user:'',no:'',name:'',token:'',members:[]};
@@ -1576,7 +1684,7 @@ async function psResume(){
   if(k) psSess.rem=!!k.rem;
   if(!k||!k.token){ psGateShow(); return; }
   Object.assign(psSess,{role:k.role||'',user:k.user||'',token:k.token,no:'',name:''});
-  if(k.no){ if(psSess.role==='admin') gas('psAdminList').then(r=>{ psSess.members=Array.isArray(r)?r:(r&&r.members)||[]; }).catch(()=>{}); await psStart(k.no,k.name); }
+  if(k.no){ if(psSess.role==='admin') afterPaint(()=>gas('psAdminList').then(r=>{ psSess.members=Array.isArray(r)?r:(r&&r.members)||[]; }).catch(()=>{})); await psStart(k.no,k.name); }
   else if(psSess.role==='admin'){ psAdminShow(); psAdminCall('psAdminList'); }
   else psGateShow();
 }
@@ -1617,8 +1725,13 @@ async function psStart(no,name){
   drive.file=null; drive.dirty=sameData&&drive.dirty; drive.conflict=null; drive.err=''; drive.ready=false; drive.n=0;
   try{ const t=JSON.parse(localStorage.getItem(LSKEY+'.drive.'+psSess.user+'.'+no)||'null'); if(t&&t.file) drive.file=t.file; }catch(e){}
   psGate().classList.remove('on'); psGate().innerHTML=''; psShell(); psWho();
-  // V4.13: the board lists load at the same time as the data, not after it
-  if(!brd.lists.notice) brdLoad('notice'); if(!brd.lists.free) brdLoad('free');
+  drive.cached=false; drive.syncAt=0; drive.pending=null; syncBar(null);
+  pcache.clearAll(pcache.key());   // never keep another member's data in this browser
+  // V4.14: show this member's data from this browser at once, then check the version with the server in the background
+  const fromCache=!sameData&&await psFromCache();
+  // V4.13: the board lists load at the same time as the data; when they are already on screen from the cache, after the first paint
+  const lists=()=>{ brdLoad('notice'); brdLoad('free'); };
+  if(fromCache) afterPaint(lists); else lists();
   await driveInit();
   undoStack=[]; redoStack=[]; baseline=JSON.stringify(S); updUndo();
 }
@@ -1682,11 +1795,14 @@ async function psAdminCall(fn,arg){
       :r&&r.deleted?'Member <b>'+esc(r.deleted)+'</b> deleted.'+(r.trashed?' Their Drive folder is in the Drive trash for 30 days.':' Their Drive folder was not found, so nothing was moved to the trash.'):'';
     psAdminShow(); psSess.notice=''; }catch(e){ if(err&&psGate().classList.contains('on')) err.textContent=e.message; }
 }
-function psSessionEnded(msg){ if(!psSess.token) return; psSess.token=''; psKeep(); clearTimeout(drive.timer); drive.timer=null; psGateShow(msg); }
+function psSessionEnded(msg){ if(!psSess.token) return; pcache.clearAll(); psSess.token=''; psKeep(); clearTimeout(drive.timer); drive.timer=null; syncBar(null);
+  if(!drive.ready){ drive.file=null; drive.loadedFor=''; drive.dirty=false; drive.cached=false; S=migrate(clone(SEED)); ensureGuideStandards(S); cache={}; baseline=JSON.stringify(S); render(); }
+  psGateShow(msg); }
 async function psSignOut(){
   if(drive.dirty&&drive.file){ await driveSave(true); if(drive.dirty&&!confirm('Your latest changes are not saved to Drive. Sign out anyway?')) return; }
   try{ await gas('psLogout'); }catch(e){}
-  clearTimeout(drive.timer); drive.timer=null; drive.file=null; drive.dirty=false; drive.ready=false;
+  await pcache.clearAll();
+  clearTimeout(drive.timer); drive.timer=null; drive.file=null; drive.dirty=false; drive.ready=false; drive.cached=false; syncBar(null);
   Object.assign(psSess,{role:'',user:'',no:'',name:'',token:'',members:[],requests:undefined,rqSheet:'',rqOff:false}); psKeep(); drive.loadedFor=''; brdReset();
   S=migrate(clone(SEED)); ensureGuideStandards(S); undoStack=[]; redoStack=[]; baseline=JSON.stringify(S); cache={}; render();
   document.getElementById('psWho').innerHTML=''; renderDrive(); psShell(); psGateShow();
@@ -1747,6 +1863,12 @@ const instHint=()=>/Firefox\//.test(navigator.userAgent)?'Open this page in Chro
 if(PWA_OK){
   const l=document.createElement('link'); l.rel='manifest'; l.href='manifest.webmanifest'; document.head.appendChild(l);
   if('serviceWorker' in navigator) window.addEventListener('load',()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
+  /* V4.14: the page itself comes from the cache; when a newer page is on the server the service worker says so */
+  if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message',e=>{ if(!e.data||e.data.type!=='ps-update'||document.getElementById('updBar')) return;
+    const b=document.createElement('div'); b.id='updBar'; b.setAttribute('role','status');
+    b.innerHTML='<span>A new version of PathwaySolution is ready.</span><button class="btn sm pri" type="button">Reload</button><button class="btn sm" type="button">Later</button>';
+    const [go,later]=b.querySelectorAll('button'); go.onclick=()=>{ if(drive.dirty&&drive.file&&!confirm('Your latest changes are not saved to the cloud yet. Reload anyway?')) return; location.reload(); }; later.onclick=()=>b.remove();
+    document.body.appendChild(b); });
   window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); instEvt=e; instRefresh(); });
   window.addEventListener('appinstalled',()=>{ instEvt=null; try{ localStorage.setItem(LSKEY+'.inst','done'); }catch(e){} instBannerHide(); toast('Installed – open PathwaySolution from your desktop'); instRefresh(); });
 }
@@ -2367,8 +2489,10 @@ function viewFeed(){
    <div class="fhr">
     <div class="fc fbig"><span class="fl">Raw cost</span><span class="rc"><b>${SYM()} ${money(r.rawKg,'cost')}</b><small>/kg</small></span>${W.noPrice.length?`<span class="incomp" title="${W.noPrice.length} ingredient${W.noPrice.length>1?'s have':' has'} no price: ${esc(W.noPrice.map(g=>g.name).join(', '))}">incomplete – ${W.noPrice.length} without price</span>`:''}${tgt}</div>
     <div class="fc fsim" title="Lowest cost that meets the standard (with your tolerance) – updates as you type"><span class="fl">Lowest possible</span><span class="sim" id="simOut"><span class="muted small">calculating…</span></span></div>
-    ${(()=>{ const v=fVer(f); return `<button class="btn svbtn" data-act="archSave" title="${esc(v.saved?`This formula is saved as v${v.n} in Version history. Save again to keep another fixed copy.`:`Save this formula as v${v.n}: a fixed copy in Version history, for printing and reference`)}">${svgI('archive')}<span>Save version<small>${v.saved?`v${v.n} saved`:`as v${v.n}`}</small></span></button>`; })()}
-    <button class="btn pri csbtn" data-act="optRun" title="Lowest-cost mix that keeps your Min/Max and the nutrient standard, using current ingredient prices">${svgI('sparkle')} Find lowest cost</button>
+    ${(()=>{ const v=fVer(f); return `<div class="fhb"><button class="btn svbtn" data-act="archSave" title="${esc(v.saved?`This formula is saved as v${v.n} in Version history. Save again to keep another fixed copy.`:`Save this formula as v${v.n}: a fixed copy in Version history, for printing and reference`)}">${svgI('archive')}<span>Save version<small>${v.saved?`v${v.n} saved`:`as v${v.n}`}</small></span></button>
+     <button class="btn fhs" data-act="fxHist" title="How each ingredient and the cost changed from version to version">${svgI('chart')} Formula history</button></div>`; })()}
+    <div class="fhb"><button class="btn pri csbtn" data-act="optRun" title="Lowest-cost mix that keeps your Min/Max and the nutrient standard, using current ingredient prices">${svgI('sparkle')} Find lowest cost</button>
+     <button class="btn fhs" data-act="fxSim" title="What this formula would cost if ingredient prices change">${svgI('coins')} Price simulation</button></div>
    </div>
   </div>
   ${hdrOpen?`<div class="fdeck">
@@ -2673,6 +2797,111 @@ function fVer(f){
 }
 const verTxt=v=>'v'+v.n+(v.saved?'':' (draft)');
 const verBadge=f=>{ const v=fVer(f); return `<span class="fver ${v.saved?'':'draft'}" title="${esc(v.saved?`Saved as v${v.n} in Version history. Print-outs and the package file carry this number.`:v.last?`Changed since v${v.last.version}. Save version (or Package) makes this v${v.n}.`:'Not saved as a version yet. Save version (or Package) makes this v1.')}">v${v.n}${v.saved?'':' draft'}</span>`; };
+/* ---------- V4.14: formula history and price simulation (popups under Save version / Find lowest cost) ---------- */
+const mny=(v,x)=>fmt(toDisp(v),DEC('cost')+x);
+const VZ=['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17','#6a4ce2','#ec4647'];   // fixed order, never cycled
+const lcTips={};
+/* line chart: xs = labels, series = [{name,color,vals,dash}], fy = value → text. One y axis. Hover shows a crosshair and every series' value. */
+function lineChart(id,xs,series,fy,o={}){
+  const W=o.w||640, H=o.h||220, L=58, R=series.length<=4?112:16, T=12, B=30, pw=W-L-R, ph=H-T-B;
+  const all=series.flatMap(s=>s.vals).filter(v=>v!=null&&isFinite(v)); if(!all.length) return '<p class="muted small">No values.</p>';
+  let lo=Math.min(...all), hi=Math.max(...all); if(o.zero) lo=Math.min(0,lo); if(hi-lo<1e-9){ const d=Math.abs(hi)*0.05||1; lo-=d; hi+=d; }
+  const st=(()=>{ const raw=(hi-lo)/4, p=Math.pow(10,Math.floor(Math.log10(raw))), m=raw/p; return (m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p; })();
+  lo=Math.floor(lo/st)*st; hi=Math.ceil(hi/st)*st; if(o.zero&&lo<0&&all.every(v=>v>=0)) lo=0;
+  const X=i=>L+(xs.length<2?pw/2:i*pw/(xs.length-1)), Y=v=>T+ph-(v-lo)/(hi-lo)*ph;
+  const td=Math.max(0,-Math.floor(Math.log10(st)+1e-9)); let g=''; for(let v=lo;v<=hi+st/2;v+=st) g+=`<line x1="${L}" x2="${L+pw}" y1="${Y(v)}" y2="${Y(v)}" class="lcg"/><text x="${L-6}" y="${Y(v)+4}" class="lcy">${esc((o.ft||fy)(v,td))}</text>`;
+  const xl=xs.map((x,i)=>`<text x="${X(i)}" y="${H-10}" class="lcx">${esc(x)}</text>`).join('');
+  const lines=series.map(s=>{ const pts=s.vals.map((v,i)=>v==null?null:[X(i),Y(v)]);
+    let d='', pen=false; pts.forEach(p=>{ if(!p){ pen=false; return; } d+=(pen?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1); pen=true; });
+    return `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" ${s.dash?'stroke-dasharray="5 4"':''}/>`+
+      pts.map(p=>p?`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="${s.color}" stroke="#fff" stroke-width="2"/>`:'').join(''); }).join('');
+  // direct labels at the line ends (only for up to 4 series; spread apart so they do not overlap)
+  let ends=''; if(series.length<=4){ const e=series.map(s=>{ let i=s.vals.length-1; while(i>=0&&s.vals[i]==null) i--; return i<0?null:{s,y:Y(s.vals[i])}; }).filter(Boolean).sort((a,b)=>a.y-b.y);
+    for(let k=1;k<e.length;k++) if(e[k].y-e[k-1].y<14) e[k].y=e[k-1].y+14;
+    ends=e.map(x=>`<text x="${L+pw+8}" y="${x.y+4}" class="lcn">${esc(x.s.name.length>16?x.s.name.slice(0,15)+'…':x.s.name)}</text>`).join(''); }
+  const hw=xs.length<2?pw:pw/(xs.length-1);
+  const hits=xs.map((x,i)=>`<rect x="${X(i)-hw/2}" y="${T}" width="${hw}" height="${ph}" fill="transparent" data-lc="${id}" data-i="${i}" data-x="${X(i)}"/>`).join('');
+  lcTips[id]=xs.map((x,i)=>`<b>${esc(x)}</b>`+(o.sub&&o.sub[i]?`<span class="muted"> · ${esc(o.sub[i])}</span>`:'')+series.filter(s=>s.vals[i]!=null).map(s=>`<div><i style="background:${s.color}"></i>${esc(s.name)} <b>${esc(fy(s.vals[i]))}</b></div>`).join(''));
+  const leg=series.length>1?`<div class="lcleg">${series.map(s=>`<span><i style="background:${s.color}${s.dash?';opacity:.6':''}"></i>${esc(s.name)}</span>`).join('')}</div>`:'';
+  return `${leg}<div class="lcw" id="${id}"><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(o.label||'')}">${g}${xl}<line class="lcc" x1="0" x2="0" y1="${T}" y2="${T+ph}" style="display:none"/>${lines}${ends}${hits}</svg><div class="lctip"></div></div>`;
+}
+document.addEventListener('mouseover',e=>{ const r=e.target.closest&&e.target.closest('[data-lc]'); if(!r) return; const w=document.getElementById(r.dataset.lc); if(!w) return;
+  const tip=w.querySelector('.lctip'), svg=w.querySelector('svg'), c=w.querySelector('.lcc'), x=+r.dataset.x; c.setAttribute('x1',x); c.setAttribute('x2',x); c.style.display='';
+  tip.innerHTML=(lcTips[r.dataset.lc]||[])[+r.dataset.i]||''; tip.style.display='block';
+  const k=svg.getBoundingClientRect().width/svg.viewBox.baseVal.width, px=x*k, tw=tip.offsetWidth; let lx=px+12; if(lx+tw>svg.clientWidth) lx=px-12-tw; tip.style.left=Math.max(0,lx)+'px'; });
+document.addEventListener('mouseout',e=>{ const r=e.target.closest&&e.target.closest('[data-lc]'); if(!r||(e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('[data-lc]'))) return; const w=document.getElementById(r.dataset.lc); if(!w) return;
+  w.querySelector('.lctip').style.display='none'; w.querySelector('.lcc').style.display='none'; });
+
+/* the versions of a formula: saved versions (oldest first) and, if it changed since, the current draft */
+function fxHistCols(f){
+  const vs=(S.archive||[]).filter(a=>a.fid===f.id).sort((a,b)=>a.version-b.version);
+  const cols=vs.map(a=>{ const F=archF(a), r=calcFeed(F); return {label:'v'+a.version,date:a.savedAt,note:a.note||'',q:r.q,total:r.total,then:a.at&&a.at.rawKg!=null?a.at.rawKg:null,now:r.rawKg}; });
+  const v=fVer(f); if(!v.saved){ const r=calcFeed(f); cols.push({label:'Now',draft:true,date:Date.now(),note:'not saved as a version',q:r.q,total:r.total,then:r.rawKg,now:r.rawKg}); }
+  return cols;
+}
+function fxHistHtml(f){
+  const cols=fxHistCols(f), C=SYM()+' ', fc=v=>C+money(v,'cost'), dd=t=>new Date(t).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'2-digit'});
+  if(cols.length<2) return `<h3>${svgI('chart')} Formula history · ${esc(f.name)}</h3><p>There is ${cols.length?'only one version':'no saved version'} yet. Use <b>Save version</b> each time you change the formula; the history then shows how each ingredient and the cost moved from version to version.</p><div class="acts"><button class="btn pri" data-act="closeModal">Close</button></div>`;
+  const xs=cols.map(c=>c.label), sub=cols.map(c=>c.draft?'current, not saved':dd(c.date));
+  const ids=[...new Set(cols.flatMap(c=>Object.keys(c.q).filter(id=>c.q[id]>1e-9)))].filter(id=>ing(id));
+  const pct=(c,id)=>c.total?(c.q[id]||0)/c.total*100:0;
+  const rank=ids.map(id=>[id,Math.max(...cols.map(c=>pct(c,id)))]).sort((a,b)=>b[1]-a[1]);
+  const top=rank.slice(0,rank.length>8?7:8).map(x=>x[0]), rest=rank.slice(top.length).map(x=>x[0]);
+  const ser=top.map((id,i)=>({name:ing(id).name,color:VZ[i],vals:cols.map(c=>pct(c,id))}));
+  if(rest.length) ser.push({name:'Other ('+rest.length+')',color:'#8a918c',vals:cols.map(c=>rest.reduce((t,id)=>t+pct(c,id),0))});
+  const cost=[{name:'When saved',color:VZ[0],vals:cols.map(c=>c.then)},{name:"Today's prices",color:VZ[1],vals:cols.map(c=>c.now),dash:true}];
+  const kgOf=(c,id)=>c.total?(c.q[id]||0):0;
+  const row=id=>`<tr><th>${esc(ing(id).name)}</th>${cols.map((c,i)=>{ const v=kgOf(c,id), p=i?kgOf(cols[i-1],id):v, d=v-p;
+    return `<td class="${Math.abs(d)>1e-6?(d>0?'up':'dn'):''}">${v>1e-9?KG(v):'<span class="muted">–</span>'}${i&&Math.abs(d)>1e-6?`<small>${d>0?'▲':'▼'} ${KG(Math.abs(d))}</small>`:''}</td>`; }).join('')}</tr>`;
+  const crow=(lab,k)=>`<tr class="tot"><th>${lab}</th>${cols.map((c,i)=>{ const v=c[k], p=i?cols[i-1][k]:v, d=v!=null&&p!=null?v-p:0;
+    return `<td class="${Math.abs(d)>1e-9?(d>0?'up':'dn'):''}">${v!=null?fc(v):'–'}${i&&Math.abs(d)>1e-9?`<small>${d>0?'▲':'▼'} ${money(Math.abs(d),'cost')}</small>`:''}</td>`; }).join('')}</tr>`;
+  const first=cols[0], last=cols[cols.length-1], dn=last.now-first.now;
+  return `<h3>${svgI('chart')} Formula history · ${esc(f.name)}</h3>
+   <p class="small muted" style="margin:0 0 10px">${cols.length} versions, ${esc(sub[0])} to ${esc(sub[sub.length-1])}. Raw cost per kg: ${fc(first.then)} when ${esc(first.label)} was saved, ${fc(last.then)} for ${esc(last.label)}. At today's prices the change from ${esc(first.label)} to ${esc(last.label)} is <b class="${dn>0?'neg':''}">${dn>=0?'+':'−'}${C}${money(Math.abs(dn),'cost')}/kg</b>.</p>
+   <div class="fxh">
+    <section><h4>Raw cost per kg</h4><p class="small muted">Solid: the price list at the time each version was saved. Dashed: the same version with today's prices, so you see what the formula change alone did.</p>${lineChart('lcCost',xs,cost,v=>C+mny(v,1),{sub,label:'Raw cost per kg by version',ft:(v,d)=>fmt(toDisp(v),Math.max(d,DEC('cost')))})}</section>
+    <section><h4>Ingredients (% of the batch)</h4>${lineChart('lcIng',xs,ser,v=>PCT(v)+'%',{sub,zero:true,label:'Ingredient inclusion by version',ft:(v,d)=>fmt(v,d)+'%'})}</section>
+   </div>
+   <details class="fxhd" open><summary>Table: kg in the batch per version</summary><div class="fxhs"><table class="fxht"><thead><tr><th></th>${cols.map((c,i)=>`<th title="${esc(c.note)}">${esc(c.label)}<small>${esc(sub[i])}</small></th>`).join('')}</tr></thead>
+    <tbody>${rank.map(x=>row(x[0])).join('')}${crow('Cost/kg when saved','then')}${crow("Cost/kg at today's prices",'now')}</tbody></table></div></details>
+   <div class="acts"><button class="btn pri" data-act="closeModal">Close</button></div>`;
+}
+function fxHistOpen(f){ if(!f){ toast('Open a formula first'); return; } mOk=null; modal(fxHistHtml(f),true); document.getElementById('modalBox').classList.add('fxhbox'); }
+
+/* price simulation: the formula stays as it is; change ingredient prices by % and see the cost */
+function fxSimRows(f){ const r=calcFeed(f), mx=matrixOf(f);
+  return Object.keys(r.q).filter(id=>r.q[id]>1e-9&&ing(id)).map(id=>({id,name:ing(id).name,kg:r.q[id],share:r.total?r.q[id]/r.total*100:0,price:valOf(ing(id),mx).price})).sort((a,b)=>b.kg*b.price-a.kg*a.price); }
+function fxSimCalc(f){ const P=ui.psim||{pct:{}}, r=calcFeed(f), rows=fxSimRows(f), tot=r.total||1;
+  let d=0; rows.forEach(x=>{ x.p=num(P.pct[x.id]); x.np=x.price*(1+x.p/100); x.eff=x.kg*(x.np-x.price)/tot; d+=x.eff; });
+  const dTot=d*(1+num(f.cost.wastagePct)/100), sale=num(f.salePrice);
+  return {r,rows,d,raw0:r.rawKg,raw1:r.rawKg+d,tot0:r.totalCost,tot1:r.totalCost+dTot,sale,m0:sale?(sale-r.totalCost)/sale*100:null,m1:sale?(sale-r.totalCost-dTot)/sale*100:null,batch:d*tot}; }
+function fxSimSum(f){ const s=fxSimCalc(f), C=SYM()+' ', sg=v=>(v>0?'+':v<0?'−':'')+C+mny(Math.abs(v),1);
+  const box=(l,a,b,u,d)=>`<div class="psb"><span>${l}</span><b>${b}</b><small>now ${a}${u||''}${d!=null?` · <em class="${d>1e-9?'neg':d<-1e-9?'pos':''}">${d}</em>`:''}</small></div>`;
+  return `<div class="psg">${box('Raw cost /kg',C+mny(s.raw0,1),C+mny(s.raw1,1),'',sg(s.raw1-s.raw0))}
+   ${box('Per batch ('+KG(s.r.total)+' kg)',C+money(s.raw0*s.r.total,'cost'),C+money(s.raw1*s.r.total,'cost'),'',(s.batch>0?'+':s.batch<0?'−':'')+C+money(Math.abs(s.batch),'cost'))}
+   ${box('Total cost /kg',C+mny(s.tot0,1),C+mny(s.tot1,1),'',sg(s.tot1-s.tot0))}
+   ${s.sale?box('Margin',PCT(s.m0)+'%',PCT(s.m1)+'%','',(s.m1-s.m0>=0?'+':'−')+PCT(Math.abs(s.m1-s.m0))+' pt'):''}</div>`; }
+function fxSimBars(f){ const s=fxSimCalc(f), C=SYM()+' ', rows=s.rows.slice(0,10), k=s.raw0?10:0;   // effect of +10 % on each ingredient's price
+  const e=rows.map(x=>({n:x.name,v:x.kg*x.price*0.1/(s.r.total||1)})).sort((a,b)=>b.v-a.v), mx=Math.max(...e.map(x=>x.v),1e-9);
+  return `<div class="psbar">${e.map(x=>`<div title="${esc(x.n)}: +10% price adds ${C}${mny(x.v,2)} per kg of feed"><span>${esc(x.n)}</span><i style="width:${(x.v/mx*100).toFixed(1)}%"></i><b>+${mny(x.v,2)}</b></div>`).join('')}</div>`; }
+function fxSimHtml(f){ const s=fxSimCalc(f), P=ui.psim;
+  if(!s.rows.length) return `<h3>${svgI('coins')} Price simulation · ${esc(f.name)}</h3><p>Add ingredients to the formula first.</p><div class="acts"><button class="btn pri" data-act="closeModal">Close</button></div>`;
+  return `<h3>${svgI('coins')} Price simulation · ${esc(f.name)}</h3>
+   <p class="small muted" style="margin:0 0 10px">Change ingredient prices to see what the formula would cost. The formula (kg) stays as it is and nothing is saved. To re-mix for new prices, change them in the price list and use <b>Find lowest cost</b>.</p>
+   <div id="psSum">${fxSimSum(f)}</div>
+   <div class="psall"><label>Change all prices by <input id="psAll" inputmode="decimal" value="${esc(P.all||'')}" placeholder="0" style="width:64px"> %</label><button class="btn sm" data-act="psimAll">Apply to all</button><button class="btn sm" data-act="psimReset">Reset</button></div>
+   <div class="psw"><div class="pst"><table class="fxht"><thead><tr><th>Ingredient</th><th>kg</th><th>Share</th><th>Price now</th><th>Change %</th><th>New price</th><th>Cost effect /kg</th></tr></thead><tbody>
+    ${s.rows.map(x=>`<tr><th>${esc(x.name)}</th><td>${KG(x.kg)}</td><td>${PCT(x.share)}%</td><td>${money(x.price)}</td><td><input class="psi" data-psim="${esc(x.id)}" inputmode="decimal" value="${esc(P.pct[x.id]??'')}" placeholder="0"></td><td id="psN_${esc(x.id)}">${money(x.np)}</td><td id="psE_${esc(x.id)}" class="${x.eff>1e-12?'neg':x.eff<-1e-12?'pos':''}">${Math.abs(x.eff)>1e-12?(x.eff>0?'+':'−')+mny(Math.abs(x.eff),2):'–'}</td></tr>`).join('')}</tbody></table></div>
+    <section><h4>Which prices matter most</h4><p class="small muted">Added cost per kg of feed if one ingredient's price goes up 10%.</p>${fxSimBars(f)}</section></div>
+   <div class="acts"><button class="btn pri" data-act="closeModal">Close</button></div>`; }
+function fxSimOpen(f){ if(!f){ toast('Open a formula first'); return; } if(!ui.psim||ui.psim.fid!==f.id) ui.psim={fid:f.id,pct:{},all:''}; mOk=null; modal(fxSimHtml(f),true); document.getElementById('modalBox').classList.add('fxhbox'); }
+function fxSimUpd(f){ const s=fxSimCalc(f), el=document.getElementById('psSum'); if(el) el.innerHTML=fxSimSum(f);
+  s.rows.forEach(x=>{ const n=document.getElementById('psN_'+x.id), e=document.getElementById('psE_'+x.id); if(n) n.textContent=money(x.np);
+    if(e){ e.textContent=Math.abs(x.eff)>1e-12?(x.eff>0?'+':'−')+mny(Math.abs(x.eff),2):'–'; e.className=x.eff>1e-12?'neg':x.eff<-1e-12?'pos':''; } }); }
+document.getElementById('modal').addEventListener('input',e=>{ const t=e.target; if(!ui.psim) return;
+  if(t.dataset.psim!=null){ ui.psim.pct[t.dataset.psim]=t.value.trim(); const f=byId(S.formulas,ui.psim.fid); if(f) fxSimUpd(f); }
+  else if(t.id==='psAll') ui.psim.all=t.value.trim(); });
+
 function pkgStart(f){
   if(!f){ toast('Open a formula first'); return; }
   if(!f.items.length){ toast('Add ingredients first'); return; }
@@ -3068,7 +3297,7 @@ const idb=(()=>{ let dbp;
   const tx=async(store,mode,fn)=>{ const db=await open(); return new Promise((res,rej)=>{ const t=db.transaction(store,mode); const req=fn(t.objectStore(store));
     t.oncomplete=()=>res(req?req.result:undefined); t.onerror=()=>rej(t.error); }); };
   return { get:k=>tx('kv','readonly',s=>s.get(k)), set:(k,v)=>tx('kv','readwrite',s=>s.put(v,k)), del:k=>tx('kv','readwrite',s=>s.delete(k)),
-    addSnap:v=>tx('snaps','readwrite',s=>s.put(v)), snaps:()=>tx('snaps','readonly',s=>s.getAll()), delSnap:t=>tx('snaps','readwrite',s=>s.delete(t)) };
+    keys:()=>tx('kv','readonly',s=>s.getAllKeys()), addSnap:v=>tx('snaps','readwrite',s=>s.put(v)), snaps:()=>tx('snaps','readonly',s=>s.getAll()), delSnap:t=>tx('snaps','readwrite',s=>s.delete(t)) };
 })();
 let lastSnap=Date.now(), snapList=null;
 async function snapshot(label){ if(IS_GAS) return;
@@ -3577,6 +3806,10 @@ document.addEventListener('click',e=>{
       const tsv=rows.map(x=>x.join('\t')).join('\n'), done=()=>toast('Copied '+(rows.length-2)+' ingredients · paste into Excel');
       if(navigator.clipboard&&window.isSecureContext!==false) navigator.clipboard.writeText(tsv).then(done,()=>{ const ta=document.createElement('textarea'); ta.value=tsv; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); done(); });
       else { const ta=document.createElement('textarea'); ta.value=tsv; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); done(); } break; }
+    case 'fxHist': fxHistOpen(f); break;
+    case 'fxSim': fxSimOpen(f); break;
+    case 'psimAll': { if(!ui.psim) break; const v=(document.getElementById('psAll')||{}).value||''; ui.psim.all=v.trim(); const F=byId(S.formulas,ui.psim.fid); if(!F) break; fxSimRows(F).forEach(x=>ui.psim.pct[x.id]=ui.psim.all); modal(fxSimHtml(F),true); document.getElementById('modalBox').classList.add('fxhbox'); break; }
+    case 'psimReset': { if(!ui.psim) break; ui.psim.pct={}; ui.psim.all=''; const F=byId(S.formulas,ui.psim.fid); if(F){ modal(fxSimHtml(F),true); document.getElementById('modalBox').classList.add('fxhbox'); } break; }
     case 'archSave': { const fs=f; mOk=null; const vers=(S.archive||[]).filter(x=>x.fid===fs.id), nv=vers.reduce((m,x)=>Math.max(m,x.version),0)+1;
       modalMid(`<h3>Save "${esc(fs.name)}" as version v${nv}?</h3><p>The ingredients and kg are fixed in this version. Costs and nutrients are recalculated with the current RM Matrix when you view or print it, and compared with today's values.</p><label>Version note<input id="archNote" placeholder="optional, e.g. sent to customer" style="width:260px"></label><div class="acts"><button class="btn" data-act="closeModal">Cancel</button><button class="btn pri" data-act="archSaveGo">📦 Save v${nv}</button></div>`); setTimeout(()=>document.getElementById('archNote')?.focus(),30); break; }
     case 'archSaveGo': { const note=(document.getElementById('archNote')||{}).value||''; const vers=(S.archive||[]).filter(x=>x.fid===f.id), nv=vers.reduce((m,x)=>Math.max(m,x.version),0)+1; S.archive=S.archive||[]; const a=makeArch(f,{version:nv,note:note.trim()}); S.archive.push(a); closeModal(); commit(); toastUndo(`Saved "${f.name}" as v${nv} in Version history`); break; }
@@ -3829,7 +4062,7 @@ document.addEventListener('submit',async e=>{ const f=e.target.closest('[data-ac
     if(n.length<8){ accMsg('accPwMsg','The new password needs at least 8 characters.'); return; }
     if(n!==n2){ accMsg('accPwMsg','The two new passwords are not the same.'); return; }
     const b=document.getElementById('accPwGo'); b.disabled=true; accMsg('accPwMsg','Changing…',true);
-    try{ const r=await gas('psChangePassword',o,n); psSess.token=r.token; psSess.accTok=r.token; psKeep(); accRedraw('accPwMsg','Password changed. Other browsers must sign in again with the new password.',true); }
+    try{ const r=await gas('psChangePassword',o,n); psSess.token=r.token; psSess.accTok=r.token; psKeep(); pcache.clearAll(); accRedraw('accPwMsg','Password changed. Other browsers must sign in again with the new password.',true); }
     catch(err){ if(psSess.token){ accMsg('accPwMsg',err.message); b.disabled=false; } } }
   if(kind==='email'){ const em=document.getElementById('accEmail').value.trim(), pw=document.getElementById('accEmPw').value;
     if(!pw){ accMsg('accEmMsg','Enter your current password to confirm.'); return; }
@@ -4003,7 +4236,7 @@ function brdNavBadge(){ const n=brdNewCount(), b=document.querySelector('#nav bu
 function brdReset(){ brd.lists={}; brd.loading={}; brd.err={}; brd.post=null; brd.postFor=''; ui.brdPost=null; ui.brdEdit=null; ui.brdCmt=''; }
 async function brdLoad(kind){
   if(!brdOn()||brd.loading[kind]) return; brd.loading[kind]=true;
-  try{ brd.lists[kind]=await gas('psBoardList',{board:kind}); brd.err[kind]=''; }
+  try{ brd.lists[kind]=await gas('psBoardList',{board:kind}); brd.err[kind]=''; if(kind==='notice'||kind==='free') pcache.save({lists:{[kind]:brd.lists[kind]}}); }
   catch(e){ brd.err[kind]=brdMsg(e); if(!brd.lists[kind]) brd.lists[kind]={items:[],canPost:false}; }
   finally{ brd.loading[kind]=false; }
   if((ui.view===kind||ui.view==='notice'&&kind==='free'&&!ui.brdAllN)&&!ui.brdPost&&!ui.brdEdit) render(); else brdNavBadge();
