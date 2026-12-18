@@ -34,6 +34,10 @@ function makeServer(opts) {
       DigestAlgorithm: { SHA_256: 'sha256', MD5: 'md5' },
       Charset: { UTF_8: 'utf8' },
       computeDigest: (alg, s) => Array.from(crypto.createHash(alg).update(String(s), 'utf8').digest()).map(b => (b > 127 ? b - 256 : b)),
+      computeHmacSha256Signature: (v, k) => Array.from(crypto.createHmac('sha256', String(k)).update(String(v), 'utf8').digest()).map(b => (b > 127 ? b - 256 : b)),
+      base64EncodeWebSafe: v => Buffer.from(String(v), 'utf8').toString('base64').replace(/\+/g, '-').replace(/\//g, '_'),
+      base64DecodeWebSafe: v => Array.from(Buffer.from(String(v).replace(/-/g, '+').replace(/_/g, '/'), 'base64')).map(b => (b > 127 ? b - 256 : b)),
+      newBlob: bytes => ({ getDataAsString: () => Buffer.from(bytes.map(b => b & 255)).toString('utf8') }),
     },
     MailApp: { sendEmail(m) { if (opts.mailFails) throw new Error('quota'); mails.push(m); }, getRemainingDailyQuota: () => 100 },
     Session: { getEffectiveUser: () => ({ getEmail: () => 'admin@example.com' }), getScriptTimeZone: () => 'Asia/Dhaka' },
@@ -545,4 +549,53 @@ test('members: delete needs the archive and the typed number; it removes the rec
   assert.deepStrictEqual(trashed, [['f7', true]], 'only M7\'s folder goes to the trash');
   assert.strictEqual(s.props['m:m7'], undefined); assert.strictEqual(s.props['v:m7'], undefined);
   assert.deepStrictEqual(r.members.map(m => m.no), ['M8']);
+});
+
+/* ---------- V4.12: "Keep me signed in" for 12 months ---------- */
+function signinServer() {
+  const s = makeServer();
+  s.ctx.adminList_ = () => [];
+  s.props['m:m7'] = JSON.stringify({ no: 'M7', name: 'Member seven', active: true, folderId: 'f7', pw: s.ctx.hashPw_('goodpass1', 1) });
+  s.setNow = t => vm.runInContext('Date.now = () => ' + t, s.ctx);
+  s.who = tok => J(s.ctx.session_({ token: tok }));
+  return s;
+}
+const DAY = 864e5;
+test('sign-in: "Keep me signed in" lasts 12 months, otherwise 6 hours; both survive the script cache', () => {
+  const s = signinServer(), t0 = Date.UTC(2026, 11, 18, 9);
+  s.setNow(t0);
+  const long = s.ctx.psLogin('m7', 'goodpass1', true).token, short = s.ctx.psLogin('m7', 'goodpass1', false).token, old = s.ctx.psLogin('m7', 'goodpass1').token;
+  assert.match(long, /^[A-Za-z0-9_-]+\.[0-9a-f]{64}$/);
+  for (const k of Object.keys(s.cache)) delete s.cache[k];   // the cache keeps nothing longer than 6 hours
+  assert.deepStrictEqual(s.who(long), { role: 'member', no: 'M7', v: 1, rem: true, exp: t0 + 365 * DAY });
+  assert.strictEqual(s.who(short).rem, false);
+  s.setNow(t0 + 6 * 3600e3 + 1);
+  assert.throws(() => s.who(short), /session has ended/, 'a normal sign-in ends after 6 hours');
+  assert.throws(() => s.who(old), /session has ended/, 'an older page (no remember flag) gets 6 hours');
+  s.setNow(t0 + 364 * DAY);
+  assert.strictEqual(s.who(long).no, 'M7', 'still signed in after 11+ months');
+  assert.strictEqual(s.ctx.me_({ token: long }).rec.no, 'M7', 'and it works for real calls');
+  s.setNow(t0 + 365 * DAY + 1);
+  assert.throws(() => s.who(long), /session has ended/, 'ends after 12 months');
+});
+
+test('sign-in: forged or edited tokens fail; sign-out and a password change end long sign-ins', () => {
+  const s = signinServer();
+  const tok = s.ctx.psLogin('m7', 'goodpass1', true).token, [body, sig] = tok.split('.');
+  const fake = Buffer.from(JSON.stringify({ r: 'admin', n: '', v: 1, k: 1, e: Date.now() + 1e10 })).toString('base64url');
+  assert.throws(() => s.who(fake + '.' + sig), /session has ended/, 'payload changed, signature kept');
+  assert.throws(() => s.who(body + '.' + '0'.repeat(64)), /session has ended/);
+  assert.strictEqual(s.who(tok).no, 'M7');
+  // sign-out on one device ends only that token
+  const other = s.ctx.psLogin('m7', 'goodpass1', true).token;
+  s.ctx.psLogout({ token: tok });
+  assert.throws(() => s.who(tok), /session has ended/);
+  assert.strictEqual(s.who(other).no, 'M7');
+  // a password change ends every other device; the tab that changed it keeps a 12-month sign-in
+  const r = s.ctx.psChangePassword({ token: other, no: 'M7' }, 'goodpass1', 'newpass123');
+  assert.throws(() => s.ctx.me_({ token: other }), /session has ended/);
+  assert.strictEqual(s.who(r.token).rem, true);
+  assert.strictEqual(s.ctx.me_({ token: r.token }).rec.no, 'M7');
+  // the signing key is made once and kept
+  assert.match(s.props.sessKey, /^[0-9a-f]{96}$/);
 });

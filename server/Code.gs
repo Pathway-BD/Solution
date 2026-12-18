@@ -28,6 +28,7 @@ const APP_TITLE = 'PathwaySolution';
 const MAX_CHARS = 9 * 1024 * 1024;
 const MASTER_NO = '0000';
 const SESSION_SECONDS = 6 * 60 * 60;
+const SESSION_LONG_SECONDS = 365 * 24 * 60 * 60;   // V4.12: "Keep me signed in" lasts 12 months
 const MAX_FAILS = 5, LOCK_SECONDS = 15 * 60, GLOBAL_MAX_FAILS = 40;
 const SESSION_ENDED = 'Your session has ended. Please sign in again.';
 const MIN_PW = 8;
@@ -67,7 +68,8 @@ function doPost(e) {
 }
 
 /* ---------------- login ---------------- */
-function psLogin(input, password) {
+/** V4.12: remember = true ("Keep me signed in") makes the sign-in last 12 months; otherwise 6 hours. */
+function psLogin(input, password, remember) {
   const typed = String(input || '').trim().toLowerCase();
   const pw = String(password || '');
   if (!typed || !pw) throw new Error('Enter your member number and password.');
@@ -81,7 +83,7 @@ function psLogin(input, password) {
     checkLock_(cache, 'admin');
     if (!pwOk_(pw, a)) { fail_(cache, 'admin'); throw new Error('Wrong member number or password.'); }
     cache.remove('fail:admin');
-    const token = newSession_({ role: 'admin', no: '', v: a.v });
+    const token = newSession_({ role: 'admin', no: '', v: a.v }, remember === true);
     return { role: 'admin', user: 'admin', token: token, members: adminList_() };
   }
   const m = allMembers_().filter(function (x) {
@@ -94,12 +96,12 @@ function psLogin(input, password) {
   if (!m.active) throw new Error('This member account is paused. Please contact the administrator.');
   cache.remove('fail:' + key);
   noteVisit_(m.no, Date.now());   // V4.8: last sign-in and sign-in count
-  const token = newSession_({ role: 'member', no: m.no, v: m.pw.v });
+  const token = newSession_({ role: 'member', no: m.no, v: m.pw.v }, remember === true);
   return { role: 'member', user: m.no, token: token, member: { no: m.no, name: m.name } };
 }
 
 function psLogout(sess) {
-  if (sess && sess.token) CacheService.getScriptCache().remove('s:' + sess.token);
+  if (sess && sess.token) { CacheService.getScriptCache().remove('s:' + sess.token); revokeToken_(String(sess.token)); }
   return true;
 }
 
@@ -332,15 +334,16 @@ function psChangePassword(sess, oldPw, newPw) {
   const props = PropertiesService.getScriptProperties();
   const cache = CacheService.getScriptCache();
   cache.remove('s:' + String(sess.token));
+  const keep = !!c.s.rem;   // this tab keeps the same kind of sign-in; all others end (the password version changes)
   if (c.admin) {
     const rec = hashPw_(pw, (c.rec.v || 0) + 1);
     props.setProperty('admin', JSON.stringify(rec));
-    return { token: newSession_({ role: 'admin', no: '', v: rec.v }) };
+    return { token: newSession_({ role: 'admin', no: '', v: rec.v }, keep) };
   }
   const m = c.rec;
   m.pw = hashPw_(pw, ((m.pw && m.pw.v) || 0) + 1);
   putMember_(m);
-  return { token: newSession_({ role: 'member', no: m.no, v: m.pw.v }) };
+  return { token: newSession_({ role: 'member', no: m.no, v: m.pw.v }, keep) };
 }
 /** Change your own email (used for "Forgot password"). Needs the current password. */
 function psSetEmail(sess, pw, email) {
@@ -500,17 +503,55 @@ function makeAdminPassword() {
 }
 
 /* ---------------- helpers ---------------- */
-function newSession_(s) {
-  const token = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '');
-  CacheService.getScriptCache().put('s:' + token, JSON.stringify(s), SESSION_SECONDS);
-  return token;
+/* V4.12: sessions are signed tokens: <payload>.<HMAC-SHA256 hex>. The payload holds role, member no., password
+   version and expiry, so a sign-in can last 12 months (the script cache keeps nothing longer than 6 hours).
+   A sign-in ends when it expires, on sign-out (the token is listed as revoked until it would have expired) and
+   for every device when the password changes (the password version no longer matches). Tokens made before
+   V4.12 (64 hex characters, kept in the cache) still work until their 6 hours are over. */
+function newSession_(s, remember) {
+  const p = { r: s.role, n: s.no || '', v: s.v, k: remember ? 1 : 0, e: Date.now() + (remember ? SESSION_LONG_SECONDS : SESSION_SECONDS) * 1000 };
+  const body = Utilities.base64EncodeWebSafe(JSON.stringify(p)).replace(/=+$/, '');
+  return body + '.' + sign_(body);
 }
 function session_(sess) {
   const t = sess && String(sess.token || '');
-  if (!/^[0-9a-f]{64}$/.test(t)) throw new Error(SESSION_ENDED);
-  const raw = CacheService.getScriptCache().get('s:' + t);
-  if (!raw) throw new Error(SESSION_ENDED);
-  return JSON.parse(raw);
+  if (/^[0-9a-f]{64}$/.test(t)) {   // before V4.12
+    const raw = CacheService.getScriptCache().get('s:' + t);
+    if (!raw) throw new Error(SESSION_ENDED);
+    return JSON.parse(raw);
+  }
+  const m = /^([A-Za-z0-9_-]{10,600})\.([0-9a-f]{64})$/.exec(t);
+  if (!m || sign_(m[1]) !== m[2]) throw new Error(SESSION_ENDED);
+  let p = null;
+  try { const b = m[1] + '==='.slice((m[1].length + 3) % 4); p = JSON.parse(Utilities.newBlob(Utilities.base64DecodeWebSafe(b)).getDataAsString()); } catch (e) {}
+  if (!p || !(+p.e > Date.now()) || isRevoked_(m[2])) throw new Error(SESSION_ENDED);
+  return { role: p.r, no: p.n, v: p.v, rem: p.k === 1, exp: +p.e };
+}
+/** HMAC-SHA256 with a random key made once and kept in the script properties. */
+function sign_(text) {
+  const props = PropertiesService.getScriptProperties();
+  let key = props.getProperty('sessKey');
+  if (!key) {
+    const lock = LockService.getScriptLock(); lock.tryLock(10000);
+    try { key = props.getProperty('sessKey'); if (!key) { key = (Utilities.getUuid() + Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, ''); props.setProperty('sessKey', key); } }
+    finally { try { lock.releaseLock(); } catch (e) {} }
+  }
+  return Utilities.computeHmacSha256Signature(text, key).map(function (b) { return ('0' + (b & 255).toString(16)).slice(-2); }).join('');
+}
+/** Signed-out tokens: script property 'srv' = {first 32 hex of the signature: expiry ms}; expired entries are dropped. */
+function revokeToken_(t) {
+  const m = /^[A-Za-z0-9_-]{10,600}\.([0-9a-f]{64})$/.exec(t); if (!m) return;
+  let exp = 0; try { exp = session_({ token: t }).exp; } catch (e) { return; }   // already invalid: nothing to do
+  const props = PropertiesService.getScriptProperties(), now = Date.now();
+  let r = {}; try { r = JSON.parse(props.getProperty('srv') || '{}') || {}; } catch (e) {}
+  Object.keys(r).forEach(function (k) { if (!(r[k] > now)) delete r[k]; });
+  r[m[1].slice(0, 32)] = exp;
+  props.setProperty('srv', JSON.stringify(r));
+}
+function isRevoked_(sig) {
+  const t = PropertiesService.getScriptProperties().getProperty('srv');
+  if (!t) return false;
+  try { return Object.prototype.hasOwnProperty.call(JSON.parse(t), sig.slice(0, 32)); } catch (e) { return false; }
 }
 function requireAdmin_(sess) {
   const s = session_(sess);

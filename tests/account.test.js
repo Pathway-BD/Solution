@@ -82,3 +82,39 @@ test('My account: Password and Email fold, open on click / keyboard, stay open w
     assert.deepStrictEqual(errs, []);
   } finally { await browser.close(); }
 });
+
+test('Sign-in: "Keep me signed in (12 months)" is on by default and keeps the sign-in after the browser closes', { skip: !pw && 'playwright not found', timeout: 60000 }, async () => {
+  const browser = await pw.chromium.launch();
+  try {
+    const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 } });
+    const page = await ctx.newPage();
+    await ctx.addInitScript(() => {
+      const calls = window.__calls = [];
+      const run = () => { let ok = () => {}, px = null; const api = { withSuccessHandler(f) { ok = f; return px; }, withFailureHandler() { return px; } };
+        return px = new Proxy(api, { get(t, fn) { if (fn in t) return t[fn]; return (...a) => { calls.push({ fn, a }); setTimeout(() => ok(fn === 'psLogin' ? { role: 'member', user: '1001', token: 'tok.' + 'a'.repeat(64), member: { no: '1001', name: 'Green Farm' } } : fn === 'psList' ? [] : {}), 5); }; } }); };
+      window.google = { script: { get run() { return run(); } } };
+    });
+    const url = 'file://' + path.join(__dirname, '..', 'index.html');
+    await page.goto(url);
+    await page.waitForSelector('#psKeepIn');
+    assert.strictEqual(await page.isChecked('#psKeepIn'), true, 'on by default');
+    assert.match(await page.textContent('label.gkeep'), /Keep me signed in on this computer \(12 months\)/);
+    await page.fill('#psNo', '1001'); await page.fill('#psPw', 'secret123'); await page.click('#psGo');
+    await page.waitForFunction(() => __calls.some(c => c.fn === 'psLogin'));
+    assert.deepStrictEqual(await page.evaluate(() => __calls.find(c => c.fn === 'psLogin').a), ['1001', 'secret123', true]);
+    await page.waitForFunction(() => (JSON.parse(localStorage.getItem(PS_SKEY) || '{}').no === '1001'));
+    assert.strictEqual(await page.evaluate(() => sessionStorage.getItem(PS_SKEY)), null);
+    // a new tab of the same browser (no sessionStorage) is still signed in
+    const p2 = await ctx.newPage(); await p2.goto(url);
+    await p2.waitForFunction(() => psSess.token && psSess.no === '1001');
+    // unticked: only for this tab, and remembered as the choice
+    await page.evaluate(() => psSignOut()); await page.waitForSelector('#psKeepIn');
+    assert.strictEqual(await page.evaluate(() => localStorage.getItem(PS_SKEY)), null, 'sign-out forgets it');
+    await page.uncheck('#psKeepIn'); await page.fill('#psNo', '1001'); await page.fill('#psPw', 'secret123'); await page.click('#psGo');
+    await page.waitForFunction(() => !!sessionStorage.getItem(PS_SKEY));
+    assert.deepStrictEqual(await page.evaluate(() => __calls.filter(c => c.fn === 'psLogin').pop().a[2]), false);
+    assert.strictEqual(await page.evaluate(() => localStorage.getItem(PS_SKEY)), null);
+    await page.evaluate(() => psSignOut()); await page.waitForSelector('#psKeepIn');
+    assert.strictEqual(await page.isChecked('#psKeepIn'), false, 'the last choice is kept');
+  } finally { await browser.close(); }
+});

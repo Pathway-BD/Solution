@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PathwaySolution V4.11.1 · Feed Formulation</title>
+<title>PathwaySolution V4.12 · Feed Formulation</title>
 <link rel="icon" href="favicon.ico?v=3" sizes="any">
 <link rel="icon" type="image/png" href="icons/icon-32.png?v=3">
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=3">
@@ -189,6 +189,8 @@ html.nosess #app{visibility:hidden}
 #psGate label{display:block;font-size:13px;margin:10px 0 4px;color:var(--ink2)}
 #psGate input,#psGate select{border:1px solid var(--line2);border-radius:8px;padding:8px 10px;font-size:14px;width:100%;box-sizing:border-box}
 #psGate .err{color:#b3261e;font-size:13px;min-height:18px;margin:10px 0 0}
+#psGate label.gkeep{display:flex;align-items:center;gap:7px;margin:12px 0 0;color:var(--ink2);font-size:13px;cursor:pointer}
+#psGate label.gkeep input{width:auto;margin:0}
 .pgbar{display:flex;align-items:center;justify-content:flex-end;gap:4px;margin:8px 0 0;font-size:12.5px;flex-wrap:wrap}
 .pgbar .pgi{color:var(--ink3);margin-right:8px}
 .pgbar .pgb{min-width:28px;height:26px;padding:0 6px;border:1px solid var(--line2);border-radius:6px;background:#fff;cursor:pointer;font:inherit;color:inherit}
@@ -1172,7 +1174,7 @@ const CAT_KO={'곡물·박류':'Grains & meals','미네랄':'Minerals','아미�
 const migrate=d=>{(d.ingredients||[]).forEach(g=>{if(CAT_KO[g.cat])g.cat=CAT_KO[g.cat];if(CAT_KO[g.sub])g.sub=CAT_KO[g.sub]; g.nut=g.nut||{}; if(/^l-?meth/i.test(g.name||'')&&g.nut.Met==null&&g.nut.MC>=90) g.nut.Met=g.nut.MC; if(/^l-?lys/i.test(g.name||'')&&g.nut.Lys==null) g.nut.Lys=78;}); ensureSettings(d); return d;};
 const LSKEY='pathwaysolution.data.v1', OLDKEY='feedFormulation.data.en.v1';
 const TRASH_DAYS=15;
-const APP_VERSION='4.11.1', APP_BUILD='2026-12-18', DATA_SCHEMA=2;
+const APP_VERSION='4.12', APP_BUILD='2026-12-18', DATA_SCHEMA=2;
 const IS_GAS=(()=>{ try{ return !!(window.google&&google.script&&google.script.run); }catch(e){ return false; } })();
 if(IS_GAS) document.documentElement.classList.add('nosess');
 const psShell=()=>{ document.documentElement.classList.toggle('nosess',IS_GAS&&!psSess.no); if(document.getElementById('saveState')) renderSaveState(); };
@@ -1534,11 +1536,15 @@ async function driveCreate(name){
 /* ---------- V4.0 member login (web app only) ---------- */
 const psSess={role:'',user:'',no:'',name:'',token:'',members:[]};
 const psFileKey=id=>psSess.user+'.'+psSess.no+'.'+id;
-/* The sign-in is kept in sessionStorage: it survives a page reload but is gone when the tab or browser is closed. */
+/* V4.12: with "Keep me signed in" (default) the sign-in is kept in localStorage for 12 months, so closing the
+   browser does not sign out. Without it, it is kept in sessionStorage (gone when the tab or browser is closed). */
 const PS_SKEY=LSKEY+'.signin';
-function psKeep(){ try{ if(psSess.token) sessionStorage.setItem(PS_SKEY,JSON.stringify({role:psSess.role,user:psSess.user,no:psSess.no,name:psSess.name,token:psSess.token})); else sessionStorage.removeItem(PS_SKEY); }catch(e){} }
+function psKeep(){ try{ const keep=psSess.token?JSON.stringify({role:psSess.role,user:psSess.user,no:psSess.no,name:psSess.name,token:psSess.token,rem:!!psSess.rem}):null;
+  const [use,other]=psSess.rem?[localStorage,sessionStorage]:[sessionStorage,localStorage];
+  other.removeItem(PS_SKEY); if(keep) use.setItem(PS_SKEY,keep); else use.removeItem(PS_SKEY); }catch(e){} }
 async function psResume(){
-  let k=null; try{ k=JSON.parse(sessionStorage.getItem(PS_SKEY)||'null'); }catch(e){}
+  let k=null; try{ k=JSON.parse(localStorage.getItem(PS_SKEY)||sessionStorage.getItem(PS_SKEY)||'null'); }catch(e){}
+  if(k) psSess.rem=!!k.rem;
   if(!k||!k.token){ psGateShow(); return; }
   Object.assign(psSess,{role:k.role||'',user:k.user||'',token:k.token,no:'',name:''});
   if(k.no){ if(psSess.role==='admin') gas('psAdminList').then(r=>{ psSess.members=Array.isArray(r)?r:(r&&r.members)||[]; }).catch(()=>{}); await psStart(k.no,k.name); }
@@ -1546,6 +1552,7 @@ async function psResume(){
   else psGateShow();
 }
 const psGate=()=>document.getElementById('psGate');
+const psKeepPref=()=>{ try{ return localStorage.getItem(PS_SKEY+'.pref')!=='0'; }catch(e){ return true; } };
 async function driveOpenNewest(){
   try{ const l=await gas('psList'); if(l.length) await driveOpen(l[0].id,true); else driveShow(); }catch(e){ drive.err=e.message; renderDrive(); infoBox('Could not open your data',esc(e.message)); }
 }
@@ -1556,6 +1563,7 @@ function psGateShow(msg,ok){
    ${last?`<div class="glast" id="psLast">${svgI('user')}<span>Last signed in: <b>${esc(last.label)}</b></span><button class="linkbtn" type="button" id="psNotYou">Not you?</button></div>`:''}
    <form id="psLoginForm" autocomplete="on"><label for="psNo">Member number or name</label><input id="psNo" name="username" maxlength="80" autocomplete="username" value="${esc(last?last.id:'')}" autofocus>
    <label for="psPw">Password</label><input id="psPw" name="password" type="password" maxlength="100" autocomplete="current-password">
+   <label class="gkeep"><input type="checkbox" id="psKeepIn" ${psKeepPref()?'checked':''}> Keep me signed in on this computer (12 months)</label>
    <div class="${ok?'ok':'err'}" id="psErr">${esc(msg||'')}</div>
    <div class="row"><button class="btn pri" type="submit" id="psGo">Continue</button></div></form>
    <p class="sub" style="margin:14px 0 0"><button class="linkbtn" type="button" id="psForgot">Forgot your password?</button></p>
@@ -1565,7 +1573,8 @@ function psGateShow(msg,ok){
   const f=document.getElementById('psLoginForm');
   f.addEventListener('submit',async e=>{ e.preventDefault(); const v=document.getElementById('psNo').value.trim(), pw=document.getElementById('psPw').value; if(!v||!pw){ document.getElementById('psErr').textContent='Enter your member number and password.'; return; }
     const b=document.getElementById('psGo'); b.disabled=true; b.textContent='Checking…';
-    try{ const r=await gas('psLogin',v,pw); document.getElementById('psPw').value='';
+    const rem=!!document.getElementById('psKeepIn')?.checked; try{ localStorage.setItem(PS_SKEY+'.pref',rem?'1':'0'); }catch(e){}
+    try{ const r=await gas('psLogin',v,pw,rem); document.getElementById('psPw').value=''; psSess.rem=rem;
       try{ localStorage.setItem(PS_LAST,JSON.stringify(r.role==='admin'?{id:v,label:'Admin'}:{id:String(r.member.no),label:r.member.no+' · '+r.member.name})); }catch(e){} psSess.role=r.role; psSess.user=r.user||''; psSess.token=r.token; psKeep();
       if(r.role==='admin'){ psSess.members=r.members||[]; psAdminShow(); }
       else { psSess.name=r.member.name; await psStart(r.member.no,r.member.name); }
