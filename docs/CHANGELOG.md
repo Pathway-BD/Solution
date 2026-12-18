@@ -1,5 +1,13 @@
 # PathwaySolution changelog
 
+## V4.11 (2026-12-18)
+
+- **Members page: archive, then delete.**
+  - A **paused** member now has an **Archive** button. Archived members move to a separate *Archived members* section below the member list. They stay paused (cannot sign in) and keep all their data.
+  - In the archive, **Restore** puts a member back in the list, still paused. An archived member cannot be activated until restored.
+  - **Delete…** works only in the archive and asks the admin to type the member number. It removes the account and its sign-in count, so the number can be used again. The member's Drive folder goes to the Drive trash, where it can be restored for 30 days. Board posts keep the author's name.
+- New server requests `psAdminArchive`, `psAdminDelete` in `server/Code.gs` (see `server/배포_안내_V4.6.md`, V4.11).
+
 ## V4.10.2 (2026-12-18)
 
 - **Board formula popup, compact**: the popup is as wide as its two tables (at most 960 px, centered) instead of stretching across the screen. Both tables size their columns to the content, with the numbers right next to the names, small cell padding and a 24 px gap between the tables. The 💬 comment icon sits right after the value / status and shows faintly until the row is hovered (rows with comments keep it bold). Below 760 px wide the two tables stack. Behaviour is unchanged; client only.

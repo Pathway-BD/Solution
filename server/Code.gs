@@ -51,6 +51,7 @@ function doPost(e) {
     const req = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     const fns = { psLogin: psLogin, psLogout: psLogout, psInfo: psInfo, psList: psList, psMeta: psMeta, psLoad: psLoad, psSave: psSave,
       psAdminList: psAdminList, psAdminAdd: psAdminAdd, psAdminUpdate: psAdminUpdate, psAdminResetPw: psAdminResetPw,
+      psAdminArchive: psAdminArchive, psAdminDelete: psAdminDelete,   // V4.11: archive paused members, then delete
       psAccount: psAccount, psChangePassword: psChangePassword, psSetEmail: psSetEmail, psResetRequest: psResetRequest, psResetConfirm: psResetConfirm,
       // V4.6 (Board.gs): account requests and the member board
       psSignupRequest: psSignupRequest, psAdminRequests: psAdminRequests, psAdminDecide: psAdminDecide,
@@ -230,9 +231,48 @@ function psAdminUpdate(sess, p) {
     m.name = n;
   }
   if (p.email != null) m.email = String(p.email).trim().slice(0, 120);
-  if (p.active != null) m.active = !!p.active;
+  if (p.active != null) {
+    if (p.active && m.archived) throw new Error('Restore ' + m.no + ' from the archive first.');
+    m.active = !!p.active;
+  }
   putMember_(m);
   return { members: adminList_() };
+}
+
+/** V4.11: p = {no, archived: true|false}. Only a paused member can be archived. An archived member stays paused
+ *  (cannot sign in) and keeps all data; restoring puts it back in the list as paused. */
+function psAdminArchive(sess, p) {
+  requireAdmin_(sess);
+  const m = memberByNo_(p && p.no);
+  if (!m || m.no === MASTER_NO) throw new Error('Member not found.');
+  if (p.archived) {
+    if (m.active) throw new Error('Pause ' + m.no + ' first. Only paused members can be archived.');
+    if (!m.archived) m.archived = Date.now();
+  } else delete m.archived;
+  putMember_(m);
+  return { members: adminList_() };
+}
+
+/** V4.11: p = {no, confirm: the member number typed again}. Only an archived member can be deleted.
+ *  The member record and sign-in count are removed (the number can be used again); the member's Drive folder goes to
+ *  the Drive trash, where the owner can restore it for 30 days. Board posts keep the author's name. */
+function psAdminDelete(sess, p) {
+  requireAdmin_(sess);
+  const m = memberByNo_(p && p.no);
+  if (!m || m.no === MASTER_NO) throw new Error('Member not found.');
+  if (!m.archived) throw new Error('Archive ' + m.no + ' first. Only archived members can be deleted.');
+  if (String((p && p.confirm) || '').trim().toLowerCase() !== m.no.toLowerCase()) throw new Error('Type the member number ' + m.no + ' to confirm.');
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) throw new Error('Busy, please try again.');
+  let trashed = false;
+  try {
+    try { if (m.folderId) { DriveApp.getFolderById(m.folderId).setTrashed(true); trashed = true; } } catch (e) { Logger.log('Folder of ' + m.no + ' not trashed: ' + e); }
+    const props = PropertiesService.getScriptProperties(), k = m.no.toLowerCase();
+    props.deleteProperty('m:' + k);
+    props.deleteProperty('v:' + k);
+    CacheService.getScriptCache().remove('fail:' + k);
+  } finally { lock.releaseLock(); }
+  return { members: adminList_(), deleted: m.no, trashed: trashed };
 }
 
 /** New password for a member (typed by the admin, or made here). Old sessions end. */
@@ -542,7 +582,7 @@ function adminList_() {
     let last = null;
     try { const f = newestJson_(DriveApp.getFolderById(m.folderId)); if (f) { const d = readDesc_(f); last = { savedAt: d.savedAt || f.getLastUpdated().getTime(), savedBy: d.savedBy || '' }; } } catch (e) {}
     const v = visitsOf_(m.no);
-    return { no: m.no, name: m.name, email: m.email || '', active: m.active, master: m.no === MASTER_NO, hasPw: !!m.pw, last: last,
+    return { no: m.no, name: m.name, email: m.email || '', active: m.active, archived: m.archived || null, master: m.no === MASTER_NO, hasPw: !!m.pw, last: last,
       visits: { n: v.n, last: v.last, first: v.first } };
   });
 }

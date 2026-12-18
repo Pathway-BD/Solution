@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PathwaySolution V4.10.2 · Feed Formulation</title>
+<title>PathwaySolution V4.11 · Feed Formulation</title>
 <link rel="icon" href="favicon.ico?v=3" sizes="any">
 <link rel="icon" type="image/png" href="icons/icon-32.png?v=3">
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=3">
@@ -188,6 +188,9 @@ html.nosess #app{visibility:hidden}
 #psGate label{display:block;font-size:13px;margin:10px 0 4px;color:var(--ink2)}
 #psGate input,#psGate select{border:1px solid var(--line2);border-radius:8px;padding:8px 10px;font-size:14px;width:100%;box-sizing:border-box}
 #psGate .err{color:#b3261e;font-size:13px;min-height:18px;margin:10px 0 0}
+#psGate .psarch{margin:14px 0 0;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:#fafbf9}
+#psGate .psarch summary{cursor:pointer;font-weight:600;font-size:14px}
+#psGate .psarch table{margin-top:4px}
 #psGate .row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
 #psGate table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0 4px}
 #psGate th,#psGate td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line2);vertical-align:middle}
@@ -1161,7 +1164,7 @@ const CAT_KO={'곡물·박류':'Grains & meals','미네랄':'Minerals','아미�
 const migrate=d=>{(d.ingredients||[]).forEach(g=>{if(CAT_KO[g.cat])g.cat=CAT_KO[g.cat];if(CAT_KO[g.sub])g.sub=CAT_KO[g.sub]; g.nut=g.nut||{}; if(/^l-?meth/i.test(g.name||'')&&g.nut.Met==null&&g.nut.MC>=90) g.nut.Met=g.nut.MC; if(/^l-?lys/i.test(g.name||'')&&g.nut.Lys==null) g.nut.Lys=78;}); ensureSettings(d); return d;};
 const LSKEY='pathwaysolution.data.v1', OLDKEY='feedFormulation.data.en.v1';
 const TRASH_DAYS=15;
-const APP_VERSION='4.10.2', APP_BUILD='2026-12-18', DATA_SCHEMA=2;
+const APP_VERSION='4.11', APP_BUILD='2026-12-18', DATA_SCHEMA=2;
 const IS_GAS=(()=>{ try{ return !!(window.google&&google.script&&google.script.run); }catch(e){ return false; } })();
 if(IS_GAS) document.documentElement.classList.add('nosess');
 const psShell=()=>{ document.documentElement.classList.toggle('nosess',IS_GAS&&!psSess.no); if(document.getElementById('saveState')) renderSaveState(); };
@@ -1588,15 +1591,28 @@ function psAdminRow(m){
   const last=m.last?dshort(m.last.savedAt)+(m.last.savedBy?' · '+esc(m.last.savedBy):''):'–';
   const st=m.master?'<span class="muted">admin only</span>':!m.hasPw?'<span class="paused">No password</span>':m.active?'Active':'<span class="paused">Paused</span>';
   const acts=`<button class="btn sm pri" data-ps="open" data-no="${esc(m.no)}">Open</button>`+(m.master?'':
-   ` <button class="btn sm" data-ps="edit" data-no="${esc(m.no)}">Edit</button> <button class="btn sm" data-ps="resetpw" data-no="${esc(m.no)}">New password</button> <button class="btn sm" data-ps="${m.active?'pause':'resume'}" data-no="${esc(m.no)}">${m.active?'Pause':'Activate'}</button>`);
+   ` <button class="btn sm" data-ps="edit" data-no="${esc(m.no)}">Edit</button> <button class="btn sm" data-ps="resetpw" data-no="${esc(m.no)}">New password</button> <button class="btn sm" data-ps="${m.active?'pause':'resume'}" data-no="${esc(m.no)}">${m.active?'Pause':'Activate'}</button>`+(m.active?'':` <button class="btn sm" data-ps="archive" data-no="${esc(m.no)}" title="Move this paused member to the archive. Nothing is deleted.">Archive</button>`));
   const vi=m.visits||{}, vl=m.master?'':vi.last?dshort(vi.last):'<span class="muted">never</span>', vn=m.master?'':(vi.n||0).toLocaleString('en-US');
   return `<tr><td><b>${esc(m.no)}</b></td><td>${esc(m.name)}</td><td>${m.master?'':esc(m.email)}</td><td>${st}</td><td class="small">${vl}</td><td class="small" style="text-align:right">${vn}</td><td class="small">${last}</td><td class="acts">${acts}</td></tr>`;
 }
+/* V4.11: archived members (paused, kept with all data) are listed apart; only they can be deleted */
+function psArchRow(m){
+  const last=m.last?dshort(m.last.savedAt)+(m.last.savedBy?' · '+esc(m.last.savedBy):''):'–', vi=m.visits||{};
+  return `<tr><td><b>${esc(m.no)}</b></td><td>${esc(m.name)}</td><td>${esc(m.email)}</td><td class="small">${dshort(m.archived)}</td><td class="small">${vi.last?dshort(vi.last):'<span class="muted">never</span>'}</td><td class="small">${last}</td>
+   <td class="acts"><button class="btn sm" data-ps="open" data-no="${esc(m.no)}">Open</button> <button class="btn sm" data-ps="unarchive" data-no="${esc(m.no)}" title="Back to the member list, still paused">Restore</button> <button class="btn sm danger" data-ps="delete" data-no="${esc(m.no)}">Delete…</button></td></tr>`;
+}
+function psArchHtml(arch){
+  if(!arch.length) return '';
+  return `<details id="psArch" class="psarch" ${psSess.archOpen?'open':''}><summary>Archived members (${arch.length})</summary>
+   <p class="sub" style="margin:6px 0">Paused accounts kept with all their data. They cannot sign in. <b>Restore</b> puts a member back in the list above (still paused). <b>Delete</b> removes the account for good and moves its Drive folder to the Drive trash (restorable there for 30 days).</p>
+   <table><thead><tr><th>No.</th><th>Name</th><th>Email</th><th>Archived</th><th>Last sign-in</th><th>Last saved</th><th></th></tr></thead><tbody>${arch.map(psArchRow).join('')}</tbody></table></details>`;
+}
 function psAdminShow(msg){
   const g=psGate(); g.classList.add('on');
-  const ms=psSess.members||[];
+  const all=psSess.members||[], ms=all.filter(m=>!m.archived), arch=all.filter(m=>m.archived);
   g.innerHTML=`<div class="gbox wide"><h2>Members</h2><p class="sub">Administrator. Each member sees only their own price list and formulas. Open any member to view or edit their data.</p>
    <table><thead><tr><th>No.</th><th>Name</th><th>Email</th><th>Status</th><th title="When the member last signed in (counted since V4.8)">Last sign-in</th><th title="Total sign-ins (counted since V4.8)" style="text-align:right">Sign-ins</th><th>Last saved</th><th></th></tr></thead><tbody>${ms.map(psAdminRow).join('')||'<tr><td colspan="8" class="muted">No members yet.</td></tr>'}</tbody></table>
+   ${psArchHtml(arch)}
    <div id="psRq">${psRqHtml()}</div>
    <h3 style="margin:18px 0 0;font-size:15px">Add a member</h3>
    <div class="addgrid"><div><label>Member no.</label><input id="psANo" maxlength="20" placeholder="1001"></div><div><label>Name</label><input id="psAName" maxlength="80" placeholder="Customer name"></div>
@@ -1608,12 +1624,14 @@ function psAdminShow(msg){
    <div class="ok" id="psAOk">${psSess.notice||''}</div><div class="err" id="psAErr">${esc(msg||'')}</div>
    <div class="row"><button class="btn" data-ps="account">My account</button>${psSess.no?'<button class="btn" data-ps="close">Back to '+esc(psSess.no)+'</button>':''}<button class="btn" data-ps="refresh">Refresh</button></div></div>`;
   g.onclick=psAdminClick;
+  const ad=document.getElementById('psArch'); if(ad) ad.addEventListener('toggle',()=>{ psSess.archOpen=ad.open; });
   if(psSess.requests===undefined){ psSess.requests=null; psRqLoad(); }
 }
 async function psAdminCall(fn,arg){
   const err=document.getElementById('psAErr'); if(err) err.textContent='Working…';
   try{ const r=await gas(fn,arg); psSess.members=Array.isArray(r)?r:r.members;
-    psSess.notice=r&&r.password?'Password for <b>'+esc(r.no)+'</b>: <code class="pwshow">'+esc(r.password)+'</code> – send it to the member now. It is not shown again.':'';
+    psSess.notice=r&&r.password?'Password for <b>'+esc(r.no)+'</b>: <code class="pwshow">'+esc(r.password)+'</code> – send it to the member now. It is not shown again.'
+      :r&&r.deleted?'Member <b>'+esc(r.deleted)+'</b> deleted.'+(r.trashed?' Their Drive folder is in the Drive trash for 30 days.':' Their Drive folder was not found, so nothing was moved to the trash.'):'';
     psAdminShow(); psSess.notice=''; }catch(e){ if(err&&psGate().classList.contains('on')) err.textContent=e.message; }
 }
 function psSessionEnded(msg){ if(!psSess.token) return; psSess.token=''; psKeep(); clearTimeout(drive.timer); drive.timer=null; psGateShow(msg); }
@@ -1637,6 +1655,11 @@ async function psAdminClick(e){
   if(act==='resetpw'){ if(!confirm('Make a new password for '+no+'? The old password stops working.')) return; return psAdminCall('psAdminResetPw',{no}); }
   if(act==='pause') return psAdminCall('psAdminUpdate',{no,active:false});
   if(act==='resume') return psAdminCall('psAdminUpdate',{no,active:true});
+  if(act==='archive'){ if(!confirm('Move '+no+' ('+m.name+') to the archive? The account stays paused and keeps all its data. You can restore it later.')) return; psSess.archOpen=true; return psAdminCall('psAdminArchive',{no,archived:true}); }
+  if(act==='unarchive') return psAdminCall('psAdminArchive',{no,archived:false});
+  if(act==='delete'){ const t=prompt('Delete '+no+' ('+m.name+') for good?\n\nThe account is removed and the member number can be used again. Their Drive folder goes to the Drive trash (restorable there for 30 days). Board posts keep their name.\n\nType the member number '+no+' to confirm:');
+    if(t==null) return; if(t.trim().toLowerCase()!==no.toLowerCase()){ const er=document.getElementById('psAErr'); if(er) er.textContent='Not deleted: the member number did not match.'; return; }
+    return psAdminCall('psAdminDelete',{no,confirm:t.trim()}); }
   if(act==='edit'){ const tr=b.closest('tr');
     tr.innerHTML=`<td><b>${esc(m.no)}</b></td><td><input id="psEName" value="${esc(m.name)}"></td><td><input id="psEEmail" value="${esc(m.email)}"></td><td colspan="2"></td><td class="acts"><button class="btn sm pri" data-ps="saveEdit" data-no="${esc(m.no)}">Save</button> <button class="btn sm" data-ps="refresh">Cancel</button></td>`; return; }
   if(act==='saveEdit') return psAdminCall('psAdminUpdate',{no,name:document.getElementById('psEName').value,email:document.getElementById('psEEmail').value});
