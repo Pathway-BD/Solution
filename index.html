@@ -1101,6 +1101,13 @@ input.title.tsaved{animation:tsaved 1.4s ease-out}
 .psseg button+button{border-left:1px solid #cfe0d5}
 .psseg button.on{background:#17553a;color:#fff}
 .psbt{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.psb small.psnote{font-size:11px;color:#8a918c;line-height:1.3}
+.psnn{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:4px}
+.psb .psnn>span{display:flex;flex-direction:column;line-height:1.15;color:#4f5852;font-size:14px}
+.psb .psnn>span small{font-size:10.5px;color:#8a918c;text-transform:uppercase;letter-spacing:.03em}
+.psb .psnn>span b{font-size:19px;color:#1d2420}
+.psb .psnn>i{font-style:normal;color:#9aa39d;padding-bottom:2px}
+.psb .psnn>em{font-size:12.5px;padding-bottom:2px;margin-left:auto}
 .psseg.sm button{font-size:11.5px;padding:2px 8px;min-width:0}
 .pspie{flex-direction:column;align-items:stretch}
 .psln{font-size:11.5px;font-weight:600;fill:#1d2420}
@@ -2936,12 +2943,14 @@ function fxSimCalc(f){ const r=calcFeed(f), rows=fxSimRows(f), tot=r.total||1;
 /* summary boxes: 1 decimal, none from 100 up; per batch or per bag (Tk buttons in the box) */
 const psN=v=>{ const d=toDisp(v); return fmt(d,Math.abs(d)>=100?0:1); };
 function fxSimSum(f){ const s=fxSimCalc(f), C=SYM()+' ', sg=v=>(v>0?'+':v<0?'−':'')+C+psN(Math.abs(v)), bag=num(f.bagKg)||50, per=(ui.psim&&ui.psim.per)||'batch', q=per==='bag'?bag:s.r.total;
-  const box=(l,a,b,d,x)=>`<div class="psb"><span class="psbt">${l}${x||''}</span><b>${b}</b><small>now ${a}${d!=null?` · <em class="${/^\+/.test(d)?'neg':/^−/.test(d)?'pos':''}">${d}</em>`:''}</small></div>`;
+  // each box: Now → New (difference), with a short note on what the number includes
+  const box=(l,a,b,d,x,note)=>`<div class="psb"><span class="psbt">${l}${x||''}</span>${note?`<small class="psnote">${note}</small>`:''}
+    <div class="psnn"><span><small>Now</small>${a}</span><i>→</i><span><small>New</small><b>${b}</b></span>${d!=null?`<em class="${/^\+/.test(d)?'neg':/^−/.test(d)?'pos':''}">${/^[+−]/.test(d)?d:'±0'}</em>`:''}</div></div>`;
   const seg=`<span class="psseg sm" role="group" aria-label="Cost for"><button class="${per==='batch'?'on':''}" data-act="psimPer" data-v="batch" title="Cost of the whole batch">${fmt(s.r.total,0)} kg</button><button class="${per==='bag'?'on':''}" data-act="psimPer" data-v="bag" title="Cost of one bag">${fmt(bag,0)} kg</button></span>`;
-  return `<div class="psg">${box('Raw cost /kg',C+psN(s.raw0),C+psN(s.raw1),sg(s.raw1-s.raw0))}
-   ${box(per==='bag'?'Per bag':'Per batch',C+psN(s.raw0*q),C+psN(s.raw1*q),sg(s.d*q),seg)}
-   ${box('Total cost /kg',C+psN(s.tot0),C+psN(s.tot1),sg(s.tot1-s.tot0))}
-   ${s.sale?box('Margin',fmt(s.m0,1)+'%',fmt(s.m1,1)+'%',(s.m1-s.m0>=0?'+':'−')+fmt(Math.abs(s.m1-s.m0),1)+' pt'):''}</div>`; }
+  return `<div class="psg">${box('Raw cost /kg',C+psN(s.raw0),C+psN(s.raw1),sg(s.raw1-s.raw0),'','ingredients only')}
+   ${box(per==='bag'?'Raw cost per bag':'Raw cost per batch',C+psN(s.raw0*q),C+psN(s.raw1*q),sg(s.d*q),seg,'ingredients only')}
+   ${box('Total cost /kg',C+psN(s.tot0),C+psN(s.tot1),sg(s.tot1-s.tot0),'','raw cost + wastage, packing, mfg, transport, loading, commission, marketing')}
+   ${s.sale?box('Margin',fmt(s.m0,1)+'%',fmt(s.m1,1)+'%',(s.m1-s.m0>0.05?'+':s.m1-s.m0<-0.05?'−':'')+fmt(Math.abs(s.m1-s.m0),1)+' pt','','of the sale price'):''}</div>`; }
 /* V4.14.5: pie (donut) of the share of the raw cost (Tk) or of the batch (% by kg) – switch with the Tk / % buttons.
    The 3 largest (and any slice of 30% or more) have their own colour and a name on the chart; the smaller ones share
    one calm hue in different strengths. */
