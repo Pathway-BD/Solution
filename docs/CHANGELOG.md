@@ -1,5 +1,12 @@
 # PathwaySolution changelog
 
+## V4.14.6 (2026-12-18)
+
+- Price simulation: the Total cost /kg box is gone (it added the packing etc. costs, not needed here). The cost boxes now have their own soft colour (green, blue, yellow) with a coloured edge, and the difference sits in a small pill next to the new value.
+- "Change all prices by" sits beside the boxes instead of on its own row; the pie chart is in a tinted card.
+- Pie legend: each % sits right after its ingredient name, and the names flow in rows, so there is no empty gap between name and % and the list is shorter.
+- Client only; no server file changed.
+
 ## V4.14.5 (2026-12-18)
 
 - Price simulation pie: **Tk / %** buttons switch between the share of the raw cost (at the new prices) and the share of the batch by weight. The 3 largest ingredients (and any of 30% or more) carry their name and % on the chart; the smaller ones share one green tone in different strengths. The cost in the middle shows 1 decimal (e.g. Tk 51.4).
