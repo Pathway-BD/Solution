@@ -208,6 +208,7 @@ function createMember_(p, pwRec) {
     if (!text) text = typeof p.blank === 'string' ? p.blank : null;
     if (!text) throw new Error('No starting data found.');
     text = memberSafeText_(text);   // V4.6.2: members get only our own additives, all additive prices 0
+    text = withBdDefaults_(text, { prices: p.from !== 'blank' });   // V4.9 (BdDefaults.gs): Bangladesh default formulas, prices in Tk
     const folder = root_().createFolder(no + ' - ' + cleanName_(name).replace(/\.json$/, ''));
     const now = Date.now();
     const f = folder.createFile('data.json', stamp_(text, no, 'admin', now), 'application/json');

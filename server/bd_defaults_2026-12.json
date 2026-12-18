@@ -1,0 +1,2313 @@
+{
+ "package": "bd_defaults",
+ "version": "2026-12",
+ "currency": "BDT",
+ "usdRate": {
+  "rate": 124.74,
+  "date": "2026-12-10",
+  "source": "Bangladesh Bank weighted average USD/BDT"
+ },
+ "aminoBasis": "total",
+ "formulas": [
+  {
+   "id": "BD_BR1",
+   "name": "BD Broiler Pre-starter (0–10 d)",
+   "stage": "Broiler 0–10 days",
+   "type": "Crumble",
+   "date": "2026-12-18",
+   "customer": "",
+   "status": "active",
+   "standard": "stdBD_BR1",
+   "batchKg": 1000,
+   "balancer": "f7",
+   "items": [
+    {
+     "ing": "f7",
+     "kg": ""
+    },
+    {
+     "ing": "f8",
+     "kg": 326
+    },
+    {
+     "ing": "f22",
+     "kg": 100
+    },
+    {
+     "ing": "f15",
+     "kg": 43.5
+    },
+    {
+     "ing": "f24",
+     "kg": 19.15
+    },
+    {
+     "ing": "f34",
+     "kg": 10.95
+    },
+    {
+     "ing": "f26",
+     "kg": 3.5
+    },
+    {
+     "ing": "f43",
+     "kg": 1
+    },
+    {
+     "ing": "f41",
+     "kg": 1
+    },
+    {
+     "ing": "f31",
+     "kg": 3.25
+    },
+    {
+     "ing": "f32",
+     "kg": 1.75
+    },
+    {
+     "ing": "f33",
+     "kg": 0.6
+    },
+    {
+     "ing": "bd_vtm",
+     "kg": 2.5
+    },
+    {
+     "ing": "f48",
+     "kg": 0.5
+    },
+    {
+     "ing": "f61",
+     "kg": 0.1
+    },
+    {
+     "ing": "f57",
+     "kg": 0.1
+    },
+    {
+     "ing": "f60",
+     "kg": 0.5
+    },
+    {
+     "ing": "f53",
+     "kg": 0.75
+    },
+    {
+     "ing": "f55",
+     "kg": 0.2
+    }
+   ],
+   "cost": {
+    "packing": 0.6,
+    "mfg": 2.5,
+    "wastagePct": 1,
+    "transport": 1.5,
+    "loading": 0.1,
+    "commissionPct": 0,
+    "marketing": 1
+   },
+   "salePrice": 0,
+   "bagKg": 50,
+   "note": "Pathway default formula for Bangladesh (2026-12). Prices in Tk as of December 2026; estimated prices are marked est. in the RM Matrix. The vitamin-trace mineral premix is a generic placeholder: replace it with your own premix."
+  },
+  {
+   "id": "BD_BR2",
+   "name": "BD Broiler Starter (11–20 d)",
+   "stage": "Broiler 11–20 days",
+   "type": "Pellet",
+   "date": "2026-12-18",
+   "customer": "",
+   "status": "active",
+   "standard": "stdBD_BR2",
+   "batchKg": 1000,
+   "balancer": "f7",
+   "items": [
+    {
+     "ing": "f7",
+     "kg": ""
+    },
+    {
+     "ing": "f8",
+     "kg": 276
+    },
+    {
+     "ing": "f22",
+     "kg": 100
+    },
+    {
+     "ing": "f13",
+     "kg": 30
+    },
+    {
+     "ing": "f15",
+     "kg": 40
+    },
+    {
+     "ing": "f24",
+     "kg": 16.75
+    },
+    {
+     "ing": "f34",
+     "kg": 10.5
+    },
+    {
+     "ing": "f26",
+     "kg": 3.25
+    },
+    {
+     "ing": "f43",
+     "kg": 1
+    },
+    {
+     "ing": "f41",
+     "kg": 1
+    },
+    {
+     "ing": "f31",
+     "kg": 3
+    },
+    {
+     "ing": "f32",
+     "kg": 1.65
+    },
+    {
+     "ing": "f33",
+     "kg": 0.5
+    },
+    {
+     "ing": "bd_vtm",
+     "kg": 2.5
+    },
+    {
+     "ing": "f48",
+     "kg": 0.5
+    },
+    {
+     "ing": "f61",
+     "kg": 0.1
+    },
+    {
+     "ing": "f57",
+     "kg": 0.1
+    },
+    {
+     "ing": "f60",
+     "kg": 0.5
+    },
+    {
+     "ing": "f53",
+     "kg": 0.75
+    },
+    {
+     "ing": "f55",
+     "kg": 0.2
+    }
+   ],
+   "cost": {
+    "packing": 0.6,
+    "mfg": 2.5,
+    "wastagePct": 1,
+    "transport": 1.5,
+    "loading": 0.1,
+    "commissionPct": 0,
+    "marketing": 1
+   },
+   "salePrice": 0,
+   "bagKg": 50,
+   "note": "Pathway default formula for Bangladesh (2026-12). Prices in Tk as of December 2026; estimated prices are marked est. in the RM Matrix. The vitamin-trace mineral premix is a generic placeholder: replace it with your own premix."
+  },
+  {
+   "id": "BD_BR3",
+   "name": "BD Broiler Grower (21–28 d)",
+   "stage": "Broiler 21–28 days",
+   "type": "Pellet",
+   "date": "2026-12-18",
+   "customer": "",
+   "status": "active",
+   "standard": "stdBD_BR3",
+   "batchKg": 1000,
+   "balancer": "f7",
+   "items": [
+    {
+     "ing": "f7",
+     "kg": ""
+    },
+    {
+     "ing": "f8",
+     "kg": 219.5
+    },
+    {
+     "ing": "f22",
+     "kg": 100
+    },
+    {
+     "ing": "f13",
+     "kg": 50
+    },
+    {
+     "ing": "f15",
+     "kg": 41
+    },
+    {
+     "ing": "f24",
+     "kg": 14.65
+    },
+    {
+     "ing": "f34",
+     "kg": 10.2
+    },
+    {
+     "ing": "f26",
+     "kg": 2.95
+    },
+    {
+     "ing": "f43",
+     "kg": 1
+    },
+    {
+     "ing": "f41",
+     "kg": 0.8
+    },
+    {
+     "ing": "f31",
+     "kg": 2.75
+    },
+    {
+     "ing": "f32",
+     "kg": 2.15
+    },
+    {
+     "ing": "f33",
+     "kg": 0.65
+    },
+    {
+     "ing": "f25",
+     "kg": 0.1
+    },
+    {
+     "ing": "bd_vtm",
+     "kg": 2.5
+    },
+    {
+     "ing": "f48",
+     "kg": 0.5
+    },
+    {
+     "ing": "f61",
+     "kg": 0.1
+    },
+    {
+     "ing": "f57",
+     "kg": 0.1
+    },
+    {
+     "ing": "f60",
+     "kg": 0.5
+    },
+    {
+     "ing": "f53",
+     "kg": 0.75
+    },
+    {
+     "ing": "f55",
+     "kg": 0.2
+    }
+   ],
+   "cost": {
+    "packing": 0.6,
+    "mfg": 2.5,
+    "wastagePct": 1,
+    "transport": 1.5,
+    "loading": 0.1,
+    "commissionPct": 0,
+    "marketing": 1
+   },
+   "salePrice": 0,
+   "bagKg": 50,
+   "note": "Pathway default formula for Bangladesh (2026-12). Prices in Tk as of December 2026; estimated prices are marked est. in the RM Matrix. The vitamin-trace mineral premix is a generic placeholder: replace it with your own premix."
+  },
+  {
+   "id": "BD_BR4",
+   "name": "BD Broiler Finisher (29 d–sale)",
+   "stage": "Broiler 29 days to sale",
+   "type": "Pellet",
+   "date": "2026-12-18",
+   "customer": "",
+   "status": "active",
+   "standard": "stdBD_BR4",
+   "batchKg": 1000,
+   "balancer": "f7",
+   "items": [
+    {
+     "ing": "f7",
+     "kg": ""
+    },
+    {
+     "ing": "f8",
+     "kg": 180.5
+    },
+    {
+     "ing": "f22",
+     "kg": 100
+    },
+    {
+     "ing": "f12",
+     "kg": 28.1
+    },
+    {
+     "ing": "f13",
+     "kg": 60
+    },
+    {
+     "ing": "f15",
+     "kg": 43
+    },
+    {
+     "ing": "f24",
+     "kg": 13.6
+    },
+    {
+     "ing": "f34",
+     "kg": 9.65
+    },
+    {
+     "ing": "f26",
+     "kg": 2.95
+    },
+    {
+     "ing": "f43",
+     "kg": 1
+    },
+    {
+     "ing": "f41",
+     "kg": 0.7
+    },
+    {
+     "ing": "f31",
+     "kg": 2.6
+    },
+    {
+     "ing": "f32",
+     "kg": 2.25
+    },
+    {
+     "ing": "f33",
+     "kg": 0.65
+    },
+    {
+     "ing": "f25",
+     "kg": 0.15
+    },
+    {
+     "ing": "bd_vtm",
+     "kg": 2
+    },
+    {
+     "ing": "f48",
+     "kg": 0.5
+    },
+    {
+     "ing": "f61",
+     "kg": 0.1
+    },
+    {
+     "ing": "f57",
+     "kg": 0.1
+    },
+    {
+     "ing": "f60",
+     "kg": 0.5
+    },
+    {
+     "ing": "f53",
+     "kg": 0.75
+    },
+    {
+     "ing": "f55",
+     "kg": 0.2
+    }
+   ],
+   "cost": {
+    "packing": 0.6,
+    "mfg": 2.5,
+    "wastagePct": 1,
+    "transport": 1.5,
+    "loading": 0.1,
+    "commissionPct": 0,
+    "marketing": 1
+   },
+   "salePrice": 0,
+   "bagKg": 50,
+   "note": "Pathway default formula for Bangladesh (2026-12). Prices in Tk as of December 2026; estimated prices are marked est. in the RM Matrix. The vitamin-trace mineral premix is a generic placeholder: replace it with your own premix."
+  },
+  {
+   "id": "BD_LY1",
+   "name": "BD Layer Starter (0–6 wk)",
+   "stage": "Layer pullet 0–6 weeks",
+   "type": "Mash",
+   "date": "2026-12-18",
+   "customer": "",
+   "status": "active",
+   "standard": "stdBD_LY1",
+   "batchKg": 1000,
+   "balancer": "f7",
+   "items": [
+    {
+     "ing": "f7",
+     "kg": ""
+    },
+    {
+     "ing": "f8",
+     "kg": 223
+    },
+    {
+     "ing": "f22",
+     "kg": 80
+    },
+    {
+     "ing": "f13",
+     "kg": 40
+    },
+    {
+     "ing": "f15",
+     "kg": 13.35
+    },
+    {
+     "ing": "f24",
+     "kg": 17.6
+    },
+    {
+     "ing": "f34",
+     "kg": 14
+    },
+    {
+     "ing": "f26",
+     "kg": 3.9
+    },
+    {
+     "ing": "f41",
+     "kg": 1
+    },
+    {
+     "ing": "f31",
+     "kg": 2.5
+    },
+    {
+     "ing": "f32",
+     "kg": 1.25
+    },
+    {
+     "ing": "bd_vtm",
+     "kg": 2.5
+    },
+    {
+     "ing": "f61",
+     "kg": 0.1
+    },
+    {
+     "ing": "f57",
+     "kg": 0.1
+    },
+    {
+     "ing": "f53",
+     "kg": 0.5
+    }
+   ],
+   "cost": {
+    "packing": 0.6,
+    "mfg": 2.5,
+    "wastagePct": 1,
+    "transport": 1.5,
+    "loading": 0.1,
+    "commissionPct": 0,
+    "marketing": 1
+   },
+   "salePrice": 0,
+   "bagKg": 50,
+   "note": "Pathway default formula for Bangladesh (2026-12). Prices in Tk as of December 2026; estimated prices are marked est. in the RM Matrix. The vitamin-trace mineral premix is a generic placeholder: replace it with your own premix."
+  },
+  {
+   "id": "BD_LY2",
+   "name": "BD Layer Grower (7–16 wk)",
+   "stage": "Layer pullet 7–16 weeks",
+   "type": "Mash",
+   "date": "2026-12-18",
+   "customer": "",
+   "status": "active",
+   "standard": "stdBD_LY2",
+   "batchKg": 1000,
+   "balancer": "f7",
+   "items": [
+    {
+     "ing": "f7",
+     "kg": ""
+    },
+    {
+     "ing": "f8",
+     "kg": 163.5
+    },
+    {
+     "ing": "f12",
+     "kg": 89.5
+    },
+    {
+     "ing": "f13",
+     "kg": 60
+    },
+    {
+     "ing": "f14",
+     "kg": 64.5
+    },
+    {
+     "ing": "f24",
+     "kg": 9.35
+    },
+    {
+     "ing": "f34",
+     "kg": 16.75
+    },
+    {
+     "ing": "f26",
+     "kg": 3.9
+    },
+    {
+     "ing": "f41",
+     "kg": 0.8
+    },
+    {
+     "ing": "f31",
+     "kg": 1.55
+    },
+    {
+     "ing": "f32",
+     "kg": 0.85
+    },
+    {
+     "ing": "bd_vtm",
+     "kg": 2
+    },
+    {
+     "ing": "f61",
+     "kg": 0.1
+    },
+    {
+     "ing": "f57",
+     "kg": 0.1
+    },
+    {
+     "ing": "f53",
+     "kg": 0.5
+    }
+   ],
+   "cost": {
+    "packing": 0.6,
+    "mfg": 2.5,
+    "wastagePct": 1,
+    "transport": 1.5,
+    "loading": 0.1,
+    "commissionPct": 0,
+    "marketing": 1
+   },
+   "salePrice": 0,
+   "bagKg": 50,
+   "note": "Pathway default formula for Bangladesh (2026-12). Prices in Tk as of December 2026; estimated prices are marked est. in the RM Matrix. The vitamin-trace mineral premix is a generic placeholder: replace it with your own premix."
+  },
+  {
+   "id": "BD_LY3",
+   "name": "BD Layer Pre-layer (17 wk–5% lay)",
+   "stage": "Layer 17 weeks to 5% production",
+   "type": "Mash",
+   "date": "2026-12-18",
+   "customer": "",
+   "status": "active",
+   "standard": "stdBD_LY3",
+   "batchKg": 1000,
+   "balancer": "f7",
+   "items": [
+    {
+     "ing": "f7",
+     "kg": ""
+    },
+    {
+     "ing": "f8",
+     "kg": 197.5
+    },
+    {
+     "ing": "f12",
+     "kg": 100
+    },
+    {
+     "ing": "f13",
+     "kg": 60
+    },
+    {
+     "ing": "f14",
+     "kg": 5.45
+    },
+    {
+     "ing": "f24",
+     "kg": 15.65
+    },
+    {
+     "ing": "f34",
+     "kg": 19.85
+    },
+    {
+     "ing": "f35",
+     "kg": 29.75
+    },
+    {
+     "ing": "f26",
+     "kg": 3.95
+    },
+    {
+     "ing": "f41",
+     "kg": 0.8
+    },
+    {
+     "ing": "f31",
+     "kg": 1.5
+    },
+    {
+     "ing": "bd_vtm",
+     "kg": 2
+    },
+    {
+     "ing": "f48",
+     "kg": 0.5
+    },
+    {
+     "ing": "f61",
+     "kg": 0.1
+    },
+    {
+     "ing": "f57",
+     "kg": 0.1
+    }
+   ],
+   "cost": {
+    "packing": 0.6,
+    "mfg": 2.5,
+    "wastagePct": 1,
+    "transport": 1.5,
+    "loading": 0.1,
+    "commissionPct": 0,
+    "marketing": 1
+   },
+   "salePrice": 0,
+   "bagKg": 50,
+   "note": "Pathway default formula for Bangladesh (2026-12). Prices in Tk as of December 2026; estimated prices are marked est. in the RM Matrix. The vitamin-trace mineral premix is a generic placeholder: replace it with your own premix."
+  },
+  {
+   "id": "BD_LY4",
+   "name": "BD Layer 1 – peak (18–45 wk)",
+   "stage": "Layer 18–45 weeks, about 105 g/bird/day",
+   "type": "Mash",
+   "date": "2026-12-18",
+   "customer": "",
+   "status": "active",
+   "standard": "stdBD_LY4",
+   "batchKg": 1000,
+   "balancer": "f7",
+   "items": [
+    {
+     "ing": "f7",
+     "kg": ""
+    },
+    {
+     "ing": "f8",
+     "kg": 189
+    },
+    {
+     "ing": "f22",
+     "kg": 60
+    },
+    {
+     "ing": "f13",
+     "kg": 60
+    },
+    {
+     "ing": "f15",
+     "kg": 16.3
+    },
+    {
+     "ing": "f24",
+     "kg": 15.2
+    },
+    {
+     "ing": "f34",
+     "kg": 33
+    },
+    {
+     "ing": "f35",
+     "kg": 61.5
+    },
+    {
+     "ing": "f26",
+     "kg": 3.25
+    },
+    {
+     "ing": "f43",
+     "kg": 1
+    },
+    {
+     "ing": "f41",
+     "kg": 0.8
+    },
+    {
+     "ing": "f31",
+     "kg": 2.05
+    },
+    {
+     "ing": "bd_vtm",
+     "kg": 2
+    },
+    {
+     "ing": "f48",
+     "kg": 0.5
+    },
+    {
+     "ing": "f61",
+     "kg": 0.1
+    },
+    {
+     "ing": "f57",
+     "kg": 0.1
+    }
+   ],
+   "cost": {
+    "packing": 0.6,
+    "mfg": 2.5,
+    "wastagePct": 1,
+    "transport": 1.5,
+    "loading": 0.1,
+    "commissionPct": 0,
+    "marketing": 1
+   },
+   "salePrice": 0,
+   "bagKg": 50,
+   "note": "Pathway default formula for Bangladesh (2026-12). Prices in Tk as of December 2026; estimated prices are marked est. in the RM Matrix. The vitamin-trace mineral premix is a generic placeholder: replace it with your own premix."
+  },
+  {
+   "id": "BD_LY5",
+   "name": "BD Layer 2 – post-peak (46 wk+)",
+   "stage": "Layer 46 weeks and older, about 112 g/bird/day",
+   "type": "Mash",
+   "date": "2026-12-18",
+   "customer": "",
+   "status": "active",
+   "standard": "stdBD_LY5",
+   "batchKg": 1000,
+   "balancer": "f7",
+   "items": [
+    {
+     "ing": "f7",
+     "kg": ""
+    },
+    {
+     "ing": "f8",
+     "kg": 120.5
+    },
+    {
+     "ing": "f22",
+     "kg": 60
+    },
+    {
+     "ing": "f12",
+     "kg": 119
+    },
+    {
+     "ing": "f13",
+     "kg": 70
+    },
+    {
+     "ing": "f24",
+     "kg": 11.95
+    },
+    {
+     "ing": "f34",
+     "kg": 30.5
+    },
+    {
+     "ing": "f35",
+     "kg": 71.5
+    },
+    {
+     "ing": "f26",
+     "kg": 3
+    },
+    {
+     "ing": "f43",
+     "kg": 1
+    },
+    {
+     "ing": "f41",
+     "kg": 0.8
+    },
+    {
+     "ing": "f31",
+     "kg": 2.1
+    },
+    {
+     "ing": "f32",
+     "kg": 0.55
+    },
+    {
+     "ing": "bd_vtm",
+     "kg": 2
+    },
+    {
+     "ing": "f48",
+     "kg": 0.5
+    },
+    {
+     "ing": "f61",
+     "kg": 0.1
+    },
+    {
+     "ing": "f57",
+     "kg": 0.1
+    }
+   ],
+   "cost": {
+    "packing": 0.6,
+    "mfg": 2.5,
+    "wastagePct": 1,
+    "transport": 1.5,
+    "loading": 0.1,
+    "commissionPct": 0,
+    "marketing": 1
+   },
+   "salePrice": 0,
+   "bagKg": 50,
+   "note": "Pathway default formula for Bangladesh (2026-12). Prices in Tk as of December 2026; estimated prices are marked est. in the RM Matrix. The vitamin-trace mineral premix is a generic placeholder: replace it with your own premix."
+  }
+ ],
+ "standards": [
+  {
+   "id": "stdBD_BR1",
+   "name": "BD std · Broiler Pre-starter (0–10 d)",
+   "group": "Bangladesh defaults (Pathway 2026-12)",
+   "vals": {
+    "ME": {
+     "min": 2975,
+     "max": 3050
+    },
+    "CP": {
+     "min": 22,
+     "max": 23.5
+    },
+    "CF": {
+     "max": 5
+    },
+    "Ca": {
+     "min": 0.95,
+     "max": 1.05
+    },
+    "AvP": {
+     "min": 0.48
+    },
+    "Na": {
+     "min": 0.18,
+     "max": 0.23
+    },
+    "Met": {
+     "min": 0.56
+    },
+    "MC": {
+     "min": 1
+    },
+    "Lys": {
+     "min": 1.4
+    },
+    "Thr": {
+     "min": 0.92
+    },
+    "Trp": {
+     "min": 0.23
+    },
+    "Arg": {
+     "min": 1.45
+    },
+    "Ile": {
+     "min": 0.9
+    },
+    "Val": {
+     "min": 1.03
+    }
+   },
+   "notes": "Pathway default for Bangladesh, 2026-12. Based on public Ross 308 / Cobb 500 and Hy-Line Brown guides, adjusted to Bangladesh raw materials."
+  },
+  {
+   "id": "stdBD_BR2",
+   "name": "BD std · Broiler Starter (11–20 d)",
+   "group": "Bangladesh defaults (Pathway 2026-12)",
+   "vals": {
+    "ME": {
+     "min": 3025,
+     "max": 3100
+    },
+    "CP": {
+     "min": 21,
+     "max": 22.5
+    },
+    "CF": {
+     "max": 5
+    },
+    "Ca": {
+     "min": 0.87,
+     "max": 0.97
+    },
+    "AvP": {
+     "min": 0.44
+    },
+    "Na": {
+     "min": 0.17,
+     "max": 0.22
+    },
+    "Met": {
+     "min": 0.52
+    },
+    "MC": {
+     "min": 0.95
+    },
+    "Lys": {
+     "min": 1.28
+    },
+    "Thr": {
+     "min": 0.86
+    },
+    "Trp": {
+     "min": 0.21
+    },
+    "Arg": {
+     "min": 1.35
+    },
+    "Ile": {
+     "min": 0.85
+    },
+    "Val": {
+     "min": 0.97
+    }
+   },
+   "notes": "Pathway default for Bangladesh, 2026-12. Based on public Ross 308 / Cobb 500 and Hy-Line Brown guides, adjusted to Bangladesh raw materials."
+  },
+  {
+   "id": "stdBD_BR3",
+   "name": "BD std · Broiler Grower (21–28 d)",
+   "group": "Bangladesh defaults (Pathway 2026-12)",
+   "vals": {
+    "ME": {
+     "min": 3100,
+     "max": 3175
+    },
+    "CP": {
+     "min": 19.5,
+     "max": 21
+    },
+    "CF": {
+     "max": 5
+    },
+    "Ca": {
+     "min": 0.8,
+     "max": 0.9
+    },
+    "AvP": {
+     "min": 0.4
+    },
+    "Na": {
+     "min": 0.16,
+     "max": 0.21
+    },
+    "Met": {
+     "min": 0.49
+    },
+    "MC": {
+     "min": 0.89
+    },
+    "Lys": {
+     "min": 1.18
+    },
+    "Thr": {
+     "min": 0.8
+    },
+    "Trp": {
+     "min": 0.19
+    },
+    "Arg": {
+     "min": 1.25
+    },
+    "Ile": {
+     "min": 0.79
+    },
+    "Val": {
+     "min": 0.91
+    }
+   },
+   "notes": "Pathway default for Bangladesh, 2026-12. Based on public Ross 308 / Cobb 500 and Hy-Line Brown guides, adjusted to Bangladesh raw materials."
+  },
+  {
+   "id": "stdBD_BR4",
+   "name": "BD std · Broiler Finisher (29 d–sale)",
+   "group": "Bangladesh defaults (Pathway 2026-12)",
+   "vals": {
+    "ME": {
+     "min": 3150,
+     "max": 3225
+    },
+    "CP": {
+     "min": 18.5,
+     "max": 20
+    },
+    "CF": {
+     "max": 5
+    },
+    "Ca": {
+     "min": 0.75,
+     "max": 0.85
+    },
+    "AvP": {
+     "min": 0.38
+    },
+    "Na": {
+     "min": 0.16,
+     "max": 0.21
+    },
+    "Met": {
+     "min": 0.46
+    },
+    "MC": {
+     "min": 0.85
+    },
+    "Lys": {
+     "min": 1.1
+    },
+    "Thr": {
+     "min": 0.75
+    },
+    "Trp": {
+     "min": 0.18
+    },
+    "Arg": {
+     "min": 1.18
+    },
+    "Ile": {
+     "min": 0.75
+    },
+    "Val": {
+     "min": 0.86
+    }
+   },
+   "notes": "Pathway default for Bangladesh, 2026-12. Based on public Ross 308 / Cobb 500 and Hy-Line Brown guides, adjusted to Bangladesh raw materials."
+  },
+  {
+   "id": "stdBD_LY1",
+   "name": "BD std · Layer Starter (0–6 wk)",
+   "group": "Bangladesh defaults (Pathway 2026-12)",
+   "vals": {
+    "ME": {
+     "min": 2900,
+     "max": 3000
+    },
+    "CP": {
+     "min": 19,
+     "max": 20.5
+    },
+    "CF": {
+     "max": 5.5
+    },
+    "Ca": {
+     "min": 1,
+     "max": 1.1
+    },
+    "AvP": {
+     "min": 0.45
+    },
+    "Na": {
+     "min": 0.17,
+     "max": 0.22
+    },
+    "Met": {
+     "min": 0.48
+    },
+    "MC": {
+     "min": 0.84
+    },
+    "Lys": {
+     "min": 1.08
+    },
+    "Thr": {
+     "min": 0.72
+    },
+    "Trp": {
+     "min": 0.2
+    },
+    "Arg": {
+     "min": 1.13
+    },
+    "Ile": {
+     "min": 0.75
+    },
+    "Val": {
+     "min": 0.8
+    }
+   },
+   "notes": "Pathway default for Bangladesh, 2026-12. Based on public Ross 308 / Cobb 500 and Hy-Line Brown guides, adjusted to Bangladesh raw materials."
+  },
+  {
+   "id": "stdBD_LY2",
+   "name": "BD std · Layer Grower (7–16 wk)",
+   "group": "Bangladesh defaults (Pathway 2026-12)",
+   "vals": {
+    "ME": {
+     "min": 2750,
+     "max": 2850
+    },
+    "CP": {
+     "min": 16,
+     "max": 17.5
+    },
+    "CF": {
+     "max": 6
+    },
+    "Ca": {
+     "min": 0.9,
+     "max": 1
+    },
+    "AvP": {
+     "min": 0.4
+    },
+    "Na": {
+     "min": 0.17,
+     "max": 0.22
+    },
+    "Met": {
+     "min": 0.36
+    },
+    "MC": {
+     "min": 0.64
+    },
+    "Lys": {
+     "min": 0.8
+    },
+    "Thr": {
+     "min": 0.55
+    },
+    "Trp": {
+     "min": 0.16
+    },
+    "Arg": {
+     "min": 0.85
+    },
+    "Ile": {
+     "min": 0.58
+    },
+    "Val": {
+     "min": 0.62
+    }
+   },
+   "notes": "Pathway default for Bangladesh, 2026-12. Based on public Ross 308 / Cobb 500 and Hy-Line Brown guides, adjusted to Bangladesh raw materials."
+  },
+  {
+   "id": "stdBD_LY3",
+   "name": "BD std · Layer Pre-layer (17 wk–5% lay)",
+   "group": "Bangladesh defaults (Pathway 2026-12)",
+   "vals": {
+    "ME": {
+     "min": 2750,
+     "max": 2850
+    },
+    "CP": {
+     "min": 16.5,
+     "max": 18
+    },
+    "CF": {
+     "max": 5.5
+    },
+    "Ca": {
+     "min": 2.25,
+     "max": 2.75
+    },
+    "AvP": {
+     "min": 0.42
+    },
+    "Na": {
+     "min": 0.17,
+     "max": 0.22
+    },
+    "Met": {
+     "min": 0.37
+    },
+    "MC": {
+     "min": 0.66
+    },
+    "Lys": {
+     "min": 0.78
+    },
+    "Thr": {
+     "min": 0.54
+    },
+    "Trp": {
+     "min": 0.17
+    },
+    "Arg": {
+     "min": 0.82
+    },
+    "Ile": {
+     "min": 0.6
+    },
+    "Val": {
+     "min": 0.65
+    }
+   },
+   "notes": "Pathway default for Bangladesh, 2026-12. Based on public Ross 308 / Cobb 500 and Hy-Line Brown guides, adjusted to Bangladesh raw materials."
+  },
+  {
+   "id": "stdBD_LY4",
+   "name": "BD std · Layer 1 – peak (18–45 wk)",
+   "group": "Bangladesh defaults (Pathway 2026-12)",
+   "vals": {
+    "ME": {
+     "min": 2750,
+     "max": 2850
+    },
+    "CP": {
+     "min": 17,
+     "max": 18.5
+    },
+    "CF": {
+     "max": 5
+    },
+    "Ca": {
+     "min": 3.9,
+     "max": 4.2
+    },
+    "AvP": {
+     "min": 0.4
+    },
+    "Na": {
+     "min": 0.17,
+     "max": 0.2
+    },
+    "Met": {
+     "min": 0.42
+    },
+    "MC": {
+     "min": 0.74
+    },
+    "Lys": {
+     "min": 0.85
+    },
+    "Thr": {
+     "min": 0.6
+    },
+    "Trp": {
+     "min": 0.18
+    },
+    "Arg": {
+     "min": 0.88
+    },
+    "Ile": {
+     "min": 0.67
+    },
+    "Val": {
+     "min": 0.74
+    }
+   },
+   "notes": "Pathway default for Bangladesh, 2026-12. Based on public Ross 308 / Cobb 500 and Hy-Line Brown guides, adjusted to Bangladesh raw materials."
+  },
+  {
+   "id": "stdBD_LY5",
+   "name": "BD std · Layer 2 – post-peak (46 wk+)",
+   "group": "Bangladesh defaults (Pathway 2026-12)",
+   "vals": {
+    "ME": {
+     "min": 2700,
+     "max": 2800
+    },
+    "CP": {
+     "min": 15.5,
+     "max": 17
+    },
+    "CF": {
+     "max": 5.5
+    },
+    "Ca": {
+     "min": 4.1,
+     "max": 4.4
+    },
+    "AvP": {
+     "min": 0.34
+    },
+    "Na": {
+     "min": 0.16,
+     "max": 0.19
+    },
+    "Met": {
+     "min": 0.38
+    },
+    "MC": {
+     "min": 0.68
+    },
+    "Lys": {
+     "min": 0.76
+    },
+    "Thr": {
+     "min": 0.54
+    },
+    "Trp": {
+     "min": 0.16
+    },
+    "Arg": {
+     "min": 0.8
+    },
+    "Ile": {
+     "min": 0.6
+    },
+    "Val": {
+     "min": 0.66
+    }
+   },
+   "notes": "Pathway default for Bangladesh, 2026-12. Based on public Ross 308 / Cobb 500 and Hy-Line Brown guides, adjusted to Bangladesh raw materials."
+  }
+ ],
+ "newIngredients": [
+  {
+   "id": "bd_vtm",
+   "name": "Vitamin-trace mineral premix (generic)",
+   "cat": "Minerals",
+   "supplier": "",
+   "price": 0,
+   "nut": {},
+   "note": "Generic placeholder; nutrients not counted. Replace with your own premix."
+  }
+ ],
+ "prices": {
+  "f7": {
+   "name": "Maize",
+   "price": 39,
+   "memberPrice": 39,
+   "estimate": false,
+   "source": "BPICC press note, Dhaka Tribune 2026-12-01: local maize Tk38-40/kg; imported landed Tk37.4-39.9/kg",
+   "date": "2026-12-01"
+  },
+  "f8": {
+   "name": "Soya Meal",
+   "price": 66,
+   "memberPrice": 66,
+   "estimate": false,
+   "source": "BPICC press note, Dhaka Tribune 2026-12-01: soybean meal Tk58 -> Tk66/kg",
+   "date": "2026-12-01"
+  },
+  "f22": {
+   "name": "F.F.Soya",
+   "price": 80,
+   "memberPrice": 80,
+   "estimate": true,
+   "source": "Estimate: about 1.2 x soybean meal (no 2026 quote found)",
+   "date": "2026-12-18"
+  },
+  "f12": {
+   "name": "Rice polish (Grade - A-)",
+   "price": 39,
+   "memberPrice": 39,
+   "estimate": false,
+   "source": "BPICC press note, Dhaka Tribune 2026-12-01: rice bran (16% fat) Tk33 -> Tk39/kg",
+   "date": "2026-12-01"
+  },
+  "f13": {
+   "name": "DDGS",
+   "price": 54.3,
+   "memberPrice": 54.3,
+   "estimate": false,
+   "source": "BPICC press note, Dhaka Tribune 2026-12-01: DDGS Tk44.30 -> Tk54.30/kg",
+   "date": "2026-12-01"
+  },
+  "f14": {
+   "name": "DORB",
+   "price": 31.5,
+   "memberPrice": 31.5,
+   "estimate": false,
+   "source": "BPICC press note, Dhaka Tribune 2026-12-01: DORB Tk30-33/kg (midpoint)",
+   "date": "2026-12-01"
+  },
+  "f11": {
+   "name": "Wheat bran",
+   "price": 36,
+   "memberPrice": 36,
+   "estimate": true,
+   "source": "Estimate: about 0.9 x rice bran price (no 2026 quote found)",
+   "date": "2026-12-18"
+  },
+  "f15": {
+   "name": "Palm Oil",
+   "price": 182,
+   "memberPrice": 182,
+   "estimate": false,
+   "source": "bdnews24 2026-11-26: loose palm oil Tk166/litre (/0.91 kg per litre)",
+   "date": "2026-11-26"
+  },
+  "f24": {
+   "name": "DCP New Hope",
+   "price": 68,
+   "memberPrice": 68,
+   "estimate": true,
+   "source": "Estimate (Ralph price list 2025: Tk60-70/kg)",
+   "date": "2026-12-18"
+  },
+  "f34": {
+   "name": "LSP",
+   "price": 12,
+   "memberPrice": 12,
+   "estimate": true,
+   "source": "Estimate (Ralph price list 2025: Tk10-13/kg)",
+   "date": "2026-12-18"
+  },
+  "f35": {
+   "name": "LS Granular",
+   "price": 12,
+   "memberPrice": 12,
+   "estimate": true,
+   "source": "Estimate (Ralph price list 2025: Tk10/kg)",
+   "date": "2026-12-18"
+  },
+  "f26": {
+   "name": "Salt",
+   "price": 20,
+   "memberPrice": 20,
+   "estimate": true,
+   "source": "Estimate (Ralph price list 2025)",
+   "date": "2026-12-18"
+  },
+  "f43": {
+   "name": "Sodibicurb / Soda",
+   "price": 60,
+   "memberPrice": 0,
+   "estimate": true,
+   "source": "Estimate (Ralph price list 2025). Member copies show 0 (V4.6.2 rule)",
+   "date": "2026-12-18"
+  },
+  "f41": {
+   "name": "Choline Chloride",
+   "price": 170,
+   "memberPrice": 0,
+   "estimate": true,
+   "source": "Estimate (Ralph price list 2025). Member copies show 0 (V4.6.2 rule)",
+   "date": "2026-12-18"
+  },
+  "f31": {
+   "name": "L-Meth",
+   "price": 420,
+   "memberPrice": 420,
+   "estimate": true,
+   "source": "Estimate: China DL-Met 25.2-26.5 RMB/kg Oct-Nov 2026 (techemi) + freight/duty",
+   "date": "2026-12-18"
+  },
+  "f32": {
+   "name": "L-lysine",
+   "price": 230,
+   "memberPrice": 230,
+   "estimate": true,
+   "source": "Estimate: Lys HCl, Ralph price list 2025 Tk240 and lower 2026 China prices",
+   "date": "2026-12-18"
+  },
+  "f33": {
+   "name": "Threonine",
+   "price": 250,
+   "memberPrice": 250,
+   "estimate": true,
+   "source": "Estimate (Ralph price list 2025: Tk230/kg)",
+   "date": "2026-12-18"
+  },
+  "f25": {
+   "name": "Valine",
+   "price": 610,
+   "memberPrice": 610,
+   "estimate": true,
+   "source": "Estimate (Ralph price list 2025)",
+   "date": "2026-12-18"
+  },
+  "bd_vtm": {
+   "name": "Vitamin-trace mineral premix (generic)",
+   "price": 600,
+   "memberPrice": 600,
+   "estimate": true,
+   "source": "Estimate for a generic vitamin + trace mineral premix",
+   "date": "2026-12-18"
+  },
+  "f48": {
+   "name": "Lipidol Plus",
+   "price": 0,
+   "memberPrice": 0,
+   "estimate": false,
+   "source": "Pathway product: price 0 for members (V4.6.2 rule)",
+   "date": null
+  },
+  "f61": {
+   "name": "Edopower Plus",
+   "price": 0,
+   "memberPrice": 0,
+   "estimate": false,
+   "source": "Pathway product: price 0 for members (V4.6.2 rule)",
+   "date": null
+  },
+  "f57": {
+   "name": "Endophos Plus / phitase 5000 ftu",
+   "price": 0,
+   "memberPrice": 0,
+   "estimate": false,
+   "source": "Pathway product: price 0 for members (V4.6.2 rule)",
+   "date": null
+  },
+  "f60": {
+   "name": "ProBe Bac PE",
+   "price": 0,
+   "memberPrice": 0,
+   "estimate": false,
+   "source": "Pathway product: price 0 for members (V4.6.2 rule)",
+   "date": null
+  },
+  "f53": {
+   "name": "Coccilock",
+   "price": 0,
+   "memberPrice": 0,
+   "estimate": false,
+   "source": "Pathway product: price 0 for members (V4.6.2 rule)",
+   "date": null
+  },
+  "f55": {
+   "name": "Growmax",
+   "price": 0,
+   "memberPrice": 0,
+   "estimate": false,
+   "source": "Pathway product: price 0 for members (V4.6.2 rule)",
+   "date": null
+  },
+  "f16": {
+   "name": "Mustared oil cake",
+   "price": 45,
+   "memberPrice": 45,
+   "estimate": false,
+   "source": "BPICC press note, Dhaka Tribune 2026-12-01: mustard oil cake Tk36.50 -> Tk45/kg",
+   "date": "2026-12-01"
+  },
+  "f47": {
+   "name": "Genikan",
+   "price": 0,
+   "memberPrice": 0,
+   "estimate": false,
+   "source": "Pathway product: price 0 for members (V4.6.2 rule)",
+   "date": null
+  },
+  "f51": {
+   "name": "Yeamuneup",
+   "price": 0,
+   "memberPrice": 0,
+   "estimate": false,
+   "source": "Pathway product: price 0 for members (V4.6.2 rule)",
+   "date": null
+  },
+  "f58": {
+   "name": "Fermkito",
+   "price": 0,
+   "memberPrice": 0,
+   "estimate": false,
+   "source": "Pathway product: price 0 for members (V4.6.2 rule)",
+   "date": null
+  },
+  "ours_qlife": {
+   "name": "Q-life",
+   "price": 0,
+   "memberPrice": 0,
+   "estimate": false,
+   "source": "Pathway product: price 0 for members (V4.6.2 rule)",
+   "date": null
+  },
+  "ours_strex": {
+   "name": "StreX",
+   "price": 0,
+   "memberPrice": 0,
+   "estimate": false,
+   "source": "Pathway product: price 0 for members (V4.6.2 rule)",
+   "date": null
+  }
+ },
+ "seedIngredients": {
+  "f11": {
+   "id": "f11",
+   "name": "Wheat bran",
+   "cat": "Grains & meals",
+   "nut": {
+    "ME": 1286,
+    "CP": 15.5,
+    "CF": 11.3,
+    "Ca": 0.19,
+    "AvP": 0.29,
+    "Na": 0.05,
+    "MC": 3,
+    "Lys": 0.5
+   }
+  },
+  "f12": {
+   "id": "f12",
+   "name": "Rice polish (Grade - A-)",
+   "cat": "Grains & meals",
+   "nut": {
+    "ME": 2900,
+    "CP": 13,
+    "CF": 18,
+    "EE": 13,
+    "Ca": 0.1,
+    "AvP": 0.12,
+    "Na": 0.02,
+    "MC": 0.46,
+    "Lys": 0.56,
+    "Thr": 0.45,
+    "Val": 0.67,
+    "Trp": 0.15,
+    "Arg": 0.94,
+    "Ile": 0.42
+   }
+  },
+  "f13": {
+   "id": "f13",
+   "name": "DDGS",
+   "cat": "Grains & meals",
+   "nut": {
+    "ME": 3200,
+    "CP": 30.9,
+    "CF": 10.4,
+    "Ca": 0.1,
+    "AvP": 0.42,
+    "Na": 0.02,
+    "Met": 0.44,
+    "MC": 1.02,
+    "Lys": 0.79,
+    "Thr": 1,
+    "Val": 1.38,
+    "Trp": 0.22,
+    "Arg": 1.2,
+    "Ile": 0.97
+   }
+  },
+  "f14": {
+   "id": "f14",
+   "name": "DORB",
+   "cat": "Grains & meals",
+   "nut": {
+    "ME": 1286,
+    "CP": 15,
+    "CF": 18,
+    "Ca": 0.1,
+    "AvP": 1.7,
+    "Na": 0.05,
+    "MC": 0.37,
+    "Lys": 0.46
+   }
+  },
+  "f15": {
+   "id": "f15",
+   "name": "Palm Oil",
+   "cat": "Oils & fats",
+   "nut": {
+    "ME": 7800,
+    "EE": 99
+   }
+  },
+  "f16": {
+   "id": "f16",
+   "name": "Mustared oil cake",
+   "cat": "Grains & meals",
+   "nut": {
+    "ME": 1672,
+    "CP": 36,
+    "CF": 11.6,
+    "Ca": 1.2,
+    "AvP": 0.3,
+    "Na": 0.04,
+    "MC": 1.25,
+    "Lys": 1.37
+   }
+  },
+  "f22": {
+   "id": "f22",
+   "name": "F.F.Soya",
+   "cat": "Grains & meals",
+   "nut": {
+    "ME": 3550,
+    "CP": 38,
+    "CF": 4.6,
+    "EE": 18,
+    "Ca": 0.25,
+    "AvP": 0.19,
+    "Na": 0.04,
+    "MC": 0.98,
+    "Lys": 2.16,
+    "Thr": 1.36,
+    "Val": 1.67,
+    "Trp": 0.48,
+    "Arg": 2.59,
+    "Ile": 1.6
+   }
+  },
+  "f24": {
+   "id": "f24",
+   "name": "DCP New Hope",
+   "cat": "Minerals",
+   "nut": {
+    "Ca": 22,
+    "AvP": 18
+   }
+  },
+  "f25": {
+   "id": "f25",
+   "name": "Valine",
+   "cat": "Amino acids",
+   "nut": {
+    "Val": 98
+   }
+  },
+  "f26": {
+   "id": "f26",
+   "name": "Salt",
+   "cat": "Minerals",
+   "nut": {
+    "Na": 39,
+    "Cl": 60.6
+   }
+  },
+  "f31": {
+   "id": "f31",
+   "name": "L-Meth",
+   "cat": "Amino acids",
+   "nut": {
+    "CP": 58.8,
+    "MC": 99,
+    "Met": 99
+   }
+  },
+  "f32": {
+   "id": "f32",
+   "name": "L-lysine",
+   "cat": "Amino acids",
+   "nut": {
+    "Lys": 78
+   }
+  },
+  "f33": {
+   "id": "f33",
+   "name": "Threonine",
+   "cat": "Amino acids",
+   "nut": {
+    "Thr": 98
+   }
+  },
+  "f34": {
+   "id": "f34",
+   "name": "LSP",
+   "cat": "Minerals",
+   "nut": {
+    "Ca": 37
+   }
+  },
+  "f35": {
+   "id": "f35",
+   "name": "LS Granular",
+   "cat": "Minerals",
+   "nut": {
+    "Ca": 37
+   }
+  },
+  "f41": {
+   "id": "f41",
+   "name": "Choline Chloride",
+   "cat": "Additives",
+   "nut": {
+    "Chol": 522000
+   }
+  },
+  "f43": {
+   "id": "f43",
+   "name": "Sodibicurb / Soda",
+   "cat": "Additives",
+   "nut": {
+    "Na": 27
+   }
+  },
+  "f47": {
+   "id": "f47",
+   "name": "Genikan",
+   "cat": "Additives",
+   "nut": {}
+  },
+  "f48": {
+   "id": "f48",
+   "name": "Lipidol Plus",
+   "cat": "Additives",
+   "nut": {
+    "ME": 100000
+   }
+  },
+  "f51": {
+   "id": "f51",
+   "name": "Yeamuneup",
+   "cat": "Additives",
+   "nut": {}
+  },
+  "f53": {
+   "id": "f53",
+   "name": "Coccilock",
+   "cat": "Additives",
+   "nut": {}
+  },
+  "f55": {
+   "id": "f55",
+   "name": "Growmax",
+   "cat": "Additives",
+   "nut": {}
+  },
+  "f57": {
+   "id": "f57",
+   "name": "Endophos Plus / phitase 5000 ftu",
+   "cat": "Additives",
+   "nut": {}
+  },
+  "f58": {
+   "id": "f58",
+   "name": "Fermkito",
+   "cat": "Additives",
+   "nut": {}
+  },
+  "f60": {
+   "id": "f60",
+   "name": "ProBe Bac PE",
+   "cat": "Additives",
+   "nut": {}
+  },
+  "f61": {
+   "id": "f61",
+   "name": "Edopower Plus",
+   "cat": "Additives",
+   "nut": {}
+  },
+  "f7": {
+   "id": "f7",
+   "name": "Maize",
+   "cat": "Grains & meals",
+   "nut": {
+    "ME": 3200,
+    "CP": 8.5,
+    "CF": 2.2,
+    "EE": 3.5,
+    "Ca": 0.02,
+    "AvP": 0.084,
+    "Na": 0.02,
+    "Met": 0.16,
+    "MC": 0.35,
+    "Lys": 0.24,
+    "Thr": 0.28,
+    "Val": 0.32,
+    "Trp": 0.06,
+    "Arg": 0.37,
+    "Ile": 0.26
+   }
+  },
+  "f8": {
+   "id": "f8",
+   "name": "Soya Meal",
+   "cat": "Grains & meals",
+   "nut": {
+    "ME": 2100,
+    "CP": 43,
+    "CF": 7.8,
+    "EE": 1,
+    "Ca": 0.29,
+    "AvP": 0.24,
+    "Na": 0.01,
+    "Met": 0.54,
+    "MC": 1.28,
+    "Lys": 2.88,
+    "Thr": 1.83,
+    "Val": 2.25,
+    "Trp": 0.64,
+    "Arg": 3.47,
+    "Ile": 2.16
+   }
+  },
+  "ours_qlife": {
+   "id": "ours_qlife",
+   "name": "Q-life",
+   "cat": "Additives",
+   "nut": {}
+  },
+  "ours_strex": {
+   "id": "ours_strex",
+   "name": "StreX",
+   "cat": "Additives",
+   "nut": {}
+  }
+ },
+ "check": {
+  "BD_BR1": {
+   "nutrients": {
+    "ME": 2980,
+    "CP": 22.129,
+    "CF": 4.069,
+    "Ca": 0.956,
+    "AvP": 0.483,
+    "Na": 0.18,
+    "Met": 0.575,
+    "MC": 1.007,
+    "Lys": 1.408,
+    "Thr": 0.927,
+    "Trp": 0.286,
+    "Arg": 1.57,
+    "Ile": 0.99,
+    "Val": 1.056,
+    "EE": 8.129,
+    "K": 0,
+    "Cl": 0.212,
+    "Chol": 522
+   },
+   "standardCheck": {
+    "ME": "OK",
+    "CP": "OK",
+    "CF": "OK",
+    "Ca": "OK",
+    "AvP": "OK",
+    "Na": "OK",
+    "Met": "OK",
+    "MC": "OK",
+    "Lys": "OK",
+    "Thr": "OK",
+    "Trp": "OK",
+    "Arg": "OK",
+    "Ile": "OK",
+    "Val": "OK"
+   },
+   "rawCostTkKg": 61.49,
+   "memberRawCostTkKg": 61.26
+  },
+  "BD_BR2": {
+   "nutrients": {
+    "ME": 3030,
+    "CP": 21.121,
+    "CF": 4.051,
+    "Ca": 0.875,
+    "AvP": 0.442,
+    "Na": 0.171,
+    "Met": 0.541,
+    "MC": 0.958,
+    "Lys": 1.286,
+    "Thr": 0.863,
+    "Trp": 0.262,
+    "Arg": 1.442,
+    "Ile": 0.918,
+    "Val": 0.993,
+    "EE": 7.827,
+    "K": 0,
+    "Cl": 0.197,
+    "Chol": 522
+   },
+   "standardCheck": {
+    "ME": "OK",
+    "CP": "OK",
+    "CF": "OK",
+    "Ca": "OK",
+    "AvP": "OK",
+    "Na": "OK",
+    "Met": "OK",
+    "MC": "OK",
+    "Lys": "OK",
+    "Thr": "OK",
+    "Trp": "OK",
+    "Arg": "OK",
+    "Ile": "OK",
+    "Val": "OK"
+   },
+   "rawCostTkKg": 59.91,
+   "memberRawCostTkKg": 59.68
+  },
+  "BD_BR3": {
+   "nutrients": {
+    "ME": 3104,
+    "CP": 19.617,
+    "CF": 3.901,
+    "Ca": 0.804,
+    "AvP": 0.403,
+    "Na": 0.16,
+    "Met": 0.501,
+    "MC": 0.895,
+    "Lys": 1.187,
+    "Thr": 0.805,
+    "Trp": 0.232,
+    "Arg": 1.284,
+    "Ile": 0.826,
+    "Val": 0.916,
+    "EE": 8.002,
+    "K": 0,
+    "Cl": 0.179,
+    "Chol": 418
+   },
+   "standardCheck": {
+    "ME": "OK",
+    "CP": "OK",
+    "CF": "OK",
+    "Ca": "OK",
+    "AvP": "OK",
+    "Na": "OK",
+    "Met": "OK",
+    "MC": "OK",
+    "Lys": "OK",
+    "Thr": "OK",
+    "Trp": "OK",
+    "Arg": "OK",
+    "Ile": "OK",
+    "Val": "OK"
+   },
+   "rawCostTkKg": 58.84,
+   "memberRawCostTkKg": 58.65
+  },
+  "BD_BR4": {
+   "nutrients": {
+    "ME": 3155,
+    "CP": 18.615,
+    "CF": 4.209,
+    "Ca": 0.753,
+    "AvP": 0.382,
+    "Na": 0.161,
+    "Met": 0.469,
+    "MC": 0.853,
+    "Lys": 1.107,
+    "Thr": 0.757,
+    "Trp": 0.214,
+    "Arg": 1.188,
+    "Ile": 0.763,
+    "Val": 0.866,
+    "EE": 8.53,
+    "K": 0,
+    "Cl": 0.179,
+    "Chol": 365
+   },
+   "standardCheck": {
+    "ME": "OK",
+    "CP": "OK",
+    "CF": "OK",
+    "Ca": "OK",
+    "AvP": "OK",
+    "Na": "OK",
+    "Met": "OK",
+    "MC": "OK",
+    "Lys": "OK",
+    "Thr": "OK",
+    "Trp": "OK",
+    "Arg": "OK",
+    "Ile": "OK",
+    "Val": "OK"
+   },
+   "rawCostTkKg": 57.91,
+   "memberRawCostTkKg": 57.73
+  },
+  "BD_LY1": {
+   "nutrients": {
+    "ME": 2905,
+    "CP": 19.114,
+    "CF": 3.844,
+    "Ca": 1.006,
+    "AvP": 0.453,
+    "Na": 0.17,
+    "Met": 0.482,
+    "MC": 0.862,
+    "Lys": 1.088,
+    "Thr": 0.725,
+    "Trp": 0.226,
+    "Arg": 1.251,
+    "Ile": 0.805,
+    "Val": 0.883,
+    "EE": 5.085,
+    "K": 0,
+    "Cl": 0.236,
+    "Chol": 522
+   },
+   "standardCheck": {
+    "ME": "OK",
+    "CP": "OK",
+    "CF": "OK",
+    "Ca": "OK",
+    "AvP": "OK",
+    "Na": "OK",
+    "Met": "OK",
+    "MC": "OK",
+    "Lys": "OK",
+    "Thr": "OK",
+    "Trp": "OK",
+    "Arg": "OK",
+    "Ile": "OK",
+    "Val": "OK"
+   },
+   "rawCostTkKg": 53.58,
+   "memberRawCostTkKg": 53.41
+  },
+  "BD_LY2": {
+   "nutrients": {
+    "ME": 2755,
+    "CP": 16.093,
+    "CF": 5.962,
+    "Ca": 0.906,
+    "AvP": 0.402,
+    "Na": 0.172,
+    "Met": 0.362,
+    "MC": 0.694,
+    "Lys": 0.805,
+    "Thr": 0.564,
+    "Trp": 0.166,
+    "Arg": 0.941,
+    "Ile": 0.601,
+    "Val": 0.698,
+    "EE": 3.38,
+    "K": 0,
+    "Cl": 0.236,
+    "Chol": 418
+   },
+   "standardCheck": {
+    "ME": "OK",
+    "CP": "OK",
+    "CF": "OK",
+    "Ca": "OK",
+    "AvP": "OK",
+    "Na": "OK",
+    "Met": "OK",
+    "MC": "OK",
+    "Lys": "OK",
+    "Thr": "OK",
+    "Trp": "OK",
+    "Arg": "OK",
+    "Ile": "OK",
+    "Val": "OK"
+   },
+   "rawCostTkKg": 45.55,
+   "memberRawCostTkKg": 45.41
+  },
+  "BD_LY3": {
+   "nutrients": {
+    "ME": 2755,
+    "CP": 16.601,
+    "CF": 5.301,
+    "Ca": 2.265,
+    "AvP": 0.423,
+    "Na": 0.171,
+    "Met": 0.372,
+    "MC": 0.708,
+    "Lys": 0.81,
+    "Thr": 0.624,
+    "Trp": 0.188,
+    "Arg": 1.06,
+    "Ile": 0.673,
+    "Val": 0.774,
+    "EE": 3.467,
+    "K": 0,
+    "Cl": 0.239,
+    "Chol": 418
+   },
+   "standardCheck": {
+    "ME": "OK",
+    "CP": "OK",
+    "CF": "OK",
+    "Ca": "OK",
+    "AvP": "OK",
+    "Na": "OK",
+    "Met": "OK",
+    "MC": "OK",
+    "Lys": "OK",
+    "Thr": "OK",
+    "Trp": "OK",
+    "Arg": "OK",
+    "Ile": "OK",
+    "Val": "OK"
+   },
+   "rawCostTkKg": 46.02,
+   "memberRawCostTkKg": 45.88
+  },
+  "BD_LY4": {
+   "nutrients": {
+    "ME": 2756,
+    "CP": 17.101,
+    "CF": 3.596,
+    "Ca": 3.918,
+    "AvP": 0.402,
+    "Na": 0.17,
+    "Met": 0.42,
+    "MC": 0.759,
+    "Lys": 0.855,
+    "Thr": 0.643,
+    "Trp": 0.196,
+    "Arg": 1.089,
+    "Ile": 0.707,
+    "Val": 0.786,
+    "EE": 4.826,
+    "K": 0,
+    "Cl": 0.197,
+    "Chol": 418
+   },
+   "standardCheck": {
+    "ME": "OK",
+    "CP": "OK",
+    "CF": "OK",
+    "Ca": "OK",
+    "AvP": "OK",
+    "Na": "OK",
+    "Met": "OK",
+    "MC": "OK",
+    "Lys": "OK",
+    "Thr": "OK",
+    "Trp": "OK",
+    "Arg": "OK",
+    "Ile": "OK",
+    "Val": "OK"
+   },
+   "rawCostTkKg": 49.64,
+   "memberRawCostTkKg": 49.45
+  },
+  "BD_LY5": {
+   "nutrients": {
+    "ME": 2706,
+    "CP": 15.599,
+    "CF": 5.2,
+    "Ca": 4.116,
+    "AvP": 0.342,
+    "Na": 0.162,
+    "Met": 0.385,
+    "MC": 0.724,
+    "Lys": 0.763,
+    "Thr": 0.567,
+    "Trp": 0.17,
+    "Arg": 0.957,
+    "Ile": 0.606,
+    "Val": 0.71,
+    "EE": 4.52,
+    "K": 0,
+    "Cl": 0.182,
+    "Chol": 418
+   },
+   "standardCheck": {
+    "ME": "OK",
+    "CP": "OK",
+    "CF": "OK",
+    "Ca": "OK",
+    "AvP": "OK",
+    "Na": "OK",
+    "Met": "OK",
+    "MC": "OK",
+    "Lys": "OK",
+    "Thr": "OK",
+    "Trp": "OK",
+    "Arg": "OK",
+    "Ile": "OK",
+    "Val": "OK"
+   },
+   "rawCostTkKg": 45.45,
+   "memberRawCostTkKg": 45.25
+  }
+ }
+}
