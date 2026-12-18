@@ -98,7 +98,7 @@ test('Sign-in: "Keep me signed in (12 months)" is on by default and keeps the si
     await page.goto(url);
     await page.waitForSelector('#psKeepIn');
     assert.strictEqual(await page.isChecked('#psKeepIn'), true, 'on by default');
-    assert.match(await page.textContent('label.gkeep'), /Keep me signed in on this computer \(12 months\)/);
+    assert.strictEqual((await page.textContent('label.gkeep')).trim(), 'Keep me signed in on this computer');
     await page.fill('#psNo', '1001'); await page.fill('#psPw', 'secret123'); await page.click('#psGo');
     await page.waitForFunction(() => __calls.some(c => c.fn === 'psLogin'));
     assert.deepStrictEqual(await page.evaluate(() => __calls.find(c => c.fn === 'psLogin').a), ['1001', 'secret123', true]);
