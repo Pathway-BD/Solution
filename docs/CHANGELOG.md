@@ -1,5 +1,11 @@
 # PathwaySolution changelog
 
+## V4.14.7 (2026-12-18)
+
+- Price simulation: the Margin box is gone. The pie chart card now starts at the top on the right, beside the cost boxes, "Change all prices by" and the ingredient table, so the space beside the boxes is used.
+- Pie legend in two even columns (2 × n): names line up, each % right beside its name column; a long name is shortened with "…" (full name on hover).
+- Client only; no server file changed.
+
 ## V4.14.6 (2026-12-18)
 
 - Price simulation: the Total cost /kg box is gone (it added the packing etc. costs, not needed here). The cost boxes now have their own soft colour (green, blue, yellow) with a coloured edge, and the difference sits in a small pill next to the new value.
