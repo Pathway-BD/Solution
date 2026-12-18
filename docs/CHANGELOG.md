@@ -1,5 +1,9 @@
 # PathwaySolution changelog
 
+## V4.8.1 (2026-12-18)
+
+- **Members page**: Last sign-in and Last saved show dates as year.month.day, e.g. `26.12.17 14:03`.
+
 ## V4.8 (2026-12-18)
 
 - **Member sign-ins**: every successful member sign-in is recorded on the server: last sign-in, total count, and a count per month (kept for a later year / month summary). Wrong passwords and admin sign-ins are not counted.

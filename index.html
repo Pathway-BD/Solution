@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PathwaySolution V4.8 · Feed Formulation</title>
+<title>PathwaySolution V4.8.1 · Feed Formulation</title>
 <link rel="icon" href="favicon.ico?v=3" sizes="any">
 <link rel="icon" type="image/png" href="icons/icon-32.png?v=3">
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=3">
@@ -1113,7 +1113,7 @@ const CAT_KO={'곡물·박류':'Grains & meals','미네랄':'Minerals','아미�
 const migrate=d=>{(d.ingredients||[]).forEach(g=>{if(CAT_KO[g.cat])g.cat=CAT_KO[g.cat];if(CAT_KO[g.sub])g.sub=CAT_KO[g.sub]; g.nut=g.nut||{}; if(/^l-?meth/i.test(g.name||'')&&g.nut.Met==null&&g.nut.MC>=90) g.nut.Met=g.nut.MC; if(/^l-?lys/i.test(g.name||'')&&g.nut.Lys==null) g.nut.Lys=78;}); ensureSettings(d); return d;};
 const LSKEY='pathwaysolution.data.v1', OLDKEY='feedFormulation.data.en.v1';
 const TRASH_DAYS=15;
-const APP_VERSION='4.8', APP_BUILD='2026-12-18', DATA_SCHEMA=2;
+const APP_VERSION='4.8.1', APP_BUILD='2026-12-18', DATA_SCHEMA=2;
 const IS_GAS=(()=>{ try{ return !!(window.google&&google.script&&google.script.run); }catch(e){ return false; } })();
 if(IS_GAS) document.documentElement.classList.add('nosess');
 const psShell=()=>{ document.documentElement.classList.toggle('nosess',IS_GAS&&!psSess.no); if(document.getElementById('saveState')) renderSaveState(); };
@@ -1354,6 +1354,8 @@ function applyData(d,label){
   commit(); dirtySinceFile=false; renderSaveState();
 }
 const dataCounts=d=>{ const n=k=>(d[k]||[]).length; return `${n('ingredients')} ingredients · ${n('formulas')} feed formulas · ${n('premixes')} feed mixes · ${n('standards')} standards`+(n('archive')?` · ${n('archive')} archived`:''); };
+/* V4.8.1: short year.month.day for the Members page, e.g. 26.12.17 14:03 */
+const dshort=t=>{ if(!t) return '–'; const x=new Date(t); if(isNaN(x)) return '–'; const p=n=>String(n).padStart(2,'0'); return `${p(x.getFullYear()%100)}.${p(x.getMonth()+1)}.${p(x.getDate())} ${p(x.getHours())}:${p(x.getMinutes())}`; };
 const dtm=t=>{ if(!t) return '–'; const x=new Date(t); return isNaN(x)?'–':x.toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}); };
 function confirmImport(r,fn){
   const m=r.meta;
@@ -1535,11 +1537,11 @@ async function psLeaveCurrent(){
   return true;
 }
 function psAdminRow(m){
-  const last=m.last?dtm(m.last.savedAt)+(m.last.savedBy?' · '+esc(m.last.savedBy):''):'–';
+  const last=m.last?dshort(m.last.savedAt)+(m.last.savedBy?' · '+esc(m.last.savedBy):''):'–';
   const st=m.master?'<span class="muted">admin only</span>':!m.hasPw?'<span class="paused">No password</span>':m.active?'Active':'<span class="paused">Paused</span>';
   const acts=`<button class="btn sm pri" data-ps="open" data-no="${esc(m.no)}">Open</button>`+(m.master?'':
    ` <button class="btn sm" data-ps="edit" data-no="${esc(m.no)}">Edit</button> <button class="btn sm" data-ps="resetpw" data-no="${esc(m.no)}">New password</button> <button class="btn sm" data-ps="${m.active?'pause':'resume'}" data-no="${esc(m.no)}">${m.active?'Pause':'Activate'}</button>`);
-  const vi=m.visits||{}, vl=m.master?'':vi.last?dtm(vi.last):'<span class="muted">never</span>', vn=m.master?'':(vi.n||0).toLocaleString('en-US');
+  const vi=m.visits||{}, vl=m.master?'':vi.last?dshort(vi.last):'<span class="muted">never</span>', vn=m.master?'':(vi.n||0).toLocaleString('en-US');
   return `<tr><td><b>${esc(m.no)}</b></td><td>${esc(m.name)}</td><td>${m.master?'':esc(m.email)}</td><td>${st}</td><td class="small">${vl}</td><td class="small" style="text-align:right">${vn}</td><td class="small">${last}</td><td class="acts">${acts}</td></tr>`;
 }
 function psAdminShow(msg){
