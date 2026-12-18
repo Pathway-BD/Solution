@@ -1,5 +1,12 @@
 # PathwaySolution changelog
 
+## V4.14.4 (2026-12-18)
+
+- Google Tag Manager (GTM-WF6W245L, from V4.14.2) removed: visits are counted once, in GA4 G-VTL7HPKJYM.
+- The member number is kept as the GA4 user property `member_no` (`admin` for the administrator): from a saved sign-in before the first page view (so "Keep me signed in" visits count per member), and at sign-in; cleared on Sign out. Still only the number – no name, email or password. To see it in reports, register `member_no` as a user-scoped custom dimension (and `member_no` / `board` as event-scoped) in GA4 Admin → Custom definitions.
+- Sign-in screen: the box now reads just "Keep me signed in on this computer" (the 12 months are no longer shown; the sign-in is still kept for 12 months).
+- Client only; no server file changed.
+
 ## V4.14.3 (2026-12-18)
 
 - **Google Analytics 4** (gtag.js, measurement ID G-VTL7HPKJYM) in the page head, only on the published site pathway-bd.github.io. Page views carry `page_path` (/Solution/…) so this program's traffic can be filtered from the other site on the same stream.
