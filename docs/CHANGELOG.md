@@ -1,5 +1,9 @@
 # PathwaySolution changelog
 
+## V4.13.1 (2026-12-18)
+
+- **Save version** moved from the top bar into the formula header, left of **Find lowest cost**. It shows the version it will save ("as v2") or that the formula is saved ("v2 saved"). Same action as before. Client only.
+
 ## V4.13 (2026-12-18)
 
 Faster loading. Each request to the Apps Script server costs about 0.6–1.5 s before any work is done (measured on the live server), so the main change is fewer requests in a row.
