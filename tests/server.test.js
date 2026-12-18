@@ -1,5 +1,5 @@
 /*
- * Tests for the Apps Script server (server/Code.gs + server/Board.gs), run in Node with mocked Google services.
+ * Tests for the Apps Script server (server/Code.gs + Board.gs + BdDefaults.gs), run in Node with mocked Google services.
  * Run: node --test tests/server.test.js
  */
 const test = require('node:test');
@@ -9,7 +9,7 @@ const path = require('path');
 const vm = require('vm');
 const crypto = require('crypto');
 
-const SRC = ['Code.gs', 'Board.gs'].map(f => fs.readFileSync(path.join(__dirname, '..', 'server', f), 'utf8')).join('\n');
+const SRC = ['Code.gs', 'Board.gs', 'BdDefaults.gs'].map(f => fs.readFileSync(path.join(__dirname, '..', 'server', f), 'utf8')).join('\n');
 
 function makeServer(opts) {
   opts = opts || {};
@@ -273,4 +273,105 @@ test('sign-ins: a counting error never blocks the sign-in', () => {
   s.props['m:m7'] = JSON.stringify({ no: 'M7', name: 'Member seven', active: true, pw: s.ctx.hashPw_('goodpass1', 1) });
   s.ctx.Utilities.formatDate = () => { throw new Error('boom'); };
   assert.strictEqual(s.ctx.psLogin('m7', 'goodpass1').user, 'M7');
+});
+
+/* ---------- V4.9: Bangladesh default formulas for new members (server/BdDefaults.gs) ---------- */
+const PKG = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'server', 'bd_defaults_2026-12.json'), 'utf8'));
+const SEED = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8').match(/const SEED = (\{.*?\});\n/)[1]);
+const BD_F = ['BD_BR1', 'BD_BR2', 'BD_BR3', 'BD_BR4', 'BD_LY1', 'BD_LY2', 'BD_LY3', 'BD_LY4', 'BD_LY5'];
+function masterLike() {   // SEED as the master data, with a few master prices, a foreign additive and a customer formula
+  const d = JSON.parse(JSON.stringify(SEED));
+  d.ingredients.find(g => g.id === 'f8').price = 70;                       // master already has a soya price
+  d.ingredients.find(g => g.id === 'f15').price = 1.5; d.ingredients.find(g => g.id === 'f15').cur = 'USD';
+  d.ingredients.find(g => g.id === 'f48').price = 900;                     // our additive: members see 0
+  d.ingredients = d.ingredients.filter(g => g.id !== 'f25');               // Valine missing in the master
+  d.ingredients.push({ id: 'x1', name: 'Rival Enzyme', cat: 'Enzymes', price: 500, nut: {} });
+  d.formulas = [{ id: 'own1', name: 'Admin broiler', customer: '', status: 'active', batchKg: 1000, balancer: 'f7', items: [{ ing: 'f7', kg: '' }, { ing: 'f8', kg: 300 }, { ing: 'x1', kg: 0.1 }], cost: {} },
+    { id: 'cust1', name: 'For Farm B', customer: 'Farm B', items: [{ ing: 'f7', kg: 1 }], cost: {} }];
+  d.settings = { cur: { display: 'USD', rates: [{ code: 'USD', sym: 'US$', rate: 122.8 }] } };
+  return d;
+}
+function createWith(master, from) {
+  const s = makeServer(); let created = null;
+  s.ctx.newestJson_ = () => ({}); s.ctx.folderOf_ = () => ({}); s.ctx.readText_ = () => JSON.stringify({ app: 'PathwaySolution', schema: 2, data: master });
+  s.ctx.root_ = () => ({ createFolder: () => ({ getId: () => 'fold', createFile: (n, t) => { created = t; return { setDescription() {}, getSize: () => t.length }; } }) });
+  s.ctx.createMember_({ no: 'M9', name: 'Member nine', from: from || 'master', blank: JSON.stringify({ data: JSON.parse(JSON.stringify(SEED)) }) }, s.ctx.hashPw_('pw123456', 1));
+  return { s, d: JSON.parse(created).data };
+}
+
+test('BD defaults: BdDefaults.gs holds exactly server/bd_defaults_2026-12.json', () => {
+  const s = makeServer();
+  assert.deepStrictEqual(J(vm.runInContext('BD_DEFAULTS', s.ctx)), PKG);
+});
+
+test('BD defaults: a new member gets the 9 formulas, 9 standards and bd_vtm, shown in Taka', () => {
+  const master = masterLike(), { s, d } = createWith(master);
+  assert.deepStrictEqual(d.formulas.map(f => f.id), BD_F.concat(['own1']), 'defaults first, then the admin\'s own formulas; customer formula left out');
+  assert.deepStrictEqual(d.standards.filter(x => /^stdBD_/.test(x.id)).map(x => x.id), BD_F.map(id => 'std' + id));
+  d.formulas.filter(f => /^BD_/.test(f.id)).forEach(f => {
+    assert.ok(!('review' in f) && !('matrix' in f) && !f.customer, f.id + ' carries no customer data');
+    assert.strictEqual(f.standard, 'std' + f.id); assert.strictEqual(f.balancer, 'f7');
+    f.items.forEach(it => assert.ok(d.ingredients.some(g => g.id === it.ing), f.id + ' uses ' + it.ing));
+  });
+  const vtm = d.ingredients.find(g => g.id === 'bd_vtm');
+  assert.strictEqual(vtm.cat, 'Minerals'); assert.strictEqual(vtm.price, 600); assert.strictEqual(vtm.est, true);
+  assert.strictEqual(d.settings.cur.display, 'BDT');
+  assert.deepStrictEqual(d.formulas.find(f => f.id === 'own1').items.map(i => i.ing), ['f7', 'f8'], 'own formula only loses the foreign additive');
+  assert.strictEqual(JSON.stringify(master), JSON.stringify(masterLike()), 'master data unchanged');
+  assert.ok(s.mails.length === 0);
+});
+
+test('BD defaults: prices fill only zero / blank master prices; additives stay 0; sources and estimates copied', () => {
+  const { s, d } = createWith(masterLike()), g = id => d.ingredients.find(x => x.id === id);
+  assert.strictEqual(g('f7').price, 39); assert.match(g('f7').source, /BPICC/); assert.ok(!g('f7').est);
+  assert.strictEqual(g('f8').price, 70, 'a non-zero master price is never overwritten'); assert.ok(!g('f8').source);
+  assert.strictEqual(g('f15').price, 1.5); assert.strictEqual(g('f15').cur, 'USD');
+  assert.strictEqual(g('f22').price, 80); assert.strictEqual(g('f22').est, true);
+  assert.strictEqual(g('f25').name, 'Valine'); assert.strictEqual(g('f25').price, 610, 'missing ingredient added from the SEED record');
+  for (const id of ['f41', 'f43', 'f48', 'f61', 'f57', 'f60', 'f53', 'f55']) assert.strictEqual(g(id).price, 0, id);
+  assert.ok(!d.ingredients.some(x => x.id === 'x1'), 'non-Pathway additive removed');
+  d.ingredients.filter(x => s.ctx.isAdditive_(x)).forEach(x => assert.ok(s.ctx.ourProduct_(x.name) || s.ctx.commodity_(x.name), x.name));
+});
+
+test('BD defaults: "Blank prices" start gets the formulas but no prices', () => {
+  const { d } = createWith(masterLike(), 'blank');
+  assert.ok(BD_F.every(id => d.formulas.some(f => f.id === id)));
+  assert.strictEqual(d.ingredients.find(g => g.id === 'f7').price, 0);
+  assert.strictEqual(d.ingredients.find(g => g.id === 'bd_vtm').price, 0);
+});
+
+test('BD defaults: merging twice adds nothing and replaces nothing', () => {
+  const s = makeServer(), d = JSON.parse(JSON.stringify(SEED));
+  s.ctx.addBdDefaults_(d);
+  d.formulas[0].name = 'Renamed by member'; d.ingredients.find(g => g.id === 'f7').price = 41;
+  const before = JSON.stringify(d);
+  s.ctx.addBdDefaults_(d);
+  assert.strictEqual(JSON.stringify(d), before);
+});
+
+test('BD defaults: recalculated nutrients match the package check within 0.5%, and every standard is met', () => {
+  const s = makeServer(), d = JSON.parse(JSON.stringify(SEED));
+  s.ctx.addBdDefaults_(d); s.ctx.memberSafeData_(d);
+  const ing = id => d.ingredients.find(g => g.id === id);
+  for (const id of BD_F) {
+    const f = d.formulas.find(x => x.id === id), q = {}; let others = 0;   // calcFeed: the balancer fills to batchKg
+    f.items.forEach(it => { if (it.ing !== f.balancer) { q[it.ing] = (q[it.ing] || 0) + +it.kg; others += +it.kg; } });
+    q[f.balancer] = f.batchKg - others;
+    const tot = Object.values(q).reduce((a, b) => a + b, 0), nut = {}; let raw = 0;
+    for (const k in q) { const g = ing(k); raw += q[k] * (+g.price || 0); for (const n in g.nut) nut[n] = (nut[n] || 0) + q[k] * g.nut[n]; }
+    assert.strictEqual(tot, 1000, id + ' total');
+    const ck = PKG.check[id];
+    for (const n in ck.nutrients) {
+      const v = (nut[n] || 0) / tot, e = ck.nutrients[n];
+      assert.ok(e ? Math.abs(v - e) / Math.abs(e) <= 0.005 : Math.abs(v) < 1e-9, `${id} ${n}: ${v} vs ${e}`);
+    }
+    const st = d.standards.find(x => x.id === f.standard);
+    for (const n in st.vals) {
+      const v = (nut[n] || 0) / tot, lim = st.vals[n], R = x => Math.abs(lim.min != null ? lim.min : lim.max) >= 100 ? Math.round(x) : Math.round(x * 1000) / 1000;   // as stdStatus
+      if (lim.min != null) assert.ok(R(v) >= R(lim.min), `${id} ${n} ${v} < ${lim.min}`);
+      if (lim.max != null) assert.ok(R(v) <= R(lim.max), `${id} ${n} ${v} > ${lim.max}`);
+      assert.strictEqual(ck.standardCheck[n], 'OK', id + ' ' + n);
+    }
+    assert.ok(Math.abs(raw / tot - ck.memberRawCostTkKg) < 0.011, `${id} member raw cost ${raw / tot} vs ${ck.memberRawCostTkKg}`);
+  }
 });

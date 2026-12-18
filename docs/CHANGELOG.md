@@ -1,5 +1,14 @@
 # PathwaySolution changelog
 
+## V4.9 (2026-12-18)
+
+- **Bangladesh default formulas for new members**: accounts created after this update start with 9 recommended formulas (broiler Pre-starter, Starter, Grower, Finisher; layer Starter, Grower, Pre-layer, Layer 1 peak, Layer 2 post-peak). Each formula comes with its own nutrient standard (group "Bangladesh defaults (Pathway 2026-12)"), and maize is the balancer. They are listed above the admin's own formulas.
+- **Prices in Taka**: new members see prices in Tk. Prices from December 2026 market reports (BPICC / Dhaka Tribune, bdnews24) are filled in only where the master price is 0 or empty. A master price is never overwritten. Estimated prices are marked *est.* with their source. Pathway additives, choline chloride and soda stay at 0 (V4.6.2 rule).
+- **Generic vitamin-trace mineral premix** (`bd_vtm`, Minerals, no nutrient values) is added as a placeholder for the member's own premix.
+- **Server only**: the defaults live in `server/BdDefaults.gs`, which is generated from `server/bd_defaults_2026-12.json` by `node tools/gen-bd-defaults.js .`. The public page holds no formulas or prices. Existing members are not changed. The "Blank prices" start gets the formulas without prices.
+- `checkBdDefaultsV49` (run once from the Apps Script editor) lists any ingredient whose master values differ from those the formulas were made with.
+- Needs `server/Code.gs` and a new `server/BdDefaults.gs` in Apps Script (see `server/배포_안내_V4.6.md`, V4.9).
+
 ## V4.8.1 (2026-12-18)
 
 - **Members page**: Last sign-in and Last saved show dates as year.month.day, e.g. `26.12.17 14:03`.
