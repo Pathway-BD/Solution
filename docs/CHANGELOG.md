@@ -1,5 +1,12 @@
 # PathwaySolution changelog
 
+## V4.15.6 (2026-12-23)
+
+- The phone screen is the existing "Please use a desktop or tablet" page (smartphones only; tablets and desktops open the app as before). Under its **Leave page** button there is now **Send link to desktop** with **Send via WhatsApp** (`wa.me/?text=…`) and **Send via Email** (`mailto:`), message "PathwaySolution - open this link on your computer: <page URL>" from the current address. There is no way to continue on the phone.
+- The separate screen added in V4.15.5 (with "Continue on this phone") is removed.
+- Analytics: only the event names `mobile_gate_whatsapp`, `mobile_gate_email`, `mobile_gate_leave`.
+- Client only; no server file changed.
+
 ## V4.15.5 (2026-12-23)
 
 - Phone "open on desktop" screen for people who scan the brochure QR code: on a touch device with a screen narrower than 768px, a card with the Pathway logo is shown before the sign-in screen – "PathwaySolution works best on a computer".
