@@ -1,5 +1,12 @@
 # PathwaySolution changelog
 
+## V4.15.4 (2026-12-23)
+
+- Formula history · Compare: the newest version (left) is marked **Current** with a green frame. The kg / % / Tk buttons moved up into the top bar, next to Summary / Compare. Date and time sit on two lines under each version so all 10 versions fit, and the table uses the full width.
+- Formula history · Summary: the raw-cost chart no longer starts at 0 – it leaves room around the values (the spread or 5% of the cost, whichever is larger), so changes are visible without looking bigger than they are. The values stay on each point.
+- Summary: "Top 3" is now **Main ingredients** – the 3rd largest is in it only when it reaches 20% of the batch; otherwise it is in Other ingredients.
+- Client only; no server file changed.
+
 ## V4.15.3 (2026-12-18)
 
 - Formula history · Summary: the raw-cost chart starts at 0 (top set automatically), and each point shows its value with 1 decimal, without hovering.

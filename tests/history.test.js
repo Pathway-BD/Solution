@@ -31,7 +31,8 @@ test('formula history and price simulation popups', { skip: !pw && 'playwright n
     await p.hover('#lcCost rect[data-i="1"]');
     assert.match(await p.textContent('#lcCost .lctip'), /v2/);
     await p.click('[data-act="fxhTab"][data-v="compare"]');
-    const heads = await p.$$eval('.fxht thead th', t => t.map(x => x.childNodes[0] && x.childNodes[0].textContent.trim()));
+    const heads = await p.$$eval('.fxht thead th', t => t.map(x => [...x.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent.trim()).join('')));
+    assert.strictEqual(await p.textContent('.fxhcmp thead th.cur .fxcur'), 'Current', 'newest column marked as current');
     assert.deepStrictEqual(heads.slice(1), ['Now', 'v2', 'v1'], 'newest on the left');
     const row = await p.$$eval('.fxht tbody tr', r => r.map(x => [...x.children].map(c => c.textContent.trim())));
     const soy = row.find(r => r[0] && r.length === 4 && /320/.test(r[2]));

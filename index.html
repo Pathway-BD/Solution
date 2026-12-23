@@ -21,7 +21,7 @@ function psMember(no){ try{ if(window.PS_GA&&window.gtag) gtag('set','user_prope
 function psTrack(name,params){ try{ if(window.PS_GA&&window.gtag) gtag('event',name,Object.assign({page_path:location.pathname,send_to:PS_GA},params||{})); }catch(e){} }
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PathwaySolution V4.15.3 · Feed Formulation</title>
+<title>PathwaySolution V4.15.4 · Feed Formulation</title>
 <link rel="icon" href="favicon.ico?v=3" sizes="any">
 <link rel="icon" type="image/png" href="icons/icon-32.png?v=3">
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=3">
@@ -1135,7 +1135,12 @@ input.title.tsaved{animation:tsaved 1.4s ease-out}
 .lctip i,.lcleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .lcleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#3c4540;margin:2px 0 4px}
 .fxhd{margin-top:14px}
-.fxhbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+.fxhcmp .cur{background:#eef6f1;border-left:2px solid #2f7d57;border-right:2px solid #2f7d57}
+.fxhcmp thead th.cur{background:#eef6f1;border-top:2px solid #2f7d57;border-radius:8px 8px 0 0}
+.fxhcmp tbody tr:last-child td.cur{border-bottom:2px solid #2f7d57}
+.fxcur{display:block;width:max-content;margin:0 0 2px auto;font-size:10px;font-weight:700;color:#fff;background:#2f7d57;border-radius:999px;padding:1px 6px}
+#modal .fxhcmp{width:100%}
+#modal .fxhcmp th,#modal .fxhcmp td{padding:4px 6px}
 .fxhsum{flex:1 0 100%;font-size:12.5px;color:#4f5852}
 .fxhcmp thead th:first-child{color:#68716a;font-weight:500}
 .fxhd summary{cursor:pointer;font-weight:600;font-size:13px}
@@ -1308,7 +1313,7 @@ const CAT_KO={'곡물·박류':'Grains & meals','미네랄':'Minerals','아미�
 const migrate=d=>{(d.ingredients||[]).forEach(g=>{if(CAT_KO[g.cat])g.cat=CAT_KO[g.cat];if(CAT_KO[g.sub])g.sub=CAT_KO[g.sub]; g.nut=g.nut||{}; if(/^l-?meth/i.test(g.name||'')&&g.nut.Met==null&&g.nut.MC>=90) g.nut.Met=g.nut.MC; if(/^l-?lys/i.test(g.name||'')&&g.nut.Lys==null) g.nut.Lys=78;}); ensureSettings(d); return d;};
 const LSKEY='pathwaysolution.data.v1', OLDKEY='feedFormulation.data.en.v1';
 const TRASH_DAYS=15;
-const APP_VERSION='4.15.3', APP_BUILD='2026-12-18', DATA_SCHEMA=2;
+const APP_VERSION='4.15.4', APP_BUILD='2026-12-23', DATA_SCHEMA=2;
 const IS_GAS=(()=>{ try{ return !!(window.google&&google.script&&google.script.run); }catch(e){ return false; } })();
 if(IS_GAS) document.documentElement.classList.add('nosess');
 const psShell=()=>{ document.documentElement.classList.toggle('nosess',IS_GAS&&!psSess.no); if(document.getElementById('saveState')) renderSaveState(); };
@@ -2930,7 +2935,8 @@ const lcTips={};
 function lineChart(id,xs,series,fy,o={}){
   const W=o.w||640, H=o.h||220, L=58, R=series.length<=4?112:16, T=12, B=30, pw=W-L-R, ph=H-T-B;
   const all=series.flatMap(s=>s.vals).filter(v=>v!=null&&isFinite(v)); if(!all.length) return '<p class="muted small">No values.</p>';
-  let lo=Math.min(...all), hi=Math.max(...all); if(o.zero) lo=Math.min(0,lo); if(hi-lo<1e-9){ const d=Math.abs(hi)*0.05||1; lo-=d; hi+=d; }
+  let lo=Math.min(...all), hi=Math.max(...all); if(o.zero) lo=Math.min(0,lo);
+  if(o.pad){ const p=Math.max((hi-lo)*0.6,Math.abs(lo+hi)/2*0.05); lo=Math.max(0,lo-p); hi+=p; }   // room around the values, not from 0 if(hi-lo<1e-9){ const d=Math.abs(hi)*0.05||1; lo-=d; hi+=d; }
   const st=(()=>{ const raw=(hi-lo)/4, p=Math.pow(10,Math.floor(Math.log10(raw))), m=raw/p; return (m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p; })();
   lo=Math.floor(lo/st)*st; hi=Math.ceil(hi/st)*st; if(o.zero&&lo<0&&all.every(v=>v>=0)) lo=0;
   const X=i=>L+(xs.length<2?pw/2:i*pw/(xs.length-1)), Y=v=>T+ph-(v-lo)/(hi-lo)*ph;
@@ -2979,36 +2985,36 @@ function fxHistHtml(f){
   const first=cols[0], last=cols[cols.length-1], dn=(last.then??last.now)-(first.then??first.now), sg=d=>(d>0?'+':d<0?'−':'±')+money(Math.abs(d),'cost');
   const tabs=[['summary','Summary'],['compare','Compare']].map(([k,l])=>`<button class="${tab===k?'on':''}" data-act="fxhTab" data-v="${k}">${l}</button>`).join('');
   const nv=all.length>cols.length?`Latest ${cols.length} of ${all.length} versions`:`${cols.length} versions`;
-  const head=`<div class="pshead"><h3>${svgI('chart')} Formula history · ${esc(f.name)}</h3><div class="psha"><span class="psseg" role="tablist">${tabs}</span>${x}</div>
+  const cm=(ui.fxh&&ui.fxh.cmp)||'kg';
+  const seg=tab!=='compare'?'':`<span class="psseg" role="group" aria-label="Show">${[['kg','kg'],['pct','%'],['cost',SYM()]].map(([k,l])=>`<button class="${cm===k?'on':''}" data-act="fxhCmp" data-v="${k}" title="${k==='kg'?'kg in the batch':k==='pct'?'% of the batch (change in percentage points)':'Cost of each ingredient in the batch: kg × its price when the version was saved'}">${esc(l)}</button>`).join('')}</span>`;
+  const head=`<div class="pshead"><h3>${svgI('chart')} Formula history · ${esc(f.name)}</h3><div class="psha">${seg}<span class="psseg" role="tablist">${tabs}</span>${x}</div>
    <div class="fxhsum">${nv} · ${esc(sub[0])} → ${esc(sub[sub.length-1])} · Raw cost ${fc(first.then??first.now)} → ${fc(last.then??last.now)}/kg when saved <b class="${dn>0?'neg':dn<0?'pos':''}">(${sg(dn)})</b></div></div>`;
   let body='';
   if(tab==='summary'){
-    const top=rank.slice(0,3).map(r=>r[0]), rest=rank.slice(3).map(r=>r[0]);
+    const top=rank.slice(0,3).filter((r,i)=>i<2||r[1]>=20).map(r=>r[0]), rest=rank.slice(top.length).map(r=>r[0]);   // the 3rd only when it reaches 20% of the batch
     const s1=top.map((id,i)=>({name:ing(id).name,color:VZ[i],vals:cols.map(c=>pct(c,id))}));
     const rs=rest.slice(0,rest.length>5?4:5), ro=rest.slice(rs.length);
     const s2=rs.map((id,i)=>({name:ing(id).name,color:VZ[3+i],vals:cols.map(c=>pct(c,id))}));
     if(ro.length) s2.push({name:'Other ('+ro.length+')',color:'#8a918c',vals:cols.map(c=>ro.reduce((t,id)=>t+pct(c,id),0))});
     const cost=[{name:'Raw cost',color:VZ[0],vals:cols.map(c=>c.then??c.now)}];
     const po={sub,zero:true,h:170,ft:(v,d)=>fmt(v,d)+'%'};
-    body=`<div class="fxh"><section><h4>Raw cost per kg, when saved</h4>${lineChart('lcCost',xs,cost,v=>C+mny(v,1),{sub,h:390,zero:true,vlab:v=>fmt(toDisp(v),1),label:'Raw cost per kg by version',ft:(v,d)=>fmt(toDisp(v),Math.max(d,DEC('cost')))})}</section>
-     <section><h4>Top 3 ingredients (% of batch)</h4>${lineChart('lcIng',xs,s1,v=>PCT(v)+'%',Object.assign({label:'Top 3 ingredients by version'},po))}
+    body=`<div class="fxh"><section><h4>Raw cost per kg, when saved</h4>${lineChart('lcCost',xs,cost,v=>C+mny(v,1),{sub,h:390,pad:true,vlab:v=>fmt(toDisp(v),1),label:'Raw cost per kg by version',ft:(v,d)=>fmt(toDisp(v),Math.max(d,DEC('cost')))})}</section>
+     <section><h4>Main ingredients (% of batch)</h4>${lineChart('lcIng',xs,s1,v=>PCT(v)+'%',Object.assign({label:'Main ingredients by version'},po))}
      ${s2.length?`<h4 style="margin-top:8px">Other ingredients (% of batch)</h4>${lineChart('lcIng2',xs,s2,v=>PCT(v)+'%',Object.assign({label:'Other ingredients by version'},po))}`:''}</section></div>`;
   } else {
     // V4.15.3: kg, % of the batch, or the ingredient's cost in the batch (kg × its price when that version was saved)
-    const cm=(ui.fxh&&ui.fxh.cmp)||'kg', prOf=(c,id)=>c.pr&&c.pr[id]!=null?c.pr[id]:valOf(ing(id),matrixOf(f)).price;
+    const L=cols.length-1, cu=i=>i===L?' cur':'', prOf=(c,id)=>c.pr&&c.pr[id]!=null?c.pr[id]:valOf(ing(id),matrixOf(f)).price;
     const val=(c,id)=>cm==='pct'?pct(c,id):cm==='cost'?kgOf(c,id)*prOf(c,id):kgOf(c,id);
     const fv=v=>cm==='pct'?PCT(v)+'%':cm==='cost'?psN(v):KG(v), fd=v=>cm==='pct'?PCT(v)+' pt':cm==='cost'?psN(v):KG(v);
     const row=id=>`<tr><th>${esc(ing(id).name)}</th>${cols.map((c,i)=>i).reverse().map(i=>{ const c=cols[i], v=val(c,id), p=i?val(cols[i-1],id):v, d=v-p, eps=cm==='cost'?fromDisp(0.05):1e-6, k=kgOf(c,id);
-      return `<td class="${Math.abs(d)>eps?(d>0?'up':'dn'):''}">${k>1e-9?fv(v):'<span class="muted">–</span>'}${i&&Math.abs(d)>eps?`<small>${d>0?'▲':'▼'} ${fd(Math.abs(d))}</small>`:''}</td>`; }).join('')}</tr>`;
+      return `<td class="${Math.abs(d)>eps?(d>0?'up':'dn'):''}${cu(i)}">${k>1e-9?fv(v):'<span class="muted">–</span>'}${i&&Math.abs(d)>eps?`<small>${d>0?'▲':'▼'} ${fd(Math.abs(d))}</small>`:''}</td>`; }).join('')}</tr>`;
     const trow=cm!=='cost'?'':`<tr class="tot"><th>Batch cost</th>${cols.map((c,i)=>i).reverse().map(i=>{ const t=c=>ids.reduce((s,id)=>s+kgOf(c,id)*prOf(c,id),0), v=t(cols[i]), d=i?v-t(cols[i-1]):0;
-      return `<td class="${Math.abs(d)>fromDisp(0.05)?(d>0?'up':'dn'):''}">${C}${psN(v)}${i&&Math.abs(d)>fromDisp(0.05)?`<small>${d>0?'▲':'▼'} ${psN(Math.abs(d))}</small>`:''}</td>`; }).join('')}</tr>`;
+      return `<td class="${Math.abs(d)>fromDisp(0.05)?(d>0?'up':'dn'):''}${cu(i)}">${C}${psN(v)}${i&&Math.abs(d)>fromDisp(0.05)?`<small>${d>0?'▲':'▼'} ${psN(Math.abs(d))}</small>`:''}</td>`; }).join('')}</tr>`;
     const crow=(lab,k)=>`<tr class="tot"><th>${lab}</th>${cols.map((c,i)=>i).reverse().map(i=>{ const c=cols[i], v=c[k], p=i?cols[i-1][k]:v, d=v!=null&&p!=null?v-p:0;
-      return `<td class="${Math.abs(d)>1e-9?(d>0?'up':'dn'):''}">${v!=null?fc(v):'–'}${i&&Math.abs(d)>1e-9?`<small>${d>0?'▲':'▼'} ${money(Math.abs(d),'cost')}</small>`:''}</td>`; }).join('')}</tr>`;
+      return `<td class="${Math.abs(d)>1e-9?(d>0?'up':'dn'):''}${cu(i)}">${v!=null?fc(v):'–'}${i&&Math.abs(d)>1e-9?`<small>${d>0?'▲':'▼'} ${money(Math.abs(d),'cost')}</small>`:''}</td>`; }).join('')}</tr>`;
     const ord=cols.map((c,i)=>i).reverse();   // newest version on the left
-    const seg=[['kg','kg'],['pct','%'],['cost',SYM()]].map(([k,l])=>`<button class="${cm===k?'on':''}" data-act="fxhCmp" data-v="${k}" title="${k==='kg'?'kg in the batch':k==='pct'?'% of the batch':'Cost of the ingredient in the batch, at its price when saved'}">${esc(l)}</button>`).join('');
-    body=`<div class="fxhs"><table class="fxht fxhcmp"><thead><tr><th>${cm==='pct'?'% of the batch':cm==='cost'?SYM()+' in the batch':'kg in the batch'}</th>${ord.map(i=>`<th title="${esc(cols[i].note)}">${esc(cols[i].label)}<small>${esc(sub[i])}</small></th>`).join('')}</tr></thead>
-     <tbody>${rank.map(r=>row(r[0])).join('')}${trow}${crow('Cost/kg when saved','then')}</tbody></table></div>
-     <div class="fxhbar"><span class="psseg" role="group" aria-label="Show">${seg}</span><span class="small muted">${cm==='cost'?'Each ingredient: kg × its price when the version was saved.':cm==='pct'?'Share of the batch; change in percentage points.':'kg in the batch.'}</span></div>`;
+    body=`<div class="fxhs"><table class="fxht fxhcmp"><thead><tr><th>${cm==='pct'?'% of the batch':cm==='cost'?SYM()+' in the batch':'kg in the batch'}</th>${ord.map(i=>`<th class="${cu(i)}" title="${esc(cols[i].note)}">${i===L?'<span class="fxcur">Current</span>':''}${esc(cols[i].label)}<small>${cols[i].draft?'not saved':esc(new Date(cols[i].date).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'2-digit'}))+'<br>'+esc(new Date(cols[i].date).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}))}</small></th>`).join('')}</tr></thead>
+     <tbody>${rank.map(r=>row(r[0])).join('')}${trow}${crow('Cost/kg when saved','then')}</tbody></table></div>`;
   }
   return head+body+'<div style="height:16px"></div>';
 }
