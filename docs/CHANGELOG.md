@@ -1,5 +1,14 @@
 # PathwaySolution changelog
 
+## V4.15.5 (2026-12-23)
+
+- Phone "open on desktop" screen for people who scan the brochure QR code: on a touch device with a screen narrower than 768px, a card with the Pathway logo is shown before the sign-in screen – "PathwaySolution works best on a computer".
+  - **Send via WhatsApp** opens `https://wa.me/?text=…` (pick your own chat, "Message yourself"); **Send via Email** opens a new mail (`mailto:`) with subject and text, ready for your own address. The message is "PathwaySolution - open this link on your computer: <page URL>", built from the current address (`location.origin + location.pathname`).
+  - **Leave page** goes back (or closes the tab / opens about:blank when there is no history); **Continue on this phone** hides the screen for this browser session only.
+  - Analytics: only the event names `mobile_gate_whatsapp`, `mobile_gate_email`, `mobile_gate_continue`, `mobile_gate_leave` – no personal data.
+  - Computers (wider than 768px, with or without touch) never see it.
+- Client only; no server file changed.
+
 ## V4.15.4 (2026-12-23)
 
 - Formula history · Compare: the newest version (left) is marked **Current** with a green frame. The kg / % / Tk buttons moved up into the top bar, next to Summary / Compare. Date and time sit on two lines under each version so all 10 versions fit, and the table uses the full width.
