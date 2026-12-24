@@ -1,5 +1,14 @@
 # PathwaySolution changelog
 
+## V4.26 (2026-12-24)
+
+- **No internal ids for members.** Upload ids (e.g. UMY14JR0WK8) are no longer shown to members: not on the thank-you box (it shows type, file and time), not in result names, tabs or the answer window. Ids stay in the administrator's views, the mails and the sheet.
+- An applied result formula is named "<Stage> – <type> (<date>)", e.g. "Grower – Auto Formula (24 Dec 2026)", with any id taken out; its note says "From AI Review, answered <date>".
+- **Who answered it:** the Uploads sheet records *Handled by* (Auto / Claude draft / Admin) and *Handled at*. The [PS Upload] mail has a line "Handled by: Auto" or "Handled by: waiting (…)". An answer from a Claude draft or from the administrator sends the owner a short mail "[PS Upload][Answered] <id> · Handled by: …", so a weekly count can be taken from Gmail.
+- The administrator's All requests page shows the **last 7 days**: received, Auto (%), Claude draft, Admin, Needs review. Each Claude draft is a request where Claude was used.
+- The sidebar page **Review** is now called **Data Input** (entering customer data in the template), so it is not mixed up with AI Review. It works as before.
+- **Server change:** Board.gs (two more Uploads columns, added automatically).
+
 ## V4.25 (2026-12-24)
 
 - **Answers from Gmail drafts, without using the app's screens.** A request that the automatic review cannot publish keeps a **review package**: the formulas as sent, the member's ingredients with nutrients and prices, and the standard of each formula. It goes into the member's Drive folder and is attached to the [PS Upload] mail as `ps-review-<id>.json`.
