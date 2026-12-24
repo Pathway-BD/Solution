@@ -618,3 +618,26 @@ test('server: V4.38 the uploaded formula for older answers comes from the review
   const none = [{ label: 'Starter', formula: { items: [] } }]; ctx.upFillSent_(none, []);
   assert.deepStrictEqual(J(none.map(r => [r.sentFrom, r.sent])), [['', []]]);
 });
+
+test('server: V4.40 default values for an ingredient not in the RM Matrix – lab average, then Feedtables; never the whole table', () => {
+  const { ctx } = server();
+  // made-up test values, not the company table
+  vm.runInContext(`var PS_LAB_AVG = [{ name: '3_ GR YEL CORN-(US)', CP: 7.5, EE: 3.5, CF: 2, Ca: 0.02, P: 0.2 }, { name: '50_ DCP', CP: 0, EE: 0, Ca: 20, P: 17 }];`, ctx);
+  const sheet = [['Feed name', 'ID', 'AMEn broiler mean', 'CP mean', 'Ca mean', 'Total P mean', 'AvP (calculated: total P - phytate P) % mean', 'Na mean', 'Lys mean', 'SID Lys mean', 'Met mean', 'Met+Cys mean'],
+    ['Monocalcium phosphate', '12395', '', '', 16.7, 22.4, 22.4, 0.072, '', '', '', ''],
+    ['Maize', '1', 13.6, 8.1, 0.05, 0.25, 0.07, 0.01, 0.25, 0.21, 0.17, 0.36]];
+  ctx.refFeedtables_ = () => ctx.refParse_(sheet, [], 'feedtables_reference_2026-12-18');
+  const r = JSON.parse(JSON.stringify(ctx.psRefDefaults('s', { names: ['MCP', 'Maize', 'Unobtainium'] })));
+  const [mcp, mz, un] = r.items;
+  assert.deepStrictEqual([mcp.nut.Ca, mcp.nut.AvP, mcp.nut.Na, mcp.mineral, mcp.missing], [16.7, 22.4, 0.072, true, []]);
+  assert.match(mcp.src, /Feedtables \(INRAE-CIRAD-AFZ\): Monocalcium phosphate/);
+  assert.deepStrictEqual([mz.nut.CP, mz.nut.Ca, mz.nut.ME, mz.nut.Lys, mz.nut.MC], [7.5, 0.02, 3250, 0.25, 0.36], 'lab first (CP, Ca), Feedtables for ME and amino acids');
+  assert.match(mz.src, /Company lab average \(GR YEL CORN-\(US\)\); Feedtables/);
+  assert.deepStrictEqual([un.found, un.missing], [false, ['ME', 'CP', 'Lys', 'Met']]);
+  assert.ok(JSON.stringify(r).length < 2000 && !/DCP|Monocalcium.*Maize.*Monocalcium/.test(JSON.stringify(r.items.map(i => i.nut))), 'only the rows asked for');
+  // no Feedtables file: lab values only, and a clear note
+  ctx.refFeedtables_ = () => ({ error: 'folder "Reference" not found in PathwaySolution_V4_members' });
+  const r2 = JSON.parse(JSON.stringify(ctx.psRefDefaults('s', { names: ['DCP', 'MCP'] })));
+  assert.match(r2.note, /Feedtables reference not found: folder "Reference"/);
+  assert.deepStrictEqual([r2.items[0].nut.Ca, r2.items[0].missing, r2.items[1].found], [20, ['AvP', 'Na'], false]);
+});

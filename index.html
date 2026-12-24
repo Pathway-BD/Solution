@@ -21,7 +21,7 @@ function psMember(no){ try{ if(window.PS_GA&&window.gtag) gtag('set','user_prope
 function psTrack(name,params){ try{ if(window.PS_GA&&window.gtag) gtag('event',name,Object.assign({page_path:location.pathname,send_to:PS_GA},params||{})); }catch(e){} }
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PathwaySolution V4.39 · Feed Formulation</title>
+<title>PathwaySolution V4.40 · Feed Formulation</title>
 <link rel="icon" href="favicon.ico?v=3" sizes="any">
 <link rel="icon" type="image/png" href="icons/icon-32.png?v=3">
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=3">
@@ -347,7 +347,7 @@ nav button.navsub .ni{width:20px}nav button.navsub .nl:before{content:'└ ';col
 .uptry .uptryi{width:78px!important;min-width:0;text-align:right;padding:1px 4px!important;height:24px!important}.uptryt td:last-child{width:86px}.uptryt tr.gone td{background:#fdecec}.uptryn tr.bad td{background:#fdecec}
 .uploading .spin{display:inline-block;width:11px;height:11px;border:2px solid #ccc;border-top-color:#2a7;border-radius:50%;animation:upspin .8s linear infinite;vertical-align:-1px;margin-right:4px}@keyframes upspin{to{transform:rotate(360deg)}}
 .updiff{border-radius:3px;padding:0 3px;font-weight:600}.updiff.up{background:#e3f1ff;color:#1559a5}.updiff.dn{background:#fff1dc;color:#a15c00}
-.uptryn tr.upcost td{border-bottom:2px solid #ddd}.uptryn td:first-child{white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis}.uptryn td,.uptryn th{padding:2px 4px}.uptryn td i{font-style:normal;font-size:11px}
+.uptryn tr.upcost td{border-bottom:2px solid #ddd}.upref{color:#1565c0;font-size:11px;cursor:help;white-space:nowrap}.uprefp{width:110px;font-size:11px;padding:1px 4px}.uptryn td:first-child{white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis}.uptryn td,.uptryn th{padding:2px 4px}.uptryn td i{font-style:normal;font-size:11px}
 .uptryk{display:flex;flex-wrap:wrap;gap:4px 12px;margin:0 0 6px;font-size:12.5px}
 .linkb{background:none;border:0;color:var(--pri,#1a6);cursor:pointer;padding:0;text-decoration:underline dotted}
 @container (max-width:760px){.uptry{grid-template-columns:1fr}}.upid{font-family:ui-monospace,Menlo,Consolas,monospace;user-select:all}
@@ -1520,7 +1520,7 @@ const CAT_KO={'곡물·박류':'Grains & meals','미네랄':'Minerals','아미�
 const migrate=d=>{(d.ingredients||[]).forEach(g=>{if(CAT_KO[g.cat])g.cat=CAT_KO[g.cat];if(CAT_KO[g.sub])g.sub=CAT_KO[g.sub]; g.nut=g.nut||{}; if(/^l-?meth/i.test(g.name||'')&&g.nut.Met==null&&g.nut.MC>=90) g.nut.Met=g.nut.MC; if(/^l-?lys/i.test(g.name||'')&&g.nut.Lys==null) g.nut.Lys=78;}); ensureSettings(d); return d;};
 const LSKEY='pathwaysolution.data.v1', OLDKEY='feedFormulation.data.en.v1';
 const TRASH_DAYS=15;
-const APP_VERSION='4.39', APP_BUILD='2026-12-24', DATA_SCHEMA=2;
+const APP_VERSION='4.40', APP_BUILD='2026-12-24', DATA_SCHEMA=2;
 const IS_GAS=(()=>{ try{ return !!(window.google&&google.script&&google.script.run); }catch(e){ return false; } })();
 if(IS_GAS) document.documentElement.classList.add('nosess');
 const psShell=()=>{ document.documentElement.classList.toggle('nosess',IS_GAS&&!psSess.no); if(document.getElementById('saveState')) renderSaveState(); };
@@ -4760,7 +4760,7 @@ const UP_LEVELS=[['L1','Auto Formula','Get formula suggestions and least-cost fo
 const UP_OPT={animal:['Broiler','Layer','Breeder','Sonali','Duck','Swine','Dairy cattle','Beef cattle','Goat','Fish','Shrimp','Other'],
   stage:['Pre-starter','Starter','Grower','Finisher','Pre-lay','Layer phase 1','Layer phase 2','Lactation','Other'],
   target:['FCR','Feed cost','Growth / weight gain','Egg production','Nutrient balance','Ingredient change','Other']};
-const UP_EXT=['xlsx','xls','csv','txt'], UP_MAX=2*1024*1024, UP_ACTS=['upRetry','upGoNew','upBanX','upFilt','upStatusSet','upView','upTab','upApplyAll','upResAdd','upResDel','upLevel','upPick','upClear','upSend','upAgain','upRefresh','upOpen','upAnswer','upApply','upDecline','upTry','upTryBack','upTrySave','upTryAdd','upTrySent','upTryRes','upTryOpt'];
+const UP_EXT=['xlsx','xls','csv','txt'], UP_MAX=2*1024*1024, UP_ACTS=['upRetry','upGoNew','upBanX','upFilt','upStatusSet','upView','upTab','upApplyAll','upResAdd','upResDel','upLevel','upPick','upClear','upSend','upAgain','upRefresh','upOpen','upAnswer','upApply','upDecline','upTry','upTryBack','upTrySave','upTryAdd','upTrySent','upTryRes','upRefAdd','upRefOk','upRefNo','upTryOpt'];
 const UP_DECLINE=['Too expensive','Nutrient concern','Ingredient not available','Not practical','Other'];   // V4.34: same list as the server
 const UP_RULE='Only Excel and text (memo) files up to 2 MB are accepted. If your file is larger, contains large images, or is a PDF, please contact us separately.';
 const upS=()=>ui.up||(ui.up={level:'',file:null,matrix:null,slot:'file',text:'',note:'',animal:'',stage:'',target:'',busy:false,done:null,err:''});
@@ -4836,7 +4836,7 @@ const upDp=()=>Math.max(DEC('pct'),2);   // V4.39: every ingredient % in AI Revi
 const PCTs=v=>v==null?'–':fmt(+v,upDp());
 const pctInS=v=>decIn(+v||0,upDp());
 /* V4.39: the team views a request with the member's own ingredients (prices, nutrients) from its review package */
-function upWith(T,fn){ if(!T||!T.mem) return fn(); const keep=S.ingredients, kc=cache; S.ingredients=T.mem; cache={}; try{ return fn(); } finally{ S.ingredients=keep; cache=kc; } }
+function upWith(T,fn){ if(!T||!T.mem&&!(T.extra&&T.extra.length)) return fn(); const keep=S.ingredients, kc=cache; S.ingredients=(T.mem||keep).concat(T.extra||[]); cache={}; try{ return fn(); } finally{ S.ingredients=keep; cache=kc; } }
 const upIsFixed=g=>!!g&&(optFixed(g)||SODA_RE.test(g.name||'')&&!libLimit(g,histCore('poultry')));
 function upRoundTo100(rows,dp){ dp=dp==null?upDp():dp; const free=rows.filter(w=>w.key&&w.t>0&&!optFixed(ing(w.key))), big=free.filter(w=>w.t>=1);
   free.forEach(w=>{ const d=w.t>=1?dp:Math.max(dp,2), f=Math.pow(10,d), k=optKind(ing(w.key));
@@ -4854,9 +4854,23 @@ function upTryOpen0(id,i,mem){
   r.formula.items.forEach(it=>add(it,'ans')); (Array.isArray(r.sent)?r.sent:[]).forEach(it=>add(it,'sent'));
   rows.forEach(w=>{ w.t=w.ans||0; });
   const std=S.standards.find(z=>z.name===r.formula.standard)||null;
-  ui.upTry={id,i:+i||0,rows,std:std&&std.id,hasSent:Array.isArray(r.sent)&&r.sent.length>0,sentFrom:r.sentFrom||'',name:upApplyName(x,r),mem,memNote:psSess.role==='admin'?(mem?"the member's prices and nutrients":'your master data (the member\'s data is not stored for this request)'):''};
-  upTryModal();
+  ui.upTry={id,i:+i||0,rows,extra:[],std:std&&std.id,hasSent:Array.isArray(r.sent)&&r.sent.length>0,sentFrom:r.sentFrom||'',name:upApplyName(x,r),mem,memNote:psSess.role==='admin'?(mem?"the member's prices and nutrients":'your master data (the member\'s data is not stored for this request)'):''};
+  upTryModal(); upRefLoad(ui.upTry);
 }
+/* V4.40: an ingredient of the request that is not in the RM Matrix gets default values from the server
+   (company lab average, then Feedtables); the tables stay on the server, only these rows come back */
+function upRefLoad(T){ const miss=T.rows.filter(w=>!w.key&&w.name); if(!miss.length) return;
+  T.refBusy=1; gas('psRefDefaults',{names:miss.map(w=>w.name),basis:(S.settings&&S.settings.aaBasis)||'total'}).then(d=>{ T.refBusy=0; T.refNote=d&&d.note||'';
+    (d&&d.items||[]).forEach(it=>{ const w=miss.find(z=>z.name===it.name); if(!w) return;
+      w.ref={src:it.src,missing:it.missing||[],found:!!it.found,refName:it.refName,mineral:!!it.mineral};
+      if(!it.found) return;
+      const g={id:uid('REF'),name:w.name,cat:it.mineral?'Minerals':'Grains & meals',supplier:'',price:0,nut:it.nut||{},refDefault:1};
+      T.extra.push(g); w.key=g.id; w.price=''; });
+    if(ui.upTry===T&&upModalOn()) upTryModal(); }).catch(e=>{ T.refBusy=0; T.refNote='Default values could not be loaded: '+(e&&e.message||e); if(ui.upTry===T&&upModalOn()) upTryModal(); }); }
+function upRefTag(w,k){ const r=w.ref, g=w.key&&ing(w.key);
+  if(!r.found) return ` <span class="neg small" title="Not in your RM Matrix and no default values were found">not in your list · no default</span>`;
+  const tip=`Not in your RM Matrix. Default values applied – ${r.src}.${r.missing.length?' No default for: '+r.missing.join(', ')+'.':''}`;
+  return ` <span class="upref" title="${esc(tip)}">ⓘ default</span>${g&&!(+g.price>0)?` <input class="uprefp" type="number" step="any" min="0" placeholder="no price, enter Tk/kg" data-k="${k}" value="${w.price||''}">`:''} ${w.confirm?`<span class="uprefc small">Add with ${Object.keys(g.nut||{}).length} default values${+g.price>0?' and '+esc(String(g.price))+' Tk/kg':', no price'}? <button class="btn sm pri" data-act="upRefOk" data-k="${k}">Add</button><button class="btn sm" data-act="upRefNo" data-k="${k}">Cancel</button></span>`:`<button class="linkb small" data-act="upRefAdd" data-k="${k}" title="Save this ingredient, with these values, into your RM Matrix">Add to my matrix</button>`}`; }
 /* V4.38: cost and nutrients of one column: 'sent' (uploaded), 'ans' (proposed) or 't' (trial) */
 function upColCalc(T,col){ return upWith(T,()=>upColCalc0(T,col)); }
 function upColCalc0(T,col){ const rows=T.rows.filter(w=>w.key&&(+w[col]||0)>0); if(!rows.length) return null;
@@ -4874,14 +4888,15 @@ function upTryCalc0(T){
   const low=nut.filter(n=>n.bad); if(low.length) prob.push('Outside the standard: '+low.map(n=>`${n.l} ${n.bad}`).join(', '));
   const gone=T.rows.filter(w=>(w.sent||0)>0&&!(w.t>0)).map(w=>w.name); if(gone.length) prob.push('Left out (in the formula sent): '+gone.join(', '));
   const fixed=T.rows.filter(w=>w.key&&optFixed(ing(w.key))&&w.sent!=null&&Math.abs((w.t||0)-w.sent)>0.005).map(w=>w.name); if(fixed.length) prob.push('Premix / additive not as sent: '+fixed.join(', '));
+  const dm=T.rows.filter(w=>w.ref&&w.key&&w.t>0&&w.ref.missing.length).map(w=>`${w.name} (${w.ref.missing.join(', ')})`); if(dm.length) prob.push('Default values incomplete, check before use: '+dm.join('; '));
   const nl=T.rows.filter(w=>!w.key&&w.t>0).map(w=>w.name); if(nl.length) prob.push('Not in your RM Matrix (not counted): '+nl.join(', '));
-  const np=T.rows.filter(w=>w.key&&w.t>0&&!(valOf(ing(w.key),null).price>0)&&!optFixed(ing(w.key))).map(w=>w.name); if(np.length) prob.push('No price (cost too low): '+np.join(', '));
+  const np=T.rows.filter(w=>w.key&&w.t>0&&!(valOf(ing(w.key),null).price>0)&&(!optFixed(ing(w.key))||w.ref)).map(w=>w.name); if(np.length) prob.push('No price (cost too low): '+np.join(', '));
   return {cost:r.rawKg,tot,nut,prob,std};
 }
 /* V4.36: "Find lowest cost" in the trial – the trial ingredients as the starting point (the amounts sent, where known) */
 function upTryOpt(T){ return upWith(T,()=>upTryOpt0(T)); }
 function upTryOpt0(T){
-  const base=T.rows.filter(w=>w.key&&((w.sent||0)>0||(w.t||0)>0));
+  const base=T.rows.filter(w=>w.key&&((w.sent||0)>0||(w.t||0)>0)&&!(w.ref&&!(+ing(w.key).price>0)));   // V4.40: a default without a price keeps its amount
   if(!base.length) return {err:'No ingredient to work with.'};
   const tot=base.reduce((t,w)=>t+((w.sent!=null&&w.sent>0?w.sent:w.t)||0),0)||100;
   const f0={id:uid('TRY'),name:'Trial',standard:T.std||'',batchKg:1000,balancer:'',cost:{},mmUnit:'%',items:base.map(w=>({ing:w.key,kg:((w.sent!=null&&w.sent>0?w.sent:w.t)||0)/tot*1000}))};
@@ -4913,16 +4928,18 @@ function upTryModal(){ const T=ui.upTry; if(!T) return; upWith(T,()=>upTryModal0
 function upTryModal0(T){
   const opts=S.ingredients.filter(g=>!T.rows.some(w=>w.key===g.id)).sort((p,q)=>p.name.localeCompare(q.name)).map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('');
   mOk=null; modal(`<div class="upamh"><h3>Try in formula</h3><span class="muted small">${esc(T.name)} · trial, not saved${T.memNote?' · prices: '+esc(T.memNote):''}</span><span class="sp"></span><button class="btn sm" data-act="upTryBack" title="Close without saving">✕</button></div>
-    <div class="uptry"><div><table class="uptryt nomark"><thead><tr><th>Ingredient</th>${T.hasSent?'<th class="num" title="The formula as uploaded – click a value to use it">Uploaded</th>':''}<th class="num" title="Our proposal">Proposed</th>${T.hasSent?'<th class="num" title="Proposed − Uploaded">Diff</th>':''}<th class="num">Trial %</th></tr></thead><tbody>
-      ${T.rows.map((w,k)=>`<tr class="${(w.sent||0)>0&&!(w.ans>0)?'gone':''}"><td>${esc(w.name)}${w.key?'':' <span class="neg small">not in your list</span>'}${w.key&&upIsFixed(ing(w.key))?' <span class="muted small">fixed</span>':''}</td>
-        ${T.hasSent?`<td class="num">${w.sent!=null?`<button class="linkb" data-act="upTrySent" data-k="${k}">${PCTs(w.sent)}</button>`:'–'}</td>`:''}<td class="num">${w.ans!=null?PCTs(w.ans):'–'}</td>${T.hasSent?upDiffCell(w):''}
+    <div class="uptry"><div><table class="uptryt nomark"><thead><tr><th>Ingredient</th>${T.hasSent?'<th class="num" title="The formula as uploaded">Uploaded</th>':''}<th class="num" title="Our proposal">Proposed</th>${T.hasSent?'<th class="num" title="Proposed − Uploaded">Diff</th>':''}<th class="num">Trial %</th></tr></thead><tbody>
+      ${T.rows.map((w,k)=>`<tr class="${(w.sent||0)>0&&!(w.ans>0)?'gone':''}"><td>${esc(w.name)}${w.ref?upRefTag(w,k):w.key?'':` <span class="neg small">${T.refBusy?'looking up defaults…':'not in your list'}</span>`}${w.key&&!w.ref&&upIsFixed(ing(w.key))?' <span class="muted small">fixed</span>':''}</td>
+        ${T.hasSent?`<td class="num">${w.sent!=null?PCTs(w.sent):'–'}</td>`:''}<td class="num">${w.ans!=null?PCTs(w.ans):'–'}</td>${T.hasSent?upDiffCell(w):''}
         <td class="num"><input class="uptryi" type="number" step="any" min="0" max="100" data-k="${k}" value="${pctInS(w.t)}"></td></tr>`).join('')}</tbody></table>
-      ${T.hasSent?'':'<p class="small muted">The uploaded formula is not stored for this answer (sent before 24 Dec 2026 and published at once), so only the proposal is shown.</p>'}
+      ${T.refNote?`<p class="small muted">${esc(T.refNote)}</p>`:''}${T.hasSent?'':'<p class="small muted">The uploaded formula is not stored for this answer (sent before 24 Dec 2026 and published at once), so only the proposal is shown.</p>'}
       <div class="acts"><button class="btn sm pri" data-act="upTryOpt" title="Lowest cost for the trial ingredients, with the same safeguards as the automatic review: premixes and additives stay, Library limits, Na/Cl kept, the standard met">${svgI('sparkle')} Find lowest cost</button><select id="upTryIng"><option value="">+ Add an ingredient…</option>${opts}</select><button class="btn sm" data-act="upTryAdd">Add</button><button class="btn sm" data-act="upTryRes" title="Back to the answer's %">Reset</button></div></div>
       <div id="upTryOut">${upTryOut(T)}</div></div>
     <div class="acts"><span class="muted small">Closing changes nothing.</span><span class="sp"></span><button class="btn" data-act="upTryBack">Close</button><button class="btn pri" data-act="upTrySave">${svgI('save')} Save as new formula</button></div>`,true);
   document.getElementById('modalBox').classList.add('upam');
 }
+document.getElementById('modal').addEventListener('change',e=>{ const t=e.target; if(!t.classList||!t.classList.contains('uprefp')||!ui.upTry) return;
+  const T=ui.upTry, w=T.rows[+t.dataset.k], g=w&&T.extra.find(x=>x.id===w.key); if(!g) return; w.price=t.value; g.price=Math.max(0,+t.value||0); const o=document.getElementById('upTryOut'); if(o) o.innerHTML=upTryOut(T); });
 document.getElementById('modal').addEventListener('input',e=>{ const t=e.target; if(!t.classList||!t.classList.contains('uptryi')||!ui.upTry) return;
   const w=ui.upTry.rows[+t.dataset.k]; if(!w) return; w.t=Math.max(0,Math.min(100,+t.value||0)); const o=document.getElementById('upTryOut'); if(o) o.innerHTML=upTryOut(ui.upTry); });
 /* V4.34: why a request waits for review, as short headlines (the team also sees the technical details) */
@@ -5273,6 +5290,13 @@ async function upAct(a,b){
       delete upL.det[id]; upLoadDet(id,()=>{ if(upL.det[id]) upL.det[id]._sentTried=1; if(upModalOn()) upTryOpen(id,i); }); return; }
     upTryOpen(id,i); return; }
   if(a==='upTryBack'){ const T=ui.upTry; ui.upTry=null; closeModal(); const x=T&&upL.list&&upL.list.items.find(y=>y.id===T.id); if(x&&psSess.role!=='admin') upViewModal(T.id); return; }
+  if(a==='upRefAdd'||a==='upRefOk'){ const T=ui.upTry, w=T&&T.rows[+b.dataset.k], g=w&&T.extra.find(x=>x.id===w.key); if(!g) return;
+    if(a==='upRefAdd'){ w.confirm=1; upTryModal(); return; }   // asks once more in the row, so the trial stays open
+    if(S.ingredients.some(x=>x.name.toLowerCase()===g.name.toLowerCase())) toast('Already in your RM Matrix');
+    else { const n={id:uid('I'),name:g.name,cat:g.cat,supplier:'',price:+g.price||0,nut:{...g.nut},refSrc:w.ref.src}; S.ingredients.push(n); commit(false);
+      T.extra=T.extra.filter(x=>x!==g); w.key=n.id; delete w.ref; toast(g.name+' added to your RM Matrix'); }
+    upTryModal(); return; }
+  if(a==='upRefNo'){ const w=ui.upTry&&ui.upTry.rows[+b.dataset.k]; if(w){ delete w.confirm; upTryModal(); } return; }
   if(a==='upTrySent'||a==='upTryRes'||a==='upTryAdd'){ const T=ui.upTry; if(!T) return;
     if(a==='upTrySent'){ const w=T.rows[+b.dataset.k]; if(w) w.t=w.sent||0; }
     if(a==='upTryRes') T.rows.forEach(w=>{ w.t=w.ans||0; });

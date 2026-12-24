@@ -105,8 +105,23 @@ test('E2E: AI Review from upload to answer, member and administrator', { skip: !
   ok('Nutrient panel: Uploaded, Proposed and Trial side by side, with cost/kg for each', /Uploaded.*Proposed.*Trial.*Min.*Max/.test(nh) && (await page.$$eval('#upTryOut .upcost td.num', t => t.filter(x => /\d/.test(x.textContent)).length)) === 3, nh + ' | ' + cr);
   if (process.env.QASHOT) await page.screenshot({ path: process.env.QASHOT });
   ok('Try in formula: salt at 0 → left out, not 100%', /Left out \(in the formula sent\):.*Salt/i.test(t2) && /Adds up to/.test(t2), t2.slice(0, 300));
-  await page.click('#modalBox [data-act="upTrySent"][data-k="' + k + '"]');
-  ok('Try in formula: "Sent" value puts it back', await page.evaluate(k => { const w = ui.upTry.rows[k]; return w.sent > 0 && w.t === w.sent && +document.querySelector(`.uptryi[data-k="${k}"]`).value === w.sent; }, k));
+  ok('Try in formula: Uploaded values are display only', !(await page.$('#modalBox [data-act="upTrySent"]')) && !(await page.$('#modalBox .uptryt tbody .linkb:not([data-act^="upRef"])')));
+  // V4.40: an ingredient missing from the RM Matrix gets default values (company lab average here; no Feedtables file in this test)
+  await page.click('#modalBox [data-act="upTryBack"]'); await page.waitForSelector('#modalBox .uptabs');
+  vm.runInContext(`var PS_LAB_AVG = [{ name: '42_ SALT', CP: 0, EE: 0, Ca: 0, P: 0 }];`, S.ctx);
+  const keepSalt = await page.evaluate(() => { const g = S.ingredients.find(x => /^salt$/i.test(x.name)); S.ingredients = S.ingredients.filter(x => x !== g); return JSON.stringify(g); });
+  await page.click('#modalBox [data-act="upTry"]'); await page.waitForSelector('#modalBox .upref', { timeout: 8000 }).catch(() => {});
+  const rt = await page.textContent('#modalBox .uptryt'), tip = await page.getAttribute('#modalBox .upref', 'title').catch(() => '');
+  ok('Missing ingredient: default values with an info icon, a price box and "Add to my matrix"', /Salt ⓘ default/.test(rt) && /Add to my matrix/.test(rt) && !!(await page.$('#modalBox .uprefp')) && /Not in your RM Matrix\. Default values applied – Company lab average \(SALT\)\. No default for: AvP, Na/.test(tip), rt.slice(0, 300) + ' | ' + tip);
+  ok('Missing ingredient: the Feedtables file not found is said plainly, incomplete defaults flagged', /Feedtables reference not found/.test(await page.textContent('#modalBox')) && /Default values incomplete, check before use: Salt \(AvP, Na\)/.test(await page.textContent('#upTryOut')));
+  const sk = await page.evaluate(() => ui.upTry.rows.findIndex(w => w.ref));
+  await page.fill('#modalBox .uprefp', '30'); await page.dispatchEvent('#modalBox .uprefp', 'change');
+  await page.click(`#modalBox [data-act="upRefAdd"][data-k="${sk}"]`);
+  await page.click(`#modalBox [data-act="upRefOk"][data-k="${sk}"]`);
+  const added = await page.evaluate(() => { const g = S.ingredients.find(x => /^salt$/i.test(x.name)); return g && { price: g.price, src: g.refSrc, ca: g.nut.Ca }; });
+  ok('Add to my matrix: saved after confirming, with the price entered and the source', added && added.price === 30 && /Company lab average/.test(added.src) && added.ca === 0 && !(await page.$('#modalBox .upref')), JSON.stringify(added));
+  await page.evaluate(k => { S.ingredients = S.ingredients.filter(x => !/^salt$/i.test(x.name)).concat([JSON.parse(k)]); }, keepSalt);
+  vm.runInContext(`PS_LAB_AVG = [];`, S.ctx);
   await page.click('#modalBox [data-act="upTryBack"]'); await page.waitForSelector('#modalBox .uptabs');
   ok('Try in formula: closing saves nothing, back to the answer', await page.evaluate(n => S.formulas.length === n, nfT));
   const nf0 = await page.evaluate(() => S.formulas.length);
