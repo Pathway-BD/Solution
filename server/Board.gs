@@ -510,7 +510,7 @@ const UP_MAX_BYTES = 2 * 1024 * 1024, UP_PER_DAY = 5, UP_ALL_PER_DAY = 60, UP_MA
 const UP_RULE = 'Only Excel and text (memo) files up to 2 MB are accepted. If your file is larger, contains large images, or is a PDF, please contact us separately.';
 const UP_HEAD = ['Received', 'Upload ID', 'Member no.', 'Member name', 'Member email', 'Level', 'File name', 'Size (bytes)', 'Note', 'Status',
   'Answer', 'Answered', 'Result formula file', 'Decision', 'Decided', 'Animal', 'Stage', 'Target / concern',
-  'Result formulas', 'Decisions', 'Formulas in file', 'Auto review', 'Review package'];   // V4.25: the review package file (Needs review)   // V4.23: formulas found in the file; what the automatic review did   // V4.21: several result formulas per answer (e.g. starter, grower, finisher) and a choice per formula   // V4.18: animal, stage, target   // V4.17: answers, result formula, member's apply/decline
+  'Result formulas', 'Decisions', 'Formulas in file', 'Auto review', 'Review package', 'Handled by', 'Handled at'];   // V4.26: who answered it (Auto / Claude draft / Admin) and when   // V4.25: the review package file (Needs review)   // V4.23: formulas found in the file; what the automatic review did   // V4.21: several result formulas per answer (e.g. starter, grower, finisher) and a choice per formula   // V4.18: animal, stage, target   // V4.17: answers, result formula, member's apply/decline
 function upBook_() { return book_('upBook', 'PathwaySolution uploads', { Uploads: UP_HEAD }); }
 function upSheet_() { return upBook_().getSheetByName('Uploads'); }
 function upOwner_() {
@@ -596,7 +596,8 @@ function psUploadSend(sess, p) {
         'Animal: ' + (animal || '–') + '\n' +
         'Stage: ' + (stage || '–') + '\n' +
         'Target / concern: ' + (target || '–') + '\n' +
-        'Received: ' + when.toISOString() + '\n\n' +
+        'Received: ' + when.toISOString() + '\n' +
+        'Handled by: ' + (au.state === 'published' ? 'Auto' : 'waiting (' + (au.state === 'review' ? 'Needs review' : 'Received') + ')') + '\n\n' +
         'Note from the member:\n' + (note || '(none)') + '\n' +
         (au.state ? '\nAutomatic review: ' + au.log + '\n' + (au.state === 'published' ? 'The answer is published in the member\'s My requests.' : 'Open AI Review → All requests → Needs review to check and publish it.') + '\n' : '') +
         (pkg ? '\nReview package attached (ps-review-' + id + '.json). To answer by mail, save a Gmail DRAFT (do not send it) with the subject\n[PS Answer] ' + id + '\nand the answer JSON as its text (docs/ps-review-schema.md). It is checked and published within 10 minutes.\n' : ''),
@@ -608,7 +609,7 @@ function psUploadSend(sess, p) {
     const pub = au.state === 'published';
     sh.appendRow([when, id, txt_(w.no), txt_(m.name || w.name || ''), txt_(m.email || ''), level !== asked ? level + ' (from L2, no matrix)' : level, txt_(files), size, txt_(note),
       pub ? 'Answered' : au.state === 'review' ? 'Needs review' : 'Received', pub ? txt_(au.answer) : '', pub ? when : '', resFile, '', '', txt_(animal), txt_(stage), txt_(target),
-      au.results.length || '', '', au.detected || '', au.state ? txt_(au.log) : '', pkgFile]);
+      au.results.length || '', '', au.detected || '', au.state ? txt_(au.log) : '', pkgFile, pub ? 'Auto' : '', pub ? when : '']);
     return { id: id, left: UP_PER_DAY - mine - 1, email: !!m.email, level: level, auto: au.state };
   } finally { lock.releaseLock(); }
 }
@@ -620,6 +621,16 @@ function psUploadSend(sess, p) {
  * Status and Answer can also be typed into the sheet by hand. The member sees their own requests, and for a result
  * formula chooses Apply (the page adds it to their formulas) or Decline; the choice is written to the row.
  */
+/** V4.26: who answered a request (Auto / Claude draft / Admin) and when, in the sheet; and a short mail to the owner,
+ *  so a weekly count can be taken from the sheet or from Gmail ("Handled by: …"). */
+function upHandled_(R, f, by, n) {
+  R.sh.getRange(f.row, 24, 1, 2).setValues([[by, new Date()]]);
+  if (by === 'Auto') return;   // the [PS Upload] mail already says so
+  const to = upOwner_(); if (!to) return;
+  try { MailApp.sendEmail({ to: to, subject: '[PS Upload][Answered] ' + upStr_(f.v[1]) + ' · Handled by: ' + by,
+    body: 'Upload ID: ' + upStr_(f.v[1]) + '\nMember no.: ' + upStr_(f.v[2]) + '\nLevel: ' + upStr_(f.v[5]) + '\nResults: ' + (n || 0) + '\nHandled by: ' + by + '\nAnswered: ' + new Date().toISOString() + '\n',
+    name: APP_TITLE + ' uploads' }); } catch (e) { Logger.log('Handled-by mail: ' + e); }
+}
 const UP_LIST_MAX = 200, UP_MAX_ANSWER = 5000, UP_MAX_RESULTS = 8;
 /** V4.23: the automatic review done in the member's browser (index.html upAuto). It is published only when every check
  *  holds again here: an Auto Formula request, at least one formula found, one result for every formula found, every result
@@ -675,7 +686,7 @@ function upItem_(r, admin) {
   o.decisions = upDecs_(r[19], o.formulas, o.decision);
   // V4.22: "Needs review" (set by the administrator or by a failed check) hides any answer from the member, who sees "In review"
   if (!admin && /^needs review/i.test(o.status)) { o.status = 'In review'; o.answer = ''; o.answeredAt = 0; o.hasFormula = false; o.formulas = 0; o.decisions = []; o.decision = ''; }
-  if (admin) { o.memberNo = upStr_(r[2]); o.memberName = upStr_(r[3]); o.memberEmail = upStr_(r[4]); o.detected = +r[20] || 0; o.auto = upStr_(r[21]); }
+  if (admin) { o.memberNo = upStr_(r[2]); o.memberName = upStr_(r[3]); o.memberEmail = upStr_(r[4]); o.detected = +r[20] || 0; o.auto = upStr_(r[21]); o.handledBy = upStr_(r[23]) || (/^answered/i.test(o.status) ? (/^Published/.test(o.auto) ? 'Auto' : 'Admin') : ''); o.handledAt = ms_(r[24]) || 0; }
   return o;
 }
 /** Per-formula choices ('Applied' | 'Declined' | ''), one per result formula. Older rows have only the one Decision. */
@@ -751,6 +762,7 @@ function psUploadSetStatus(sess, p) {
     if (st === 'Answered' && !upStr_(f.v[10])) R.sh.getRange(f.row, 11, 1, 2).setValues([['- Reviewed by the Pathway team', new Date()]]);
     else if (st === 'Answered' && !f.v[11]) R.sh.getRange(f.row, 12, 1, 1).setValues([[new Date()]]);
     R.sh.getRange(f.row, 10, 1, 1).setValues([[st]]);
+    if (st === 'Answered' && !/^answered/i.test(upStr_(f.v[9]))) upHandled_(R, f, 'Admin', n);
     return psUploadGet(sess, p.id);
   } finally { lock.releaseLock(); }
 }
@@ -787,6 +799,7 @@ function psUploadAnswer(sess, p) {
     if (det && n < det) throw new Error(det + ' formulas were found in the file but the answer has ' + n + '. Add a result for every formula (or use Needs review).');
     R.sh.getRange(f.row, 10, 1, 6).setValues([['Answered', txt_(answer), new Date(), fileId, '', '']]);
     R.sh.getRange(f.row, 19, 1, 2).setValues([[n || '', '']]);
+    upHandled_(R, f, 'Admin', n);
     return psUploadGet(sess, p.id);
   } finally { lock.releaseLock(); }
 }
@@ -933,6 +946,7 @@ function upApplyDraft_(id, body) {
   R.sh.getRange(f.row, 10, 1, 6).setValues([['Answered', txt_(c.answer), new Date(), fileId, '', '']]);
   R.sh.getRange(f.row, 19, 1, 2).setValues([[c.results.length, '']]);
   log('Draft answer: Published (' + c.results.length + ' of ' + c.results.length + ')');
+  upHandled_(R, f, 'Claude draft', c.results.length);
   return { ok: true, n: c.results.length };
 }
 /** Time-driven (every 10 minutes): the owner's drafts "[PS Answer] <id>". Received mail is never read. */

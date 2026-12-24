@@ -27,7 +27,7 @@ function server() {
   vm.createContext(ctx); vm.runInContext(SRC, ctx);
   ctx.who_ = s => (s === 'admin' ? { admin: true, no: 'admin', name: 'Administrator' } : s === 'other' ? { admin: false, no: '1002', name: 'Blue Feeds' } : { admin: false, no: '1001', name: 'Green Farm' });
   ctx.memberByNo_ = () => ({ no: '1001', name: 'Green Farm', email: 'farm@example.com' });
-  ctx.upSheet_ = () => ({ appendRow: r => rows.push(r.slice()), getLastRow: () => rows.length + 1, getLastColumn: () => 23,
+  ctx.upSheet_ = () => ({ appendRow: r => rows.push(r.slice()), getLastRow: () => rows.length + 1, getLastColumn: () => 25,
     getRange: (row, col, nr, nc) => ({
       getValues: () => rows.slice(row - 2, row - 2 + nr).map(r => r.slice(col - 1, col - 1 + nc)),
       setValues: v => { v[0].forEach((x, i) => { rows[row - 2][col - 1 + i] = x; }); } }) });
@@ -273,6 +273,15 @@ test('server: V4.25 review package and answers from Gmail drafts', () => {
   const d5 = draft('[PS Answer] ' + r0.id, ans(good).replace(r.id, r0.id)); ctx.psReviewDrafts(); assert.match(d5.body, /no review package/);
   const d6 = draft('[PS Answer] hello', ans(good)); ctx.psReviewDrafts(); assert.match(d6.body, /subject must be/);
   assert.throws(() => ctx.psReviewDraftsNow('s'), /Only the administrator/);
+  // V4.26: who handled it, in the sheet, in a mail line and for the administrator's weekly summary
+  assert.strictEqual(R2[23], 'Claude draft'); assert.ok(typeof R2[24].getTime === 'function');
+  assert.ok(mails.some(x => x.subject === '[PS Upload][Answered] ' + r.id + ' · Handled by: Claude draft'));
+  assert.strictEqual(J(ctx.psUploadGet('admin', r.id)).handledBy, 'Claude draft'); assert.strictEqual(J(ctx.psUploadGet('s', r.id)).handledBy, undefined);
+  const pa = send({ level: 'L1', text: 'x', auto: { v: 1, ok: true, detected: 1, results: [{ label: 'G', formula: { name: 'G', items: [{ key: 'f7', name: 'Maize', pct: 100 }] }, check: { sum: 1000, outside: 0 } }] } });
+  assert.strictEqual(rows.find(x => x[1] === pa.id)[23], 'Auto'); assert.match(mails[mails.length - 1].body, /Handled by: Auto\n/);
+  const pb = send({ level: 'L3', text: 'x' }); assert.match(mails[mails.length - 1].body, /Handled by: waiting \(Received\)/);
+  ctx.psUploadAnswer('admin', { id: pb.id, answer: '- We will call you' });
+  assert.strictEqual(rows.find(x => x[1] === pb.id)[23], 'Admin'); assert.match(mails[mails.length - 1].subject, /Handled by: Admin$/);
 });
 
 /* ---------- UI ---------- */
@@ -301,7 +310,7 @@ test('UI: Ask Pathway – choose level, file rules, send, confirmation', { skip:
     await page.waitForFunction(() => typeof viewUpload === 'function');
     await page.evaluate(() => { psSess.token = 't'; psSess.no = '1001'; psSess.role = 'member'; psSess.name = 'Green Farm';
       document.getElementById('psGate').classList.remove('on'); document.documentElement.classList.remove('nosess'); ui.view = 'upload'; render(); });
-    assert.match(await page.textContent('#nav'), /Library\s*AI Review\s*My requests\s*Review/);
+    assert.match(await page.textContent('#nav'), /Library\s*AI Review\s*My requests\s*Data Input\s*Board/);
     assert.match(await page.textContent('.uphd'), /AI Review/);
     // V4.22: the form has the page to itself (3 cards, upload | OR | manual, 3 dropdowns each in one row); requests are on their own page
     assert.strictEqual(await page.$('.uppanel'), null);
@@ -342,6 +351,7 @@ test('UI: Ask Pathway – choose level, file rules, send, confirmation', { skip:
     await page.click('[data-act="upSend"]');
     await page.waitForSelector('.updone');
     assert.match(await page.textContent('.updone'), /Thank you\. Your answer will appear in My requests within 24 hours\./);
+    assert.ok(!/Reference|\bU[A-Z0-9]{3,}\b/.test(await page.textContent('.updone')), 'no upload id for the member');
     const c = await page.evaluate(() => __calls.find(x => x.fn === 'psUploadSend').args[0]);
     assert.strictEqual(c.level, 'L2'); assert.deepStrictEqual([c.animal, c.stage, c.target], ['Broiler', 'Starter', 'FCR']); assert.strictEqual(c.note, 'Broiler starter, please check lysine');
     assert.strictEqual(c.file.name, 'starter.csv'); assert.strictEqual(c.matrix.name, 'matrix.xlsx'); assert.strictEqual(Buffer.from(c.file.data, 'base64').toString(), 'Maize,60\nSoya,35\n');
@@ -378,10 +388,10 @@ test('UI: Ask Pathway – choose level, file rules, send, confirmation', { skip:
     await page.click('#modalBox [data-act="upApply"]');
     assert.match(await page.textContent('#modal'), /Not in your RM Matrix, left out: Unobtainium/);
     await page.click('#modal [data-act="mOk"]');
-    await page.waitForFunction(() => S.formulas.length > 0 && /AI Review/.test(S.formulas[0].name));
+    await page.waitForFunction(() => S.formulas.length > 0 && / – /.test(S.formulas[0].name));
     const nf = await page.evaluate(() => S.formulas[0]);
     assert.strictEqual(await page.evaluate(() => S.formulas.length), before + 1);
-    assert.strictEqual(nf.name, 'Starter AI (AI Review)'); assert.deepStrictEqual(nf.items, [{ ing: 'f7', kg: 600 }]);
+    assert.strictEqual(nf.name, 'Starter – Nutrient Check (' + await page.evaluate(() => upDay(Date.now())) + ')'); assert.match(nf.note, /^From AI Review, answered /); assert.ok(!/U[A-Z0-9]{8}/.test(nf.name + nf.note), 'no upload id'); assert.deepStrictEqual(nf.items, [{ ing: 'f7', kg: 600 }]);
     await page.waitForSelector('#modalBox.upam .upst.ok');
     assert.match(await page.textContent('.upboard'), /Applied/);
     assert.ok(await page.evaluate(() => __calls.some(c => c.fn === 'psUploadDecide' && c.args[0].decision === 'applied')));
@@ -407,10 +417,16 @@ test('UI: Ask Pathway – choose level, file rules, send, confirmation', { skip:
     await page.waitForSelector('#modalBox .uptabs button:has-text("Grower") i.no');
     const n0 = await page.evaluate(() => S.formulas.length);
     await page.click('#modalBox [data-act="upApplyAll"]');
-    assert.match(await page.textContent('#modal'), /Apply 2 formulas\?.*Br S \(AI Review\).*Br F \(AI Review\)/s);
+    assert.match(await page.textContent('#modal'), /Apply 2 formulas\?.*Starter – Technical Consulting \(.*\).*Finisher – Technical Consulting \(.*\)/s);
     await page.click('#modal [data-act="mOk"]');
     await page.waitForFunction(n => S.formulas.length === n + 2, n0);
-    assert.deepStrictEqual(await page.evaluate(() => S.formulas.slice(0, 2).map(f => f.name)), ['Br F (AI Review)', 'Br S (AI Review)']);
+    assert.deepStrictEqual(await page.evaluate(() => S.formulas.slice(0, 2).map(f => f.name.replace(/ \(.*\)$/, ''))), ['Finisher – Technical Consulting', 'Starter – Technical Consulting']);
+    // ids never reach the member: in names, labels and the answer window
+    assert.deepStrictEqual(await page.evaluate(() => [upNoId('Br Grower (UMY14JR0WK8)'), upNoId('UMY14JR0WK8 – Grower'), upNoId('Grower [UMY14JR0WK8] – least cost'),
+      upApplyName({ level: 'L1', answeredAt: Date.UTC(2026, 11, 24, 6) }, { label: '', formula: { name: 'Br Grower (UMY14JR0WK8) – least cost', stage: '' } })]),
+      ['Br Grower', 'Grower', 'Grower – least cost', 'Br Grower – Auto Formula (24 Dec 2026)']);
+    assert.ok(!/\bU[A-Z0-9]{9,}\b/.test(await page.textContent('#modalBox')), 'no upload id in the answer window');
+    assert.ok(!/\bU[A-Z0-9]{9,}\b/.test(await page.textContent('.upboard')), 'no upload id in the list');
     await page.waitForSelector('#modalBox.upam');
     assert.match(await page.textContent('.upboard'), /Applied 2\/3/);
     const dc = await page.evaluate(() => __calls.filter(c => c.fn === 'psUploadDecide').slice(-2).map(c => c.args[0]));
@@ -487,6 +503,10 @@ test('UI: automatic review – a 3-stage file gives 3 least-cost results within 
     assert.deepStrictEqual([pi('tPMX').fixed, pi('tSOIL').fixed, pi('tSOIL').price, pi('tSOIL').nut.ME], [true, false, 0, 8800]);
     assert.ok(O.pkg.ingredients.some(g => g.name === 'Maize' && g.price > 0 && g.nut.ME > 0));
     assert.strictEqual(A.pkg, undefined, 'no package when published at once');
+    // the administrator's weekly summary
+    const wk = await page.evaluate(() => { const t = Date.now(); upL.list = { items: [{ at: t, status: 'Answered', handledBy: 'Auto' }, { at: t, status: 'Answered', handledBy: 'Auto' }, { at: t, status: 'Answered', handledBy: 'Claude draft' },
+      { at: t, status: 'Answered', handledBy: 'Admin' }, { at: t, status: 'Needs review' }, { at: t - 9 * 864e5, status: 'Answered', handledBy: 'Auto' }] }; const h = upWeek(); upL.list = null; return h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); });
+    assert.strictEqual(wk, 'Last 7 days 5 received Auto 2 (40%) Claude draft 1 Admin 1 Needs review 1');
     // consulting is never automatic
     const C = await page.evaluate(() => upAuto({ level: 'L3', text: 'Corn 60' }));
     assert.deepStrictEqual([C.ok, C.detected, C.reasons[0]], [false, 0, 'Technical Consulting is handled by the team']);
