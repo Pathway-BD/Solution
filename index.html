@@ -21,7 +21,7 @@ function psMember(no){ try{ if(window.PS_GA&&window.gtag) gtag('set','user_prope
 function psTrack(name,params){ try{ if(window.PS_GA&&window.gtag) gtag('event',name,Object.assign({page_path:location.pathname,send_to:PS_GA},params||{})); }catch(e){} }
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PathwaySolution V4.42 · Feed Formulation</title>
+<title>PathwaySolution V4.43 · Feed Formulation</title>
 <link rel="icon" href="favicon.ico?v=3" sizes="any">
 <link rel="icon" type="image/png" href="icons/icon-32.png?v=3">
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=3">
@@ -326,7 +326,7 @@ html.nosess #app{visibility:hidden}
 .upnew{background:#e0742b;color:#fff;border-radius:999px;font-size:10.5px;padding:1px 7px;font-weight:700}
 .upst.rev{background:#fff3da;color:#8a5a00}
 nav button.navsub{padding:5px 10px 5px 14px;font-size:12.5px;margin-top:-2px}
-nav button.navsub .ni{width:20px}nav button.navsub .nl:before{content:'└ ';color:var(--ink3)}
+nav button.navsub .ni{width:20px}nav button.navsub .ni svg{width:14px;height:14px;opacity:.85}
 #app.nav-c nav button.navsub{display:none}
 .upban{position:fixed;right:20px;bottom:44px;z-index:60;display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #cfe3d6;border-left:4px solid #e0742b;border-radius:10px;padding:10px 12px;box-shadow:0 10px 28px rgba(0,0,0,.16);font-size:13.5px}
 .upban .si{width:18px;height:18px;color:#1d6b45}
@@ -342,7 +342,7 @@ nav button.navsub .ni{width:20px}nav button.navsub .nl:before{content:'└ ';col
 .upwc{background:rgba(255,255,255,.7);border-radius:4px;padding:1px 6px}.upwc i{font-style:normal;color:var(--muted,#666)}
 .upwhyl{font-size:11px;color:#a15c00;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .updecc{display:inline-flex;flex-wrap:wrap;gap:2px 10px}.updecc label{white-space:nowrap}
-.uptry{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:10px;align-items:start}
+.uptry{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:10px;align-items:start}@media(max-width:1000px){.uptry{grid-template-columns:1fr}.uptry .acts{flex-wrap:wrap}}
 .uptryt,.uptryn{width:100%;font-size:12.5px}.uptryt td,.uptryn td,.uptryt th,.uptryn th{padding:2px 5px}
 .uptry .uptryi{width:78px!important;min-width:0;text-align:right;padding:1px 4px!important;height:24px!important}.uptryt td:last-child{width:86px}.uptryt tr.gone td{background:#fdecec}.uptryn tr.bad td{background:#fdecec}
 .uploading .spin{display:inline-block;width:11px;height:11px;border:2px solid #ccc;border-top-color:#2a7;border-radius:50%;animation:upspin .8s linear infinite;vertical-align:-1px;margin-right:4px}@keyframes upspin{to{transform:rotate(360deg)}}
@@ -360,7 +360,7 @@ nav button.navsub .ni{width:20px}nav button.navsub .nl:before{content:'└ ';col
 .uptabs>button:not(.btn){border:1px solid #d6dfd9;background:#fff;border-radius:999px;padding:4px 12px;font-size:13px;cursor:pointer;color:#2a3a31}
 .uptabs>button.on{background:#17553a;border-color:#17553a;color:#fff}.uptabs i{font-style:normal;font-weight:700}.uptabs i.ok{color:#2a9d5b}.uptabs i.no{color:#b33}.uptabs button.on i{color:#fff}
 .upres{border:1px solid #dfe6e1;border-radius:10px;padding:12px 16px;background:#fff}
-.upresh{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;margin:0 0 8px}.upresh>b,.upresh>.muted{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.upresh>.muted{flex:1 1 auto}.upresh .btn,.upresh .upst{flex:0 0 auto;white-space:nowrap}@media(max-width:760px){.upresh>.muted{display:none}.upresh .btn{padding:3px 6px;font-size:12px}.upresh .btn .si{display:none}}.upresh .si{width:15px;height:15px;vertical-align:-2px}
+.upresh{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;margin:0 0 8px}.upresh>b,.upresh>.muted{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.upresh>b{flex:0 1 auto;max-width:50%}.upresh>.muted{flex:1 1 0}.upresh .btn,.upresh .upst{flex:0 0 auto;white-space:nowrap}@media(max-width:760px){.upresh>.muted{display:none}.upresh .btn{padding:3px 6px;font-size:12px}.upresh .btn .si{display:none}}.upresh .si{width:15px;height:15px;vertical-align:-2px}
 .upresb{display:grid;grid-template-columns:minmax(0,max-content) minmax(220px,300px);justify-content:start;gap:16px 32px;align-items:start}
 .upamh .sp{flex:1}
 .upresb>table:only-child{grid-column:1/-1;max-width:360px}
@@ -1520,7 +1520,7 @@ const CAT_KO={'곡물·박류':'Grains & meals','미네랄':'Minerals','아미�
 const migrate=d=>{(d.ingredients||[]).forEach(g=>{if(CAT_KO[g.cat])g.cat=CAT_KO[g.cat];if(CAT_KO[g.sub])g.sub=CAT_KO[g.sub]; g.nut=g.nut||{}; if(/^l-?meth/i.test(g.name||'')&&g.nut.Met==null&&g.nut.MC>=90) g.nut.Met=g.nut.MC; if(/^l-?lys/i.test(g.name||'')&&g.nut.Lys==null) g.nut.Lys=78;}); ensureSettings(d); return d;};
 const LSKEY='pathwaysolution.data.v1', OLDKEY='feedFormulation.data.en.v1';
 const TRASH_DAYS=15;
-const APP_VERSION='4.42', APP_BUILD='2026-12-24', DATA_SCHEMA=2;
+const APP_VERSION='4.43', APP_BUILD='2026-12-24', DATA_SCHEMA=2;
 const IS_GAS=(()=>{ try{ return !!(window.google&&google.script&&google.script.run); }catch(e){ return false; } })();
 if(IS_GAS) document.documentElement.classList.add('nosess');
 const psShell=()=>{ document.documentElement.classList.toggle('nosess',IS_GAS&&!psSess.no); if(document.getElementById('saveState')) renderSaveState(); };
@@ -4782,7 +4782,7 @@ const upSeen=()=>{ try{ return JSON.parse(localStorage.getItem(upSeenKey())||'{}
 const upIsNew=(x,seen)=>psSess.role!=='admin'&&/^answer/i.test(x.status||'')&&!!x.answeredAt&&(seen||upSeen())[x.id]!==x.answeredAt;
 function upNewCount(){ const L=upL.list; if(!L||!L.items||psSess.role==='admin') return 0; const seen=upSeen(); return L.items.filter(x=>upIsNew(x,seen)).length; }
 function upMarkSeen(x){ if(!x||!x.answeredAt||psSess.role==='admin') return; const s=upSeen(); if(s[x.id]===x.answeredAt) return; s[x.id]=x.answeredAt; try{ localStorage.setItem(upSeenKey(),JSON.stringify(s)); }catch(e){} }
-function upNavSub(on){ return `<button class="navsub ${ui.view==='myreq'?'on':''}" data-view="myreq" data-g="ai" title="${psSess.role==='admin'?'All requests':'My requests'}"><span class="ni"></span><span class="nl">${psSess.role==='admin'?'All requests':'My requests'}</span></button>`; }
+function upNavSub(on){ return `<button class="navsub ${ui.view==='myreq'?'on':''}" data-view="myreq" data-g="ai" title="${psSess.role==='admin'?'All requests':'My requests'}"><span class="ni">${svgI('bars')}</span><span class="nl">${psSess.role==='admin'?'All requests':'My requests'}</span></button>`; }
 let upBanShown=false;
 function upBanner(){ const n=upNewCount(); let el=document.getElementById('upBan');
   if(!n||upBanShown&&!el){ if(el&&!n) el.remove(); return; } upBanShown=true;
@@ -4830,7 +4830,7 @@ const upDecs=x=>{ const n=upNRes(x), d=Array.isArray(x.decisions)?x.decisions:(n
 const upOkF=F=>!!F&&Array.isArray(F.items);
 const upRes=D=>{ if(!D) return []; const L=(Array.isArray(D.results)?D.results:[]).filter(r=>r&&upOkF(r.formula));
   return L.length?L:upOkF(D.formula)?[{label:'',summary:null,formula:D.formula}]:[]; };
-const UP_SUM=[['cost','Cost'],['fixed','Fixed'],['changes','Main changes'],['notes','Notes']];
+const UP_SUM=[['cost','Cost'],['fixed','Corrected'],['changes','Main changes'],['notes','Notes']];
 /* the answer text as a short list: one point per line (leading "-", "•" or "*" is dropped) */
 function upBullets(t){ const L=String(t||'').split(/\n+/).map(l=>l.replace(/^\s*[-•*·]\s*/,'').trim()).filter(Boolean);
   return !L.length?'':L.length===1?`<p class="upbl1">${esc(L[0])}</p>`:`<ul class="upbl">${L.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`; }
@@ -4973,7 +4973,7 @@ function upResHtml(x,r,i,admin){
   const F=r.formula, dec=upDecs(x)[i]||'', sm=r.summary||{}, pts=UP_SUM.filter(([k])=>sm[k]);
   const miss=admin?[]:F.items.filter(it=>it.pct>0&&!ing(it.key)&&!upFindIng(it));
   const dw=dec==='Declined'&&Array.isArray(x.declineWhy)?x.declineWhy[i]:null;
-  return `<div class="upres">${dec==='Declined'?`<div class="upwhy no"><b>Declined${dw?': '+esc(dw.c):''}</b>${dw&&dw.n?` <span>– ${esc(dw.n)}</span>`:''}</div>`:''}<div class="upresh"><b>${svgI('flask')} ${esc(admin?F.name:upNoId(F.name))}</b><span class="muted small">${esc([F.stage,F.type,F.standard].filter(Boolean).join(' · '))}</span>
+  return `<div class="upres">${dec==='Declined'?`<div class="upwhy no"><b>Declined${dw?': '+esc(dw.c):''}</b>${dw&&dw.n?` <span>– ${esc(dw.n)}</span>`:''}</div>`:''}<div class="upresh"><b>${svgI('flask')} ${esc(admin?F.name:upNoId(F.name))}</b><span class="muted small" title="${esc([F.stage,F.type,F.standard].filter(Boolean).join(' · '))}">${esc([F.standard&&F.stage&&String(F.standard).includes(F.stage)?'':F.stage,F.type,F.standard].filter(Boolean).join(' · '))}</span>
       ${admin?'':dec?`<span class="upst ${dec==='Applied'?'ok':'no'}">${esc(dec)}</span>`:`<span class="sp"></span><button class="btn sm pri" data-act="upApply" data-id="${esc(x.id)}" data-i="${i}">${svgI('check')} Apply</button><button class="btn sm" data-act="upDecline" data-id="${esc(x.id)}" data-i="${i}">Decline</button>`}${admin&&dec?`<span class="upst ${dec==='Applied'?'ok':'no'}">${esc(dec)}</span>`:''}<button class="btn sm" data-act="upTry" data-id="${esc(x.id)}" data-i="${i}" title="Open this result as a trial: change the % and see the nutrients and cost. Nothing is saved unless you choose to.">${svgI('calc')} Try in formula</button></div>
     <div class="upresb">${pts.length?`<ul class="upsum">${pts.map(([k,l])=>`<li><b>${l}:</b> ${esc(sm[k])}</li>`).join('')}</ul>`:''}
       ${upCmpTable(r,admin)}</div>
@@ -5044,7 +5044,7 @@ function upList(){
   const chips=`<div class="upfil">${UP_FST.map(([k,l])=>`<button class="${F.st===k?'on':''}" data-act="upFilt" data-k="st" data-v="${k}">${l} <i>${cnt(k)}</i></button>`).join('')}<span class="upfsep"></span>
     ${UP_FLV.map(([k,l])=>`<button class="${F.lv===k?'on':''}" data-act="upFilt" data-k="lv" data-v="${k}">${l}</button>`).join('')}<span class="upfsep"></span>
     <button class="${F.sort==='old'?'on':''}" data-act="upFilt" data-k="sort" data-v="old" title="Process in the order received">Oldest first</button><button class="${F.sort==='new'?'on':''}" data-act="upFilt" data-k="sort" data-v="new">Newest first</button></div>`;
-  const body=!L?'<p class="muted">Loading…</p>':upL.err?`<p class="neg">${esc(upL.err)}</p>`:!items.length?'<p class="muted">No requests here.</p>':
+  const body=!L?'<p class="muted">Loading…</p>':upL.err?`<p class="neg">${esc(upL.err)}</p>`:!items.length?`<p class="muted">No requests here${L&&L.items&&L.items.length?` with this filter – ${L.items.length} in all. <button class="linkb" data-act="upFilt" data-k="st" data-v="all">Show all</button>`:'.'}</p>`:
     `<table class="uptab nomark"><thead><tr><th>Received</th>${admin?'<th>Member</th>':''}<th>Type</th><th>File</th><th>Status</th><th></th></tr></thead><tbody>${items.map(x=>{ const on=ui.upOpen===x.id;
       return `<tr class="uprow ${on?'on':''} ${/^L3/.test(x.level)?'l3':''}" data-act="upOpen" data-id="${esc(x.id)}"><td>${dtm(x.at)}</td>${admin?`<td>${esc(x.memberNo)} <span class="muted">${esc(x.memberName)}</span></td>`:''}<td>${esc(upLvName(x.level))}</td><td class="upfn">${esc(x.file)}</td><td>${upStatus(x)}${upWhyShort(x)?`<div class="upwhyl">${esc(upWhyShort(x))}</div>`:''}</td><td class="muted">${x.hasFormula?svgI('flask')+(upNRes(x)>1?upNRes(x):''):''}${on?'▴':'▾'}</td></tr>${on?upDetail(x,admin):''}`; }).join('')}</tbody></table>`;
   return `<section class="card uplist"><div class="upsec"><h3>${admin?'All requests':'My requests'}</h3>${admin?'<span class="muted small">Set "Needs review" while you check one; the member then sees "In review" and no answer.</span>':''}<span class="sp"></span><button class="btn sm" data-act="upRefresh" title="Load the newest">↻ Refresh</button></div>${admin?chips:''}${body}</section>`;
@@ -5279,7 +5279,7 @@ async function upAuto0(u){
     const sent=f0.items.map(i=>({key:i.ing,name:ing(i.ing).name,pct:Math.round(i.kg/10*1e4)/1e4}));   // V4.34: the formula as sent, for "Try in formula"
     A.results.push({label:fx.label.slice(0,60),summary:{cost:`${money(before,'cost')} → ${money(after,'cost')} ${SYM()}/kg (${d>0?'+':''}${money(d,'cost')})`,
       fixed:lowBefore.length?lowBefore.join(', ')+' brought within '+std.name.replace(/^BD std ·\s*/,'BD std '):'Already met '+std.name.replace(/^BD std ·\s*/,'BD std '),
-      changes:ch.length?ch.map(c=>`${c.n} ${c.d>0?'+':'−'}${fmt(Math.abs(c.d),1)}%`).join(', '):'No change needed',
+      changes:ch.length?ch.map(c=>`${c.n} ${c.d>0?'+':'−'}${PCTs(Math.abs(c.d))}%`).join(', '):'No change needed',
       notes:[`Grains and oils moved ±${band} points at most`,fixedN.length?'kept as sent: '+fixedN.slice(0,5).join(', '):'',libUsed.length?'Library limits: '+libUsed.slice(0,4).join(', '):'',`other minerals and amino acids kept at least half of what was sent; Na, Cl and DEB checked`,defs.length?`≈ ${defs.map(g=>g.name).join(', ')}: ${UP_REF_LBL.toLowerCase()} (±5%), kept as sent`:''].filter(Boolean).join('; ')},formula:snap,sent,check:{sum:Math.round(sum*100)/100,outside:lowAfter.length,dropped:dropped.length,moved:moved.length,defaults:defs.length}});
   }
   const bad=A.checks.filter(c=>c.problems.length);

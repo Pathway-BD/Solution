@@ -242,6 +242,19 @@ test('E2E: AI Review from upload to answer, member and administrator', { skip: !
   await page.evaluate(k => { S.ingredients = JSON.parse(k); }, keepIng);
   const ld = await page.evaluate(() => { const x = upL.list.items.find(y => upNRes(y)); const keep = upL.det[x.id]; upL.det[x.id] = { _loading: 1 }; const h = upAnsHtml(x, false); upL.det[x.id] = keep; return h; });
   ok('While the answer loads: "Loading…", not an error', /Loading the result formulas/.test(ld) && !/could not be opened/.test(ld), ld.slice(0, 200));
+  // V4.43 (persona test): empty filter says what is there; main changes with 2 decimals; Try on a tablet without sideways scroll
+  await page.evaluate(() => { ui.upF = { st: 'open', lv: 'L3', sort: 'old' }; ui.view = 'myreq'; render(); });
+  const emp = await page.textContent('.upadmin');
+  ok('Admin: an empty filter offers "Show all"', /No requests here with this filter – \d+ in all\. Show all/.test(emp) || !/No requests here/.test(emp), emp.slice(0, 300));
+  ok('Main changes use 2 decimals', S.rows.filter(r => r[12] && S.files[r[12]]).every(r => (S.files[r[12]].obj.results || []).every(x => !x.summary || !x.summary.changes || /^(No change needed|.*\d\.\d{2}%.*)$/.test(x.summary.changes))));
+  await page.evaluate(() => { ui.upF = { st: 'all', lv: '', sort: 'new' }; render(); });
+  await page.setViewportSize({ width: 820, height: 1180 });
+  const xt = S.rows.find(r => r[9] === 'Answered' && r[12]);
+  await page.click(`.upadmin tr.uprow[data-id="${xt[1]}"]`).catch(() => {}); await page.waitForSelector('.upadmin [data-act="upTry"]', { timeout: 8000 }).catch(() => {});
+  await page.click('.upadmin [data-act="upTry"]').catch(() => {}); await page.waitForSelector('#modalBox .uptryt', { timeout: 8000 }).catch(() => {});
+  const sw = await page.evaluate(() => { const m = document.getElementById('modalBox'); return [m.scrollWidth, m.clientWidth]; });
+  ok('Tablet 820 px: Try in formula has no sideways scroll', sw[0] <= sw[1] + 2, JSON.stringify(sw));
+  await page.evaluate(() => { ui.upTry = null; closeModal(); }); await page.setViewportSize({ width: 1366, height: 768 });
   ok('No page errors', errs.length === 0, errs.join(' | '));
   await b.close();
   const failed = out.filter(r => r[0] === 'FAIL');
