@@ -21,7 +21,7 @@ function psMember(no){ try{ if(window.PS_GA&&window.gtag) gtag('set','user_prope
 function psTrack(name,params){ try{ if(window.PS_GA&&window.gtag) gtag('event',name,Object.assign({page_path:location.pathname,send_to:PS_GA},params||{})); }catch(e){} }
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PathwaySolution V4.35 · Feed Formulation</title>
+<title>PathwaySolution V4.36 · Feed Formulation</title>
 <link rel="icon" href="favicon.ico?v=3" sizes="any">
 <link rel="icon" type="image/png" href="icons/icon-32.png?v=3">
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=3">
@@ -345,6 +345,7 @@ nav button.navsub .ni{width:20px}nav button.navsub .nl:before{content:'└ ';col
 .uptry{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:10px;align-items:start}
 .uptryt,.uptryn{width:100%;font-size:12.5px}.uptryt td,.uptryn td,.uptryt th,.uptryn th{padding:2px 5px}
 .uptry .uptryi{width:78px!important;min-width:0;text-align:right;padding:1px 4px!important;height:24px!important}.uptryt td:last-child{width:86px}.uptryt tr.gone td{background:#fdecec}.uptryn tr.bad td{background:#fdecec}
+.uploading .spin{display:inline-block;width:11px;height:11px;border:2px solid #ccc;border-top-color:#2a7;border-radius:50%;animation:upspin .8s linear infinite;vertical-align:-1px;margin-right:4px}@keyframes upspin{to{transform:rotate(360deg)}}
 .uptryk{display:flex;flex-wrap:wrap;gap:4px 12px;margin:0 0 6px;font-size:12.5px}
 .linkb{background:none;border:0;color:var(--pri,#1a6);cursor:pointer;padding:0;text-decoration:underline dotted}
 @container (max-width:760px){.uptry{grid-template-columns:1fr}}.upid{font-family:ui-monospace,Menlo,Consolas,monospace;user-select:all}
@@ -1517,7 +1518,7 @@ const CAT_KO={'곡물·박류':'Grains & meals','미네랄':'Minerals','아미�
 const migrate=d=>{(d.ingredients||[]).forEach(g=>{if(CAT_KO[g.cat])g.cat=CAT_KO[g.cat];if(CAT_KO[g.sub])g.sub=CAT_KO[g.sub]; g.nut=g.nut||{}; if(/^l-?meth/i.test(g.name||'')&&g.nut.Met==null&&g.nut.MC>=90) g.nut.Met=g.nut.MC; if(/^l-?lys/i.test(g.name||'')&&g.nut.Lys==null) g.nut.Lys=78;}); ensureSettings(d); return d;};
 const LSKEY='pathwaysolution.data.v1', OLDKEY='feedFormulation.data.en.v1';
 const TRASH_DAYS=15;
-const APP_VERSION='4.35', APP_BUILD='2026-12-24', DATA_SCHEMA=2;
+const APP_VERSION='4.36', APP_BUILD='2026-12-24', DATA_SCHEMA=2;
 const IS_GAS=(()=>{ try{ return !!(window.google&&google.script&&google.script.run); }catch(e){ return false; } })();
 if(IS_GAS) document.documentElement.classList.add('nosess');
 const psShell=()=>{ document.documentElement.classList.toggle('nosess',IS_GAS&&!psSess.no); if(document.getElementById('saveState')) renderSaveState(); };
@@ -4756,7 +4757,7 @@ const UP_LEVELS=[['L1','Auto Formula','Get formula suggestions and least-cost fo
 const UP_OPT={animal:['Broiler','Layer','Breeder','Sonali','Duck','Swine','Dairy cattle','Beef cattle','Goat','Fish','Shrimp','Other'],
   stage:['Pre-starter','Starter','Grower','Finisher','Pre-lay','Layer phase 1','Layer phase 2','Lactation','Other'],
   target:['FCR','Feed cost','Growth / weight gain','Egg production','Nutrient balance','Ingredient change','Other']};
-const UP_EXT=['xlsx','xls','csv','txt'], UP_MAX=2*1024*1024, UP_ACTS=['upRetry','upGoNew','upBanX','upFilt','upStatusSet','upView','upTab','upApplyAll','upResAdd','upResDel','upLevel','upPick','upClear','upSend','upAgain','upRefresh','upOpen','upAnswer','upApply','upDecline','upTry','upTryBack','upTrySave','upTryAdd','upTrySent','upTryRes'];
+const UP_EXT=['xlsx','xls','csv','txt'], UP_MAX=2*1024*1024, UP_ACTS=['upRetry','upGoNew','upBanX','upFilt','upStatusSet','upView','upTab','upApplyAll','upResAdd','upResDel','upLevel','upPick','upClear','upSend','upAgain','upRefresh','upOpen','upAnswer','upApply','upDecline','upTry','upTryBack','upTrySave','upTryAdd','upTrySent','upTryRes','upTryOpt'];
 const UP_DECLINE=['Too expensive','Nutrient concern','Ingredient not available','Not practical','Other'];   // V4.34: same list as the server
 const UP_RULE='Only Excel and text (memo) files up to 2 MB are accepted. If your file is larger, contains large images, or is a PDF, please contact us separately.';
 const upS=()=>ui.up||(ui.up={level:'',file:null,matrix:null,slot:'file',text:'',note:'',animal:'',stage:'',target:'',busy:false,done:null,err:''});
@@ -4839,8 +4840,8 @@ function upTryOpen(id,i){
 }
 function upTryCalc(T){
   const items=T.rows.filter(w=>w.key&&w.t>0).map(w=>({ing:w.key,kg:w.t*10})), std=byId(S.standards,T.std);
-  const f={id:'__try',name:'Trial',standard:T.std||'',batchKg:1000,balancer:'',items,cost:{},mmUnit:'%'};
-  const r=calcFeed(f,null), sv=std?effVals(f,std):{}, tot=T.rows.reduce((t,w)=>t+(+w.t||0),0);
+  const f={id:uid('TRY'),name:'Trial',standard:T.std||'',batchKg:1000,balancer:'',items,cost:{},mmUnit:'%'};
+  const r=calcFeed(f,null), sv=std?effVals(f,std):{}, tot=T.rows.reduce((t,w)=>t+(+w.t||0),0); delete cache['f'+f.id+'|own'];   // V4.36: a new id each time – calcFeed caches by id
   const nut=NUTS.filter(n=>sv[n.k]&&(sv[n.k].min!=null||sv[n.k].max!=null)).map(n=>{ const v=r.nut[n.k]||0, s0=sv[n.k];
     return {l:n.l,u:n.u,v,min:s0.min,max:s0.max,bad:s0.min!=null&&v<s0.min*0.998?'low':s0.max!=null&&v>s0.max*1.002?'high':''}; });
   const prob=[];
@@ -4851,6 +4852,20 @@ function upTryCalc(T){
   const nl=T.rows.filter(w=>!w.key&&w.t>0).map(w=>w.name); if(nl.length) prob.push('Not in your RM Matrix (not counted): '+nl.join(', '));
   const np=T.rows.filter(w=>w.key&&w.t>0&&!(valOf(ing(w.key),null).price>0)&&!optFixed(ing(w.key))).map(w=>w.name); if(np.length) prob.push('No price (cost too low): '+np.join(', '));
   return {cost:r.rawKg,tot,nut,prob,std};
+}
+/* V4.36: "Find lowest cost" in the trial – the trial ingredients as the starting point (the amounts sent, where known) */
+function upTryOpt(T){
+  const base=T.rows.filter(w=>w.key&&((w.sent||0)>0||(w.t||0)>0));
+  if(!base.length) return {err:'No ingredient to work with.'};
+  const tot=base.reduce((t,w)=>t+((w.sent!=null&&w.sent>0?w.sent:w.t)||0),0)||100;
+  const f0={id:uid('TRY'),name:'Trial',standard:T.std||'',batchKg:1000,balancer:'',cost:{},mmUnit:'%',items:base.map(w=>({ing:w.key,kg:((w.sent!=null&&w.sent>0?w.sent:w.t)||0)/tot*1000}))};
+  const std=byId(S.standards,T.std); if(!std) return {err:'No standard found for this formula.'};
+  const r0=calcFeed(f0,null), sv=effVals(f0,std), H0=histRanges(f0);
+  let o=null; for(const B of [5,10,20]){ const t=optimizeFeed(upBounded(f0,B,H0,null),{extra:upSaltRows(r0,sv)}); if(!t.err&&t.status==='optimal'){ o=t; break; } }
+  if(!o) return {err:'No mix meets the standard with these ingredients and limits.'};
+  const got={}; o.V.forEach((v,j)=>{ got[v.g.id]=(got[v.g.id]||0)+o.x[j]*100; });
+  T.rows.forEach(w=>{ if(w.key&&w.key in got) w.t=Math.round(got[w.key]*1e4)/1e4; });
+  return {cost:upTryCalc(T).cost};
 }
 function upTryOut(T){ const c=upTryCalc(T);
   return `<div class="uptryk"><span>Total <b class="${Math.abs(c.tot-100)>0.05?'neg':''}">${fmt(c.tot,2)}%</b></span><span>Cost <b>${money(c.cost,'cost')} ${SYM()}/kg</b></span><span>${c.std?esc(c.std.name):'No standard found'}</span></div>
@@ -4863,7 +4878,7 @@ function upTryModal(){ const T=ui.upTry; if(!T) return;
       ${T.rows.map((w,k)=>`<tr class="${(w.sent||0)>0&&!(w.ans>0)?'gone':''}"><td>${esc(w.name)}${w.key?'':' <span class="neg small">not in your list</span>'}${w.key&&optFixed(ing(w.key))?' <span class="muted small">fixed</span>':''}</td>
         ${T.hasSent?`<td class="num">${w.sent!=null?`<button class="linkb" data-act="upTrySent" data-k="${k}">${fmt(w.sent,2)}</button>`:'–'}</td>`:''}<td class="num">${w.ans!=null?fmt(w.ans,2):'–'}</td>
         <td class="num"><input class="uptryi" type="number" step="0.01" min="0" max="100" data-k="${k}" value="${Math.round((w.t||0)*1e4)/1e4}"></td></tr>`).join('')}</tbody></table>
-      <div class="acts"><select id="upTryIng"><option value="">+ Add an ingredient…</option>${opts}</select><button class="btn sm" data-act="upTryAdd">Add</button><button class="btn sm" data-act="upTryRes" title="Back to the answer's %">Reset</button></div></div>
+      <div class="acts"><button class="btn sm pri" data-act="upTryOpt" title="Lowest cost for the trial ingredients, with the same safeguards as the automatic review: premixes and additives stay, Library limits, Na/Cl kept, the standard met">${svgI('sparkle')} Find lowest cost</button><select id="upTryIng"><option value="">+ Add an ingredient…</option>${opts}</select><button class="btn sm" data-act="upTryAdd">Add</button><button class="btn sm" data-act="upTryRes" title="Back to the answer's %">Reset</button></div></div>
       <div id="upTryOut">${upTryOut(T)}</div></div>
     <div class="acts"><span class="muted small">Closing changes nothing.</span><span class="sp"></span><button class="btn" data-act="upTryBack">Close</button><button class="btn pri" data-act="upTrySave">${svgI('save')} Save as new formula</button></div>`,true);
   document.getElementById('modalBox').classList.add('upam');
@@ -4889,7 +4904,7 @@ function upAnsHtml(x,admin){
   const D=upL.det[x.id], rs=upRes(D), n=upNRes(x);
   const ans=x.answer?`<div class="upans">${upBullets(x.answer)}</div>`:'';
   let fx='';
-  if(n&&!D) fx='<p class="muted small">Loading the result formulas…</p>';
+  if(n&&(!D||D._loading)) fx='<p class="muted small uploading"><span class="spin"></span> Loading the result formulas…</p>';   // V4.36: not an error while it loads
   else if(n&&!rs.length) fx=`<p class="neg small">The result formula could not be opened${admin&&D.resultsError?' ('+esc(D.resultsError)+')':''}. <button class="btn sm" data-act="upRetry" data-id="${esc(x.id)}">Try again</button></p>`;
   else if(rs.length){ const t=Math.min(+(ui.upTab||{})[x.id]||0,rs.length-1), d=upDecs(x), open=d.filter(v=>!v).length;
     fx=`${rs.length>1?`<div class="uptabs">${rs.map((r,i)=>`<button class="${i===t?'on':''}" data-act="upTab" data-id="${esc(x.id)}" data-i="${i}">${esc(upNoId(r.label||r.formula.stage||r.formula.name)||('Formula '+(i+1)))}${d[i]?` <i class="${d[i]==='Applied'?'ok':'no'}">${d[i]==='Applied'?'✓':'✕'}</i>`:''}</button>`).join('')}
@@ -5104,6 +5119,17 @@ function upPackage(animal,pf){
     rules:{totalPct:100,fixed:'fixed ingredients stay at the % sent',free:'grains, meals and oils: any %; minerals and amino acids up to maxPct when set',nutrients:'every min and max of the standard'},
     formulas:pf,ingredients};
 }
+/* V4.36: the limits of the automatic review for one formula (also used by "Find lowest cost" in Try in formula):
+   Library limits win; soda without one stays as sent; other minerals and amino acids keep at least half; grains, meals
+   and oils move ±B points (at most half their amount); premixes and additives are fixed by the optimizer itself */
+function upBounded(f0,B,H0,libUsed){
+  return {...f0,id:uid('UPA'),items:f0.items.map(i=>{ const g=ing(i.ing), k=optKind(g), L=libLimit(g,H0), cur=i.kg/10;
+    if(L&&!['Grains & meals','Oils & fats'].includes(k)){ if(libUsed) libUsed.push(`${g.name} ${L.lo!=null?fmt(L.lo,2):'0'}–${L.hi!=null?fmt(L.hi,2):'…'}% (${L.src})`); return {...i,min:L.lo!=null?L.lo:'',max:L.hi!=null?L.hi:''}; }
+    if(SODA_RE.test(g.name||'')) return {...i,min:cur,max:cur};
+    if(['Minerals','Amino acids'].includes(k)) return {...i,min:Math.round(cur*0.5*1e4)/1e4};
+    if(!['Grains & meals','Oils & fats'].includes(k)) return i;
+    const w=Math.min(B,Math.max(1,cur*0.5)); return {...i,min:Math.max(0,Math.round((cur-w)*1e4)/1e4),max:Math.round((cur+w)*1e4)/1e4}; })};
+}
 /* V4.34: Na and Cl stay within ±10% of the formula sent when the standard has no limit for them */
 function upSaltRows(r0,sv){ const out=[]; ['Na','Cl'].forEach(k=>{ const v=r0.nut[k]||0, s0=sv[k]||{}; if(!(v>0)) return;
   if(s0.min==null) out.push({k,op:'>=',b:v*0.9,show:v*0.9}); if(s0.max==null) out.push({k,op:'<=',b:v*1.1,show:v*1.1}); }); return out; }
@@ -5136,12 +5162,7 @@ async function upAuto(u){
     // minerals and amino acids may not fall below half of what was sent (none is left out)
     // V4.34: a limit in the Library (RM Matrix dose, saved Usual ranges) wins; sodium bicarbonate without one stays as sent
     const H0=histRanges(f0), libUsed=[];
-    for(const B of [5,10]){ const fb={...f0,id:uid('UPA'),items:f0.items.map(i=>{ const g=ing(i.ing), k=optKind(g), L=libLimit(g,H0), cur=i.kg/10;
-        if(L&&!['Grains & meals','Oils & fats'].includes(k)){ if(B===5) libUsed.push(`${g.name} ${L.lo!=null?fmt(L.lo,2):'0'}–${L.hi!=null?fmt(L.hi,2):'…'}% (${L.src})`); return {...i,min:L.lo!=null?L.lo:'',max:L.hi!=null?L.hi:''}; }
-        if(SODA_RE.test(g.name||'')) return {...i,min:cur,max:cur};
-        if(['Minerals','Amino acids'].includes(k)) return {...i,min:Math.round(cur*0.5*1e4)/1e4};
-        if(!['Grains & meals','Oils & fats'].includes(k)) return i;
-        const w=Math.min(B,Math.max(1,cur*0.5)); return {...i,min:Math.max(0,Math.round((cur-w)*1e4)/1e4),max:Math.round((cur+w)*1e4)/1e4}; })};
+    for(const B of [5,10]){ const fb=upBounded(f0,B,H0,B===5?libUsed:null);
       const t=optimizeFeed(fb,{extra:upSaltRows(r0,sv)}); if(!t.err&&t.status==='optimal'){ o=t; band=B; break; } if(!o) o=t; }
     if(!o||o.err||o.status!=='optimal'){ chk.problems.push(o&&o.err?o.err.replace(/<[^>]+>/g,''):'the standard cannot be met within ±10 points of the formula sent ('+((o&&o.short||[]).map(x=>x.k).join(', ')||'no solution')+')'); continue; }
     const f1={...f0,id:uid('UPB'),items:o.V.map((v,j)=>({ing:v.g.id,kg:Math.round(o.x[j]*1e7)/1e4})).filter(i=>i.kg>0)};
@@ -5212,6 +5233,7 @@ async function upAct(a,b){
     if(a==='upTryRes') T.rows.forEach(w=>{ w.t=w.ans||0; });
     if(a==='upTryAdd'){ const v=(document.getElementById('upTryIng')||{}).value; if(!v) return; T.rows.push({key:v,name:ing(v).name,sent:null,ans:null,t:0}); }
     upTryModal(); return; }
+  if(a==='upTryOpt'){ const T=ui.upTry; if(!T) return; const r=upTryOpt(T); if(r.err){ toast(r.err); return; } upTryModal(); toast('Lowest cost found: '+money(r.cost,'cost')+' '+SYM()+'/kg'); return; }
   if(a==='upTrySave'){ const T=ui.upTry; if(!T) return; const c=upTryCalc(T);
     if(Math.abs(c.tot-100)>0.05){ infoBox('Not saved',`The trial adds up to ${fmt(c.tot,2)}%. Make it 100% first.`); return; }
     const F={name:T.name+' (adjusted)',stage:'',type:'Mash',standard:c.std?c.std.name:'',batchKg:1000,items:T.rows.filter(w=>w.key&&w.t>0).map(w=>({key:w.key,name:w.name,pct:w.t}))};
