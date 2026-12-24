@@ -25,11 +25,16 @@ function server() {
     Session: { getEffectiveUser: () => ({ getEmail: () => 'owner@example.com' }), getScriptTimeZone: () => 'Asia/Dhaka' },
   };
   vm.createContext(ctx); vm.runInContext(SRC, ctx);
-  ctx.who_ = s => (s === 'admin' ? { admin: true, no: 'admin', name: 'Administrator' } : { admin: false, no: '1001', name: 'Green Farm' });
+  ctx.who_ = s => (s === 'admin' ? { admin: true, no: 'admin', name: 'Administrator' } : s === 'other' ? { admin: false, no: '1002', name: 'Blue Feeds' } : { admin: false, no: '1001', name: 'Green Farm' });
   ctx.memberByNo_ = () => ({ no: '1001', name: 'Green Farm', email: 'farm@example.com' });
-  ctx.upSheet_ = () => ({ appendRow: r => rows.push(r), getLastRow: () => rows.length + 1, getLastColumn: () => 10,
-    getRange: () => ({ getValues: () => rows.map(r => r.slice()) }) });
-  return { ctx, mails, rows };
+  ctx.upSheet_ = () => ({ appendRow: r => rows.push(r.concat(['', '', '', '', ''])), getLastRow: () => rows.length + 1, getLastColumn: () => 15,
+    getRange: (row, col, nr, nc) => ({
+      getValues: () => rows.slice(row - 2, row - 2 + nr).map(r => r.slice(col - 1, col - 1 + nc)),
+      setValues: v => { v[0].forEach((x, i) => { rows[row - 2][col - 1 + i] = x; }); } }) });
+  const files = {};
+  ctx.saveJsonFile_ = (no, name, obj) => { const id = 'f' + Object.keys(files).length; files[id] = { no, name, obj: JSON.parse(JSON.stringify(obj)) }; return id; };
+  ctx.readJsonFile_ = id => files[id] ? files[id].obj : null;
+  return { ctx, mails, rows, files };
 }
 const b64 = buf => Buffer.from(buf).toString('base64');
 const XLSX = b64(Buffer.concat([Buffer.from('PK\x03\x04'), Buffer.alloc(200, 1)]));
@@ -77,6 +82,41 @@ test('server: psUploadSend mails the file to the owner and logs it; rules and da
   assert.strictEqual(ctx.psUploadSend('s', { level: 'L3', text: 'z' }).left, 4);
 });
 
+test('server: request list, admin answer with a price-free result formula, member applies or declines', () => {
+  const { ctx, rows, files } = server();
+  const a = ctx.psUploadSend('s', { level: 'L1', text: 'Maize 60' });
+  const b = ctx.psUploadSend('s', { level: 'L3', text: 'Help' });
+  const J = x => JSON.parse(JSON.stringify(x));
+  let L = J(ctx.psUploadList('s'));
+  assert.strictEqual(L.admin, false);
+  assert.deepStrictEqual(L.items.map(x => x.id).sort(), [a.id, b.id].sort());
+  assert.strictEqual(L.items[0].status, 'Received'); assert.strictEqual(L.items[0].memberEmail, undefined);
+  assert.strictEqual(J(ctx.psUploadList('other')).items.length, 0, 'other members see nothing');
+  assert.throws(() => ctx.psUploadGet('other', a.id), /not found/);
+  assert.strictEqual(J(ctx.psUploadList('admin')).items[0].memberNo, '1001');
+
+  assert.throws(() => ctx.psUploadAnswer('s', { id: a.id, answer: 'x' }), /Only the administrator/);
+  assert.throws(() => ctx.psUploadAnswer('admin', { id: a.id }), /Write an answer/);
+  const d = J(ctx.psUploadAnswer('admin', { id: a.id, answer: 'Here is a cheaper formula.', formula: {
+    name: 'Broiler starter', stage: 'Starter', items: [{ key: 'f7', name: 'Maize', pct: 58, price: 31 }, { key: 'f8', name: 'Soya', pct: 42 }], nutrients: [], cost: 999 } }));
+  assert.strictEqual(d.status, 'Answered'); assert.ok(d.hasFormula); assert.strictEqual(d.formula.items.length, 2);
+  assert.ok(!JSON.stringify(files).includes('999') && !JSON.stringify(files).includes('price'), 'no price kept');
+  assert.strictEqual(files.f0.no, '1001', 'kept in the member folder');
+  const g = J(ctx.psUploadGet('s', a.id));
+  assert.strictEqual(g.answer, 'Here is a cheaper formula.'); assert.strictEqual(g.formula.name, 'Broiler starter');
+
+  assert.throws(() => ctx.psUploadDecide('s', { id: b.id, decision: 'applied' }), /no result formula/);
+  assert.throws(() => ctx.psUploadDecide('other', { id: a.id, decision: 'applied' }), /not found/);
+  assert.throws(() => ctx.psUploadDecide('admin', { id: a.id, decision: 'applied' }), /Only the member/);
+  const x = J(ctx.psUploadDecide('s', { id: a.id, decision: 'applied' }));
+  assert.strictEqual(x.decision, 'Applied'); assert.ok(x.decidedAt > 0);
+  assert.strictEqual(rows.find(r => r[1] === a.id)[13], 'Applied');
+  // a new answer clears the earlier choice
+  ctx.psUploadAnswer('admin', { id: a.id, answer: 'Updated.' });
+  assert.strictEqual(J(ctx.psUploadGet('s', a.id)).decision, '');
+  assert.strictEqual(J(ctx.psUploadGet('s', a.id)).hasFormula, true, 'the earlier result formula stays');
+});
+
 /* ---------- UI ---------- */
 test('UI: Ask Pathway – choose level, file rules, send, confirmation', { skip: !pw && 'playwright not found', timeout: 60000 }, async () => {
   const browser = await pw.chromium.launch();
@@ -89,14 +129,21 @@ test('UI: Ask Pathway – choose level, file rules, send, confirmation', { skip:
         const api = { withSuccessHandler(f) { ok = f; return px; }, withFailureHandler(f) { bad = f; return px; } };
         return px = new Proxy(api, { get(t, fn) { if (fn in t) return t[fn];
           return (...a) => { calls.push({ fn, args: JSON.parse(JSON.stringify(a.slice(1))) }); setTimeout(() => {
-            if (fn === 'psUploadSend') ok({ id: 'UABC', left: 4, email: true, level: a[1].level === 'L2' && !a[1].matrix ? 'L1' : a[1].level }); else bad(new Error('not stubbed: ' + String(fn))); }, 10); }; } }); };
+            const R = window.__reqs = window.__reqs || [];
+            if (fn === 'psUploadSend') { R.unshift({ id: 'U' + R.length, at: Date.now(), level: a[1].level, file: a[1].file ? a[1].file.name : 'pasted-formula.txt', status: 'Received', hasFormula: false, decision: '' });
+              ok({ id: 'UABC', left: 4, email: true, level: a[1].level === 'L2' && !a[1].matrix ? 'L1' : a[1].level }); }
+            else if (fn === 'psUploadList') ok({ admin: false, items: R });
+            else if (fn === 'psUploadGet') ok(Object.assign({}, R.find(x => x.id === a[1]), { formula: window.__fx }));
+            else if (fn === 'psUploadDecide') { const x = R.find(y => y.id === a[1].id); x.decision = a[1].decision === 'applied' ? 'Applied' : 'Declined'; x.decidedAt = Date.now(); ok(x); } else bad(new Error('not stubbed: ' + String(fn))); }, 10); }; } }); };
       window.google = { script: { get run() { return run(); } } };
     });
     await page.goto('file://' + path.join(__dirname, '..', 'index.html'));
     await page.waitForFunction(() => typeof viewUpload === 'function');
     await page.evaluate(() => { psSess.token = 't'; psSess.no = '1001'; psSess.role = 'member'; psSess.name = 'Green Farm';
       document.getElementById('psGate').classList.remove('on'); document.documentElement.classList.remove('nosess'); ui.view = 'upload'; render(); });
-    assert.match(await page.textContent('.subtabs'), /Customer requests.*Ask Pathway/);
+    assert.match(await page.textContent('#nav'), /Library\s*AI Review\s*Review/);
+    assert.match(await page.textContent('.uphd'), /AI Review/);
+    assert.match(await page.textContent('.uplist'), /My requests.*No requests yet/s);
     assert.ok(await page.isDisabled('[data-act="upSend"]'), 'send waits for a level');
     assert.ok(await page.isDisabled('[data-act="upPick"]'), 'file waits for a level');
     assert.match(await page.textContent('.upw'), /What would you like to do\?.*Auto Formula.*Nutrient Check.*Consulting/s);
@@ -127,6 +174,9 @@ test('UI: Ask Pathway – choose level, file rules, send, confirmation', { skip:
     const c = await page.evaluate(() => __calls.find(x => x.fn === 'psUploadSend').args[0]);
     assert.strictEqual(c.level, 'L2'); assert.strictEqual(c.note, 'Broiler starter, please check lysine');
     assert.strictEqual(c.file.name, 'starter.csv'); assert.strictEqual(c.matrix.name, 'matrix.xlsx'); assert.strictEqual(Buffer.from(c.file.data, 'base64').toString(), 'Maize,60\nSoya,35\n');
+    // the request is in the list
+    await page.waitForSelector('.uprow');
+    assert.match(await page.textContent('.uprow'), /Nutrient Check.*starter\.csv.*Received/);
     // Consulting: other thank-you text
     await page.click('[data-act="upAgain"]');
     await page.click('[data-act="upLevel"][data-lv="L3"]');
@@ -134,6 +184,26 @@ test('UI: Ask Pathway – choose level, file rules, send, confirmation', { skip:
     await page.click('[data-act="upSend"]');
     await page.waitForSelector('.updone');
     assert.match(await page.textContent('.updone'), /Thank you\. Our team will review your request and contact you about the consulting\./);
+
+    // an answered request with a result formula: apply it to my formulas
+    await page.evaluate(() => { const x = window.__reqs[1]; x.status = 'Answered'; x.answer = 'Try this one.'; x.hasFormula = true;
+      window.__fx = { name: 'Starter AI', stage: 'Starter', type: 'Crumble', batchKg: 1000, standard: '', items: [{ key: 'f7', name: 'Maize', pct: 60 }, { key: 'zz9', name: 'Unobtainium', pct: 40 }], nutrients: [] }; });
+    await page.click('[data-act="upRefresh"]');
+    await page.waitForSelector('.uprow');
+    const before = await page.evaluate(() => S.formulas.length);
+    await page.click(`.uprow:has-text("Answered")`);
+    await page.waitForSelector('[data-act="upApply"]');
+    assert.match(await page.textContent('.updet'), /Try this one\..*Starter AI.*Unobtainium.*not in your list/s);
+    await page.click('[data-act="upApply"]');
+    assert.match(await page.textContent('#modal'), /Not in your RM Matrix, left out: Unobtainium/);
+    await page.click('#modal [data-act="mOk"]');
+    await page.waitForFunction(() => S.formulas.length > 0 && /AI Review/.test(S.formulas[0].name));
+    const nf = await page.evaluate(() => S.formulas[0]);
+    assert.strictEqual(await page.evaluate(() => S.formulas.length), before + 1);
+    assert.strictEqual(nf.name, 'Starter AI (AI Review)'); assert.deepStrictEqual(nf.items, [{ ing: 'f7', kg: 600 }]);
+    await page.waitForSelector('.upst.ok');
+    assert.match(await page.textContent('.updet'), /Applied/);
+    assert.ok(await page.evaluate(() => __calls.some(c => c.fn === 'psUploadDecide' && c.args[0].decision === 'applied')));
     assert.deepStrictEqual(errs, []);
   } finally { await browser.close(); }
 });

@@ -1,5 +1,13 @@
 # PathwaySolution changelog
 
+## V4.17 (2026-12-24)
+
+- **AI Review** is now its own page, with its own sidebar button (sparkle icon) after Library. Review keeps only Customer requests.
+- The page shows the send form (left) and **My requests** (right): date, type (Auto Formula / Nutrient Check / Consulting), file, status (Received / Answered / Applied / Declined). Click a row to see the note, the answer and the result formula.
+- **Result formula:** the administrator opens AI Review (all members' requests), writes the answer and can pick one of their own formulas as the result. It is stored price-free (same snapshot as board formulas) in the member's "Board formulas" folder; the Uploads row gets Status = Answered, the answer, the time and the file id. Answer and Status can also be typed into the sheet by hand.
+- The member clicks **Apply to my formulas** (adds it as a new formula "<name> (AI Review)"; ingredients not in their RM Matrix are left out and named) or **Decline**. The choice and time are written to the Uploads row (Decision, Decided). A new answer clears an earlier choice.
+- **Server change:** Board.gs (new `psUploadList`, `psUploadGet`, `psUploadAnswer`, `psUploadDecide`; Uploads sheet gets 5 more columns, added automatically; request IDs get 2 random characters) and Code.gs (`doPost` registers the four). Paste both and deploy a new version.
+
 ## V4.16.1 (2026-12-24)
 
 - Ask Pathway, shorter choices under "What would you like to do?":

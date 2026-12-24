@@ -508,7 +508,8 @@ const UP_LEVELS = { L1: 'Auto Formula', L2: 'Nutrient Check', L3: 'Consulting' }
 const UP_EXT = { xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', xls: 'application/vnd.ms-excel', csv: 'text/csv', txt: 'text/plain' };
 const UP_MAX_BYTES = 2 * 1024 * 1024, UP_PER_DAY = 5, UP_ALL_PER_DAY = 60, UP_MAX_NOTE = 2000, UP_MAX_TEXT = 50000;
 const UP_RULE = 'Only Excel and text (memo) files up to 2 MB are accepted. If your file is larger, contains large images, or is a PDF, please contact us separately.';
-const UP_HEAD = ['Received', 'Upload ID', 'Member no.', 'Member name', 'Member email', 'Level', 'File name', 'Size (bytes)', 'Note', 'Status'];
+const UP_HEAD = ['Received', 'Upload ID', 'Member no.', 'Member name', 'Member email', 'Level', 'File name', 'Size (bytes)', 'Note', 'Status',
+  'Answer', 'Answered', 'Result formula file', 'Decision', 'Decided'];   // V4.17: answers, result formula, member's apply/decline
 function upBook_() { return book_('upBook', 'PathwaySolution uploads', { Uploads: UP_HEAD }); }
 function upSheet_() { return upBook_().getSheetByName('Uploads'); }
 function upOwner_() {
@@ -572,7 +573,7 @@ function psUploadSend(sess, p) {
     const mine = recent.filter(function (r) { return String(r[2]).replace(/^'/, '') === w.no; }).length;
     if (mine >= UP_PER_DAY) throw new Error('You can send up to ' + UP_PER_DAY + ' files in 24 hours. Please try again later.');
     if (recent.length >= UP_ALL_PER_DAY) throw new Error('We have received many files today. Please try again tomorrow.');
-    const id = 'U' + now.toString(36).toUpperCase();
+    const id = 'U' + now.toString(36).toUpperCase() + ('0' + Math.floor(Math.random() * 1296).toString(36).toUpperCase()).slice(-2);
     const when = new Date(now);
     const mail = {
       to: to,
@@ -593,5 +594,80 @@ function psUploadSend(sess, p) {
     MailApp.sendEmail(mail);
     sh.appendRow([when, id, txt_(w.no), txt_(m.name || w.name || ''), txt_(m.email || ''), level !== asked ? level + ' (from L2, no matrix)' : level, txt_(files), size, txt_(note), 'Received']);
     return { id: id, left: UP_PER_DAY - mine - 1, email: !!m.email, level: level };
+  } finally { lock.releaseLock(); }
+}
+
+/* ---------------- V4.17: AI Review – request list, answers with a result formula, apply / decline ----------------
+ * The administrator answers a request in the app (AI Review page): a text answer and, optionally, one of the
+ * administrator's formulas as the result. The result is kept as a price-free snapshot (cleanSnapshot_) in a JSON
+ * file in the member's "Board formulas" folder; the Uploads row keeps the answer, the time and the file id.
+ * Status and Answer can also be typed into the sheet by hand. The member sees their own requests, and for a result
+ * formula chooses Apply (the page adds it to their formulas) or Decline; the choice is written to the row.
+ */
+const UP_LIST_MAX = 200, UP_MAX_ANSWER = 5000;
+function upRows_() { const sh = upSheet_(); return { sh: sh, v: rows_(sh) }; }
+function upFind_(R, id) {
+  id = String(id || '');
+  for (let i = R.v.length - 1; i >= 0; i--) if (String(R.v[i][1]).replace(/^'/, '') === id && id) return { row: i + 2, v: R.v[i] };
+  return null;
+}
+const upStr_ = function (x) { return String(x == null ? '' : x).replace(/^'/, ''); };
+function upItem_(r, admin) {
+  const o = { id: upStr_(r[1]), at: ms_(r[0]), level: upStr_(r[5]), file: upStr_(r[6]), size: +r[7] || 0, note: upStr_(r[8]),
+    status: upStr_(r[9]) || 'Received', answer: upStr_(r[10]), answeredAt: ms_(r[11]), hasFormula: !!upStr_(r[12]),
+    decision: upStr_(r[13]), decidedAt: ms_(r[14]) };
+  if (admin) { o.memberNo = upStr_(r[2]); o.memberName = upStr_(r[3]); o.memberEmail = upStr_(r[4]); }
+  return o;
+}
+function upMine_(w, r) { return w.admin || upStr_(r[2]) === w.no; }
+/** The signed-in member's requests (the administrator: everyone's), newest first. */
+function psUploadList(sess) {
+  const w = who_(sess), R = upRows_();
+  const items = R.v.filter(function (r) { return upStr_(r[1]) && upMine_(w, r); }).map(function (r) { return upItem_(r, w.admin); });
+  items.sort(function (a, b) { return b.at - a.at; });
+  return { admin: w.admin, items: items.slice(0, UP_LIST_MAX) };
+}
+/** One request with its result formula (if any). */
+function psUploadGet(sess, id) {
+  const w = who_(sess), R = upRows_(), f = upFind_(R, id);
+  if (!f || !upMine_(w, f.v)) throw new Error('This request was not found.');
+  const o = upItem_(f.v, w.admin);
+  o.formula = o.hasFormula ? readJsonFile_(upStr_(f.v[12])) : null;
+  return o;
+}
+/** Administrator: p = {id, answer, formula (snapshot, optional)} → the updated request. */
+function psUploadAnswer(sess, p) {
+  const w = who_(sess);
+  if (!w.admin) throw new Error('Only the administrator can answer requests.');
+  p = p || {};
+  const answer = String(p.answer || '').slice(0, UP_MAX_ANSWER).trim();
+  const snap = p.formula ? cleanSnapshot_(p.formula) : null;
+  if (!answer && !snap) throw new Error('Write an answer or attach a result formula.');
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) throw new Error('Busy, please try again.');
+  try {
+    const R = upRows_(), f = upFind_(R, p.id);
+    if (!f) throw new Error('This request was not found.');
+    const no = upStr_(f.v[2]);
+    const fileId = snap ? saveJsonFile_(no, 'AI review ' + upStr_(f.v[1]) + '.json', snap) : upStr_(f.v[12]);
+    R.sh.getRange(f.row, 10, 1, 6).setValues([['Answered', txt_(answer), new Date(), fileId, '', '']]);
+    return psUploadGet(sess, p.id);
+  } finally { lock.releaseLock(); }
+}
+/** Member: p = {id, decision:'applied'|'declined'} for an answered request with a result formula. */
+function psUploadDecide(sess, p) {
+  const w = who_(sess);
+  if (w.admin) throw new Error('Only the member who sent the request can decide.');
+  p = p || {};
+  const d = p.decision === 'applied' ? 'Applied' : p.decision === 'declined' ? 'Declined' : '';
+  if (!d) throw new Error('Unknown choice.');
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) throw new Error('Busy, please try again.');
+  try {
+    const R = upRows_(), f = upFind_(R, p.id);
+    if (!f || !upMine_(w, f.v)) throw new Error('This request was not found.');
+    if (!upStr_(f.v[12])) throw new Error('This request has no result formula.');
+    R.sh.getRange(f.row, 14, 1, 2).setValues([[d, new Date()]]);
+    return upItem_(R.sh.getRange(f.row, 1, 1, UP_HEAD.length).getValues()[0], false);
   } finally { lock.releaseLock(); }
 }
