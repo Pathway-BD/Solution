@@ -1,5 +1,10 @@
 # PathwaySolution changelog
 
+## V4.33 (2026-12-24)
+
+- **Off switch for automatic publishing.** Set Script Property `PS_AUTO_PUBLISH` = `off` (any case). The server then sends every automatic answer to Needs review, even when the page says it passed, with the reason "automatic publishing is switched off". The member sees "In review". The results and the review package stay, and Gmail drafts and "Publish the answer" keep working. When the property is unset or holds anything else, automatic publishing is on.
+- **Server change:** Board.gs.
+
 ## V4.32 (2026-12-24)
 
 Live QA: an automatic answer cut a "Vitamin & Minerals Premix" (0.23%) and sodium bicarbonate to 0%. Both were filed under Minerals, so they were treated as free minerals. About Tk 1.38 of the Tk 3.41 "saving" came from leaving the premix out, while the answer text said premixes were kept.

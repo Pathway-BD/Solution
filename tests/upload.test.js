@@ -172,7 +172,7 @@ test('server: request list, admin answer with a price-free result formula, membe
 });
 
 test('server: V4.23 automatic review – published only when every check holds, else Needs review', () => {
-  const { ctx, mails, rows, files } = server();
+  const { ctx, mails, rows, files, props } = server();
   const J = x => JSON.parse(JSON.stringify(x));
   const send = (who, p) => { const x = ctx.psUploadSend(who, p); rows.forEach(r => { r[0] = new Date(1e12); }); return x; };   // older than a day: no daily cap here
   const snap = (n, st, pct) => ({ name: n, stage: st, items: [{ key: 'f7', name: 'Maize', pct: pct }, { key: 'f8', name: 'Soya', pct: 100 - pct }], nutrients: [] });
@@ -200,6 +200,16 @@ test('server: V4.23 automatic review – published only when every check holds, 
   const off = JSON.parse(JSON.stringify(res)); off[1].check.outside = 2; off[2].formula.items[0].pct = 70;
   const r3 = send('s', { level: 'L1', text: 'x', auto: { v: 1, ok: true, detected: 3, results: off } });
   assert.match(rows[rows.length - 1][21], /Grower: not shown to be within the standard.*Finisher: adds up to 106%/);
+  // V4.33: PS_AUTO_PUBLISH = off – a passing automatic answer goes to Needs review; the member sees "In review"; back on publishes again
+  props.PS_AUTO_PUBLISH = ' OFF ';
+  const ko = send('s', { level: 'L1', text: 'x', auto: { v: 1, ok: true, detected: 3, results: res } });
+  assert.strictEqual(ko.auto, 'review');
+  assert.strictEqual(rows[rows.length - 1][9], 'Needs review'); assert.match(rows[rows.length - 1][21], /switched off \(PS_AUTO_PUBLISH = off\)/);
+  assert.ok(+rows[rows.length - 1][18] === 3, 'results kept for the administrator');
+  assert.strictEqual(JSON.parse(JSON.stringify(ctx.psUploadList('s'))).items.find(x => x.id === ko.id).status, 'In review');
+  props.PS_AUTO_PUBLISH = 'on';
+  assert.strictEqual(send('s', { level: 'L1', text: 'x', auto: { v: 1, ok: true, detected: 3, results: res } }).auto, 'published');
+  delete props.PS_AUTO_PUBLISH;
   // V4.32: a result without the "nothing left out" check (an older page) is not published
   const old = JSON.parse(JSON.stringify(res)); old.forEach(x => { delete x.check.dropped; delete x.check.moved; });
   send('s', { level: 'L1', text: 'x', auto: { v: 1, ok: true, detected: 3, results: old } });
