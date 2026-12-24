@@ -255,6 +255,26 @@ test('E2E: AI Review from upload to answer, member and administrator', { skip: !
   const sw = await page.evaluate(() => { const m = document.getElementById('modalBox'); return [m.scrollWidth, m.clientWidth]; });
   ok('Tablet 820 px: Try in formula has no sideways scroll', sw[0] <= sw[1] + 2, JSON.stringify(sw));
   await page.evaluate(() => { ui.upTry = null; closeModal(); }); await page.setViewportSize({ width: 1366, height: 768 });
+  // V4.44: a title above "No." and a serial with gaps is not a formula; paste preview; admin TEST request; Publish asks first
+  const ser = await page.evaluate(() => { const G = [['Broiler formula', '', ''], ['No.', 'Ingredient', 'Starter'], [1, 'Maize', 55], [2, 'Soya Meal', 30], [3, 'Salt', 0.3], [5, 'DCP', 1.5], [6, 'LSP', 1], [7, 'Soya Oil', 3]];
+    const G2 = [['', 'Ingredient', 'Grower'], [3, 'Maize', 60], [4, 'Soya Meal', 25], [5, 'DCP', 1.5], [7, 'Salt', 0.3]];
+    return [upGridFormulas(G, 'S').map(f => f.label), upGridFormulas(G2, 'S').map(f => f.label)]; });
+  ok('Serial column with a title above or gaps is not read as a formula', JSON.stringify(ser) === '[["Starter"],["Grower"]]', JSON.stringify(ser));
+  ok('Paste preview names formulas and unknown ingredients', await page.evaluate(() => /Recognised: <b>1<\/b> formula.*not found: Unobtainium/.test(upPreview('Maize 60\nSoya Meal 30\nUnobtainium 10'))));
+  const before = S.rows.length;
+  const tr = S.ctx.psUploadSend({ token: 'admin' }, { level: 'L1', text: 'Maize 60\nSoya Meal 40', note: '', auto: null });
+  const trow = S.rows[S.rows.length - 1];
+  ok('Admin can send a TEST request (no limit, marked TEST, not in the 7-day count)', S.rows.length === before + 1 && String(trow[2]).replace(/^'/, '') === 'admin' && /^'?TEST/.test(trow[3]) && /^\[TEST\]/.test(S.mails.at(-1).subject)
+    && S.ctx.psUploadList({ token: 'admin' }).items.find(x => x.id === tr.id).test === true, JSON.stringify([trow[2], trow[3]]));
+  const rvx = S.rows.find(r => r[9] === 'Needs review' && r[12]);
+  if (rvx) { await page.evaluate(() => { ui.upF = { st: 'all', lv: '', sort: 'new' }; ui.view = 'myreq'; upL.list = null; upL.det = {}; render(); });
+    await page.waitForSelector(`.upadmin tr.uprow[data-id="${rvx[1]}"]`, { timeout: 8000 }).catch(() => {});
+    await page.click(`.upadmin tr.uprow[data-id="${rvx[1]}"]`).catch(() => {}); await page.waitForSelector('.upadmin [data-st="Answered"]', { timeout: 8000 }).catch(() => {});
+    await page.click('.upadmin [data-st="Answered"]').catch(() => {});
+    const cf = await page.textContent('#modal').catch(() => '');
+    ok('Publish asks first', /Publish this answer\?/.test(cf), cf.slice(0, 120));
+    await page.click('#modal [data-act="mOk"]').catch(() => {}); await page.waitForTimeout(600);
+    ok('After publishing the request stays in view as Answered', rvx[9] === 'Answered' && await page.evaluate(id => ui.upOpen === id && ui.upF.st === 'all', rvx[1]), rvx[9]); }
   ok('No page errors', errs.length === 0, errs.join(' | '));
   await b.close();
   const failed = out.filter(r => r[0] === 'FAIL');

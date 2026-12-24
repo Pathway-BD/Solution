@@ -510,7 +510,7 @@ const UP_MAX_BYTES = 2 * 1024 * 1024, UP_PER_DAY = 5, UP_ALL_PER_DAY = 60, UP_MA
 const UP_RULE = 'Only Excel and text (memo) files up to 2 MB are accepted. If your file is larger, contains large images, or is a PDF, please contact us separately.';
 const UP_HEAD = ['Received', 'Upload ID', 'Member no.', 'Member name', 'Member email', 'Level', 'File name', 'Size (bytes)', 'Note', 'Status',
   'Answer', 'Answered', 'Result formula file', 'Decision', 'Decided', 'Animal', 'Stage', 'Target / concern',
-  'Result formulas', 'Decisions', 'Formulas in file', 'Auto review', 'Review package', 'Handled by', 'Handled at', 'Decline reasons'];   // V4.34: the member's reason per declined result   // V4.26: who answered it (Auto / Claude draft / Admin) and when   // V4.25: the review package file (Needs review)   // V4.23: formulas found in the file; what the automatic review did   // V4.21: several result formulas per answer (e.g. starter, grower, finisher) and a choice per formula   // V4.18: animal, stage, target   // V4.17: answers, result formula, member's apply/decline
+  'Result formulas', 'Decisions', 'Formulas in file', 'Auto review', 'Review package', 'Handled by', 'Handled at', 'Decline reasons', 'Uploaded file'];   // V4.44: a copy of the file (or pasted text) in Drive, for the team   // V4.34: the member's reason per declined result   // V4.26: who answered it (Auto / Claude draft / Admin) and when   // V4.25: the review package file (Needs review)   // V4.23: formulas found in the file; what the automatic review did   // V4.21: several result formulas per answer (e.g. starter, grower, finisher) and a choice per formula   // V4.18: animal, stage, target   // V4.17: answers, result formula, member's apply/decline
 function upBook_() { return book_('upBook', 'PathwaySolution uploads', { Uploads: UP_HEAD }); }
 function upSheet_() { return upBook_().getSheetByName('Uploads'); }
 /** V4.31: Script Property PS_UPLOAD_LIMIT_EXEMPT = member numbers or login names, comma-separated (e.g. "1011, ahmed-test").
@@ -550,7 +550,8 @@ function upFile_(f) {
 /** p = {level:'L1'|'L2'|'L3', note, text, file:{name, data(base64)}, matrix:{name, data}} → {id, left, level, email} */
 function psUploadSend(sess, p) {
   const w = who_(sess);
-  if (w.admin) throw new Error('Please sign in with a member account to send a file.');
+  // V4.44: the administrator may send a TEST request (workspace 0000): handled like a member's, marked TEST, no limit, not in the statistics
+  const test = !!w.admin;
   p = p || {};
   const asked = String(p.level || '');
   if (!Object.prototype.hasOwnProperty.call(UP_LEVELS, asked)) throw new Error('Please choose what you would like to do.');
@@ -581,7 +582,7 @@ function psUploadSend(sess, p) {
     const sh = upSheet_(), now = Date.now(), since = now - 24 * 3600 * 1000;
     const recent = rows_(sh).filter(function (r) { return ms_(r[0]) > since; });
     const mine = recent.filter(function (r) { return String(r[2]).replace(/^'/, '') === w.no; }).length;
-    const exempt = upExempt_(w, m);   // V4.31: test accounts listed in PS_UPLOAD_LIMIT_EXEMPT skip the per-member limit
+    const exempt = test || upExempt_(w, m);   // V4.31: test accounts listed in PS_UPLOAD_LIMIT_EXEMPT skip the per-member limit
     if (mine >= UP_PER_DAY && !exempt) throw new Error('You can send up to ' + UP_PER_DAY + ' files in 24 hours. Please try again later.');
     if (recent.length >= UP_ALL_PER_DAY) throw new Error('We have received many files today. Please try again tomorrow.');
     const id = 'U' + now.toString(36).toUpperCase() + ('0' + Math.floor(Math.random() * 1296).toString(36).toUpperCase()).slice(-2);
@@ -596,7 +597,7 @@ function psUploadSend(sess, p) {
     const pkgFile = pkgAll ? saveJsonFile_(w.no, 'AI review ' + id + ' package.json', pkgAll) : '';
     const mail = {
       to: to,
-      subject: '[PS Upload][' + level + '] ' + w.no + ' ' + fname + (au.state ? ' · Auto: ' + (au.state === 'published' ? 'Published' : 'Needs review' + (upWhy_(au.log).length ? ' – ' + upWhyHead_(upWhy_(au.log)) : '')) : ''),
+      subject: (test ? '[TEST]' : '') + '[PS Upload][' + level + '] ' + w.no + ' ' + fname + (au.state ? ' · Auto: ' + (au.state === 'published' ? 'Published' : 'Needs review' + (upWhy_(au.log).length ? ' – ' + upWhyHead_(upWhy_(au.log)) : '')) : ''),
       body: 'New file for review (PathwaySolution)\n\n' +
         'Upload ID: ' + id + '\n' +
         'Member no.: ' + w.no + '\n' +
@@ -618,10 +619,13 @@ function psUploadSend(sess, p) {
     };
     if (EMAIL_RE.test(m.email || '')) mail.replyTo = m.email;   // "Reply" in Gmail goes to the member
     MailApp.sendEmail(mail);
+    // V4.44: keep a copy of what was sent in the member's folder, so the team can open it from the app (not only from the mail)
+    let upCopy = '';
+    try { upCopy = boardFolder_(w.no).createFile(blob.copyBlob ? blob.copyBlob() : blob).setName('AI review ' + id + ' upload – ' + fname).getId(); } catch (e) { upCopy = ''; }
     const pub = au.state === 'published';
-    sh.appendRow([when, id, txt_(w.no), txt_(m.name || w.name || ''), txt_(m.email || ''), level !== asked ? level + ' (from L2, no matrix)' : level, txt_(files), size, txt_(note),
+    sh.appendRow([when, id, txt_(w.no), txt_(test ? 'TEST – Administrator' : (m.name || w.name || '')), txt_(m.email || ''), level !== asked ? level + ' (from L2, no matrix)' : level, txt_(files), size, txt_(note),
       pub ? 'Answered' : au.state === 'review' ? 'Needs review' : 'Received', pub ? txt_(au.answer) : '', pub ? when : '', resFile, '', '', txt_(animal), txt_(stage), txt_(target),
-      au.results.length || '', '', au.detected || '', au.state ? txt_(au.log) : '', pkgFile, pub ? 'Auto' : '', pub ? when : '', '']);
+      au.results.length || '', '', au.detected || '', au.state ? txt_(au.log) : '', pkgFile, pub ? 'Auto' : '', pub ? when : '', '', upCopy]);
     return { id: id, left: exempt ? UP_PER_DAY : UP_PER_DAY - mine - 1, email: !!m.email, level: level, auto: au.state };
   } finally { lock.releaseLock(); }
 }
@@ -748,6 +752,8 @@ function upItem_(r, admin) {
     status: upStr_(r[9]) || 'Received', answer: upStr_(r[10]), answeredAt: ms_(r[11]), hasFormula: !!upStr_(r[12]),
     decision: upStr_(r[13]), decidedAt: ms_(r[14]), animal: upStr_(r[15]), stage: upStr_(r[16]), target: upStr_(r[17]) };
   o.formulas = o.hasFormula ? (+r[18] || 1) : 0;
+  o.test = upStr_(r[2]) === ADMIN_LOGIN;
+  if (admin && upStr_(r[26])) o.uploadUrl = 'https://drive.google.com/file/d/' + upStr_(r[26]) + '/view';   // V4.44: a test request of the administrator
   o.decisions = upDecs_(r[19], o.formulas, o.decision);
   // V4.22: "Needs review" (set by the administrator or by a failed check) hides any answer from the member, who sees "In review"
   // V4.34: why it waits for review, and why the member declined a result
@@ -909,7 +915,6 @@ function psUploadAnswer(sess, p) {
 /** Member: p = {id, decision:'applied'|'declined', index (optional: one result formula; left out: every one not yet chosen)}. */
 function psUploadDecide(sess, p) {
   const w = who_(sess);
-  if (w.admin) throw new Error('Only the member who sent the request can decide.');
   p = p || {};
   const d = p.decision === 'applied' ? 'Applied' : p.decision === 'declined' ? 'Declined' : '';
   if (!d) throw new Error('Unknown choice.');
@@ -918,6 +923,7 @@ function psUploadDecide(sess, p) {
   try {
     const R = upRows_(), f = upFind_(R, p.id);
     if (!f || !upMine_(w, f.v)) throw new Error('This request was not found.');
+    if (w.admin && upStr_(f.v[2]) !== ADMIN_LOGIN) throw new Error('Only the member who sent the request can decide.');
     if (!upStr_(f.v[12])) throw new Error('This request has no result formula.');
     if (/^needs review/i.test(upStr_(f.v[9]))) throw new Error('This request is still in review.');
     const n = +f.v[18] || 1, ds = upDecs_(f.v[19], n, upStr_(f.v[13])), dw = upDecWhy_(f.v[25], n);
