@@ -1,5 +1,20 @@
 # PathwaySolution changelog
 
+## V4.34 (2026-12-24)
+
+- **Try in formula:** a button on every answer formula, for the member (also on Declined ones) and the team. It opens the result as an unsaved trial, with three columns side by side: **Sent** (the formula as sent; click a value to use it), **Answer**, and **Trial %** (editable).
+  - It shows total, cost/kg and every nutrient against the standard, updated as you type.
+  - It also lists the problems: not 100%, outside the standard, an ingredient sent but left out, a premix not as sent, not in the RM Matrix, no price.
+  - You can add an ingredient or reset. **Save as new formula** adds "<name> (adjusted)". Closing changes nothing.
+  - New automatic answers carry the formula as sent, with names and % only and no prices; older answers show Answer and Trial only.
+- **Reasons at a glance:** why a request waits for review is sorted into short headlines: Ingredient not in your list, Missing price, Below standard, Ingredient dropped (premix/additive), No matching standard, Amounts don't add up, File unreadable, Formula count mismatch, Consulting – manual, Auto-publish off.
+  - The ingredients concerned are listed with each headline.
+  - The member sees friendly wording ("Some ingredients have no price in your RM Matrix: Soya Oil") in My requests and the answer window.
+  - The team sees the headline in the list and the detail, with the technical details on hover. The [PS Upload] mail subject ("Auto: Needs review – Missing price") and a "WHY:" line in the body carry it too.
+  - A rejected "[PS Answer]" draft gets the headline in its subject and a "WHY:" line.
+- **Decline with a reason:** the member picks Too expensive, Nutrient concern, Ingredient not available, Not practical or Other, and can add a short note. The reason shows as a headline on the answer card, for the member and the team. Stored in a new sheet column, "Decline reasons".
+- **Server change:** Board.gs.
+
 ## V4.33 (2026-12-24)
 
 - **Off switch for automatic publishing.** Set Script Property `PS_AUTO_PUBLISH` = `off` (any case). The server then sends every automatic answer to Needs review, even when the page says it passed, with the reason "automatic publishing is switched off". The member sees "In review". The results and the review package stay, and Gmail drafts and "Publish the answer" keep working. When the property is unset or holds anything else, automatic publishing is on.

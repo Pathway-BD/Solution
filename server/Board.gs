@@ -510,7 +510,7 @@ const UP_MAX_BYTES = 2 * 1024 * 1024, UP_PER_DAY = 5, UP_ALL_PER_DAY = 60, UP_MA
 const UP_RULE = 'Only Excel and text (memo) files up to 2 MB are accepted. If your file is larger, contains large images, or is a PDF, please contact us separately.';
 const UP_HEAD = ['Received', 'Upload ID', 'Member no.', 'Member name', 'Member email', 'Level', 'File name', 'Size (bytes)', 'Note', 'Status',
   'Answer', 'Answered', 'Result formula file', 'Decision', 'Decided', 'Animal', 'Stage', 'Target / concern',
-  'Result formulas', 'Decisions', 'Formulas in file', 'Auto review', 'Review package', 'Handled by', 'Handled at'];   // V4.26: who answered it (Auto / Claude draft / Admin) and when   // V4.25: the review package file (Needs review)   // V4.23: formulas found in the file; what the automatic review did   // V4.21: several result formulas per answer (e.g. starter, grower, finisher) and a choice per formula   // V4.18: animal, stage, target   // V4.17: answers, result formula, member's apply/decline
+  'Result formulas', 'Decisions', 'Formulas in file', 'Auto review', 'Review package', 'Handled by', 'Handled at', 'Decline reasons'];   // V4.34: the member's reason per declined result   // V4.26: who answered it (Auto / Claude draft / Admin) and when   // V4.25: the review package file (Needs review)   // V4.23: formulas found in the file; what the automatic review did   // V4.21: several result formulas per answer (e.g. starter, grower, finisher) and a choice per formula   // V4.18: animal, stage, target   // V4.17: answers, result formula, member's apply/decline
 function upBook_() { return book_('upBook', 'PathwaySolution uploads', { Uploads: UP_HEAD }); }
 function upSheet_() { return upBook_().getSheetByName('Uploads'); }
 /** V4.31: Script Property PS_UPLOAD_LIMIT_EXEMPT = member numbers or login names, comma-separated (e.g. "1011, ahmed-test").
@@ -594,7 +594,7 @@ function psUploadSend(sess, p) {
     const pkgFile = pkg ? saveJsonFile_(w.no, 'AI review ' + id + ' package.json', pkg) : '';
     const mail = {
       to: to,
-      subject: '[PS Upload][' + level + '] ' + w.no + ' ' + fname + (au.state ? ' · Auto: ' + (au.state === 'published' ? 'Published' : 'Needs review') : ''),
+      subject: '[PS Upload][' + level + '] ' + w.no + ' ' + fname + (au.state ? ' · Auto: ' + (au.state === 'published' ? 'Published' : 'Needs review' + (upWhy_(au.log).length ? ' – ' + upWhyHead_(upWhy_(au.log)) : '')) : ''),
       body: 'New file for review (PathwaySolution)\n\n' +
         'Upload ID: ' + id + '\n' +
         'Member no.: ' + w.no + '\n' +
@@ -608,6 +608,7 @@ function psUploadSend(sess, p) {
         'Received: ' + when.toISOString() + '\n' +
         'Handled by: ' + (au.state === 'published' ? 'Auto' : 'waiting (' + (au.state === 'review' ? 'Needs review' : 'Received') + ')') + '\n\n' +
         'Note from the member:\n' + (note || '(none)') + '\n' +
+        (au.state === 'review' ? '\nWHY: ' + upWhy_(au.log).map(function (x) { return x.c + (x.items.length ? ' (' + x.items.join(', ') + ')' : ''); }).join(' · ') + '\n' : '') +
         (au.state ? '\nAutomatic review: ' + au.log + '\n' + (au.state === 'published' ? 'The answer is published in the member\'s My requests.' : 'Open AI Review → All requests → Needs review to check and publish it.') + '\n' : '') +
         (pkg ? '\nReview package attached (ps-review-' + id + '.json). To answer by mail, save a Gmail DRAFT (do not send it) with the subject\n[PS Answer] ' + id + '\nand the answer JSON as its text (docs/ps-review-schema.md). It is checked and published within 10 minutes.\n' : ''),
       name: APP_TITLE + ' uploads',
@@ -618,7 +619,7 @@ function psUploadSend(sess, p) {
     const pub = au.state === 'published';
     sh.appendRow([when, id, txt_(w.no), txt_(m.name || w.name || ''), txt_(m.email || ''), level !== asked ? level + ' (from L2, no matrix)' : level, txt_(files), size, txt_(note),
       pub ? 'Answered' : au.state === 'review' ? 'Needs review' : 'Received', pub ? txt_(au.answer) : '', pub ? when : '', resFile, '', '', txt_(animal), txt_(stage), txt_(target),
-      au.results.length || '', '', au.detected || '', au.state ? txt_(au.log) : '', pkgFile, pub ? 'Auto' : '', pub ? when : '']);
+      au.results.length || '', '', au.detected || '', au.state ? txt_(au.log) : '', pkgFile, pub ? 'Auto' : '', pub ? when : '', '']);
     return { id: id, left: exempt ? UP_PER_DAY : UP_PER_DAY - mine - 1, email: !!m.email, level: level, auto: au.state };
   } finally { lock.releaseLock(); }
 }
@@ -644,6 +645,48 @@ const UP_LIST_MAX = 200, UP_MAX_ANSWER = 5000, UP_MAX_RESULTS = 8;
 /** V4.23: the automatic review done in the member's browser (index.html upAuto). It is published only when every check
  *  holds again here: an Auto Formula request, at least one formula found, one result for every formula found, every result
  *  adds up to 100% and is within its standard. Anything else waits as "Needs review" with the reasons (results kept as a draft). */
+/* ---------------- V4.34: why a request waits for review, as short headlines ----------------
+ * The reasons of the automatic review (or of a rejected draft) are long and technical. upWhy_ sorts them into a few
+ * categories: c = a short headline for the team, m = friendly words for the member, items = the ingredients or nutrients
+ * named, d = the technical details (team only). */
+const UP_WHY = [
+  [/Technical Consulting|Nutrient Check with a matrix/i, 'Consulting – manual', 'Handled by our team'],
+  [/switched off/i, 'Auto-publish off', 'Checked by our team before it is published'],
+  [/could not be read|no formula (was )?found|review stopped|not valid JSON|subject must be|uploadId in the JSON|no request |not waiting for an answer|^error:/i, 'File unreadable', 'We could not read the formula in your file'],
+  [/not in your RM Matrix|not one of the member's ingredients|no such formula/i, 'Ingredient not in your list', 'Some ingredients are not in your RM Matrix'],
+  [/no price/i, 'Missing price', 'Some ingredients have no price in your RM Matrix'],
+  [/left out of the result|must stay as sent|must stay at|every ingredient sent is kept/i, 'Ingredient dropped (premix/additive)', 'A premix or additive needs a manual check'],
+  [/no standard/i, 'No matching standard', 'No standard was found for this animal or stage'],
+  [/standard|above its dose|above \d/i, 'Below standard', 'The standard could not be met automatically'],
+  [/add(s)? up to/i, 'Amounts don\'t add up', 'The amounts do not add up to 100%'],
+  [/formulas answered|more results than|results for \d+ formulas|at most \d+ results/i, 'Formula count mismatch', 'Not every formula could be answered automatically']
+];
+function upWhy_(log) {
+  const t = String(log || '').replace(/^(Needs review|Draft answer rejected|Not published)\s*[–-]\s*/i, '');
+  if (!t || /^Published/.test(t)) return [];
+  const out = [];
+  t.split(/;\s+/).forEach(function (part) {
+    const lm = part.match(/^([^:]{1,60}):\s+(.+)$/);   // drop a "Grower: " label (not "no price: …")
+    const frag = (lm && !UP_WHY.some(function (w) { return w[0].test(lm[1]); }) && !/could not|price|matrix|left out|ingredients/i.test(lm[1]) ? lm[2] : part).trim();
+    if (!frag || /did not pass/i.test(frag)) return;
+    const hit = UP_WHY.filter(function (w) { return w[0].test(part); })[0];
+    const c = hit ? hit[1] : 'Other', m = hit ? hit[2] : 'Checked by our team';
+    let o = out.filter(function (x) { return x.c === c; })[0];
+    if (!o) { o = { c: c, m: m, items: [], d: [] }; out.push(o); }
+    const li = frag.match(/:\s*(.+)$/);
+    if (li && /RM Matrix|no price|left out|must stay as sent|ingredients/i.test(frag)) li[1].split(/,\s*/).forEach(function (x) { x = x.trim(); if (x && o.items.indexOf(x) < 0 && o.items.length < 8) o.items.push(x.slice(0, 60)); });
+    else { const np = frag.match(/^no price:\s*(.+)$/i) || frag.match(/^(.+?) must stay at/i);
+      if (np && o.items.indexOf(np[1]) < 0 && o.items.length < 8) o.items.push(np[1].slice(0, 60)); }
+    if (o.d.indexOf(part) < 0 && o.d.length < 6) o.d.push(part.slice(0, 200));
+  });
+  if (!out.length) out.push({ c: 'Other', m: 'Checked by our team', items: [], d: [t.slice(0, 200)] });
+  // "2 of 3 formulas answered" only follows from the other reasons: shown alone only
+  const main = out.filter(function (x) { return !(x.c === 'Formula count mismatch' && x.d.every(function (y) { return /of \d+ formulas answered/.test(y); })); });
+  return (main.length ? main : out).slice(0, 5);
+}
+const upWhyHead_ = function (w) { return w.map(function (x) { return x.c; }).join(', '); };
+/** V4.34: the member's reason for declining a result formula */
+const UP_DECLINE = ['Too expensive', 'Nutrient concern', 'Ingredient not available', 'Not practical', 'Other'];
 function upAutoOff_() {
   return String(PropertiesService.getScriptProperties().getProperty('PS_AUTO_PUBLISH') || '').trim().toLowerCase() === 'off';
 }
@@ -702,9 +745,20 @@ function upItem_(r, admin) {
   o.formulas = o.hasFormula ? (+r[18] || 1) : 0;
   o.decisions = upDecs_(r[19], o.formulas, o.decision);
   // V4.22: "Needs review" (set by the administrator or by a failed check) hides any answer from the member, who sees "In review"
+  // V4.34: why it waits for review, and why the member declined a result
+  const why = /^needs review/i.test(o.status) ? upWhy_(r[21]) : [];
+  o.why = admin ? why : why.map(function (x) { return { c: x.m, items: /list|price/i.test(x.c) ? x.items : [] }; });
+  o.declineWhy = upDecWhy_(r[25], o.formulas);
   if (!admin && /^needs review/i.test(o.status)) { o.status = 'In review'; o.answer = ''; o.answeredAt = 0; o.hasFormula = false; o.formulas = 0; o.decisions = []; o.decision = ''; }
   if (admin) { o.memberNo = upStr_(r[2]); o.memberName = upStr_(r[3]); o.memberEmail = upStr_(r[4]); o.detected = +r[20] || 0; o.auto = upStr_(r[21]); o.handledBy = upStr_(r[23]) || (/^answered/i.test(o.status) ? (/^Published/.test(o.auto) ? 'Auto' : 'Admin') : ''); o.handledAt = ms_(r[24]) || 0; }
   return o;
+}
+/** V4.34: per result formula the member's reason for declining: {c: one of UP_DECLINE, n: a short note} or null */
+function upDecWhy_(cell, n) {
+  let a = []; try { a = JSON.parse(upStr_(cell) || '[]'); } catch (e) { a = []; }
+  if (!Array.isArray(a)) a = [];
+  const out = []; for (let i = 0; i < Math.max(n, 1); i++) { const x = a[i]; out.push(x && UP_DECLINE.indexOf(x.c) >= 0 ? { c: x.c, n: upLine_(x.n, 200) } : null); }
+  return out;
 }
 /** Per-formula choices ('Applied' | 'Declined' | ''), one per result formula. Older rows have only the one Decision. */
 function upDecs_(cell, n, one) {
@@ -729,8 +783,15 @@ function upResult_(r) {
   const snap = r.formula ? cleanSnapshot_(r.formula) : null;
   if (!snap) return null;
   const s = r.summary || {};
-  return { label: upLine_(r.label, 60) || upLine_(snap.stage, 60) || upLine_(snap.name, 60),
+  // V4.34: the formula as sent (names and %, no prices), for "Try in formula"
+  const sent = (Array.isArray(r.sent) ? r.sent : []).slice(0, SNAP_MAX_ITEMS).map(function (it) {
+    const key = oneLine_(it && it.key, 40), pct = snapNum_(it && it.pct, 0, 100);
+    return pct != null && (key || (it && it.name)) ? { key: /^[A-Za-z0-9_.-]+$/.test(key) ? key : '', name: oneLine_(it.name, 120) || key, pct: Math.round(pct * 10000) / 10000 } : null;
+  }).filter(Boolean);
+  const o = { label: upLine_(r.label, 60) || upLine_(snap.stage, 60) || upLine_(snap.name, 60),
     summary: { cost: upLine_(s.cost), fixed: upLine_(s.fixed), changes: upLine_(s.changes), notes: upLine_(s.notes) }, formula: snap };
+  if (sent.length) o.sent = sent;
+  return o;
 }
 /** The saved result file: V4.21 {v:2, results:[…]}; before that one formula snapshot. */
 function upResults_(obj) {
@@ -834,15 +895,17 @@ function psUploadDecide(sess, p) {
     if (!f || !upMine_(w, f.v)) throw new Error('This request was not found.');
     if (!upStr_(f.v[12])) throw new Error('This request has no result formula.');
     if (/^needs review/i.test(upStr_(f.v[9]))) throw new Error('This request is still in review.');
-    const n = +f.v[18] || 1, ds = upDecs_(f.v[19], n, upStr_(f.v[13]));
+    const n = +f.v[18] || 1, ds = upDecs_(f.v[19], n, upStr_(f.v[13])), dw = upDecWhy_(f.v[25], n);
+    const rw = d === 'Declined' && p.reason ? { c: UP_DECLINE.indexOf(p.reason.c) >= 0 ? p.reason.c : 'Other', n: upLine_(p.reason.n, 200) } : null;
     if (p.index != null && p.index !== '') {
       const i = Math.floor(+p.index);
       if (!(i >= 0 && i < n)) throw new Error('This result formula was not found.');
-      ds[i] = d;
-    } else for (let i = 0; i < n; i++) if (!ds[i]) ds[i] = d;
+      ds[i] = d; dw[i] = rw;
+    } else for (let i = 0; i < n; i++) if (!ds[i]) { ds[i] = d; dw[i] = rw; }
     const sum = upDecSum_(ds);
     R.sh.getRange(f.row, 14, 1, 2).setValues([[sum, sum ? new Date() : '']]);
     R.sh.getRange(f.row, 19, 1, 2).setValues([[n, JSON.stringify(ds)]]);
+    if (dw.some(Boolean)) R.sh.getRange(f.row, 26, 1, 1).setValues([[JSON.stringify(dw)]]);
     return upItem_(R.sh.getRange(f.row, 1, 1, UP_HEAD.length).getValues()[0], false);
   } finally { lock.releaseLock(); }
 }
@@ -988,7 +1051,7 @@ function psReviewDrafts() {
       catch (e) { r = { ok: false, reasons: ['error: ' + String(e && e.message || e).slice(0, 200)] }; }
       const id = mm ? mm[1] : sub.slice(0, 40);
       if (r.ok) d.deleteDraft();
-      else d.update(owner, '[PS Answer rejected] ' + id, 'Not published:\n- ' + r.reasons.join('\n- ') + '\n\nFix the answer and save it again as a new draft "' + UP_DRAFT_TAG + ' ' + id + '".\n\n---\n' + m.getPlainBody());
+      else d.update(owner, '[PS Answer rejected] ' + id + ' · ' + upWhyHead_(upWhy_(r.reasons.join('; '))), 'WHY: ' + upWhyHead_(upWhy_(r.reasons.join('; '))) + '\n\nNot published:\n- ' + r.reasons.join('\n- ') + '\n\nFix the answer and save it again as a new draft "' + UP_DRAFT_TAG + ' ' + id + '".\n\n---\n' + m.getPlainBody());
       done.push({ id: id, ok: r.ok, reasons: r.reasons || [] });
     }
   } finally { lock.releaseLock(); }
