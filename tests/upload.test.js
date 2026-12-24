@@ -27,7 +27,7 @@ function server() {
   vm.createContext(ctx); vm.runInContext(SRC, ctx);
   ctx.who_ = s => (s === 'admin' ? { admin: true, no: 'admin', name: 'Administrator' } : s === 'other' ? { admin: false, no: '1002', name: 'Blue Feeds' } : { admin: false, no: '1001', name: 'Green Farm' });
   ctx.memberByNo_ = () => ({ no: '1001', name: 'Green Farm', email: 'farm@example.com' });
-  ctx.upSheet_ = () => ({ appendRow: r => rows.push(r.slice()), getLastRow: () => rows.length + 1, getLastColumn: () => 25,
+  ctx.upSheet_ = () => ({ appendRow: r => rows.push(r.slice()), getLastRow: () => rows.length + 1, getLastColumn: () => 26,
     getRange: (row, col, nr, nc) => ({
       getValues: () => rows.slice(row - 2, row - 2 + nr).map(r => r.slice(col - 1, col - 1 + nc)),
       setValues: v => { v[0].forEach((x, i) => { rows[row - 2][col - 1 + i] = x; }); } }) });
@@ -189,7 +189,7 @@ test('server: V4.23 automatic review – published only when every check holds, 
   const r2 = send('s', { level: 'L1', text: 'x', auto: { v: 1, ok: true, detected: 3, results: res.slice(0, 2), reasons: [] } });
   assert.strictEqual(r2.auto, 'review');
   assert.strictEqual(rows[rows.length - 1][9], 'Needs review'); assert.match(rows[rows.length - 1][21], /2 of 3 formulas answered/);
-  assert.match(mails[mails.length - 1].subject, /Auto: Needs review$/);
+  assert.match(mails[mails.length - 1].subject, /Auto: Needs review – Formula count mismatch$/);
   const h = J(ctx.psUploadGet('s', r2.id)); assert.deepStrictEqual([h.status, h.results.length, h.answer], ['In review', 0, '']);
   const ad = J(ctx.psUploadGet('admin', r2.id)); assert.strictEqual(ad.results.length, 2, 'the draft is kept for the team'); assert.strictEqual(ad.detected, 3); assert.match(ad.auto, /2 of 3/);
   // publishing is refused while a formula is missing; adding the third lets it through
@@ -580,4 +580,20 @@ test('UI: automatic review – a 3-stage file gives 3 least-cost results within 
     assert.deepStrictEqual([C.ok, C.detected, C.reasons[0]], [false, 0, 'Technical Consulting is handled by the team']);
     assert.deepStrictEqual(errs, []);
   } finally { await browser.close(); }
+});
+
+test('server: V4.34 reasons as short headlines; member decline reasons', () => {
+  const { ctx } = server();
+  const J = x => JSON.parse(JSON.stringify(x));
+  const w = J(ctx.upWhy_('Needs review – Grower: not in your RM Matrix: Fish meal, Bone meal; Grower: no price in your RM Matrix: Soya Oil; Finisher: still outside the standard: Lys, Met; Starter: left out of the result: Vitamin & Minerals Premix; 2 of 3 formulas answered; the automatic review did not pass'));
+  assert.deepStrictEqual(w.map(x => x.c), ['Ingredient not in your list', 'Missing price', 'Below standard', 'Ingredient dropped (premix/additive)']);
+  assert.deepStrictEqual(w[0].items, ['Fish meal', 'Bone meal']); assert.deepStrictEqual(w[1].items, ['Soya Oil']); assert.deepStrictEqual(w[3].items, ['Vitamin & Minerals Premix']);
+  assert.ok(w[2].d[0].includes('Lys, Met'), 'technical details kept for the team');
+  assert.deepStrictEqual(J(ctx.upWhy_('Needs review – 2 of 3 formulas answered')).map(x => x.c), ['Formula count mismatch']);
+  assert.deepStrictEqual(J(ctx.upWhy_('Needs review – Technical Consulting is handled by the team')).map(x => x.c), ['Consulting – manual']);
+  assert.deepStrictEqual(J(ctx.upWhy_('Needs review – automatic publishing is switched off (PS_AUTO_PUBLISH = off)')).map(x => x.c), ['Auto-publish off']);
+  assert.deepStrictEqual(J(ctx.upWhy_('Needs review – The file could not be read: bad zip')).map(x => x.c), ['File unreadable']);
+  assert.deepStrictEqual(J(ctx.upWhy_('Grower: Premix must stay at 0.23% (sent); no price: Soya Oil')).map(x => [x.c, x.items]), [['Ingredient dropped (premix/additive)', ['Premix']], ['Missing price', ['Soya Oil']]]);
+  assert.deepStrictEqual(J(ctx.upWhy_('Published (3 of 3 formulas)')), []);
+  assert.deepStrictEqual(J(ctx.upDecWhy_('[{"c":"Too expensive","n":"x"},{"c":"Hack","n":"y"},null]', 3)), [{ c: 'Too expensive', n: 'x' }, null, null]);
 });

@@ -7,7 +7,7 @@ const test = require('node:test'), assert = require('node:assert');
 const fs = require('fs'), path = require('path'), vm = require('vm');
 let pw = null; try { pw = require('playwright'); } catch (e) {}
 const ROOT = path.join(__dirname, '..'), QA = path.join(__dirname, 'fixtures');
-const out = []; const ok = (name, cond, info) => { out.push([cond ? 'PASS' : 'FAIL', name, cond ? '' : (info || '')]); };
+const out = []; const ok = (name, cond, info) => { if (process.env.QADBG) console.error((cond ? 'PASS ' : 'FAIL ') + name + ' ' + (cond ? '' : info || '')); out.push([cond ? 'PASS' : 'FAIL', name, cond ? '' : (info || '')]); };
 function server() {
   const SRC = ['Code.gs', 'Board.gs', 'BdDefaults.gs'].map(f => fs.readFileSync(path.join(ROOT, 'server', f), 'utf8')).join('\n');
   const mails = [], rows = [], props = {}, files = {};
@@ -19,7 +19,7 @@ function server() {
   vm.createContext(ctx); vm.runInContext(SRC, ctx);
   ctx.who_ = s => (s && s.token === 'admin' ? { admin: true, no: 'admin', name: 'Administrator' } : { admin: false, no: '1011', name: 'Ahmed Test' });
   ctx.memberByNo_ = () => ({ no: '1011', name: 'Ahmed Test', email: 'ahmed@example.com' });
-  ctx.upSheet_ = () => ({ appendRow: r => rows.push(r.slice()), getLastRow: () => rows.length + 1, getLastColumn: () => 25,
+  ctx.upSheet_ = () => ({ appendRow: r => rows.push(r.slice()), getLastRow: () => rows.length + 1, getLastColumn: () => 26,
     getRange: (row, col, nr, nc) => ({ getValues: () => rows.slice(row - 2, row - 2 + nr).map(r => r.slice(col - 1, col - 1 + nc)), setValues: v => { v[0].forEach((x, i) => { rows[row - 2][col - 1 + i] = x; }); } }) });
   ctx.saveJsonFile_ = (no, name, obj) => { const id = 'f' + Object.keys(files).length; files[id] = { no, name, obj: JSON.parse(JSON.stringify(obj)) }; return id; };
   ctx.readJsonFile_ = id => files[id] ? JSON.parse(JSON.stringify(files[id].obj)) : null;
@@ -79,6 +79,21 @@ test('E2E: AI Review from upload to answer, member and administrator', { skip: !
   const mtxt = await page.textContent('#modalBox');
   ok('Answer window: 3 tabs + bullets + Apply all', (await page.$$('#modalBox .uptabs [data-act="upTab"]')).length === 3 && !!(await page.$('#modalBox [data-act="upApplyAll"]')) && /Cost/.test(mtxt), (await page.$$('#modalBox .uptabs button')).length + ' ' + mtxt.slice(0, 400));
   ok('No upload id in the answer window', !/\bU[A-Z0-9]{8,}\b/.test(mtxt));
+  // V4.34: Try in formula – Sent / Answer / Trial side by side; dropping the premix shows at once; closing saves nothing
+  const nfT = await page.evaluate(() => S.formulas.length);
+  await page.click('#modalBox [data-act="upTry"]'); await page.waitForSelector('#modalBox .uptryt');
+  const tt = await page.textContent('#modalBox');
+  ok('Try in formula: Sent, Answer and Trial columns, standard and cost', /Sent/.test(tt) && /Answer/.test(tt) && /Trial %/.test(tt) && /BD std/.test(tt) && /\/kg/.test(tt), tt.slice(0, 300));
+  ok('Try in formula: the answer as it is checks OK', !!(await page.$('#upTryOut .upwhy.ok')), await page.textContent('#upTryOut'));
+  const k = await page.evaluate(() => ui.upTry.rows.findIndex(w => /^salt/i.test(w.name)));
+  await page.fill(`.uptryi[data-k="${k}"]`, '0');
+  const t2 = await page.textContent('#upTryOut');
+  if (process.env.QASHOT) await page.screenshot({ path: process.env.QASHOT });
+  ok('Try in formula: salt at 0 → left out, not 100%', /Left out \(in the formula sent\):.*Salt/i.test(t2) && /Adds up to/.test(t2), t2.slice(0, 300));
+  await page.click('#modalBox [data-act="upTrySent"][data-k="' + k + '"]');
+  ok('Try in formula: "Sent" value puts it back', await page.evaluate(k => { const w = ui.upTry.rows[k]; return w.sent > 0 && w.t === w.sent && +document.querySelector(`.uptryi[data-k="${k}"]`).value === w.sent; }, k));
+  await page.click('#modalBox [data-act="upTryBack"]'); await page.waitForSelector('#modalBox .uptabs');
+  ok('Try in formula: closing saves nothing, back to the answer', await page.evaluate(n => S.formulas.length === n, nfT));
   const nf0 = await page.evaluate(() => S.formulas.length);
   await page.click('#modalBox [data-act="upApplyAll"]'); await page.click('#modal [data-act="mOk"]');
   await page.waitForFunction(n => S.formulas.length === n + 3, nf0, { timeout: 10000 }).catch(() => {});
@@ -95,11 +110,15 @@ test('E2E: AI Review from upload to answer, member and administrator', { skip: !
   ok('Unpriced oil → "within 24 hours"', /within 24 hours/.test(await page.textContent('.updone')));
   const row2 = S.rows[S.rows.length - 1], id2 = row2[1];
   ok('Sheet: Needs review with the reason naming Soya Oil', row2[9] === 'Needs review' && /no price in your RM Matrix: Soya Oil/.test(row2[21]), row2[21]);
-  ok('Mail: package attached + draft instructions', S.mails.at(-1).attachments.some(a => a.name === 'ps-review-' + id2 + '.json') && /\[PS Answer\] /.test(S.mails.at(-1).body) && /Auto: Needs review$/.test(S.mails.at(-1).subject));
+  ok('Mail: package attached + draft instructions', S.mails.at(-1).attachments.some(a => a.name === 'ps-review-' + id2 + '.json') && /\[PS Answer\] /.test(S.mails.at(-1).body) && /Auto: Needs review – Missing price$/.test(S.mails.at(-1).subject) && /WHY: Missing price \(Soya Oil\)/.test(S.mails.at(-1).body), S.mails.at(-1).subject);
   const pkg = S.files[row2[22]] && S.files[row2[22]].obj;
   ok('Package: 1 formula, standard, premix fixed, oil unpriced', pkg && pkg.formulas.length === 1 && pkg.formulas[0].standard && pkg.ingredients.find(g => g.id === 'qPMX').fixed && pkg.ingredients.find(g => g.id === 'qOIL').price === 0);
   await page.evaluate(() => { upL.list = null; ui.view = 'myreq'; render(); }); await page.waitForSelector('.upboard tr.uprow');
   ok('Member sees "In review", no answer', /In review/.test(await page.textContent('.upboard')));
+  ok('Member board shows the short reason', /Some ingredients have no price/.test(await page.textContent('.upboard .upwhyl')));
+  await page.evaluate(() => [...document.querySelectorAll('.upboard tr.uprow')].find(t => /In review/.test(t.textContent)).click()); await page.waitForSelector('#modalBox .upwhy', { timeout: 8000 });
+  const why = await page.textContent('#modalBox .upwhy'); await page.click('#modalBox [data-act="closeModal"]');
+  ok('Member sees why in a headline (friendly, no technical detail)', /In review:.*Some ingredients have no price in your RM Matrix.*Soya Oil/.test(why) && !/Missing price|standard/.test(why), why);
 
   // 5. Draft answer: worked out by replacing the unpriced oil with palm oil (same %), checked by psReviewDrafts
   const A = await page.evaluate(t => upAuto({ level: 'L1', animal: 'Broiler', stage: '', text: t }), paste('Palm oil'));
@@ -111,6 +130,7 @@ test('E2E: AI Review from upload to answer, member and administrator', { skip: !
   const bad = ingsOf(A.results[0]).map(i => i.id === 'qPMX' ? { ...i, pct: 0.15 } : i); bad[0].pct += 0.1;
   const d1 = mk('[PS Answer] ' + id2, JSON.stringify({ uploadId: id2, results: [{ label: 'Grower', ingredients: bad }] }));
   S.ctx.psReviewDrafts();
+  ok('Bad draft rejected with a headline in the subject', / · Ingredient dropped \(premix\/additive\)/.test(d1.subject) && /^WHY: /.test(d1.body), d1.subject);
   ok('Bad draft rejected, renamed, request stays Needs review', !d1.deleted && /^\[PS Answer rejected\]/.test(d1.subject) && /Premix must stay/.test(d1.body) && row2[9] === 'Needs review', d1.body.slice(0, 200));
   const d2 = mk('[PS Answer] ' + id2, 'Answer below\n' + JSON.stringify({ uploadId: id2, results: [{ label: 'Grower', ingredients: ingsOf(A.results[0]) }], answerText: '- Soya oil has no price, so palm oil was used\n- Within BD std' }));
   S.ctx.psReviewDrafts();
@@ -120,9 +140,17 @@ test('E2E: AI Review from upload to answer, member and administrator', { skip: !
   ok('Cost line: no misleading comparison (Soya Oil unpriced)', /no comparison: no price in the formula sent for Soya Oil/.test(cost), cost);
   await page.evaluate(() => { upL.list = null; upL.det = {}; render(); }); await page.waitForSelector('.upboard tr.new');
   await page.click('.upboard tr.new'); await page.waitForSelector('#modalBox.upam [data-act="upDecline"]');
-  await page.click('#modalBox [data-act="upDecline"]'); await page.click('#modal [data-act="mOk"]');
+  await page.click('#modalBox [data-act="upDecline"]'); await page.check('input[name=upDecC][value="Too expensive"]'); await page.fill('#upDecN', 'Palm oil is short here');
+  await page.click('#modal [data-act="mOk"]');
   await page.waitForFunction(() => /Declined/.test(document.querySelector('.upboard').textContent), null, { timeout: 8000 }).catch(() => {});
   ok('Decline recorded', row2[13] === 'Declined', String(row2[13]));
+  ok('Decline reason saved', /"c":"Too expensive","n":"Palm oil is short here"/.test(String(row2[25])), String(row2[25]));
+  await page.evaluate(() => { upL.list = null; upL.det = {}; render(); }); await page.waitForSelector('.upboard tr.uprow');
+  await page.evaluate(() => { const r = [...document.querySelectorAll('.upboard tr.uprow')].find(t => /Declined/.test(t.textContent)); r.click(); });
+  await page.waitForSelector('#modalBox .upwhy.no', { timeout: 8000 });
+  const dh = await page.textContent('#modalBox .upwhy.no').catch(() => 'none');
+  ok('Declined headline on the answer card', /Declined: Too expensive – Palm oil is short here/.test(dh), dh);
+  await page.click('#modalBox [data-act="closeModal"]');
   await page.click('#modalBox [data-act="closeModal"]').catch(() => {});
 
   // 6. Technical Consulting → always review; old answer readable
@@ -148,6 +176,7 @@ test('E2E: AI Review from upload to answer, member and administrator', { skip: !
   await page.click('.upadmin tr.uprow'); await page.waitForSelector('.upidl', { timeout: 8000 }).catch(() => {});
   const lt2 = await page.textContent('.upadmin');
   ok('Admin sees upload ids', /ID U[A-Z0-9]{8,}/.test(lt2), lt2.slice(300, 1200));
+  ok('Admin sees the reason headline in the list and the detail', /Consulting – manual/.test(await page.textContent('.upadmin .upwhyl')) && /Needs review:.*Consulting – manual/.test(await page.textContent('.upadmin .upwhy')));
   ok('No page errors', errs.length === 0, errs.join(' | '));
   await b.close();
   const failed = out.filter(r => r[0] === 'FAIL');
