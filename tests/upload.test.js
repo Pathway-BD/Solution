@@ -460,7 +460,7 @@ test('UI: Ask Pathway – choose level, file rules, send, confirmation', { skip:
     await page.waitForSelector('#modalBox .uptabs');
     assert.deepStrictEqual(await page.$$eval('#modalBox .upbl li', l => l.map(x => x.textContent)), ['Three stages reviewed', 'All meet the standard']);
     assert.deepStrictEqual(await page.$$eval('#modalBox .uptabs button:not(.btn)', l => l.map(x => x.textContent.trim())), ['Starter', 'Grower', 'Finisher']);
-    assert.match(await page.textContent('#modalBox .upsum'), /Cost: 52\.4 → 49\.8 Tk\/kg.*Fixed: Lys below standard.*Main changes: Soya \+3%/s);
+    assert.match(await page.textContent('#modalBox .upsum'), /Cost: 52\.4 → 49\.8 Tk\/kg.*Corrected: Lys below standard.*Main changes: Soya \+3%/s);
     await page.click('#modalBox .uptabs button:has-text("Grower")');
     await page.waitForSelector('#modalBox .upres:has-text("Br G")');
     await page.click('#modalBox .upres [data-act="upDecline"]');

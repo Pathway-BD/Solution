@@ -1,5 +1,17 @@
 # PathwaySolution changelog
 
+## V4.43 (2026-12-24)
+
+Persona walkthrough (small farm owner on a tablet, nutritionist on a desktop, administrator), fixes:
+- **Tablet:** Try in formula stacks its two halves below 1000 px wide. No more sideways scrolling, and Max and "Find lowest cost" are no longer cut off.
+- **Answer card:**
+  - The result name ("Starter – least cost") keeps its room, and the standard line shortens first.
+  - The stage is not repeated when the standard already names it.
+- **"Fixed" in the summary is now "Corrected"** (it was read as "fixed ingredient").
+- **Main changes use 2 decimals,** like every other % in AI Review.
+- **Narrow side menu:** My requests has an icon instead of an empty highlight.
+- **Administrator:** an empty filter says how many requests there are in all, with a "Show all" button.
+
 ## V4.42 (2026-12-24)
 
 Review pass after the day's updates:
