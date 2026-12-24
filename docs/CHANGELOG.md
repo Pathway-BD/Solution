@@ -1,5 +1,12 @@
 # PathwaySolution changelog
 
+## V4.36 (2026-12-24)
+
+- **Try in formula – Find lowest cost** (left of "Add an ingredient"). It works out the lowest cost for the trial ingredients with the same safeguards as the automatic review: premixes and additives stay, Library limits apply, sodium bicarbonate stays as sent without one, other minerals and amino acids keep at least half, Na and Cl stay near the formula sent, and the standard is met. It starts from the amounts sent.
+- **Fixed (live): in Try in formula, cost and nutrients kept their first values** while the total changed. The calculation was cached under one id; it is now worked out on every change.
+- **Answer window:** while the result formulas load it shows "Loading…" with a spinner, not the red "could not be opened" message. That message appears only if loading really fails.
+- No server change.
+
 ## V4.35 (2026-12-24)
 
 - **Library limits in the automatic review.** Live check: sodium bicarbonate was cut to half of what was sent (0.34 → 0.17%) and salt rose to make up the sodium.

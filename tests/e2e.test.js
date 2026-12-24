@@ -87,6 +87,14 @@ test('E2E: AI Review from upload to answer, member and administrator', { skip: !
   ok('Try in formula: the answer as it is checks OK', !!(await page.$('#upTryOut .upwhy.ok')), await page.textContent('#upTryOut'));
   const k = await page.evaluate(() => ui.upTry.rows.findIndex(w => /^salt/i.test(w.name)));
   await page.fill(`.uptryi[data-k="${k}"]`, '0');
+  const c1 = await page.evaluate(() => [upTryCalc(ui.upTry).cost, document.querySelector('#upTryOut .uptryk').textContent, document.querySelector('#upTryOut .uptryn').textContent]);
+  await page.fill(`.uptryi[data-k="0"]`, String(await page.evaluate(() => ui.upTry.rows[0].t + 5)));
+  const c2 = await page.evaluate(() => [upTryCalc(ui.upTry).cost, document.querySelector('#upTryOut .uptryk').textContent, document.querySelector('#upTryOut .uptryn').textContent]);
+  ok('Try in formula: cost and nutrients follow every change (no cached result)', c1[0] !== c2[0] && c1[1] !== c2[1] && c1[2] !== c2[2], JSON.stringify([c1[0], c2[0]]));
+  await page.click('#modalBox [data-act="upTryOpt"]'); await page.waitForTimeout(300);
+  const t3 = await page.textContent('#upTryOut');
+  ok('Try in formula: Find lowest cost gives 100% within the standard', /OK:/.test(t3) && /Total 100(\.00)?%/.test(t3), t3.slice(0, 300));
+  await page.click('#modalBox [data-act="upTryRes"]'); await page.fill(`.uptryi[data-k="${k}"]`, '0');
   const t2 = await page.textContent('#upTryOut');
   if (process.env.QASHOT) await page.screenshot({ path: process.env.QASHOT });
   ok('Try in formula: salt at 0 → left out, not 100%', /Left out \(in the formula sent\):.*Salt/i.test(t2) && /Adds up to/.test(t2), t2.slice(0, 300));
@@ -186,6 +194,8 @@ test('E2E: AI Review from upload to answer, member and administrator', { skip: !
   const lt2 = await page.textContent('.upadmin');
   ok('Admin sees upload ids', /ID U[A-Z0-9]{8,}/.test(lt2), lt2.slice(300, 1200));
   ok('Admin sees the reason headline in the list and the detail', /Consulting – manual/.test(await page.textContent('.upadmin .upwhyl')) && /Needs review:.*Consulting – manual/.test(await page.textContent('.upadmin .upwhy')));
+  const ld = await page.evaluate(() => { const x = upL.list.items.find(y => upNRes(y)); const keep = upL.det[x.id]; upL.det[x.id] = { _loading: 1 }; const h = upAnsHtml(x, false); upL.det[x.id] = keep; return h; });
+  ok('While the answer loads: "Loading…", not an error', /Loading the result formulas/.test(ld) && !/could not be opened/.test(ld), ld.slice(0, 200));
   ok('No page errors', errs.length === 0, errs.join(' | '));
   await b.close();
   const failed = out.filter(r => r[0] === 'FAIL');
