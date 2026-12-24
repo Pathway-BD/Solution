@@ -83,7 +83,7 @@ test('E2E: AI Review from upload to answer, member and administrator', { skip: !
   const nfT = await page.evaluate(() => S.formulas.length);
   await page.click('#modalBox [data-act="upTry"]'); await page.waitForSelector('#modalBox .uptryt');
   const tt = await page.textContent('#modalBox');
-  ok('Try in formula: Sent, Answer and Trial columns, standard and cost', /Sent/.test(tt) && /Answer/.test(tt) && /Trial %/.test(tt) && /BD std/.test(tt) && /\/kg/.test(tt), tt.slice(0, 300));
+  ok('Try in formula: Uploaded, Proposed, Diff and Trial columns, standard and cost', /Uploaded/.test(tt) && /Proposed/.test(tt) && /Diff/.test(tt) && !!(await page.$('#modalBox .updiff')) && /Trial %/.test(tt) && /BD std/.test(tt) && /\/kg/.test(tt), tt.slice(0, 300));
   ok('Try in formula: the answer as it is checks OK', !!(await page.$('#upTryOut .upwhy.ok')), await page.textContent('#upTryOut'));
   const k = await page.evaluate(() => ui.upTry.rows.findIndex(w => /^salt/i.test(w.name)));
   await page.fill(`.uptryi[data-k="${k}"]`, '0');
@@ -99,6 +99,10 @@ test('E2E: AI Review from upload to answer, member and administrator', { skip: !
   ok('Try in formula: Find lowest cost gives 100% within the standard', /OK:/.test(t3) && /Total 100(\.0+)?%/.test(t3), t3.slice(0, 300));
   await page.click('#modalBox [data-act="upTryRes"]'); await page.fill(`.uptryi[data-k="${k}"]`, '0');
   const t2 = await page.textContent('#upTryOut');
+  const nh = await page.textContent('#upTryOut .uptryn thead'), cr = await page.textContent('#upTryOut .upcost');
+  const nr = await page.$$eval('#upTryOut .uptryn tbody tr:nth-child(2) td.num', t => t.slice(0, 3).map(x => x.textContent.trim()));
+  ok('Nutrient panel: values in all three columns', nr.every(v => /\d/.test(v)), JSON.stringify(nr));
+  ok('Nutrient panel: Uploaded, Proposed and Trial side by side, with cost/kg for each', /Uploaded.*Proposed.*Trial.*Min.*Max/.test(nh) && (await page.$$eval('#upTryOut .upcost td.num', t => t.filter(x => /\d/.test(x.textContent)).length)) === 3, nh + ' | ' + cr);
   if (process.env.QASHOT) await page.screenshot({ path: process.env.QASHOT });
   ok('Try in formula: salt at 0 → left out, not 100%', /Left out \(in the formula sent\):.*Salt/i.test(t2) && /Adds up to/.test(t2), t2.slice(0, 300));
   await page.click('#modalBox [data-act="upTrySent"][data-k="' + k + '"]');

@@ -1,5 +1,14 @@
 # PathwaySolution changelog
 
+## V4.38 (2026-12-24)
+
+- **Try in formula: uploaded vs proposed at a glance.** The columns are **Uploaded | Proposed | Diff | Trial %**. Diff is Proposed − Uploaded, blue for up and orange for down.
+- The nutrient panel shows **Uploaded, Proposed and Trial** side by side against Min/Max, with a **cost/kg** row for each. Values outside the standard are red.
+- **Older answers too:** when an answer has no stored upload (made before V4.34), the server takes the formula as uploaded from the request's review package in Drive, matched by label, else by position. While it loads, the window shows "Loading uploaded formula…".
+  - Only when nothing is stored does a short note say so. That is the case for requests published at once before V4.34: the original file was only mailed, and received mail is never read.
+- Decimals follow the V4.37 rule.
+- **Server change:** Board.gs (`psUploadGet` fills in the uploaded formula).
+
 ## V4.37 (2026-12-24)
 
 - **Decimals in AI Review follow Settings.** % use the "%" decimals (default 1), nutrients their own setting (ME 0), and cost the cost setting. Stored values keep full precision; only the display rounds.

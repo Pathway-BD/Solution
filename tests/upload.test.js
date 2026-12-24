@@ -606,3 +606,15 @@ test('server: V4.34 reasons as short headlines; member decline reasons', () => {
   assert.deepStrictEqual(J(ctx.upWhy_('Needs review – Grower: DEB (Na+K−Cl) 220 → 180 mEq/kg; Starter: Soda below 0.05% (Library limit)')).map(x => x.c), ['Salt balance (Na/Cl/DEB)', 'Outside Library limit']);
   assert.deepStrictEqual(J(ctx.upDecWhy_('[{"c":"Too expensive","n":"x"},{"c":"Hack","n":"y"},null]', 3)), [{ c: 'Too expensive', n: 'x' }, null, null]);
 });
+
+test('server: V4.38 the uploaded formula for older answers comes from the review package', () => {
+  const { ctx, files } = server();
+  const J = x => JSON.parse(JSON.stringify(x));
+  const pk = 'PKG1'; files[pk] = { obj: { formulas: [{ label: 'Grower', rows: [{ name: 'Corn', pct: 55, id: 'f7' }, { name: 'Premix', pct: 0.25, id: 'p1' }, { name: 'Unknown', pct: 0, id: null }] }] } };
+  const row = []; row[22] = pk;
+  const res = [{ label: 'Grower', formula: { items: [] } }, { label: 'Finisher', formula: { items: [] }, sent: [{ key: 'f7', name: 'Corn', pct: 60 }] }];
+  ctx.upFillSent_(res, row);
+  assert.deepStrictEqual(J(res.map(r => [r.sentFrom, r.sent])), [['package', [{ key: 'f7', name: 'Corn', pct: 55 }, { key: 'p1', name: 'Premix', pct: 0.25 }]], ['answer', [{ key: 'f7', name: 'Corn', pct: 60 }]]]);
+  const none = [{ label: 'Starter', formula: { items: [] } }]; ctx.upFillSent_(none, []);
+  assert.deepStrictEqual(J(none.map(r => [r.sentFrom, r.sent])), [['', []]]);
+});

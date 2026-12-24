@@ -816,6 +816,22 @@ function upReadResults_(r) {
   } catch (e) { return { results: [], error: String(e && e.message || e).slice(0, 200) }; }
   return L.length ? { results: L } : { results: [], error: 'result file ' + (id || '(none)') + ' not found or not a formula' };
 }
+/** V4.38: a result without the formula as uploaded gets it from the review package of the request (Drive), matched by
+ *  label, else by position. Each result then says where its "sent" came from: 'answer', 'package' or '' (not stored). */
+function upFillSent_(results, r) {
+  if (!results.length) return;
+  const need = results.some(function (x) { return !(Array.isArray(x.sent) && x.sent.length); });
+  let pkg = null;
+  if (need && upStr_(r[22])) { try { pkg = readJsonFile_(upStr_(r[22]).replace(/^.*\/d\/([A-Za-z0-9_-]+).*$/, '$1').trim()); } catch (e) { pkg = null; } }
+  const F = pkg && Array.isArray(pkg.formulas) ? pkg.formulas : [];
+  results.forEach(function (x, i) {
+    if (Array.isArray(x.sent) && x.sent.length) { x.sentFrom = 'answer'; return; }
+    const lab = String(x.label || '').toLowerCase(), f = F.filter(function (y) { return y && String(y.label || '').toLowerCase() === lab && lab; })[0] || (F.length === results.length ? F[i] : null);
+    const rows = f && Array.isArray(f.rows) ? f.rows : [];
+    x.sent = rows.filter(function (y) { return y && +y.pct > 0; }).slice(0, 80).map(function (y) { return { key: y.id && /^[A-Za-z0-9_.-]+$/.test(String(y.id)) ? String(y.id) : '', name: upLine_(y.name, 120), pct: Math.round((+y.pct || 0) * 10000) / 10000 }; });
+    x.sentFrom = x.sent.length ? 'package' : '';
+  });
+}
 function upMine_(w, r) { return w.admin || upStr_(r[2]) === w.no; }
 /** The signed-in member's requests (the administrator: everyone's), newest first. */
 function psUploadList(sess) {
@@ -854,6 +870,7 @@ function psUploadGet(sess, id) {
   const rr = o.hasFormula ? upReadResults_(f.v) : { results: [] };   // hasFormula is false for a member while in review
   o.results = rr.results;
   if (rr.error && w.admin) o.resultsError = rr.error;
+  upFillSent_(o.results, f.v);   // V4.38: the formula as uploaded, for "Try in formula" (also for answers made before V4.34)
   o.formula = o.results.length ? o.results[0].formula : null;   // older clients read one formula
   return o;
 }
