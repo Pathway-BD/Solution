@@ -496,3 +496,92 @@ function authorizeV46() {
   Logger.log('Board: ' + boardBook_().getUrl());
   Logger.log('Request emails go to: ' + (adminEmail_() || '(no email found)') + ' · emails left today: ' + MailApp.getRemainingDailyQuota());
 }
+
+/* ---------------- V4.16: customer file uploads for review ----------------
+ * A member picks the kind of feedback (L1/L2/L3), attaches one Excel or text file (max 2 MB) or pastes text,
+ * and sends it. The file is mailed as an attachment to the script owner's own Gmail (subject starts with
+ * "[PS Upload][L1]" so it can be found later) and logged in the "Uploads" sheet of the spreadsheet
+ * "PathwaySolution uploads" in the members folder. No third-party service is called.
+ */
+const UP_LEVELS = { L1: 'Tidy up my formula', L2: 'Nutrient check vs. standard', L3: 'Improvement suggestions' };
+const UP_EXT = { xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', xls: 'application/vnd.ms-excel', csv: 'text/csv', txt: 'text/plain' };
+const UP_MAX_BYTES = 2 * 1024 * 1024, UP_PER_DAY = 5, UP_ALL_PER_DAY = 60, UP_MAX_NOTE = 2000, UP_MAX_TEXT = 50000;
+const UP_RULE = 'Only Excel and text (memo) files up to 2 MB are accepted. If your file is larger, contains large images, or is a PDF, please contact us separately.';
+const UP_HEAD = ['Received', 'Upload ID', 'Member no.', 'Member name', 'Member email', 'Level', 'File name', 'Size (bytes)', 'Note', 'Status'];
+function upBook_() { return book_('upBook', 'PathwaySolution uploads', { Uploads: UP_HEAD }); }
+function upSheet_() { return upBook_().getSheetByName('Uploads'); }
+function upOwner_() {
+  try { const e = Session.getEffectiveUser().getEmail(); if (e) return e; } catch (err) {}
+  return PropertiesService.getScriptProperties().getProperty('adminEmail') || '';
+}
+/** Checks the first bytes, so a renamed PDF or picture is refused too. */
+function upLooksOk_(ext, bytes) {
+  const b = function (i) { return bytes[i] & 255; };
+  if (bytes.length < 2) return ext === 'csv' || ext === 'txt';
+  if (ext === 'xlsx') return b(0) === 0x50 && b(1) === 0x4B;   // PK (zip)
+  if (ext === 'xls') return b(0) === 0xD0 && b(1) === 0xCF;    // OLE2
+  const n = Math.min(bytes.length, 4096);
+  for (let i = 0; i < n; i++) if (b(i) === 0) return false;    // text files have no NUL bytes
+  return !(b(0) === 0x25 && b(1) === 0x50 && b(2) === 0x44 && b(3) === 0x46);   // %PDF
+}
+/** p = {level:'L1'|'L2'|'L3', note, text, file:{name, data(base64)}} → {id, left} */
+function psUploadSend(sess, p) {
+  const w = who_(sess);
+  if (w.admin) throw new Error('Please sign in with a member account to send a file.');
+  p = p || {};
+  const level = String(p.level || '');
+  if (!Object.prototype.hasOwnProperty.call(UP_LEVELS, level)) throw new Error('Please choose what kind of feedback you want.');
+  const note = String(p.note || '').slice(0, UP_MAX_NOTE).trim();
+  const text = String(p.text || '');
+  if (text.length > UP_MAX_TEXT) throw new Error('The pasted text is too long. Please send it as a file.');
+  let blob = null, fname = '', size = 0;
+  if (p.file && p.file.data) {
+    fname = oneLine_(String(p.file.name || ''), 120).replace(/[\\\/:*?"<>|]+/g, '_');
+    const ext = (fname.match(/\.([A-Za-z0-9]+)$/) || ['', ''])[1].toLowerCase();
+    if (!Object.prototype.hasOwnProperty.call(UP_EXT, ext)) throw new Error(UP_RULE);
+    if (String(p.file.data).length > Math.ceil(UP_MAX_BYTES / 3) * 4 + 8) throw new Error(UP_RULE);
+    let bytes;
+    try { bytes = Utilities.base64Decode(String(p.file.data)); } catch (e) { throw new Error('The file could not be read. Please try again.'); }
+    size = bytes.length;
+    if (!size) throw new Error('The file is empty.');
+    if (size > UP_MAX_BYTES || !upLooksOk_(ext, bytes)) throw new Error(UP_RULE);
+    blob = Utilities.newBlob(bytes, UP_EXT[ext], fname);
+  } else if (text.trim()) {
+    fname = 'pasted-formula.txt';
+    blob = Utilities.newBlob(text, 'text/plain', fname);
+    size = text.length;
+  } else throw new Error('Please attach a file or paste your formula.');
+  const to = upOwner_();
+  if (!to) throw new Error('File uploads are not available right now. Please contact us.');
+  const m = memberByNo_(w.no) || {};
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) throw new Error('Busy, please try again.');
+  try {
+    const sh = upSheet_(), now = Date.now(), since = now - 24 * 3600 * 1000;
+    const recent = rows_(sh).filter(function (r) { return ms_(r[0]) > since; });
+    const mine = recent.filter(function (r) { return String(r[2]).replace(/^'/, '') === w.no; }).length;
+    if (mine >= UP_PER_DAY) throw new Error('You can send up to ' + UP_PER_DAY + ' files in 24 hours. Please try again later.');
+    if (recent.length >= UP_ALL_PER_DAY) throw new Error('We have received many files today. Please try again tomorrow.');
+    const id = 'U' + now.toString(36).toUpperCase();
+    const when = new Date(now);
+    const mail = {
+      to: to,
+      subject: '[PS Upload][' + level + '] ' + w.no + ' ' + fname,
+      body: 'New file for review (PathwaySolution)\n\n' +
+        'Upload ID: ' + id + '\n' +
+        'Member no.: ' + w.no + '\n' +
+        'Member name: ' + (m.name || w.name || '') + '\n' +
+        'Member email: ' + (m.email || '(none on file)') + '\n' +
+        'Requested: ' + level + ' – ' + UP_LEVELS[level] + '\n' +
+        'File: ' + fname + ' (' + size + ' bytes)\n' +
+        'Received: ' + when.toISOString() + '\n\n' +
+        'Note from the member:\n' + (note || '(none)') + '\n',
+      name: APP_TITLE + ' uploads',
+      attachments: [blob]
+    };
+    if (EMAIL_RE.test(m.email || '')) mail.replyTo = m.email;   // "Reply" in Gmail goes to the member
+    MailApp.sendEmail(mail);
+    sh.appendRow([when, id, txt_(w.no), txt_(m.name || w.name || ''), txt_(m.email || ''), level, txt_(fname), size, txt_(note), 'Received']);
+    return { id: id, left: UP_PER_DAY - mine - 1, email: !!m.email };
+  } finally { lock.releaseLock(); }
+}
