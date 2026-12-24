@@ -1,5 +1,14 @@
 # PathwaySolution changelog
 
+## V4.16 (2026-12-24)
+
+- **Ask Pathway** (Review → Ask Pathway): a member sends a formula file to Pathway and gets the answer by email.
+  1. First they choose what they want: **L1 Tidy up my formula** (standard layout, ingredient names matched), **L2 Nutrient check vs. standard**, or **L3 Improvement suggestions** (ingredients / cost). File and text fields stay locked until a level is chosen.
+  2. One Excel or text file (.xlsx, .xls, .csv, .txt) up to 2 MB, or pasted text, plus an optional note. A larger file, a PDF, a picture or any other type is refused with: "Only Excel and text (memo) files up to 2 MB are accepted. If your file is larger, contains large images, or is a PDF, please contact us separately." The server checks again, including the first bytes, so a renamed PDF is refused too.
+  3. After sending: "Received. We'll reply by email." with a reference number and how many files are left. Up to 5 files per member in 24 hours (60 in total).
+- Server (Board.gs, new `psUploadSend`, registered in Code.gs `doPost`): mails the file as an attachment to the Gmail of the account that runs the script (`Session.getEffectiveUser()`; no address in index.html), subject `[PS Upload][L2] <member no> <file name>`, body with member number, name, email, level, note, time and reference; Reply goes to the member's email. Each upload is logged in the sheet "Uploads" of the new spreadsheet "PathwaySolution uploads" (made in the members folder on the first upload): time, ID, member, level, file name, size, note, Status = Received. No third-party service is used.
+- **Server change:** paste Code.gs and Board.gs into Apps Script and deploy a new version (details in the PR). Until then, sending shows "Sending files is not available yet."
+
 ## V4.15.6 (2026-12-23)
 
 - The phone screen is the existing "Please use a desktop or tablet" page (smartphones only; tablets and desktops open the app as before). Under its **Leave page** button there is now **Send link to desktop** with **Send via WhatsApp** (`wa.me/?text=…`) and **Send via Email** (`mailto:`), message "PathwaySolution - open this link on your computer: <page URL>" from the current address. There is no way to continue on the phone.
