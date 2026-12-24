@@ -21,7 +21,7 @@ function psMember(no){ try{ if(window.PS_GA&&window.gtag) gtag('set','user_prope
 function psTrack(name,params){ try{ if(window.PS_GA&&window.gtag) gtag('event',name,Object.assign({page_path:location.pathname,send_to:PS_GA},params||{})); }catch(e){} }
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PathwaySolution V4.19 · Feed Formulation</title>
+<title>PathwaySolution V4.20 · Feed Formulation</title>
 <link rel="icon" href="favicon.ico?v=3" sizes="any">
 <link rel="icon" type="image/png" href="icons/icon-32.png?v=3">
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=3">
@@ -205,12 +205,16 @@ tr.bal .auto{color:var(--acc);font-weight:600}
 html.phone #app,html.phone #psGate,html.phone #instBanner{display:none!important}
 html.nosess #app{visibility:hidden}
 /* V4.16: Ask Pathway (send a file for review) */
-.upg{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
-.upg.upmem.pan{grid-template-columns:minmax(760px,1fr) 340px}
+/* V4.20: the page has a set width (centred), the form ~72% and My requests 280–320px; nothing stretches past what it needs */
+.upg{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start;width:100%;max-width:1200px;margin:0 auto}
+.upg.upmem.pan{grid-template-columns:minmax(0,1fr) clamp(280px,27%,320px)}
 .upg.upmem.nopan{grid-template-columns:minmax(0,1fr) 40px}
-.upg.upmem.over{grid-template-columns:minmax(0,1fr) 40px;position:relative}
-.upg.upmem.over>.uppanel{position:absolute;right:0;top:44px;width:340px;z-index:6;box-shadow:0 12px 32px rgba(0,0,0,.18)}
-.uppanel{position:sticky;top:0;max-height:calc(100vh - 120px);overflow:auto;padding:12px 12px 10px;min-width:0}
+.upg.upmem.stack{grid-template-columns:minmax(0,1fr);max-width:880px}
+.upg.upmem.stack>.uppanel{position:static;max-height:none}
+.upg.upmem.stack>.uppanel.shut .uptog{writing-mode:horizontal-tb;width:100%;justify-content:center;padding:8px 12px}
+.upg.upmem.stack>.uppanel.shut .uptog .si{transform:none}
+.upg.upmem.nopan,.upg.upmem.stack{max-width:1000px}
+.uppanel{position:sticky;top:0;max-height:calc(100vh - 120px);overflow:auto;padding:12px 12px 8px;min-width:0}
 .uppanel .upsec{position:sticky;top:-12px;background:#fff;margin:-12px -12px 8px;padding:12px 12px 8px;z-index:1;border-bottom:1px solid #eef1ef}
 .uppanel .upsec .btn .si{width:15px;height:15px}
 .uppanel.shut{padding:0;background:none;border:0;box-shadow:none;overflow:visible}
@@ -231,26 +235,27 @@ html.nosess #app{visibility:hidden}
 .upg>.uphd{grid-column:1/-1;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 .upg>.uphd h2{margin:0;display:flex;align-items:center;gap:8px}
 .upg>.uphd h2 .si{width:24px;height:24px;color:#1d6b45}
-.upg.upadmin{grid-template-columns:1fr}
+.upg.upadmin{grid-template-columns:1fr;max-width:1200px}
 .upw .upstep:first-child{margin-top:0}
-.upw{padding:18px 22px 16px}
+.upw{padding:16px 24px;container-type:inline-size}
 .upsecn{padding:0 0 16px;margin:0 0 16px;border-bottom:1px solid #eef1ef}
-.upw .upstep{align-items:flex-start;gap:10px;margin:0 0 10px}
+.upw .upstep{align-items:flex-start;gap:8px;margin:0 0 12px}
 .upw .upstep .upn{width:24px;height:24px;font-size:12.5px;flex:none;margin-top:1px}
 .upw .upstep b{display:block;font-size:15px;color:#14201a}.upw .upstep b i{font-weight:400;color:#68716a;font-style:normal}
 .upw .upstep span:not(.upn){display:block;font-size:12.5px;color:#68716a;margin-top:1px}
-.upg .uplv{grid-template-columns:repeat(3,1fr);gap:10px}
-.upg .uplvb{position:relative;flex-direction:column;gap:4px;padding:14px 14px 12px;border:1.5px solid #e1e7e3;border-radius:12px;transition:border-color .12s,background .12s}
+.upg .uplv{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.upg .uplvb{position:relative;flex-direction:column;justify-content:flex-start;gap:4px;padding:12px;min-width:0;border:1.5px solid #e1e7e3;border-radius:12px;transition:border-color .12s,background .12s}
 .upg .uplvb b{font-size:14.5px;color:#14201a}
 .upg .uplvb>span:nth-of-type(2){font-size:12.5px;color:#5a645d;line-height:1.4}
-.uplvi{width:36px;height:36px;border-radius:10px;background:#eef7f1;color:#1d6b45;display:inline-flex;align-items:center;justify-content:center;margin-bottom:4px}
-.uplvi .si{width:20px;height:20px}
+.uplvi{width:32px;height:32px;border-radius:8px;background:#eef7f1;color:#1d6b45;display:inline-flex;align-items:center;justify-content:center;margin-bottom:4px}
+.uplvi .si{width:18px;height:18px}
 .uplvb.on .uplvi{background:#1d6b45;color:#fff}
 .uplvc{position:absolute;top:10px;right:10px;width:20px;height:20px;border-radius:50%;background:#1d6b45;color:#fff;display:inline-flex;align-items:center;justify-content:center}
 .uplvc .si{width:13px;height:13px;stroke-width:3}
-.upin{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);align-items:stretch}
-.updrop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:18px 14px;border:2px dashed #9cc7ad;border-radius:12px;background:#f7fbf8;text-align:center;min-height:150px;transition:background .12s,border-color .12s}
-.updrop>.si{width:36px;height:36px;color:#1d6b45}
+.upin{display:grid;grid-template-columns:minmax(0,1fr) 36px minmax(0,1fr);align-items:stretch;height:clamp(170px,22vh,190px)}
+.updrop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px;border:2px dashed #9cc7ad;border-radius:12px;background:#f7fbf8;text-align:center;min-height:0;box-sizing:border-box;transition:background .12s,border-color .12s}
+.updrop>.si{width:28px;height:28px;color:#1d6b45}
+.updrop .btn{padding:6px 14px}
 .updrop b{font-size:14px;color:#14201a}
 .updrop.drag{background:#e6f4ea;border-color:#1d6b45}
 .updrop.off{opacity:.55}
@@ -258,17 +263,19 @@ html.nosess #app{visibility:hidden}
 .upor{display:flex;align-items:center;justify-content:center;position:relative}
 .upor:before{content:'';position:absolute;top:8px;bottom:8px;left:50%;border-left:1px solid #e3e9e5}
 .upor span{position:relative;width:30px;height:30px;border-radius:50%;background:#fff;border:1px solid #dfe6e1;font-size:10.5px;font-weight:700;color:#68716a;display:inline-flex;align-items:center;justify-content:center}
-.upman{display:flex;flex-direction:column;gap:6px}
+.upman{display:flex;flex-direction:column;gap:4px;min-height:0}
 .upman b{font-size:13px;color:#14201a}
-.upman .upta{flex:1;margin:0;min-height:120px}
-.upsels{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 10px}
+.upman .upta{flex:1;margin:0;min-height:0;resize:none}
+.upsels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 12px}
+/* narrow form (tablet / phone width): one column, full-width inputs */
+@container (max-width:600px){.upg .uplv,.upsels{grid-template-columns:1fr}.upin{grid-template-columns:1fr;height:auto}.upor{height:32px}.upor:before{top:50%;bottom:auto;left:8px;right:8px;border-left:0;border-top:1px solid #e3e9e5}.updrop{min-height:150px}.upman .upta{min-height:110px}}
 .upsel{display:flex;flex-direction:column;gap:4px}
 .upsel>span{font-size:12.5px;font-weight:650;color:#2a352e;display:flex;align-items:center;gap:5px}
 .upsel>span .si{width:14px;height:14px;color:#1d6b45}
 .upsel select{width:100%;padding:7px 8px;border:1px solid #cfd8d2;border-radius:8px;background:#fff;font:inherit}
 .upnl{display:block;font-size:12.5px;font-weight:650;color:#2a352e;margin:0 0 4px}.upnl i{font-weight:400;font-style:normal;color:#68716a}
 .upw .upsecn:last-of-type .upta{margin-top:0}
-.upgo{width:100%;justify-content:center;padding:12px 16px;font-size:15.5px;font-weight:650;border-radius:10px;background:#17553a}
+.upgo{width:100%;justify-content:center;padding:12px 16px;margin-top:0;font-size:15.5px;font-weight:650;border-radius:10px;background:#17553a}
 .upgo:not(:disabled):hover{background:#0f4029}
 .upfoot{text-align:center;margin:8px 0 0}
 .uplist{min-width:0}
@@ -1432,7 +1439,7 @@ const CAT_KO={'곡물·박류':'Grains & meals','미네랄':'Minerals','아미�
 const migrate=d=>{(d.ingredients||[]).forEach(g=>{if(CAT_KO[g.cat])g.cat=CAT_KO[g.cat];if(CAT_KO[g.sub])g.sub=CAT_KO[g.sub]; g.nut=g.nut||{}; if(/^l-?meth/i.test(g.name||'')&&g.nut.Met==null&&g.nut.MC>=90) g.nut.Met=g.nut.MC; if(/^l-?lys/i.test(g.name||'')&&g.nut.Lys==null) g.nut.Lys=78;}); ensureSettings(d); return d;};
 const LSKEY='pathwaysolution.data.v1', OLDKEY='feedFormulation.data.en.v1';
 const TRASH_DAYS=15;
-const APP_VERSION='4.19', APP_BUILD='2026-12-24', DATA_SCHEMA=2;
+const APP_VERSION='4.20', APP_BUILD='2026-12-24', DATA_SCHEMA=2;
 const IS_GAS=(()=>{ try{ return !!(window.google&&google.script&&google.script.run); }catch(e){ return false; } })();
 if(IS_GAS) document.documentElement.classList.add('nosess');
 const psShell=()=>{ document.documentElement.classList.toggle('nosess',IS_GAS&&!psSess.no); if(document.getElementById('saveState')) renderSaveState(); };
@@ -4705,16 +4712,17 @@ function upList(){
   return `<section class="card uplist"><div class="upsec"><h3>${admin?'All requests':'My requests'}</h3><span class="sp"></span><button class="btn sm" data-act="upRefresh" title="Load the newest">↻ Refresh</button></div>${body}</section>`;
 }
 /* V4.19: members see their requests in a right-side panel that folds to a thin bar (state kept in this browser) */
-const UP_PANEL_KEY='ps.upPanel', UP_FORM_MIN=760, UP_PANEL_W=340;
+const UP_PANEL_KEY='ps.upPanel', UP_FORM_MIN=640, UP_PANEL_W=280;
 const upPanelPref=()=>{ try{ return localStorage.getItem(UP_PANEL_KEY)!=='closed'; }catch(e){ return true; } };
-const upNatFits=()=>{ const m=document.getElementById('main'); return !m||m.clientWidth>=UP_FORM_MIN+UP_PANEL_W+60; };
-const upPanelFits=()=>!!ui.upForce||upNatFits();
+const upNatFits=()=>{ const m=document.getElementById('main'); return !m||m.clientWidth>=UP_FORM_MIN+UP_PANEL_W+64; };
+const upPanelFits=()=>true;   // narrow: the panel goes below the form instead (layout "stack")
+const upMode=()=>!upNatFits()?'stack':upPanelPref()?'pan':'nopan';
 window.addEventListener('resize',()=>{ if(ui.view!=='upload'||psSess.role==='admin') return; clearTimeout(upPanel._t); upPanel._t=setTimeout(()=>{ const g=document.querySelector('.upg.upmem'); if(!g) return;
-  const want=upPanelPref()&&upPanelFits()?(upNatFits()?'pan':'pan over'):'nopan'; if(g.dataset.upm!==want) render(); },120); });
+  if(g.dataset.upm!==upMode()) render(); },120); });
 function upPanel(){
   if(!upL.list&&!upL.loading) setTimeout(upLoad,0);
   const L=upL.list, open=upPanelPref()&&upPanelFits(), n=L?L.items.length:0, ans=L?L.items.filter(x=>/answer/i.test(x.status)&&!x.decision).length:0;
-  if(!open) return `<aside class="uppanel shut"><button class="uptog" data-act="upPanel" title="${upPanelFits()?'Show my requests':'Show my requests (the window is narrow – the panel opens over the form)'}">${svgI('panelL')}<span>My requests${n?` (${n})`:''}</span>${ans?`<i class="cnt">${ans}</i>`:''}</button></aside>`;
+  if(!open) return `<aside class="uppanel shut"><button class="uptog" data-act="upPanel" title="Show my requests">${svgI('panelL')}<span>My requests${n?` (${n})`:''}</span>${ans?`<i class="cnt">${ans}</i>`:''}</button></aside>`;
   const body=!L?'<p class="muted">Loading…</p>':upL.err?`<p class="neg">${esc(upL.err)}</p>`:!n?'<p class="muted">No requests yet.</p>':
     `<div class="upcl">${L.items.map(x=>{ const on=ui.upOpen===x.id;
       return `<div class="upci ${on?'on':''}"><button class="upch" data-act="upOpen" data-id="${esc(x.id)}"><span class="upct"><b>${esc(upLvName(x.level))}</b>${upStatus(x)}</span>
@@ -4725,7 +4733,7 @@ function viewUpload(){
   const head=`<div class="uphd"><h2>${svgI('ai')} AI Review</h2><span class="muted">AI-assisted review of your formula · answers by email and in My requests</span></div>`;
   if(!psSess.token) return `<div class="card upw">${head}<p class="muted">Please sign in to send a file.</p></div>`;
   if(psSess.role==='admin') return `<div class="upg upadmin">${head}${upList()}</div>`;
-  const pm=upPanelPref()&&upPanelFits()?(upNatFits()?'pan':'pan over'):'nopan';
+  const pm=upMode();
   return `<div class="upg upmem ${pm}" data-upm="${pm}">${head}<section class="card upw ${upS().done?'updone':''}">${upForm()}</section>${upPanel()}</div>`;
 }
 function upFindIng(i){ const n=String(i.name||'').toLowerCase().replace(/[^a-z0-9]+/g,''); return n?S.ingredients.find(g=>String(g.name||'').toLowerCase().replace(/[^a-z0-9]+/g,'')===n):null; }
@@ -4745,10 +4753,7 @@ async function upAct(a,b){
   if(a==='upPick'){ u.slot=b.dataset.slot==='matrix'?'matrix':'file'; const i=document.getElementById('upFile'); if(i) i.click(); return; }
   if(a==='upClear'){ u[b.dataset.slot==='matrix'?'matrix':'file']=null; u.err=''; render(); return; }
   if(a==='upAgain'){ ui.up=null; render(); return; }
-  if(a==='upPanel'){ const open=upPanelPref()&&upPanelFits();
-    if(!open&&!upPanelFits()){ try{ localStorage.setItem(UP_PANEL_KEY,'open'); }catch(e){} ui.upForce=true; }
-    else { try{ localStorage.setItem(UP_PANEL_KEY,open?'closed':'open'); }catch(e){} ui.upForce=false; }
-    render(); return; }
+  if(a==='upPanel'){ try{ localStorage.setItem(UP_PANEL_KEY,upPanelPref()?'closed':'open'); }catch(e){} render(); return; }
   if(a==='upRefresh'){ upL.list=null; upL.det={}; render(); return; }
   if(a==='upOpen'){ const id=b.dataset.id; ui.upOpen=ui.upOpen===id?null:id; const x=ui.upOpen&&upL.list.items.find(y=>y.id===id);
     if(x&&x.hasFormula&&!upL.det[id]) gas('psUploadGet',id).then(d=>{ upL.det[id]=d; render(); }).catch(e=>{ upL.det[id]={formula:null}; toast(e.message); render(); });

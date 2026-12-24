@@ -1,5 +1,15 @@
 # PathwaySolution changelog
 
+## V4.20 (2026-12-24)
+
+- AI Review layout: set widths instead of stretching. What over-expanded before: the page grid (no max width), the form column (everything left of a fixed 340 px panel), the three cards and the upload / manual columns (1fr each with no limit), and the manual textarea (grew with the column).
+  - The page is at most 1200 px wide and centred; the form takes the rest and My requests is 280–320 px (`clamp`), 16 px apart.
+  - Service cards: three equal columns with 12 px padding and smaller icons; equal heights.
+  - Upload and manual entry: 50:50, 170–190 px high (`clamp`), the textarea no longer grows or resizes; compact drop area.
+  - Spacing on an 8 / 12 / 16 / 24 px scale.
+- Widths: from about 1000 px of work area (most desktops, 1280–1920) the panel sits on the right; below that (tablets) it goes under the form, full width, and folds to a bar. When the form itself is narrower than 600 px, cards, upload / manual and dropdowns become one column (container query). No horizontal scrolling at 800–1920 px.
+- Client only; no server file changed.
+
 ## V4.19 (2026-12-24)
 
 - AI Review: **My requests** is now a panel on the right of the form (members). It folds to a thin "My requests (n)" bar with one click and opens again the same way; the choice is kept in this browser. Each request is a compact card (type, status, file, date) that opens in place with the answer and result formula.
