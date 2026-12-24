@@ -21,7 +21,7 @@ function psMember(no){ try{ if(window.PS_GA&&window.gtag) gtag('set','user_prope
 function psTrack(name,params){ try{ if(window.PS_GA&&window.gtag) gtag('event',name,Object.assign({page_path:location.pathname,send_to:PS_GA},params||{})); }catch(e){} }
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PathwaySolution V4.18 · Feed Formulation</title>
+<title>PathwaySolution V4.19 · Feed Formulation</title>
 <link rel="icon" href="favicon.ico?v=3" sizes="any">
 <link rel="icon" type="image/png" href="icons/icon-32.png?v=3">
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=3">
@@ -205,7 +205,29 @@ tr.bal .auto{color:var(--acc);font-weight:600}
 html.phone #app,html.phone #psGate,html.phone #instBanner{display:none!important}
 html.nosess #app{visibility:hidden}
 /* V4.16: Ask Pathway (send a file for review) */
-.upg{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start;max-width:1120px}
+.upg{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
+.upg.upmem.pan{grid-template-columns:minmax(760px,1fr) 340px}
+.upg.upmem.nopan{grid-template-columns:minmax(0,1fr) 40px}
+.upg.upmem.over{grid-template-columns:minmax(0,1fr) 40px;position:relative}
+.upg.upmem.over>.uppanel{position:absolute;right:0;top:44px;width:340px;z-index:6;box-shadow:0 12px 32px rgba(0,0,0,.18)}
+.uppanel{position:sticky;top:0;max-height:calc(100vh - 120px);overflow:auto;padding:12px 12px 10px;min-width:0}
+.uppanel .upsec{position:sticky;top:-12px;background:#fff;margin:-12px -12px 8px;padding:12px 12px 8px;z-index:1;border-bottom:1px solid #eef1ef}
+.uppanel .upsec .btn .si{width:15px;height:15px}
+.uppanel.shut{padding:0;background:none;border:0;box-shadow:none;overflow:visible}
+.uptog{writing-mode:vertical-rl;display:flex;align-items:center;gap:8px;width:40px;padding:12px 0;border:1px solid #dfe6e1;border-radius:10px;background:#fff;cursor:pointer;font:inherit;font-size:13px;font-weight:650;color:#17553a}
+.uptog .si{width:16px;height:16px;transform:rotate(90deg)}
+.uptog:hover{background:#f3f8f5}
+.uptog .cnt{writing-mode:horizontal-tb;font-style:normal;background:#1d6b45;color:#fff;border-radius:9px;font-size:11px;padding:0 6px}
+.upcl{display:flex;flex-direction:column;gap:6px}
+.upci{border:1px solid #e3e9e5;border-radius:10px;background:#fff}
+.upci.on{border-color:#9cc7ad;box-shadow:0 0 0 2px rgba(29,107,69,.08)}
+.upch{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;padding:8px 10px;border:0;background:none;cursor:pointer;font:inherit;color:inherit}
+.upch:hover{background:#f6faf7;border-radius:10px}
+.upct{display:flex;align-items:center;justify-content:space-between;gap:6px}.upct b{font-size:13px}
+.upcf{font-size:12.5px;color:#46514a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.upcf .si{width:13px;height:13px;vertical-align:-2px;margin-right:3px;color:#1d6b45}
+.upcd{font-size:11.5px;color:#7a837c;display:flex;justify-content:space-between}.upcd i{font-style:normal}
+.upci .updet{padding:6px 10px 10px;border-top:1px solid #eef1ef;background:#fbfdfb;border-radius:0 0 10px 10px}
+.upci .upfxt{min-width:0;width:100%}
 .upg>.uphd{grid-column:1/-1;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 .upg>.uphd h2{margin:0;display:flex;align-items:center;gap:8px}
 .upg>.uphd h2 .si{width:24px;height:24px;color:#1d6b45}
@@ -1410,7 +1432,7 @@ const CAT_KO={'곡물·박류':'Grains & meals','미네랄':'Minerals','아미�
 const migrate=d=>{(d.ingredients||[]).forEach(g=>{if(CAT_KO[g.cat])g.cat=CAT_KO[g.cat];if(CAT_KO[g.sub])g.sub=CAT_KO[g.sub]; g.nut=g.nut||{}; if(/^l-?meth/i.test(g.name||'')&&g.nut.Met==null&&g.nut.MC>=90) g.nut.Met=g.nut.MC; if(/^l-?lys/i.test(g.name||'')&&g.nut.Lys==null) g.nut.Lys=78;}); ensureSettings(d); return d;};
 const LSKEY='pathwaysolution.data.v1', OLDKEY='feedFormulation.data.en.v1';
 const TRASH_DAYS=15;
-const APP_VERSION='4.18', APP_BUILD='2026-12-24', DATA_SCHEMA=2;
+const APP_VERSION='4.19', APP_BUILD='2026-12-24', DATA_SCHEMA=2;
 const IS_GAS=(()=>{ try{ return !!(window.google&&google.script&&google.script.run); }catch(e){ return false; } })();
 if(IS_GAS) document.documentElement.classList.add('nosess');
 const psShell=()=>{ document.documentElement.classList.toggle('nosess',IS_GAS&&!psSess.no); if(document.getElementById('saveState')) renderSaveState(); };
@@ -4616,7 +4638,7 @@ const UP_LEVELS=[['L1','Auto Formula','Get formula suggestions and least-cost fo
 const UP_OPT={animal:['Broiler','Layer','Breeder','Sonali','Duck','Swine','Dairy cattle','Beef cattle','Goat','Fish','Shrimp','Other'],
   stage:['Pre-starter','Starter','Grower','Finisher','Pre-lay','Layer phase 1','Layer phase 2','Lactation','Other'],
   target:['FCR','Feed cost','Growth / weight gain','Egg production','Nutrient balance','Ingredient change','Other']};
-const UP_EXT=['xlsx','xls','csv','txt'], UP_MAX=2*1024*1024, UP_ACTS=['upLevel','upPick','upClear','upSend','upAgain','upRefresh','upOpen','upAnswer','upApply','upDecline'];
+const UP_EXT=['xlsx','xls','csv','txt'], UP_MAX=2*1024*1024, UP_ACTS=['upPanel','upLevel','upPick','upClear','upSend','upAgain','upRefresh','upOpen','upAnswer','upApply','upDecline'];
 const UP_RULE='Only Excel and text (memo) files up to 2 MB are accepted. If your file is larger, contains large images, or is a PDF, please contact us separately.';
 const upS=()=>ui.up||(ui.up={level:'',file:null,matrix:null,slot:'file',text:'',note:'',animal:'',stage:'',target:'',busy:false,done:null,err:''});
 const upSize=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(0)+' KB':(n/1048576).toFixed(2)+' MB';
@@ -4670,7 +4692,9 @@ function upDetail(x,admin){
       <textarea id="upAns" class="upta" rows="3" placeholder="Answer for the member">${esc(x.answer||'')}</textarea>
       <label class="small">Result formula (optional, sent without prices) <select id="upAnsF"><option value="">— none —</option>${brdMyFormulas().map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('')}</select></label>
       <div class="acts"><button class="btn pri" data-act="upAnswer" data-id="${esc(x.id)}">Save answer</button>${x.memberEmail?`<span class="muted small">Member email: ${esc(x.memberEmail)}</span>`:''}</div></div>`;
-  return `<tr class="updet"><td colspan="${admin?6:5}">${x.note?`<p class="small"><b>Note:</b> ${esc(x.note)}</p>`:''}${ans}${fx}${adm}${!x.note&&!ans&&!fx&&!adm?'<p class="muted small">No answer yet.</p>':''}</td></tr>`;
+  const meta=[x.animal,x.stage,x.target].filter(Boolean).join(' · ');
+  const inner=`${meta?`<p class="small muted">${esc(meta)}</p>`:''}${x.note?`<p class="small"><b>Note:</b> ${esc(x.note)}</p>`:''}${ans}${fx}${adm}${!x.note&&!ans&&!fx&&!adm?'<p class="muted small">No answer yet.</p>':''}`;
+  return admin?`<tr class="updet"><td colspan="6">${inner}</td></tr>`:`<div class="updet">${inner}</div>`;
 }
 function upList(){
   if(!upL.list&&!upL.loading) setTimeout(upLoad,0);
@@ -4680,11 +4704,29 @@ function upList(){
       return `<tr class="uprow ${on?'on':''}" data-act="upOpen" data-id="${esc(x.id)}"><td>${dtm(x.at)}</td>${admin?`<td>${esc(x.memberNo)} <span class="muted">${esc(x.memberName)}</span></td>`:''}<td>${esc(upLvName(x.level))}</td><td class="upfn">${esc(x.file)}</td><td>${upStatus(x)}</td><td class="muted">${x.hasFormula?svgI('flask'):''}${on?'▴':'▾'}</td></tr>${on?upDetail(x,admin):''}`; }).join('')}</tbody></table>`;
   return `<section class="card uplist"><div class="upsec"><h3>${admin?'All requests':'My requests'}</h3><span class="sp"></span><button class="btn sm" data-act="upRefresh" title="Load the newest">↻ Refresh</button></div>${body}</section>`;
 }
+/* V4.19: members see their requests in a right-side panel that folds to a thin bar (state kept in this browser) */
+const UP_PANEL_KEY='ps.upPanel', UP_FORM_MIN=760, UP_PANEL_W=340;
+const upPanelPref=()=>{ try{ return localStorage.getItem(UP_PANEL_KEY)!=='closed'; }catch(e){ return true; } };
+const upNatFits=()=>{ const m=document.getElementById('main'); return !m||m.clientWidth>=UP_FORM_MIN+UP_PANEL_W+60; };
+const upPanelFits=()=>!!ui.upForce||upNatFits();
+window.addEventListener('resize',()=>{ if(ui.view!=='upload'||psSess.role==='admin') return; clearTimeout(upPanel._t); upPanel._t=setTimeout(()=>{ const g=document.querySelector('.upg.upmem'); if(!g) return;
+  const want=upPanelPref()&&upPanelFits()?(upNatFits()?'pan':'pan over'):'nopan'; if(g.dataset.upm!==want) render(); },120); });
+function upPanel(){
+  if(!upL.list&&!upL.loading) setTimeout(upLoad,0);
+  const L=upL.list, open=upPanelPref()&&upPanelFits(), n=L?L.items.length:0, ans=L?L.items.filter(x=>/answer/i.test(x.status)&&!x.decision).length:0;
+  if(!open) return `<aside class="uppanel shut"><button class="uptog" data-act="upPanel" title="${upPanelFits()?'Show my requests':'Show my requests (the window is narrow – the panel opens over the form)'}">${svgI('panelL')}<span>My requests${n?` (${n})`:''}</span>${ans?`<i class="cnt">${ans}</i>`:''}</button></aside>`;
+  const body=!L?'<p class="muted">Loading…</p>':upL.err?`<p class="neg">${esc(upL.err)}</p>`:!n?'<p class="muted">No requests yet.</p>':
+    `<div class="upcl">${L.items.map(x=>{ const on=ui.upOpen===x.id;
+      return `<div class="upci ${on?'on':''}"><button class="upch" data-act="upOpen" data-id="${esc(x.id)}"><span class="upct"><b>${esc(upLvName(x.level))}</b>${upStatus(x)}</span>
+        <span class="upcf">${x.hasFormula?svgI('flask'):''}${esc(x.file)}</span><span class="upcd">${dtm(x.at)}<i>${on?'▴':'▾'}</i></span></button>${on?upDetail(x,false):''}</div>`; }).join('')}</div>`;
+  return `<aside class="uppanel card"><div class="upsec"><h3>My requests${n?` <span class="muted">(${n})</span>`:''}</h3><span class="sp"></span><button class="btn sm" data-act="upRefresh" title="Load the newest">↻</button><button class="btn sm" data-act="upPanel" title="Fold the panel">${svgI('panelR')}</button></div>${body}</aside>`;
+}
 function viewUpload(){
-  const head=`<div class="uphd"><h2>${svgI('ai')} AI Review</h2><span class="muted">AI-assisted review of your formula · answers by email and below</span></div>`;
+  const head=`<div class="uphd"><h2>${svgI('ai')} AI Review</h2><span class="muted">AI-assisted review of your formula · answers by email and in My requests</span></div>`;
   if(!psSess.token) return `<div class="card upw">${head}<p class="muted">Please sign in to send a file.</p></div>`;
   if(psSess.role==='admin') return `<div class="upg upadmin">${head}${upList()}</div>`;
-  return `<div class="upg">${head}<section class="card upw ${upS().done?'updone':''}">${upForm()}</section>${upList()}</div>`;
+  const pm=upPanelPref()&&upPanelFits()?(upNatFits()?'pan':'pan over'):'nopan';
+  return `<div class="upg upmem ${pm}" data-upm="${pm}">${head}<section class="card upw ${upS().done?'updone':''}">${upForm()}</section>${upPanel()}</div>`;
 }
 function upFindIng(i){ const n=String(i.name||'').toLowerCase().replace(/[^a-z0-9]+/g,''); return n?S.ingredients.find(g=>String(g.name||'').toLowerCase().replace(/[^a-z0-9]+/g,'')===n):null; }
 /* the result formula becomes a new formula of the member; rows not in their RM Matrix are left out and named */
@@ -4703,6 +4745,10 @@ async function upAct(a,b){
   if(a==='upPick'){ u.slot=b.dataset.slot==='matrix'?'matrix':'file'; const i=document.getElementById('upFile'); if(i) i.click(); return; }
   if(a==='upClear'){ u[b.dataset.slot==='matrix'?'matrix':'file']=null; u.err=''; render(); return; }
   if(a==='upAgain'){ ui.up=null; render(); return; }
+  if(a==='upPanel'){ const open=upPanelPref()&&upPanelFits();
+    if(!open&&!upPanelFits()){ try{ localStorage.setItem(UP_PANEL_KEY,'open'); }catch(e){} ui.upForce=true; }
+    else { try{ localStorage.setItem(UP_PANEL_KEY,open?'closed':'open'); }catch(e){} ui.upForce=false; }
+    render(); return; }
   if(a==='upRefresh'){ upL.list=null; upL.det={}; render(); return; }
   if(a==='upOpen'){ const id=b.dataset.id; ui.upOpen=ui.upOpen===id?null:id; const x=ui.upOpen&&upL.list.items.find(y=>y.id===id);
     if(x&&x.hasFormula&&!upL.det[id]) gas('psUploadGet',id).then(d=>{ upL.det[id]=d; render(); }).catch(e=>{ upL.det[id]={formula:null}; toast(e.message); render(); });
