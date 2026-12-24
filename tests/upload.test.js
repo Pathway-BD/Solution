@@ -34,7 +34,7 @@ function server() {
   const files = {};
   ctx.saveJsonFile_ = (no, name, obj) => { const id = 'f' + Object.keys(files).length; files[id] = { no, name, obj: JSON.parse(JSON.stringify(obj)) }; return id; };
   ctx.readJsonFile_ = id => files[id] ? files[id].obj : null;
-  return { ctx, mails, rows, files };
+  return { ctx, mails, rows, files, props };
 }
 const b64 = buf => Buffer.from(buf).toString('base64');
 const XLSX = b64(Buffer.concat([Buffer.from('PK\x03\x04'), Buffer.alloc(200, 1)]));
@@ -82,6 +82,21 @@ test('server: psUploadSend mails the file to the owner and logs it; rules and da
   assert.throws(() => ctx.psUploadSend('s', { level: 'L3', text: 'y' }), /up to 5 files in 24 hours/);
   rows.forEach(r => { r[0] = new Date(Date.now() - 25 * 3600 * 1000); });   // a day later
   assert.strictEqual(ctx.psUploadSend('s', { level: 'L3', text: 'z' }).left, 4);
+});
+
+test('server: V4.31 test accounts in PS_UPLOAD_LIMIT_EXEMPT skip the per-member limit, not the total', () => {
+  const { ctx, rows, props } = server();
+  for (let i = 0; i < 5; i++) ctx.psUploadSend('s', { level: 'L3', text: 'x' + i });
+  assert.throws(() => ctx.psUploadSend('s', { level: 'L3', text: 'y' }), /up to 5 files in 24 hours/);
+  props.PS_UPLOAD_LIMIT_EXEMPT = 'ahmed-test, 1001';
+  assert.strictEqual(ctx.psUploadSend('s', { level: 'L3', text: 'y' }).left, 5, 'member 1001 is listed');
+  props.PS_UPLOAD_LIMIT_EXEMPT = 'Green Farm';   // by name, any case and spacing
+  for (let i = 0; i < 3; i++) ctx.psUploadSend('s', { level: 'L3', text: 'z' + i });
+  props.PS_UPLOAD_LIMIT_EXEMPT = '1002';
+  assert.throws(() => ctx.psUploadSend('s', { level: 'L3', text: 'w' }), /up to 5 files in 24 hours/, 'other members are not exempt');
+  props.PS_UPLOAD_LIMIT_EXEMPT = '1001';
+  while (rows.length < 60) rows.push([new Date(), 'Ux' + rows.length, "'1003"]);
+  assert.throws(() => ctx.psUploadSend('s', { level: 'L3', text: 'v' }), /many files today/, 'the total for everyone stays');
 });
 
 test('server: request list, admin answer with a price-free result formula, member applies or declines', () => {
