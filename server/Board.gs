@@ -623,6 +623,8 @@ function upItem_(r, admin) {
     decision: upStr_(r[13]), decidedAt: ms_(r[14]), animal: upStr_(r[15]), stage: upStr_(r[16]), target: upStr_(r[17]) };
   o.formulas = o.hasFormula ? (+r[18] || 1) : 0;
   o.decisions = upDecs_(r[19], o.formulas, o.decision);
+  // V4.22: "Needs review" (set by the administrator or by a failed check) hides any answer from the member, who sees "In review"
+  if (!admin && /^needs review/i.test(o.status)) { o.status = 'In review'; o.answer = ''; o.answeredAt = 0; o.hasFormula = false; o.formulas = 0; o.decisions = []; o.decision = ''; }
   if (admin) { o.memberNo = upStr_(r[2]); o.memberName = upStr_(r[3]); o.memberEmail = upStr_(r[4]); }
   return o;
 }
@@ -666,12 +668,29 @@ function psUploadList(sess) {
   items.sort(function (a, b) { return b.at - a.at; });
   return { admin: w.admin, items: items.slice(0, UP_LIST_MAX) };
 }
+/** Administrator: p = {id, status: 'Received' | 'Needs review' | 'Answered'} → the updated request. "Answered" needs an answer or a result formula. */
+function psUploadSetStatus(sess, p) {
+  const w = who_(sess);
+  if (!w.admin) throw new Error('Only the administrator can change the status.');
+  p = p || {};
+  const st = ['Received', 'Needs review', 'Answered'].indexOf(p.status) >= 0 ? p.status : '';
+  if (!st) throw new Error('Unknown status.');
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) throw new Error('Busy, please try again.');
+  try {
+    const R = upRows_(), f = upFind_(R, p.id);
+    if (!f) throw new Error('This request was not found.');
+    if (st === 'Answered' && !upStr_(f.v[10]) && !upStr_(f.v[12])) throw new Error('Write an answer or attach a result formula first.');
+    R.sh.getRange(f.row, 10, 1, 1).setValues([[st]]);
+    return psUploadGet(sess, p.id);
+  } finally { lock.releaseLock(); }
+}
 /** One request with its result formula (if any). */
 function psUploadGet(sess, id) {
   const w = who_(sess), R = upRows_(), f = upFind_(R, id);
   if (!f || !upMine_(w, f.v)) throw new Error('This request was not found.');
   const o = upItem_(f.v, w.admin);
-  o.results = o.hasFormula ? upResults_(readJsonFile_(upStr_(f.v[12]))) : [];
+  o.results = o.hasFormula ? upResults_(readJsonFile_(upStr_(f.v[12]))) : [];   // hasFormula is false for a member while in review
   o.formula = o.results.length ? o.results[0].formula : null;   // older clients read one formula
   return o;
 }
@@ -712,6 +731,7 @@ function psUploadDecide(sess, p) {
     const R = upRows_(), f = upFind_(R, p.id);
     if (!f || !upMine_(w, f.v)) throw new Error('This request was not found.');
     if (!upStr_(f.v[12])) throw new Error('This request has no result formula.');
+    if (/^needs review/i.test(upStr_(f.v[9]))) throw new Error('This request is still in review.');
     const n = +f.v[18] || 1, ds = upDecs_(f.v[19], n, upStr_(f.v[13]));
     if (p.index != null && p.index !== '') {
       const i = Math.floor(+p.index);
