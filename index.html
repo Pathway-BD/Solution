@@ -21,7 +21,7 @@ function psMember(no){ try{ if(window.PS_GA&&window.gtag) gtag('set','user_prope
 function psTrack(name,params){ try{ if(window.PS_GA&&window.gtag) gtag('event',name,Object.assign({page_path:location.pathname,send_to:PS_GA},params||{})); }catch(e){} }
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PathwaySolution V4.24 · Feed Formulation</title>
+<title>PathwaySolution V4.25 · Feed Formulation</title>
 <link rel="icon" href="favicon.ico?v=3" sizes="any">
 <link rel="icon" type="image/png" href="icons/icon-32.png?v=3">
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=3">
@@ -1480,7 +1480,7 @@ const CAT_KO={'곡물·박류':'Grains & meals','미네랄':'Minerals','아미�
 const migrate=d=>{(d.ingredients||[]).forEach(g=>{if(CAT_KO[g.cat])g.cat=CAT_KO[g.cat];if(CAT_KO[g.sub])g.sub=CAT_KO[g.sub]; g.nut=g.nut||{}; if(/^l-?meth/i.test(g.name||'')&&g.nut.Met==null&&g.nut.MC>=90) g.nut.Met=g.nut.MC; if(/^l-?lys/i.test(g.name||'')&&g.nut.Lys==null) g.nut.Lys=78;}); ensureSettings(d); return d;};
 const LSKEY='pathwaysolution.data.v1', OLDKEY='feedFormulation.data.en.v1';
 const TRASH_DAYS=15;
-const APP_VERSION='4.24', APP_BUILD='2026-12-24', DATA_SCHEMA=2;
+const APP_VERSION='4.25', APP_BUILD='2026-12-24', DATA_SCHEMA=2;
 const IS_GAS=(()=>{ try{ return !!(window.google&&google.script&&google.script.run); }catch(e){ return false; } })();
 if(IS_GAS) document.documentElement.classList.add('nosess');
 const psShell=()=>{ document.documentElement.classList.toggle('nosess',IS_GAS&&!psSess.no); if(document.getElementById('saveState')) renderSaveState(); };
@@ -4971,6 +4971,21 @@ async function upReadFormulas(u){
   if(ext==='csv'||ext==='txt'){ let t; try{ t=new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0))); }catch(e){ t=bin; } return upGridFormulas(upTextGrid(t),''); }
   throw new Error('old .xls files cannot be read automatically');
 }
+/* V4.25: the review package. When the automatic review cannot publish, everything needed to finish the request away from
+   the app goes with it: the formulas as sent, the member's ingredients (nutrients, price per kg, fixed or free), the
+   standard of each formula. The team (or Claude) works out the answer and puts it in a Gmail draft "[PS Answer] <id>";
+   the server checks it against this package before it publishes. docs/ps-review-schema.md */
+function upPackage(animal,pf){
+  const used=new Set(); pf.forEach(f=>f.rows.forEach(r=>{ if(r.id) used.add(r.id); }));
+  const pool=S.ingredients.filter(g=>!g.hidden&&(used.has(g.id)||valOf(g,null).price>0)).slice(0,300);
+  const ingredients=pool.map(g=>{ const v=valOf(g,null), nut={}; NUTS.forEach(n=>{ const x=+v.nut[n.k]; if(isFinite(x)&&x) nut[n.k]=Math.round(x*1e6)/1e6; });
+    const k=optKind(g), cap=k==='Amino acids'?0.5:optMinCap(g)*100;
+    return {id:g.id,name:g.name,cat:g.cat||'',kind:k,fixed:optFixed(g),price:Math.round((+v.price||0)*1e4)/1e4,nut,maxPct:cap||null,refDoseGt:v.ref&&v.ref.cap?v.ref.dose:null}; });
+  return {v:1,kind:'ps-review',animal:animal||'',currency:'BDT',priceNote:'price per kg in BDT (Tk)',
+    nutrients:NUTS.map(n=>({k:n.k,label:n.l,unit:n.u})).concat([{k:'DEB',label:'DEB',unit:'mEq/kg'}]),
+    rules:{totalPct:100,fixed:'fixed ingredients stay at the % sent',free:'grains, meals and oils: any %; minerals and amino acids up to maxPct when set',nutrients:'every min and max of the standard'},
+    formulas:pf,ingredients};
+}
 async function upAuto(u){
   const lvl=u.level==='L2'&&!u.matrix?'L1':u.level, A={v:1,ok:false,detected:0,results:[],checks:[],reasons:[]};
   if(lvl!=='L1'){ A.reasons.push(lvl==='L3'?'Technical Consulting is handled by the team':'Nutrient Check with a matrix file is checked by the team'); return A; }
@@ -4987,6 +5002,8 @@ async function upAuto(u){
     if(miss.length) chk.problems.push('not in your RM Matrix: '+miss.slice(0,6).join(', '));
     const stage=upStageOf(fx.label)||upStageOf(fx.sheet)||(F.length===1?upStageOf(u.stage):''), std=upPickStd(animal,stage);
     if(!std) chk.problems.push(`no standard found for ${animal||'the animal'} ${stage||'(stage not clear)'}`);
+    (A._pf=A._pf||[]).push({label:fx.label.slice(0,60),sheet:fx.sheet||'',stage,standard:std?{id:std.id,name:std.name,vals:effVals({},std)}:null,
+      rows:fx.rows.map(x=>{ const g=upMatchIng(x.name); return {name:String(x.name).slice(0,80),pct:Math.round(x.v/(tot||1)*1e6)/1e4,id:g?g.id:null}; }),problems:chk.problems});
     const noPrice=items.filter(i=>{ const g=ing(i.ing); return !optFixed(g)&&!(valOf(g,null).price>0); }).map(i=>ing(i.ing).name);
     if(noPrice.length) chk.problems.push('no price in your RM Matrix: '+noPrice.slice(0,6).join(', '));
     if(chk.problems.length||!std) continue;
@@ -5014,6 +5031,8 @@ async function upAuto(u){
       notes:[`Grains and oils moved ±${band} points at most`,fixedN.length?'kept as sent: '+fixedN.slice(0,5).join(', '):''].filter(Boolean).join('; ')},formula:snap,check:{sum:Math.round(sum*100)/100,outside:lowAfter.length}});
   }
   const bad=A.checks.filter(c=>c.problems.length);
+  if(bad.length&&A._pf) A.pkg=upPackage(animal,A._pf);
+  delete A._pf;
   bad.forEach(c=>A.reasons.push(`${c.label}: ${c.problems.join('; ')}`));
   A.ok=!bad.length&&A.results.length===A.detected&&A.detected>0;
   return A;
