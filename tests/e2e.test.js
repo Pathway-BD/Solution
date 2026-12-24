@@ -24,7 +24,7 @@ function server() {
   ctx.saveJsonFile_ = (no, name, obj) => { const id = 'f' + Object.keys(files).length; files[id] = { no, name, obj: JSON.parse(JSON.stringify(obj)) }; return id; };
   ctx.readJsonFile_ = id => files[id] ? JSON.parse(JSON.stringify(files[id].obj)) : null;
   ctx.boardFolder_ = () => ({ getFilesByName: () => ({ hasNext: () => false }) });
-  return { ctx, mails, rows, files };
+  return { ctx, mails, rows, files, props };
 }
 test('E2E: AI Review from upload to answer, member and administrator', { skip: !pw && 'playwright not found', timeout: 120000 }, async () => {
   const { chromium } = pw;
@@ -158,6 +158,15 @@ test('E2E: AI Review from upload to answer, member and administrator', { skip: !
   await page.click('[data-act="upLevel"][data-lv="L3"]'); await page.fill('#upText', 'Corn 60\nSoya 40'); await page.click('[data-act="upSend"]'); await page.waitForSelector('.updone');
   const row3 = S.rows[S.rows.length - 1];
   ok('Consulting goes to the team (Needs review)', row3[9] === 'Needs review' && /Technical Consulting/.test(row3[21]));
+  // V4.34 live bug: with auto-publish switched off the request still gets its review package (mail + Drive)
+  S.props.PS_AUTO_PUBLISH = 'off'; S.props.PS_UPLOAD_LIMIT_EXEMPT = '1011';
+  await page.evaluate(() => { ui.view = 'upload'; ui.up = { level: '', file: null, matrix: null, slot: 'file', text: '', note: '', animal: '', stage: '', target: '', busy: false, err: '' }; render(); });
+  await page.click('[data-act="upLevel"][data-lv="L1"]'); await page.evaluate(() => { ui.up.animal = 'Broiler'; });
+  await page.setInputFiles('#upFile', QA + '/ahmed_3stage.xlsx'); await page.waitForSelector('.upchip');
+  await page.click('[data-act="upSend"]'); await page.waitForSelector('.updone', { timeout: 20000 });
+  const rowK = S.rows[S.rows.length - 1], mk2 = S.mails.at(-1), pk = rowK[22] && S.files[rowK[22]] && S.files[rowK[22]].obj;
+  ok('Auto-publish off: Needs review with the package attached and saved', rowK[9] === 'Needs review' && /switched off/.test(rowK[21]) && mk2.attachments.some(a => a.name === 'ps-review-' + rowK[1] + '.json') && pk && pk.formulas.length === 3 && /Auto-publish off/.test(mk2.subject), mk2.subject + ' ' + rowK[22]);
+  delete S.props.PS_AUTO_PUBLISH; delete S.props.PS_UPLOAD_LIMIT_EXEMPT;
   const legacyId = S.ctx.saveJsonFile_('1011', 'old', { kind: 'formula', name: 'Br Grower (UMY142IULEO)', stage: 'Grower', items: [{ key: 'f7', name: 'Maize', pct: 60 }, { key: 'f8', name: 'Soya', pct: 40 }], nutrients: [] });
   S.rows.push([new Date(Date.now() - 864e5 * 3), 'UMY142IULEO', "'1011", 'Ahmed', '', 'L1', 'old.xlsx', 10, '', 'Answered', '- Old answer', new Date(Date.now() - 864e5 * 2), legacyId, '', '', '', '', '']);
   await page.evaluate(() => { ui.view = 'myreq'; upL.list = null; upL.det = {}; render(); }); await page.waitForSelector('.upboard tr.uprow');
@@ -170,7 +179,7 @@ test('E2E: AI Review from upload to answer, member and administrator', { skip: !
   // 7. Administrator: weekly summary, filters, ids visible
   await login('admin'); await page.evaluate(() => { ui.view = 'myreq'; render(); }); await page.waitForSelector('.upwk');
   const wk = (await page.textContent('.upwk')).replace(/\s+/g, ' ');
-  ok('Admin weekly summary counts', /4 received/.test(wk) && /Auto 1 \(25%\)/.test(wk) && /Admin 1/.test(wk) && /Claude draft 1/.test(wk) && /Needs review 1/.test(wk), wk);
+  ok('Admin weekly summary counts', /5 received/.test(wk) && /Auto 1 \(20%\)/.test(wk) && /Admin 1/.test(wk) && /Needs review 2/.test(wk) && /Claude draft 1/.test(wk), wk);
   const chips = await page.$$('.upfil [data-act="upFilt"]'); ok('Admin filter chips present', chips.length >= 4, String(chips.length));
   await page.click('.upfil [data-act="upFilt"][data-v="review"]').catch(() => {});
   await page.click('.upadmin tr.uprow'); await page.waitForSelector('.upidl', { timeout: 8000 }).catch(() => {});

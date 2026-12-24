@@ -508,8 +508,16 @@ test('UI: automatic review – a 3-stage file gives 3 least-cost results within 
       for (const n of r.formula.nutrients) { if (n.min != null) assert.ok(n.v >= n.min * 0.998, `${r.label} ${n.k} ${n.v} >= ${n.min}`); if (n.max != null) assert.ok(n.v <= n.max * 1.002, `${r.label} ${n.k} ${n.v} <= ${n.max}`); }
     }
     assert.match(A.results[0].formula.standard, /Starter \(11–20 d\)/, 'Starter is not taken for Pre-starter');
-    // sodium bicarbonate and synthetic amino acids are free to move (not kept at the amount sent)
-    assert.ok(!/Sodibicurb|L-Meth|L-lysine|Threonine/.test(A.results.map(r => r.summary.notes).join(' ')), 'kept-as-sent list holds no mineral source or amino acid');
+    // V4.34: synthetic amino acids may move; sodium bicarbonate without a Library limit stays as sent; Na, Cl and DEB are checked
+    const notes = A.results.map(r => r.summary.notes).join(' ');
+    assert.ok(!/L-Meth|L-lysine|Threonine/.test(notes.replace(/Library limits:[^;]*/g, '')), 'amino acids are not kept as sent');
+    assert.match(notes, /kept as sent: [^;]*Sodibicurb/); assert.match(notes, /Na, Cl and DEB checked/);
+    // with a dose in the RM Matrix (here 0.5–3 kg/t = 0.05–0.3%) that range is used instead
+    const AL = await page.evaluate(t => { const g = ing('f43'), keep = [g.doseMin, g.doseMax]; g.doseMin = 0.5; g.doseMax = 3;
+      return upAuto({ level: 'L1', animal: 'Broiler', text: t }).then(A => { g.doseMin = keep[0]; g.doseMax = keep[1]; return A; }); }, csv);
+    assert.ok(AL.ok, AL.reasons.join('; '));
+    for (const r of AL.results) { assert.match(r.summary.notes, /Library limits: Sodibicurb \/ Soda 0\.05–0\.30% \(RM Matrix dose\)/);
+      const sd = r.formula.items.find(i => i.key === 'f43'); assert.ok(!sd || (sd.pct >= 0.05 - 1e-6 && sd.pct <= 0.3 + 1e-6), JSON.stringify(sd)); }
     // an unknown ingredient, a column that does not add up and a missing stage go to review with the reasons
     const bad = ['Ingredient,Starter,Grower', 'Corn,52,55', 'Soybean meal,40,30', 'Unobtainium,8,8', 'DCP,0,1'].join('\n');
     const B = await page.evaluate(d => upAuto({ level: 'L1', animal: 'Broiler', file: { name: 'x.csv', data: d } }), Buffer.from(bad).toString('base64'));
@@ -547,7 +555,7 @@ test('UI: automatic review – a 3-stage file gives 3 least-cost results within 
     const pi = id => O.pkg.ingredients.find(g => g.id === id);
     assert.deepStrictEqual([pi('tPMX').fixed, pi('tSOIL').fixed, pi('tSOIL').price, pi('tSOIL').nut.ME], [true, false, 0, 8800]);
     assert.ok(O.pkg.ingredients.some(g => g.name === 'Maize' && g.price > 0 && g.nut.ME > 0));
-    assert.strictEqual(A.pkg, undefined, 'no package when published at once');
+    assert.ok(A.pkg && A.pkg.formulas.length === 3, 'V4.34: the package always goes with it; the server keeps it only when the request waits for review');
     // several items fit one name: the priced one wins (live test: "Sodium Bicarbonate" took the unpriced "Sodibicurb / Soda")
     const sb = await page.evaluate(() => { const keep = S.ingredients; S.ingredients = S.ingredients.filter(g => !/soda|bicarb|bicurb/i.test(g.name)); S.ingredients.push({ id: 'tSB0', name: 'Sodibicurb / Soda', cat: 'Additives', price: 0, nut: {} }, { id: 'tSB1', name: 'Sodium Bi carb', cat: 'Minerals', price: 60, nut: { Na: 27 } });
       const out = ['Sodium Bicarbonate', 'Sodium Bi carb', 'Soda bicarb', 'NaHCO3', 'Soda', 'Bicarbonate'].map(n => (upMatchIng(n) || {}).id);
@@ -595,5 +603,6 @@ test('server: V4.34 reasons as short headlines; member decline reasons', () => {
   assert.deepStrictEqual(J(ctx.upWhy_('Needs review – The file could not be read: bad zip')).map(x => x.c), ['File unreadable']);
   assert.deepStrictEqual(J(ctx.upWhy_('Grower: Premix must stay at 0.23% (sent); no price: Soya Oil')).map(x => [x.c, x.items]), [['Ingredient dropped (premix/additive)', ['Premix']], ['Missing price', ['Soya Oil']]]);
   assert.deepStrictEqual(J(ctx.upWhy_('Published (3 of 3 formulas)')), []);
+  assert.deepStrictEqual(J(ctx.upWhy_('Needs review – Grower: DEB (Na+K−Cl) 220 → 180 mEq/kg; Starter: Soda below 0.05% (Library limit)')).map(x => x.c), ['Salt balance (Na/Cl/DEB)', 'Outside Library limit']);
   assert.deepStrictEqual(J(ctx.upDecWhy_('[{"c":"Too expensive","n":"x"},{"c":"Hack","n":"y"},null]', 3)), [{ c: 'Too expensive', n: 'x' }, null, null]);
 });
