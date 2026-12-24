@@ -27,7 +27,7 @@ function server() {
   vm.createContext(ctx); vm.runInContext(SRC, ctx);
   ctx.who_ = s => (s === 'admin' ? { admin: true, no: 'admin', name: 'Administrator' } : s === 'other' ? { admin: false, no: '1002', name: 'Blue Feeds' } : { admin: false, no: '1001', name: 'Green Farm' });
   ctx.memberByNo_ = () => ({ no: '1001', name: 'Green Farm', email: 'farm@example.com' });
-  ctx.upSheet_ = () => ({ appendRow: r => rows.push(r.slice()), getLastRow: () => rows.length + 1, getLastColumn: () => 18,
+  ctx.upSheet_ = () => ({ appendRow: r => rows.push(r.slice()), getLastRow: () => rows.length + 1, getLastColumn: () => 20,
     getRange: (row, col, nr, nc) => ({
       getValues: () => rows.slice(row - 2, row - 2 + nr).map(r => r.slice(col - 1, col - 1 + nc)),
       setValues: v => { v[0].forEach((x, i) => { rows[row - 2][col - 1 + i] = x; }); } }) });
@@ -117,6 +117,31 @@ test('server: request list, admin answer with a price-free result formula, membe
   ctx.psUploadAnswer('admin', { id: a.id, answer: 'Updated.' });
   assert.strictEqual(J(ctx.psUploadGet('s', a.id)).decision, '');
   assert.strictEqual(J(ctx.psUploadGet('s', a.id)).hasFormula, true, 'the earlier result formula stays');
+  assert.strictEqual(J(ctx.psUploadGet('s', a.id)).results.length, 1, 'an older single formula reads as one result');
+
+  // V4.21: several result formulas (starter, grower, finisher) with a short summary each, and a choice per formula
+  const mk = (n, st) => ({ name: n, stage: st, items: [{ key: 'f7', name: 'Maize', pct: 60, price: 31 }, { key: 'f8', name: 'Soya', pct: 40 }], cost: 777 });
+  assert.throws(() => ctx.psUploadAnswer('admin', { id: a.id, answer: 'x', results: Array.from({ length: 9 }, () => ({ formula: mk('a', 'b') })) }), /At most 8/);
+  const m = J(ctx.psUploadAnswer('admin', { id: a.id, answer: '- Three stages reviewed\n- All meet BD standard', results: [
+    { label: 'Starter', summary: { cost: '52.4 → 49.8 Tk/kg', fixed: 'Lys, Met below standard', changes: 'Soya +3%', notes: '' }, formula: mk('Broiler S', 'Starter') },
+    { label: 'Grower', summary: { cost: '50.1 → 48.6 Tk/kg' }, formula: mk('Broiler G', 'Grower') },
+    { label: '', formula: mk('Broiler F', 'Finisher') }] }));
+  assert.strictEqual(m.formulas, 3); assert.strictEqual(m.results.length, 3);
+  assert.deepStrictEqual(Array.from(m.results, r => r.label), ['Starter', 'Grower', 'Finisher'], 'the stage names an unlabelled result');
+  assert.strictEqual(m.results[0].summary.cost, '52.4 → 49.8 Tk/kg');
+  assert.deepStrictEqual(Array.from(m.decisions), ['', '', '']);
+  assert.ok(!JSON.stringify(files).includes('777'), 'no price kept');
+  let y = J(ctx.psUploadDecide('s', { id: a.id, decision: 'applied', index: 1 }));
+  assert.deepStrictEqual(Array.from(y.decisions), ['', 'Applied', '']); assert.strictEqual(y.decision, '', 'not all chosen yet');
+  assert.throws(() => ctx.psUploadDecide('s', { id: a.id, decision: 'applied', index: 3 }), /not found/);
+  y = J(ctx.psUploadDecide('s', { id: a.id, decision: 'declined', index: 0 }));
+  y = J(ctx.psUploadDecide('s', { id: a.id, decision: 'applied' }));   // "Apply all" takes the rest
+  assert.deepStrictEqual(Array.from(y.decisions), ['Declined', 'Applied', 'Applied']);
+  assert.strictEqual(y.decision, 'Applied 2/3'); assert.ok(y.decidedAt > 0);
+  assert.strictEqual(rows.find(r => r[1] === a.id)[19], '["Declined","Applied","Applied"]');
+  // an answer without new formulas keeps them and clears the choices
+  const k = J(ctx.psUploadAnswer('admin', { id: a.id, answer: 'Note added.' }));
+  assert.strictEqual(k.formulas, 3); assert.deepStrictEqual(Array.from(k.decisions), ['', '', '']);
 });
 
 /* ---------- UI ---------- */
@@ -135,8 +160,10 @@ test('UI: Ask Pathway – choose level, file rules, send, confirmation', { skip:
             if (fn === 'psUploadSend') { R.unshift({ id: 'U' + R.length, at: Date.now(), level: a[1].level, file: a[1].file ? a[1].file.name : 'pasted-formula.txt', status: 'Received', hasFormula: false, decision: '' });
               ok({ id: 'UABC', left: 4, email: true, level: a[1].level === 'L2' && !a[1].matrix ? 'L1' : a[1].level }); }
             else if (fn === 'psUploadList') ok({ admin: false, items: R });
-            else if (fn === 'psUploadGet') ok(Object.assign({}, R.find(x => x.id === a[1]), { formula: window.__fx }));
-            else if (fn === 'psUploadDecide') { const x = R.find(y => y.id === a[1].id); x.decision = a[1].decision === 'applied' ? 'Applied' : 'Declined'; x.decidedAt = Date.now(); ok(x); } else bad(new Error('not stubbed: ' + String(fn))); }, 10); }; } }); };
+            else if (fn === 'psUploadGet') { const x = R.find(y => y.id === a[1]); ok(Object.assign({}, x, x.formulas > 1 ? { results: window.__res } : { formula: window.__fx })); }
+            else if (fn === 'psUploadDecide') { const x = R.find(y => y.id === a[1].id), n = x.formulas || 1, d = a[1].decision === 'applied' ? 'Applied' : 'Declined';
+              x.decisions = x.decisions || Array(n).fill(''); if (a[1].index != null) x.decisions[a[1].index] = d; else x.decisions = x.decisions.map(v => v || d);
+              const ap = x.decisions.filter(v => v === 'Applied').length; x.decision = x.decisions.every(Boolean) ? (ap === n ? 'Applied' : ap ? 'Applied ' + ap + '/' + n : 'Declined') : ''; x.decidedAt = Date.now(); ok(Object.assign({}, x)); } else bad(new Error('not stubbed: ' + String(fn))); }, 10); }; } }); };
       window.google = { script: { get run() { return run(); } } };
     });
     await page.goto('file://' + path.join(__dirname, '..', 'index.html'));
@@ -212,18 +239,56 @@ test('UI: Ask Pathway – choose level, file rules, send, confirmation', { skip:
     await page.waitForSelector('.upch');
     const before = await page.evaluate(() => S.formulas.length);
     await page.click(`.upch:has-text("Answered")`);
-    await page.waitForSelector('[data-act="upApply"]');
-    assert.match(await page.textContent('.updet'), /Try this one\..*Starter AI.*Unobtainium.*not in your list/s);
-    await page.click('[data-act="upApply"]');
+    // the side panel keeps a short summary; the answer opens in a wide window
+    await page.waitForSelector('.updet [data-act="upView"]');
+    assert.match(await page.textContent('.updet'), /Answered.*1.*result formula/s);
+    assert.strictEqual(await page.$('.uppanel .upfxt'), null, 'no formula table squeezed into the panel');
+    await page.click('.updet [data-act="upView"]');
+    await page.waitForSelector('#modalBox.upam [data-act="upApply"]');
+    assert.ok((await page.evaluate(() => document.getElementById('modalBox').getBoundingClientRect().width)) >= 700, 'wide answer window');
+    assert.match(await page.textContent('#modalBox'), /Try this one\..*Starter AI.*Unobtainium.*not in your list/s);
+    await page.click('#modalBox [data-act="upApply"]');
     assert.match(await page.textContent('#modal'), /Not in your RM Matrix, left out: Unobtainium/);
     await page.click('#modal [data-act="mOk"]');
     await page.waitForFunction(() => S.formulas.length > 0 && /AI Review/.test(S.formulas[0].name));
     const nf = await page.evaluate(() => S.formulas[0]);
     assert.strictEqual(await page.evaluate(() => S.formulas.length), before + 1);
     assert.strictEqual(nf.name, 'Starter AI (AI Review)'); assert.deepStrictEqual(nf.items, [{ ing: 'f7', kg: 600 }]);
-    await page.waitForSelector('.upst.ok');
-    assert.match(await page.textContent('.updet'), /Applied/);
+    await page.waitForSelector('#modalBox.upam .upst.ok');
+    assert.match(await page.textContent('.uppanel'), /Applied/);
     assert.ok(await page.evaluate(() => __calls.some(c => c.fn === 'psUploadDecide' && c.args[0].decision === 'applied')));
+    await page.click('#modalBox [data-act="closeModal"]');
+
+    // V4.21: one answer with three result formulas (starter, grower, finisher): short points, tabs, a choice per formula and "Apply all"
+    await page.evaluate(() => { const x = window.__reqs[0]; x.status = 'Answered'; x.answer = '- Three stages reviewed\n- All meet the standard'; x.hasFormula = true; x.formulas = 3; x.decisions = ['', '', ''];
+      const f = (n, st, m) => ({ name: n, stage: st, type: 'Mash', batchKg: 1000, standard: '', items: [{ key: 'f7', name: 'Maize', pct: m }, { key: 'f8', name: 'Soya', pct: 100 - m }], nutrients: [] });
+      window.__res = [{ label: 'Starter', summary: { cost: '52.4 → 49.8 Tk/kg', fixed: 'Lys below standard', changes: 'Soya +3%', notes: '' }, formula: f('Br S', 'Starter', 55) },
+        { label: 'Grower', summary: { cost: '50.1 → 48.6 Tk/kg' }, formula: f('Br G', 'Grower', 60) }, { label: 'Finisher', summary: {}, formula: f('Br F', 'Finisher', 65) }]; });
+    await page.click('[data-act="upRefresh"]');
+    await page.waitForSelector('.upch');
+    await page.click(`.upch:has-text("Technical Consulting")`);
+    await page.waitForSelector('.updet [data-act="upView"]');
+    assert.match(await page.textContent('.updet'), /3.*result formulas/s);
+    await page.click('.updet [data-act="upView"]');
+    await page.waitForSelector('#modalBox .uptabs');
+    assert.deepStrictEqual(await page.$$eval('#modalBox .upbl li', l => l.map(x => x.textContent)), ['Three stages reviewed', 'All meet the standard']);
+    assert.deepStrictEqual(await page.$$eval('#modalBox .uptabs button:not(.btn)', l => l.map(x => x.textContent.trim())), ['Starter', 'Grower', 'Finisher']);
+    assert.match(await page.textContent('#modalBox .upsum'), /Cost: 52\.4 → 49\.8 Tk\/kg.*Fixed: Lys below standard.*Main changes: Soya \+3%/s);
+    await page.click('#modalBox .uptabs button:has-text("Grower")');
+    await page.waitForSelector('#modalBox .upres:has-text("Br G")');
+    await page.click('#modalBox .upres [data-act="upDecline"]');
+    await page.click('#modal [data-act="mOk"]');
+    await page.waitForSelector('#modalBox .uptabs button:has-text("Grower") i.no');
+    const n0 = await page.evaluate(() => S.formulas.length);
+    await page.click('#modalBox [data-act="upApplyAll"]');
+    assert.match(await page.textContent('#modal'), /Apply 2 formulas\?.*Br S \(AI Review\).*Br F \(AI Review\)/s);
+    await page.click('#modal [data-act="mOk"]');
+    await page.waitForFunction(n => S.formulas.length === n + 2, n0);
+    assert.deepStrictEqual(await page.evaluate(() => S.formulas.slice(0, 2).map(f => f.name)), ['Br F (AI Review)', 'Br S (AI Review)']);
+    await page.waitForSelector('#modalBox.upam');
+    assert.match(await page.textContent('.uppanel'), /Applied 2\/3/);
+    const dc = await page.evaluate(() => __calls.filter(c => c.fn === 'psUploadDecide').slice(-2).map(c => c.args[0]));
+    assert.deepStrictEqual(dc.map(c => [c.decision, c.index]), [['declined', 1], ['applied', undefined]]);
     assert.deepStrictEqual(errs, []);
   } finally { await browser.close(); }
 });

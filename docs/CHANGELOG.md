@@ -1,5 +1,13 @@
 # PathwaySolution changelog
 
+## V4.21 (2026-12-24)
+
+- AI Review answers no longer squeeze into the narrow My requests panel. The panel card shows a short summary (answered date, number of result formulas, choices made) and a **View answer** button; the answer opens in a wide window (880 px).
+- **Several result formulas per answer** (e.g. starter, grower and finisher sent in one file). Each has a label (the stage) and a short summary: Cost (before → after), Fixed, Main changes, Notes. The window shows them as tabs, with Apply / Decline per formula and **Apply all**; each choice is recorded (status "Chosen 1/3", then "Applied 2/3", "Applied" or "Declined").
+- The answer text shows as a list: one point per line.
+- Administrator: the answer form takes up to 8 result formulas, each with a label and the four summary fields ("+ Add result formula").
+- **Server change:** Board.gs: `psUploadAnswer` takes `results` (still takes one `formula`), `psUploadGet` returns `results`, `psUploadDecide` takes `index` (one formula) or none (every one not yet chosen); the Uploads sheet gets 2 more columns, "Result formulas" and "Decisions", added automatically. Earlier answers read as one result. Paste Board.gs and deploy a new version. Until then the app works as before: one result formula per answer (the first one is saved).
+
 ## V4.20 (2026-12-24)
 
 - AI Review layout: set widths instead of stretching. What over-expanded before: the page grid (no max width), the form column (everything left of a fixed 340 px panel), the three cards and the upload / manual columns (1fr each with no limit), and the manual textarea (grew with the column).

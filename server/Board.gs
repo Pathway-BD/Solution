@@ -509,7 +509,8 @@ const UP_EXT = { xlsx: 'application/vnd.openxmlformats-officedocument.spreadshee
 const UP_MAX_BYTES = 2 * 1024 * 1024, UP_PER_DAY = 5, UP_ALL_PER_DAY = 60, UP_MAX_NOTE = 2000, UP_MAX_TEXT = 50000;
 const UP_RULE = 'Only Excel and text (memo) files up to 2 MB are accepted. If your file is larger, contains large images, or is a PDF, please contact us separately.';
 const UP_HEAD = ['Received', 'Upload ID', 'Member no.', 'Member name', 'Member email', 'Level', 'File name', 'Size (bytes)', 'Note', 'Status',
-  'Answer', 'Answered', 'Result formula file', 'Decision', 'Decided', 'Animal', 'Stage', 'Target / concern'];   // V4.18: animal, stage, target   // V4.17: answers, result formula, member's apply/decline
+  'Answer', 'Answered', 'Result formula file', 'Decision', 'Decided', 'Animal', 'Stage', 'Target / concern',
+  'Result formulas', 'Decisions'];   // V4.21: several result formulas per answer (e.g. starter, grower, finisher) and a choice per formula   // V4.18: animal, stage, target   // V4.17: answers, result formula, member's apply/decline
 function upBook_() { return book_('upBook', 'PathwaySolution uploads', { Uploads: UP_HEAD }); }
 function upSheet_() { return upBook_().getSheetByName('Uploads'); }
 function upOwner_() {
@@ -608,7 +609,7 @@ function psUploadSend(sess, p) {
  * Status and Answer can also be typed into the sheet by hand. The member sees their own requests, and for a result
  * formula chooses Apply (the page adds it to their formulas) or Decline; the choice is written to the row.
  */
-const UP_LIST_MAX = 200, UP_MAX_ANSWER = 5000;
+const UP_LIST_MAX = 200, UP_MAX_ANSWER = 5000, UP_MAX_RESULTS = 8;
 function upRows_() { const sh = upSheet_(); return { sh: sh, v: rows_(sh) }; }
 function upFind_(R, id) {
   id = String(id || '');
@@ -620,8 +621,42 @@ function upItem_(r, admin) {
   const o = { id: upStr_(r[1]), at: ms_(r[0]), level: upStr_(r[5]), file: upStr_(r[6]), size: +r[7] || 0, note: upStr_(r[8]),
     status: upStr_(r[9]) || 'Received', answer: upStr_(r[10]), answeredAt: ms_(r[11]), hasFormula: !!upStr_(r[12]),
     decision: upStr_(r[13]), decidedAt: ms_(r[14]), animal: upStr_(r[15]), stage: upStr_(r[16]), target: upStr_(r[17]) };
+  o.formulas = o.hasFormula ? (+r[18] || 1) : 0;
+  o.decisions = upDecs_(r[19], o.formulas, o.decision);
   if (admin) { o.memberNo = upStr_(r[2]); o.memberName = upStr_(r[3]); o.memberEmail = upStr_(r[4]); }
   return o;
+}
+/** Per-formula choices ('Applied' | 'Declined' | ''), one per result formula. Older rows have only the one Decision. */
+function upDecs_(cell, n, one) {
+  let a = [];
+  try { a = JSON.parse(upStr_(cell) || '[]'); } catch (e) { a = []; }
+  if (!Array.isArray(a)) a = [];
+  if (!a.length && n === 1 && one) a = [one];
+  const out = [];
+  for (let i = 0; i < n; i++) out.push(a[i] === 'Applied' || a[i] === 'Declined' ? a[i] : '');
+  return out;
+}
+/** The overall Decision: set once every result formula has a choice. */
+function upDecSum_(d) {
+  const n = d.length, a = d.filter(x => x === 'Applied').length, no = d.filter(x => x === 'Declined').length;
+  if (!n || a + no < n) return '';
+  return a === n ? 'Applied' : no === n ? 'Declined' : 'Applied ' + a + '/' + n;
+}
+const upLine_ = function (x, n) { return oneLine_(String(x == null ? '' : x)).slice(0, n || 300); };
+/** A result for the member: a label (stage), a short bulleted summary and the formula without prices. */
+function upResult_(r) {
+  r = r || {};
+  const snap = r.formula ? cleanSnapshot_(r.formula) : null;
+  if (!snap) return null;
+  const s = r.summary || {};
+  return { label: upLine_(r.label, 60) || upLine_(snap.stage, 60) || upLine_(snap.name, 60),
+    summary: { cost: upLine_(s.cost), fixed: upLine_(s.fixed), changes: upLine_(s.changes), notes: upLine_(s.notes) }, formula: snap };
+}
+/** The saved result file: V4.21 {v:2, results:[…]}; before that one formula snapshot. */
+function upResults_(obj) {
+  if (!obj) return [];
+  if (obj.v === 2 && Array.isArray(obj.results)) return obj.results;
+  return [{ label: '', summary: null, formula: obj }];
 }
 function upMine_(w, r) { return w.admin || upStr_(r[2]) === w.no; }
 /** The signed-in member's requests (the administrator: everyone's), newest first. */
@@ -636,29 +671,35 @@ function psUploadGet(sess, id) {
   const w = who_(sess), R = upRows_(), f = upFind_(R, id);
   if (!f || !upMine_(w, f.v)) throw new Error('This request was not found.');
   const o = upItem_(f.v, w.admin);
-  o.formula = o.hasFormula ? readJsonFile_(upStr_(f.v[12])) : null;
+  o.results = o.hasFormula ? upResults_(readJsonFile_(upStr_(f.v[12]))) : [];
+  o.formula = o.results.length ? o.results[0].formula : null;   // older clients read one formula
   return o;
 }
-/** Administrator: p = {id, answer, formula (snapshot, optional)} → the updated request. */
+/** Administrator: p = {id, answer, results: [{label, summary:{cost, fixed, changes, notes}, formula}]} (or one `formula`, as before) → the updated request.
+ *  New results replace the earlier ones; without results the earlier ones stay. Every new answer clears the member's choices. */
 function psUploadAnswer(sess, p) {
   const w = who_(sess);
   if (!w.admin) throw new Error('Only the administrator can answer requests.');
   p = p || {};
   const answer = String(p.answer || '').slice(0, UP_MAX_ANSWER).trim();
-  const snap = p.formula ? cleanSnapshot_(p.formula) : null;
-  if (!answer && !snap) throw new Error('Write an answer or attach a result formula.');
+  const list = Array.isArray(p.results) ? p.results : p.formula ? [{ formula: p.formula }] : [];
+  if (list.length > UP_MAX_RESULTS) throw new Error('At most ' + UP_MAX_RESULTS + ' result formulas per answer.');
+  const res = list.map(upResult_).filter(Boolean);
+  if (!answer && !res.length) throw new Error('Write an answer or attach a result formula.');
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(20000)) throw new Error('Busy, please try again.');
   try {
     const R = upRows_(), f = upFind_(R, p.id);
     if (!f) throw new Error('This request was not found.');
     const no = upStr_(f.v[2]);
-    const fileId = snap ? saveJsonFile_(no, 'AI review ' + upStr_(f.v[1]) + '.json', snap) : upStr_(f.v[12]);
+    const fileId = res.length ? saveJsonFile_(no, 'AI review ' + upStr_(f.v[1]) + '.json', { v: 2, results: res }) : upStr_(f.v[12]);
+    const n = res.length || (fileId ? (+f.v[18] || 1) : 0);
     R.sh.getRange(f.row, 10, 1, 6).setValues([['Answered', txt_(answer), new Date(), fileId, '', '']]);
+    R.sh.getRange(f.row, 19, 1, 2).setValues([[n || '', '']]);
     return psUploadGet(sess, p.id);
   } finally { lock.releaseLock(); }
 }
-/** Member: p = {id, decision:'applied'|'declined'} for an answered request with a result formula. */
+/** Member: p = {id, decision:'applied'|'declined', index (optional: one result formula; left out: every one not yet chosen)}. */
 function psUploadDecide(sess, p) {
   const w = who_(sess);
   if (w.admin) throw new Error('Only the member who sent the request can decide.');
@@ -671,7 +712,15 @@ function psUploadDecide(sess, p) {
     const R = upRows_(), f = upFind_(R, p.id);
     if (!f || !upMine_(w, f.v)) throw new Error('This request was not found.');
     if (!upStr_(f.v[12])) throw new Error('This request has no result formula.');
-    R.sh.getRange(f.row, 14, 1, 2).setValues([[d, new Date()]]);
+    const n = +f.v[18] || 1, ds = upDecs_(f.v[19], n, upStr_(f.v[13]));
+    if (p.index != null && p.index !== '') {
+      const i = Math.floor(+p.index);
+      if (!(i >= 0 && i < n)) throw new Error('This result formula was not found.');
+      ds[i] = d;
+    } else for (let i = 0; i < n; i++) if (!ds[i]) ds[i] = d;
+    const sum = upDecSum_(ds);
+    R.sh.getRange(f.row, 14, 1, 2).setValues([[sum, sum ? new Date() : '']]);
+    R.sh.getRange(f.row, 19, 1, 2).setValues([[n, JSON.stringify(ds)]]);
     return upItem_(R.sh.getRange(f.row, 1, 1, UP_HEAD.length).getValues()[0], false);
   } finally { lock.releaseLock(); }
 }
