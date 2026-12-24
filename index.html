@@ -21,7 +21,7 @@ function psMember(no){ try{ if(window.PS_GA&&window.gtag) gtag('set','user_prope
 function psTrack(name,params){ try{ if(window.PS_GA&&window.gtag) gtag('event',name,Object.assign({page_path:location.pathname,send_to:PS_GA},params||{})); }catch(e){} }
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PathwaySolution V4.44 · Feed Formulation</title>
+<title>PathwaySolution V4.45 · Feed Formulation</title>
 <link rel="icon" href="favicon.ico?v=3" sizes="any">
 <link rel="icon" type="image/png" href="icons/icon-32.png?v=3">
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=3">
@@ -311,6 +311,7 @@ html.nosess #app{visibility:hidden}
 .uptab .upfn{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .uptab td .si{width:14px;height:14px;vertical-align:-2px;margin-right:2px}
 .upst{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:#eef1ef;color:#46514a}
+.trialchip{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:10px;font-size:12px;background:#e8f0fb;color:#1f4f8f;white-space:nowrap}.trialchip.warn{background:#fdecea;color:#b3261e}.trialbar{position:sticky;top:0;z-index:70;display:flex;align-items:center;gap:10px;justify-content:center;padding:6px 12px;background:#fff4d6;color:#5c4400;font-size:13px}.gtrial{margin:4px 0 8px}
 .upst.ans{background:#e3f1e7;color:#17553a}.upst.ok{background:#1d6b45;color:#fff}.upst.no{background:#f6e3e3;color:#8a2c2c}
 .updet td{background:#fbfdfb}
 .updet p{margin:0 0 6px}
@@ -1522,7 +1523,7 @@ const CAT_KO={'곡물·박류':'Grains & meals','미네랄':'Minerals','아미�
 const migrate=d=>{(d.ingredients||[]).forEach(g=>{if(CAT_KO[g.cat])g.cat=CAT_KO[g.cat];if(CAT_KO[g.sub])g.sub=CAT_KO[g.sub]; g.nut=g.nut||{}; if(/^l-?meth/i.test(g.name||'')&&g.nut.Met==null&&g.nut.MC>=90) g.nut.Met=g.nut.MC; if(/^l-?lys/i.test(g.name||'')&&g.nut.Lys==null) g.nut.Lys=78;}); ensureSettings(d); return d;};
 const LSKEY='pathwaysolution.data.v1', OLDKEY='feedFormulation.data.en.v1';
 const TRASH_DAYS=15;
-const APP_VERSION='4.44', APP_BUILD='2026-12-24', DATA_SCHEMA=2;
+const APP_VERSION='4.45', APP_BUILD='2026-12-24', DATA_SCHEMA=2;
 const IS_GAS=(()=>{ try{ return !!(window.google&&google.script&&google.script.run); }catch(e){ return false; } })();
 if(IS_GAS) document.documentElement.classList.add('nosess');
 const psShell=()=>{ document.documentElement.classList.toggle('nosess',IS_GAS&&!psSess.no); if(document.getElementById('saveState')) renderSaveState(); };
@@ -1790,7 +1791,7 @@ function loadData(txt,quiet,onOk){
 /* ---------- shared Google Drive: only when served by the Google Apps Script web app ---------- */
 const drive={loadedFor:'',user:'',folder:'',file:null,dirty:false,n:0,busy:false,again:false,timer:null,conflict:null,err:'',ready:false};
 function persistDrive(){ if(!psSess.no) return; try{ localStorage.setItem(LSKEY+'.drive.'+psSess.user+'.'+psSess.no,JSON.stringify({file:drive.file,dirty:drive.dirty})); }catch(e){} }
-const gas=(fn,...a)=>new Promise((res,rej)=>{ if(!['psLogin','psResetRequest','psResetConfirm','psSignupRequest'].includes(fn)) a.unshift({no:psSess.no,token:psSess.token}); google.script.run.withSuccessHandler(res).withFailureHandler(e=>{ const er=e instanceof Error?e:new Error(String((e&&e.message)||e)); if(/session has ended|account is paused|Member not found/i.test(er.message)&&fn!=='psLogout'&&!/^psAdmin/.test(fn)) psSessionEnded(er.message); rej(er); })[fn](...a); });
+const gas=(fn,...a)=>new Promise((res,rej)=>{ if(!['psLogin','psResetRequest','psResetConfirm','psSignupRequest','psTrialRequest'].includes(fn)) a.unshift({no:psSess.no,token:psSess.token}); google.script.run.withSuccessHandler(res).withFailureHandler(e=>{ const er=e instanceof Error?e:new Error(String((e&&e.message)||e)); if(/session has ended|account is paused|Member not found|trial has ended/i.test(er.message)&&fn!=='psLogout'&&!/^psAdmin/.test(fn)) psSessionEnded(er.message); rej(er); })[fn](...a); });
 function driveMark(){ if(!IS_GAS) return; drive.n++; if(!drive.dirty){ drive.dirty=true; persistDrive(); } driveSchedule(); renderDrive(); }
 function driveSchedule(){ clearTimeout(drive.timer); drive.timer=null;
   if(!IS_GAS||!drive.ready||!drive.file||!ui.autoDrive||drive.conflict||!drive.dirty) return;
@@ -1969,14 +1970,14 @@ const psFileKey=id=>psSess.user+'.'+psSess.no+'.'+id;
 /* V4.12: with "Keep me signed in" (default) the sign-in is kept in localStorage for 12 months, so closing the
    browser does not sign out. Without it, it is kept in sessionStorage (gone when the tab or browser is closed). */
 const PS_SKEY=LSKEY+'.signin';
-function psKeep(){ try{ const keep=psSess.token?JSON.stringify({role:psSess.role,user:psSess.user,no:psSess.no,name:psSess.name,token:psSess.token,rem:!!psSess.rem}):null;
+function psKeep(){ try{ const keep=psSess.token?JSON.stringify({role:psSess.role,user:psSess.user,no:psSess.no,name:psSess.name,token:psSess.token,rem:!!psSess.rem,trial:psSess.trial||null}):null;
   const [use,other]=psSess.rem?[localStorage,sessionStorage]:[sessionStorage,localStorage];
   other.removeItem(PS_SKEY); if(keep) use.setItem(PS_SKEY,keep); else use.removeItem(PS_SKEY); }catch(e){} }
 async function psResume(){
   let k=null; try{ k=JSON.parse(localStorage.getItem(PS_SKEY)||sessionStorage.getItem(PS_SKEY)||'null'); }catch(e){}
   if(k) psSess.rem=!!k.rem;
   if(!k||!k.token){ psGateShow(); return; }
-  Object.assign(psSess,{role:k.role||'',user:k.user||'',token:k.token,no:'',name:''});
+  Object.assign(psSess,{role:k.role||'',user:k.user||'',token:k.token,no:'',name:'',trial:k.trial||null});
   if(k.no){ if(psSess.role==='admin') afterPaint(()=>gas('psAdminList').then(r=>{ psSess.members=Array.isArray(r)?r:(r&&r.members)||[]; }).catch(()=>{})); await psStart(k.no,k.name); }
   else if(psSess.role==='admin'){ psAdminShow(); psAdminCall('psAdminList'); }
   else psGateShow();
@@ -2009,17 +2010,37 @@ function psGateShow(msg,ok){
       psMember(r.role==='admin'?'admin':r.member.no); psTrack('login',{method:'password',member_no:r.role==='admin'?'admin':String(r.member.no)});   // member number only
       psSess.role=r.role; psSess.user=r.user||''; psSess.token=r.token; psKeep();
       if(r.role==='admin'){ psSess.members=r.members||[]; psAdminShow(); }
-      else { psSess.name=r.member.name; await psStart(r.member.no,r.member.name); }
-    }catch(err){ const pe=document.getElementById('psErr'); pe.className='err'; pe.textContent=err.message; b.disabled=false; b.textContent='Continue'; } });
+      else { psSess.name=r.member.name; psSess.trial=r.member.trial||null; await psStart(r.member.no,r.member.name); }
+    }catch(err){ const pe=document.getElementById('psErr'); pe.className='err'; pe.textContent=err.message; b.disabled=false; b.textContent='Continue'; psTrialEndedUi(err.message); } });
+  psTrialEndedUi(msg);
   setTimeout(()=>{ const i=document.getElementById(last?'psPw':'psNo'); if(i) i.focus(); },0);
 }
+/* V4.45: trial accounts – "Trial ended" with "Request full account" on the sign-in box, and the days left next to the name */
+function psTrialEndedUi(msg){ const old=document.getElementById('psTrialEnd'); if(old) old.remove();
+  if(!/trial has ended/i.test(msg||'')) return; const pe=document.getElementById('psErr'); if(!pe) return;
+  pe.insertAdjacentHTML('afterend',`<div id="psTrialEnd" class="gtrial"><p class="sub" style="margin:6px 0">Your data is kept for 30 days. Ask us for a full account and you continue with everything you made.</p><button class="btn pri" type="button" id="psTrialReq">Request full account</button></div>`);
+  document.getElementById('psTrialReq').onclick=async()=>{ const v=document.getElementById('psNo').value.trim(), pw=document.getElementById('psPw').value;
+    if(!v||!pw){ pe.textContent='Enter your member number and password, then click Request full account.'; return; }
+    const bt=document.getElementById('psTrialReq'); bt.disabled=true; bt.textContent='Sending…';
+    try{ const r=await gas('psTrialRequest',v,pw); pe.className='ok'; pe.textContent=r&&r.again?'Your request was already sent. We will contact you soon.':'Thank you – your request has been sent. We will contact you soon.'; bt.remove(); }
+    catch(e){ pe.className='err'; pe.textContent=e.message; bt.disabled=false; bt.textContent='Request full account'; } }; }
+const psTrialChip=()=>{ const t=psSess.role!=='admin'&&psSess.trial; if(!t) return '';
+  const left=t.ends?Math.max(0,Math.ceil((t.ends-Date.now())/864e5)):t.days, warn=t.ends&&t.ends-Date.now()<=2*864e5;
+  return `<span class="trialchip ${warn?'warn':''}" title="Trial account: ${left} day${left===1?'':'s'} left · AI Review up to ${t.max||3} requests">Trial · ${left} day${left===1?'':'s'} left</span>`; };
+function psTrialBar(){ const t=psSess.role!=='admin'&&psSess.trial; let el=document.getElementById('trialBar');
+  const warn=t&&t.ends&&t.ends>Date.now()&&t.ends-Date.now()<=2*864e5;
+  if(!warn||sessionStorage.getItem('ps.trialBar')){ if(el) el.remove(); return; }
+  const left=Math.max(1,Math.ceil((t.ends-Date.now())/864e5));
+  if(!el){ el=document.createElement('div'); el.id='trialBar'; el.className='trialbar'; document.body.prepend(el); }
+  el.innerHTML=`Your trial ends in <b>${left} day${left===1?'':'s'}</b> (${dshort(t.ends)}). Ask us for a full account to keep your formulas and prices. <button class="btn sm" type="button" id="trialBarX">OK</button>`;
+  document.getElementById('trialBarX').onclick=()=>{ try{ sessionStorage.setItem('ps.trialBar','1'); }catch(e){} el.remove(); }; }
 async function psStart(no,name){
   clearTimeout(drive.timer); drive.timer=null;
   const sameData=!!drive.loadedFor&&drive.loadedFor.startsWith(psSess.user+'.'+no+'.');
   psSess.no=no; psSess.name=name; psKeep();
   drive.file=null; drive.dirty=sameData&&drive.dirty; drive.conflict=null; drive.err=''; drive.ready=false; drive.n=0;
   try{ const t=JSON.parse(localStorage.getItem(LSKEY+'.drive.'+psSess.user+'.'+no)||'null'); if(t&&t.file) drive.file=t.file; }catch(e){}
-  psGate().classList.remove('on'); psGate().innerHTML=''; psShell(); psWho();
+  psGate().classList.remove('on'); psGate().innerHTML=''; psShell(); psWho(); psTrialBar();
   drive.cached=false; drive.syncAt=0; drive.pending=null; syncBar(null);
   pcache.clearAll(pcache.key());   // never keep another member's data in this browser
   // V4.14: show this member's data from this browser at once, then check the version with the server in the background
@@ -2041,7 +2062,7 @@ async function bdStdMaster(){
   catch(e){ /* an older server: nothing to add */ } }
 function psWho(){
   const el=document.getElementById('psWho'); if(!el) return;
-  el.innerHTML=(psSess.role==='admin'?'Admin · ':'')+'<b>'+esc(psSess.no)+'</b> '+esc(psSess.name)+(psSess.role==='admin'?'<button class="btn sm" id="psMembersBtn" type="button">Members</button>':'')+'<button class="btn sm" id="psOutBtn" type="button">Sign out</button>';
+  el.innerHTML=(psSess.role==='admin'?'Admin · ':'')+'<b>'+esc(psSess.no)+'</b> '+esc(psSess.name)+psTrialChip()+(psSess.role==='admin'?'<button class="btn sm" id="psMembersBtn" type="button">Members</button>':'')+'<button class="btn sm" id="psOutBtn" type="button">Sign out</button>';
   const b=document.getElementById('psMembersBtn'); if(b) b.onclick=()=>psAdminShow();
   document.getElementById('psOutBtn').onclick=()=>psSignOut();
 }
@@ -2053,8 +2074,8 @@ async function psLeaveCurrent(){
 }
 function psAdminRow(m){
   const last=m.last?dshort(m.last.savedAt)+(m.last.savedBy?' · '+esc(m.last.savedBy):''):'–';
-  const st=m.master?'<span class="muted">admin only</span>':!m.hasPw?'<span class="paused">No password</span>':m.active?'Active':'<span class="paused">Paused</span>';
-  const acts=`<button class="btn sm pri" data-ps="open" data-no="${esc(m.no)}">Open</button>`+(m.master?'':
+  const t=m.trial, st=m.master?'<span class="muted">admin only</span>':!m.hasPw?'<span class="paused">No password</span>':t?`<span class="trialchip ${t.ended||t.warn?'warn':''}" title="Trial account">${t.ended?'Trial ended':t.start?'Trial · '+t.left+' day'+(t.left===1?'':'s')+' left':'Trial · not signed in yet'}</span> <span class="small muted" title="AI Review requests used">AI ${t.uploads||0}/${t.max||3}</span>${t.requested?' <span class="small neg" title="Asked for a full account">asked for full</span>':''}`:m.active?'Active':'<span class="paused">Paused</span>';
+  const acts=`<button class="btn sm pri" data-ps="open" data-no="${esc(m.no)}">Open</button>`+(m.trial?` <button class="btn sm" data-ps="trialExt" data-no="${esc(m.no)}" title="${m.trial.ended?'Start 7 new days from today':'Add 7 days'}">+7 days</button> <button class="btn sm" data-ps="trialFull" data-no="${esc(m.no)}" title="Make it a full member account; all data is kept">Make full member</button>`:'')+(m.master?'':
    ` <button class="btn sm" data-ps="edit" data-no="${esc(m.no)}">Edit</button> <button class="btn sm" data-ps="resetpw" data-no="${esc(m.no)}">New password</button> <button class="btn sm" data-ps="${m.active?'pause':'resume'}" data-no="${esc(m.no)}">${m.active?'Pause':'Activate'}</button>`+(m.active?'':` <button class="btn sm danger" data-ps="archive" data-no="${esc(m.no)}" title="Move this paused member to the archive. Nothing is deleted.">Archive</button>`));
   const vi=m.visits||{}, vl=m.master?'':vi.last?dshort(vi.last):'<span class="muted">never</span>', vn=m.master?'':(vi.n||0).toLocaleString('en-US');
   return `<tr><td><b>${esc(m.no)}</b></td><td>${esc(m.name)}</td><td>${m.master?'':esc(m.email)}</td><td>${st}</td><td class="small">${vl}</td><td class="small" style="text-align:right">${vn}</td><td class="small">${last}</td><td class="acts">${acts}</td></tr>`;
@@ -2079,6 +2100,10 @@ function psAdminShow(msg){
    <table><thead><tr><th>No.</th><th>Name</th><th>Email</th><th>Status</th><th title="When the member last signed in (counted since V4.8)">Last sign-in</th><th title="Total sign-ins (counted since V4.8)" style="text-align:right">Sign-ins</th><th>Last saved</th><th></th></tr></thead><tbody>${PM.items.map(psAdminRow).join('')||'<tr><td colspan="8" class="muted">No members yet.</td></tr>'}</tbody></table>${PM.bar}
    ${psArchHtml(arch)}
    <div id="psRq">${psRqHtml()}</div>
+   <h3 style="margin:18px 0 0;font-size:15px">Create trial account</h3>
+   <div class="addgrid"><div><label>Name / company</label><input id="psTName" maxlength="80" placeholder="e.g. Rahim Feeds"></div><div><label>Email (optional)</label><input id="psTEmail" maxlength="120" placeholder="for your records"></div>
+    <div><button class="btn pri" data-ps="trialNew">Create trial account</button></div></div>
+   <p class="sub" style="margin:6px 0 0">7 days from the first sign-in · Bangladesh default formulas · indicative prices (5–10 % off the test prices) · our additives only, no price · AI Review up to 3 requests. Nothing is emailed: give the customer the number and password.</p>
    <h3 style="margin:18px 0 0;font-size:15px">Add a member</h3>
    <div class="addgrid"><div><label>Member no.</label><input id="psANo" maxlength="20" placeholder="1001"></div><div><label>Name</label><input id="psAName" maxlength="80" placeholder="Customer name"></div>
     <div><label>Email (optional)</label><input id="psAEmail" maxlength="120" placeholder="for your records"></div>
@@ -2095,7 +2120,8 @@ function psAdminShow(msg){
 async function psAdminCall(fn,arg){
   const err=document.getElementById('psAErr'); if(err) err.textContent='Working…';
   try{ const r=await gas(fn,arg); psSess.members=Array.isArray(r)?r:r.members;
-    psSess.notice=r&&r.password?'Password for <b>'+esc(r.no)+'</b>: <code class="pwshow">'+esc(r.password)+'</code> – send it to the member now. It is not shown again.'
+    psSess.notice=r&&r.trial?'Trial account <b>'+esc(r.no)+'</b> · password <code class="pwshow">'+esc(r.password)+'</code> – give both to the customer now. They are not shown again. The 7 days start at the first sign-in.'
+      :r&&r.password?'Password for <b>'+esc(r.no)+'</b>: <code class="pwshow">'+esc(r.password)+'</code> – send it to the member now. It is not shown again.'
       :r&&r.deleted?'Member <b>'+esc(r.deleted)+'</b> deleted.'+(r.trashed?' Their Drive folder is in the Drive trash for 30 days.':' Their Drive folder was not found, so nothing was moved to the trash.'):'';
     psAdminShow(); psSess.notice=''; }catch(e){ if(err&&psGate().classList.contains('on')) err.textContent=e.message; }
 }
@@ -2107,7 +2133,7 @@ async function psSignOut(){
   try{ await gas('psLogout'); }catch(e){}
   await pcache.clearAll();
   clearTimeout(drive.timer); drive.timer=null; drive.file=null; drive.dirty=false; drive.ready=false; drive.cached=false; syncBar(null);
-  Object.assign(psSess,{role:'',user:'',no:'',name:'',token:'',members:[],requests:undefined,rqSheet:'',rqOff:false}); psKeep(); psMember(null); drive.loadedFor=''; brdReset();
+  Object.assign(psSess,{role:'',user:'',no:'',name:'',token:'',members:[],requests:undefined,rqSheet:'',rqOff:false,trial:null}); { const tb=document.getElementById('trialBar'); if(tb) tb.remove(); } psKeep(); psMember(null); drive.loadedFor=''; brdReset();
   S=migrate(clone(SEED)); ensureGuideStandards(S); undoStack=[]; redoStack=[]; baseline=JSON.stringify(S); cache={}; render();
   document.getElementById('psWho').innerHTML=''; renderDrive(); psShell(); psGateShow();
 }
@@ -2125,6 +2151,9 @@ async function psAdminClick(e){
   if(act==='resume') return psAdminCall('psAdminUpdate',{no,active:true});
   if(act==='archive'){ if(!confirm('Move '+no+' ('+m.name+') to the archive? The account stays paused and keeps all its data. You can restore it later.')) return; psSess.archOpen=true; return psAdminCall('psAdminArchive',{no,archived:true}); }
   if(act==='unarchive') return psAdminCall('psAdminArchive',{no,archived:false});
+  if(act==='trialNew') return psAdminCall('psAdminTrial',{op:'create',name:document.getElementById('psTName').value,email:document.getElementById('psTEmail').value});
+  if(act==='trialExt') return psAdminCall('psAdminTrial',{op:'extend',no,days:7});
+  if(act==='trialFull'){ if(!confirm('Make '+no+' ('+m.name+') a full member account? All its data is kept; the trial limits end.')) return; return psAdminCall('psAdminTrial',{op:'convert',no}); }
   if(act==='delete'){ const t=prompt('Delete '+no+' ('+m.name+') for good?\n\nThe account is removed and the member number can be used again. Their Drive folder goes to the Drive trash (restorable there for 30 days). Board posts keep their name.\n\nType the member number '+no+' to confirm:');
     if(t==null) return; if(t.trim().toLowerCase()!==no.toLowerCase()){ const er=document.getElementById('psAErr'); if(er) er.textContent='Not deleted: the member number did not match.'; return; }
     return psAdminCall('psAdminDelete',{no,confirm:t.trim()}); }
@@ -4508,7 +4537,7 @@ main.addEventListener('keydown',e=>{
 
 /* ---------- V4.3 My account (change password / email) and forgot-password ---------- */
 function accLoad(){ if(!IS_GAS||!psSess.token) return null; if(psSess.acc&&psSess.accTok===psSess.token) return psSess.acc;
-  if(!psSess.accBusy){ psSess.accBusy=true; gas('psAccount').then(a=>{ psSess.acc=a; psSess.accTok=psSess.token; psSess.accBusy=false; if(psGate().classList.contains('on')&&document.getElementById('accPanel')) psAccountGate(); else if(ui.view==='settings') render(); })
+  if(!psSess.accBusy){ psSess.accBusy=true; gas('psAccount').then(a=>{ psSess.acc=a; if(a&&psSess.role!=='admin'){ psSess.trial=a.trial||null; psKeep(); psWho(); psTrialBar(); } psSess.accTok=psSess.token; psSess.accBusy=false; if(psGate().classList.contains('on')&&document.getElementById('accPanel')) psAccountGate(); else if(ui.view==='settings') render(); })
     .catch(e=>{ psSess.accBusy=false; psSess.accErr=e.message; if(ui.view==='settings') render(); }); }
   return null; }
 function accPanel(){
@@ -4870,11 +4899,13 @@ function upTryOpen0(id,i,mem){
   rows.forEach(w=>{ w.t=w.ans||0; });
   const std=S.standards.find(z=>z.name===r.formula.standard)||null;
   ui.upTry={id,i:+i||0,rows,extra:[],std:std&&std.id,hasSent:Array.isArray(r.sent)&&r.sent.length>0,sentFrom:r.sentFrom||'',name:upApplyName(x,r),mem,memNote:psSess.role==='admin'?(mem?"the member's prices and nutrients":'your master data (the member\'s data is not stored for this request)'):''};
+  if(ui.upTry.rows.some(w=>!w.key&&w.name)) ui.upTry.refBusy=1;   // V4.45: "Loading…" from the first paint, never a flash of "not in your list"
   upTryModal(); upRefLoad(ui.upTry);
 }
 /* V4.40: an ingredient of the request that is not in the RM Matrix gets default values from the server
    (company lab average, then Feedtables); the tables stay on the server, only these rows come back */
-function upRefLoad(T){ const miss=T.rows.filter(w=>!w.key&&w.name); if(!miss.length) return;
+const UP_NODEF_RE=/premix|vitamin|mineral\s*mix|bi\s*-?\s*carb|sodibicurb|\bsoda\b|nahco3|choline|enzyme|phytase|toxin|binder|acidifier|coccidi|antibiotic|probiotic/i;   // V4.45: kept as sent – no default values needed
+function upRefLoad(T){ const miss=T.rows.filter(w=>!w.key&&w.name); if(!miss.length){ T.refBusy=0; return; }
   T.refBusy=1; gas('psRefDefaults',{names:miss.map(w=>w.name),basis:(S.settings&&S.settings.aaBasis)||'total'}).then(d=>{ T.refBusy=0; T.refNote=d&&d.note||'';
     (d&&d.items||[]).forEach(it=>{ const w=miss.find(z=>z.name===it.name); if(!w) return;
       w.ref={src:it.src,missing:it.missing||[],found:!!it.found,refName:it.refName,mineral:!!it.mineral};
@@ -4883,6 +4914,7 @@ function upRefLoad(T){ const miss=T.rows.filter(w=>!w.key&&w.name); if(!miss.len
       T.extra.push(g); w.key=g.id; w.price=''; });
     if(ui.upTry===T&&upModalOn()) upTryModal(); }).catch(e=>{ T.refBusy=0; T.refNote='Default values could not be loaded: '+(e&&e.message||e); if(ui.upTry===T&&upModalOn()) upTryModal(); }); }
 function upRefTag(w,k){ const r=w.ref, g=w.key&&ing(w.key);
+  if(!r.found&&UP_NODEF_RE.test(w.name||'')) return ` <span class="muted small" title="Premix, additive or soda: kept at the amount sent, so no default values are needed">kept as sent</span>`;
   if(!r.found) return ` <span class="neg small" title="Not in your RM Matrix and no default values were found">not in your list · no default</span>`;
   const tip=`Not in your RM Matrix. ${UP_REF_LBL} applied (±5%)${psSess.role==='admin'&&r.src?' – '+r.src:''}.${r.missing.length?' No default for: '+r.missing.join(', ')+'.':''}`;
   return ` <span class="upref" title="${esc(tip)}">ⓘ default</span>${g&&!(+g.price>0)?` <input class="uprefp" type="number" step="any" min="0" placeholder="no price, enter Tk/kg" data-k="${k}" value="${w.price||''}">`:''} ${w.confirm?`<span class="uprefc small">Add with ${Object.keys(g.nut||{}).length} default values${+g.price>0?' and '+esc(String(g.price))+' Tk/kg':', no price'}? <button class="btn sm pri" data-act="upRefOk" data-k="${k}">Add</button><button class="btn sm" data-act="upRefNo" data-k="${k}">Cancel</button></span>`:`<button class="linkb small" data-act="upRefAdd" data-k="${k}" title="Save this ingredient, with these values, into your RM Matrix">Add to my matrix</button>`}`; }
@@ -4947,7 +4979,7 @@ function upTryModal0(T){
   mOk=null; modal(`<div class="upamh"><h3>Try in formula</h3><span class="muted small">${esc(T.name)} · trial, not saved${T.memNote?' · prices: '+esc(T.memNote):''}</span><span class="sp"></span><button class="btn sm" data-act="upTryBack" title="Close without saving">✕</button></div>
     ${T.hasSent?'':`<div class="upna">${UP_NA_TXT}</div>`}
     <div class="uptry"><div><table class="uptryt nomark"><thead><tr><th>Ingredient</th><th class="num upu" title="The formula as uploaded">${T.hasSent?'Uploaded':'Uploaded <i>(N/A)</i>'}</th><th class="num" title="Our proposal">Proposed</th><th class="num" title="Proposed − Uploaded">Diff</th><th class="num">Trial %</th></tr></thead><tbody>
-      ${T.rows.map((w,k)=>`<tr class="${(w.sent||0)>0&&!(w.ans>0)?'gone':''}"><td>${esc(w.name)}${w.ref?upRefTag(w,k):w.key?'':` <span class="neg small">${T.refBusy?'looking up defaults…':psSess.role==='admin'?"not in the member's list":'not in your list'}</span>`}${w.key&&!w.ref&&upIsFixed(ing(w.key))?' <span class="muted small">fixed</span>':''}</td>
+      ${T.rows.map((w,k)=>`<tr class="${(w.sent||0)>0&&!(w.ans>0)?'gone':''}"><td>${esc(w.name)}${w.ref?upRefTag(w,k):w.key?'':` <span class="neg small">${T.refBusy?'Loading default values…':UP_NODEF_RE.test(w.name||'')?'kept as sent':psSess.role==='admin'?"not in the member's list":'not in your list'}</span>`}${w.key&&!w.ref&&upIsFixed(ing(w.key))?' <span class="muted small">fixed</span>':''}</td>
         <td class="num upu${T.hasSent?'':' muted'}">${T.hasSent?(w.sent!=null?PCTs(w.sent):'–'):'N/A'}</td><td class="num">${w.ans!=null?PCTs(w.ans):'–'}</td>${T.hasSent?upDiffCell(w):'<td class="num muted">–</td>'}
         <td class="num"><input class="uptryi" type="number" step="any" min="0" max="100" data-k="${k}" value="${pctInS(w.t)}"></td></tr>`).join('')}</tbody></table>
       ${T.refNote?`<p class="small muted">${esc(T.refNote)}</p>`:''}
@@ -5048,7 +5080,7 @@ function upList(){
     <button class="${F.sort==='old'?'on':''}" data-act="upFilt" data-k="sort" data-v="old" title="Process in the order received">Oldest first</button><button class="${F.sort==='new'?'on':''}" data-act="upFilt" data-k="sort" data-v="new">Newest first</button></div>`;
   const body=!L?'<p class="muted">Loading…</p>':upL.err?`<p class="neg">${esc(upL.err)}</p>`:!items.length?`<p class="muted">No requests here${L&&L.items&&L.items.length?` with this filter – ${L.items.length} in all. <button class="linkb" data-act="upFilt" data-k="st" data-v="all">Show all</button>`:'.'}</p>`:
     `<table class="uptab nomark"><thead><tr><th>Received</th>${admin?'<th>Member</th>':''}<th>Type</th><th>File</th><th>Status</th><th></th></tr></thead><tbody>${items.map(x=>{ const on=ui.upOpen===x.id;
-      return `<tr class="uprow ${on?'on':''} ${/^L3/.test(x.level)?'l3':''}" data-act="upOpen" data-id="${esc(x.id)}"><td>${dtm(x.at)}</td>${admin?`<td>${x.test?'<span class="upst no" title="Sent by the administrator to test; not in the member statistics">TEST</span> ':''}${esc(x.memberNo)} <span class="muted">${esc(x.memberName)}</span></td>`:''}<td>${esc(upLvName(x.level))}</td><td class="upfn">${esc(x.file)}</td><td>${upStatus(x)}${upWhyShort(x)?`<div class="upwhyl">${esc(upWhyShort(x))}</div>`:''}</td><td class="muted">${x.hasFormula?svgI('flask')+(upNRes(x)>1?upNRes(x):''):''}${on?'▴':'▾'}</td></tr>${on?upDetail(x,admin):''}`; }).join('')}</tbody></table>`;
+      return `<tr class="uprow ${on?'on':''} ${/^L3/.test(x.level)?'l3':''}" data-act="upOpen" data-id="${esc(x.id)}"><td>${dtm(x.at)}</td>${admin?`<td>${x.test?'<span class="upst no" title="Sent by the administrator to test; not in the member statistics">TEST</span> ':''}${x.trial?'<span class="trialchip" title="Trial account">Trial</span> ':''}${x.archived?'<span class="muted small" title="Answered more than 90 days ago; moved to the archive, still readable">archived</span> ':''}${esc(x.memberNo)} <span class="muted">${esc(x.memberName)}</span></td>`:''}<td>${esc(upLvName(x.level))}</td><td class="upfn">${esc(x.file)}</td><td>${upStatus(x)}${upWhyShort(x)?`<div class="upwhyl">${esc(upWhyShort(x))}</div>`:''}</td><td class="muted">${x.hasFormula?svgI('flask')+(upNRes(x)>1?upNRes(x):''):''}${on?'▴':'▾'}</td></tr>${on?upDetail(x,admin):''}`; }).join('')}</tbody></table>`;
   return `<section class="card uplist"><div class="upsec"><h3>${admin?'All requests':'My requests'}</h3>${admin?'<span class="muted small">Set "Needs review" while you check one; the member then sees "In review" and no answer.</span>':''}<span class="sp"></span><button class="btn sm" data-act="upRefresh" title="Load the newest">↻ Refresh</button></div>${admin?chips:''}${body}</section>`;
 }
 /* V4.22: My requests – the member's requests as a board; a row opens the whole answer. The administrator sees every request here, with filters. */
@@ -5056,9 +5088,9 @@ function upList(){
    answered by the administrator, still waiting for review */
 function upWeek(){
   const L=upL.list&&upL.list.items; if(!L) return '';
-  const since=Date.now()-7*864e5, W=L.filter(x=>x.at>=since&&!x.test), by=k=>W.filter(x=>x.handledBy===k).length;
+  const since=Date.now()-7*864e5, W=L.filter(x=>x.at>=since&&!x.test&&!x.trial), TR=L.filter(x=>x.at>=since&&x.trial).length, by=k=>W.filter(x=>x.handledBy===k).length;
   const auto=by('Auto'), cl=by('Claude draft'), ad=by('Admin'), wait=W.filter(x=>/^needs review/i.test(x.status||'')).length;
-  return `<div class="upwk" title="Requests received in the last 7 days and who answered them"><b>Last 7 days</b><span>${W.length} received</span><span>Auto ${auto}${W.length?` (${Math.round(auto/W.length*100)}%)`:''}</span><span>Claude draft ${cl}</span><span>Admin ${ad}</span><span class="${wait?'neg':''}">Needs review ${wait}</span></div>`;
+  return `<div class="upwk" title="Requests received in the last 7 days and who answered them"><b>Last 7 days</b><span>${W.length} received</span><span>Auto ${auto}${W.length?` (${Math.round(auto/W.length*100)}%)`:''}</span><span>Claude draft ${cl}</span><span>Admin ${ad}</span><span class="${wait?'neg':''}">Needs review ${wait}</span>${TR?`<span title="Requests from trial accounts, not counted above">Trial ${TR}</span>`:''}</div>`;
 }
 function viewMyReq(){
   if(!psSess.token) return `<div class="card upw"><p class="muted">Please sign in to see your requests.</p></div>`;
@@ -5067,8 +5099,8 @@ function viewMyReq(){
   const L=upL.list, seen=upSeen(), n=upNewCount();
   const body=!L?'<p class="muted">Loading…</p>':upL.err?`<p class="neg">${esc(upL.err)}</p>`:!L.items.length?`<p class="muted">No requests yet. <a href="#" data-view="upload">Send your formula</a> for a review.</p>`:
     `<table class="uptab upboard nomark"><thead><tr><th>Received</th><th>Type</th><th>File</th><th class="num">Formulas</th><th>Status</th><th>Answered</th></tr></thead><tbody>${L.items.map(x=>{ const nw=upIsNew(x,seen), nf=upNRes(x);
-      return `<tr class="uprow ${nw?'new':''}" data-act="upView" data-id="${esc(x.id)}" title="Open the request and its answer"><td>${dtm(x.at)}</td><td>${nw?'<i class="updot" title="New answer"></i>':''}${esc(upLvName(x.level))}</td><td class="upfn">${esc(x.file)}</td><td class="num">${nf||''}</td><td>${upStatus(x)}${nw?' <span class="upnew">New</span>':''}${upWhyShort(x)?`<div class="upwhyl">${esc(upWhyShort(x))}</div>`:''}</td><td>${x.answeredAt?dtm(x.answeredAt):'<span class="muted">—</span>'}</td></tr>`; }).join('')}</tbody></table>`;
-  return `<div class="upg upsolo"><div class="uphd"><h2>${svgI('ai')} My requests</h2><span class="muted">${n?`<b>${n} new answer${n>1?'s':''}</b> · `:''}click a row to see the answer</span><span class="sp"></span><button class="btn sm" data-act="upRefresh" title="Load the newest">↻ Refresh</button><a class="btn sm pri" href="#" data-view="upload">+ New request</a></div>
+      return `<tr class="uprow ${nw?'new':''}" data-act="upView" data-id="${esc(x.id)}" title="Open the request and its answer"><td>${dtm(x.at)}</td><td>${nw?'<i class="updot" title="New answer"></i>':''}${esc(upLvName(x.level))}</td><td class="upfn">${esc(x.file)}</td><td class="num">${nf||''}</td><td>${upStatus(x)}${x.archived?' <span class="muted small" title="Answered more than 90 days ago; kept in the archive">archived</span>':''}${nw?' <span class="upnew">New</span>':''}${upWhyShort(x)?`<div class="upwhyl">${esc(upWhyShort(x))}</div>`:''}</td><td>${x.answeredAt?dtm(x.answeredAt):'<span class="muted">—</span>'}</td></tr>`; }).join('')}</tbody></table>`;
+  return `<div class="upg upsolo"><div class="uphd"><h2>${svgI('ai')} My requests</h2><span class="muted">${n?`<b>${n} new answer${n>1?'s':''}</b> · `:''}click a row to see the answer · answers older than 90 days are archived and stay here</span><span class="sp"></span><button class="btn sm" data-act="upRefresh" title="Load the newest">↻ Refresh</button><a class="btn sm pri" href="#" data-view="upload">+ New request</a></div>
     <section class="card upbw">${body}</section></div>`;
 }
 function viewUpload(){

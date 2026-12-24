@@ -1,5 +1,19 @@
 # PathwaySolution changelog
 
+## V4.45 (2026-12-24)
+
+- **7-day trial accounts.** Members → "Create trial account" (name / company, optional email) makes a member number TRnnnn and a password, shown once. Nothing is mailed.
+  - Starts like a new member: Bangladesh default formulas; only our own additives, with no price.
+  - Raw-material prices are taken from the test account (Script Property `PS_TRIAL_PRICES_FROM`, default: the first member whose number or name contains "test"; else the master prices) and each is moved 5–10 % up or down, so real prices are never shown as they are.
+  - 7 days from the first sign-in. AI Review: at most 3 requests.
+  - The page shows "Trial · N days left" next to the name, and a bar 2 days before the end.
+  - After the end: no sign-in (old sessions end too); the sign-in box shows "Request full account", which mails the administrator (at most once a day).
+  - Admin list: trial status, days left, AI requests used, "asked for full"; **+7 days** and **Make full member** (all data kept).
+  - Trial requests are marked and left out of the 7-day numbers (shown as "Trial n").
+- **90-day archive (daily job).** Requests answered more than 90 days ago move from "Uploads" to "Uploads_archive" (same book), and their Drive files (result formulas, review package, uploaded copy) move to the folder "archive". Nothing is deleted. Received and Needs review requests stay, however old. Members and the team still see archived requests (marked "archived") and can open the answers. Trials that ended more than 30 days ago are paused and archived (data kept; delete by hand if wanted). The daily trigger sets itself up the first time the administrator opens My requests, or run `psInstallDailyTrigger` once.
+- **Default values:** "Loading default values…" from the start (no flash of "not in your list"). "Soya" (and Soy, Soyabean meal …) finds the soybean meal defaults. Premix, vitamins, soda/bicarb and other additives are "kept as sent" instead of being flagged as missing.
+- **Server change:** Code.gs, Board.gs.
+
 ## V4.44 (2026-12-24)
 
 Live persona test (P1 / P2):

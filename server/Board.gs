@@ -212,8 +212,9 @@ function who_(sess) {
   if (s.role === 'admin') { requireAdmin_(sess); return { admin: true, no: ADMIN_LOGIN, name: 'Administrator' }; }
   const m = memberByNo_(s.no);
   if (!m || m.no === MASTER_NO || !m.pw || m.pw.v !== s.v) throw new Error(SESSION_ENDED);
+  if (trialEnded_(m)) throw new Error(TRIAL_ENDED);
   if (!m.active) throw new Error('This member account is paused. Please contact the administrator.');
-  return { admin: false, no: m.no, name: m.name };
+  return { admin: false, no: m.no, name: m.name, trial: !!m.trial };
 }
 
 /** p = {board:'notice'|'free'} → newest first, pinned posts on top. */
@@ -583,6 +584,10 @@ function psUploadSend(sess, p) {
     const recent = rows_(sh).filter(function (r) { return ms_(r[0]) > since; });
     const mine = recent.filter(function (r) { return String(r[2]).replace(/^'/, '') === w.no; }).length;
     const exempt = test || upExempt_(w, m);   // V4.31: test accounts listed in PS_UPLOAD_LIMIT_EXEMPT skip the per-member limit
+    if (m.trial) {   // V4.45: a trial account sends at most TRIAL_UPLOADS requests in all (archived ones count too)
+      const used = rows_(sh).concat(upArchRows_()).filter(function (r) { return upStr_(r[2]) === w.no; }).length;
+      if (used >= TRIAL_UPLOADS) throw new Error('A trial account can send ' + TRIAL_UPLOADS + ' AI Review requests. Ask us for a full account to send more.');
+    }
     if (mine >= UP_PER_DAY && !exempt) throw new Error('You can send up to ' + UP_PER_DAY + ' files in 24 hours. Please try again later.');
     if (recent.length >= UP_ALL_PER_DAY) throw new Error('We have received many files today. Please try again tomorrow.');
     const id = 'U' + now.toString(36).toUpperCase() + ('0' + Math.floor(Math.random() * 1296).toString(36).toUpperCase()).slice(-2);
@@ -845,10 +850,16 @@ function upFillSent_(results, r, alsoData) {
 function upMine_(w, r) { return w.admin || upStr_(r[2]) === w.no; }
 /** The signed-in member's requests (the administrator: everyone's), newest first. */
 function psUploadList(sess) {
-  const w = who_(sess), R = upRows_();
-  const items = R.v.filter(function (r) { return upStr_(r[1]) && upMine_(w, r); }).map(function (r) { return upItem_(r, w.admin); });
+  const w = who_(sess), R = upRows_(), A = upArchRows_();
+  const items = R.v.filter(function (r) { return upStr_(r[1]) && upMine_(w, r); }).map(function (r) { return upItem_(r, w.admin); })
+    .concat(A.filter(function (r) { return upStr_(r[1]) && upMine_(w, r); }).map(function (r) { const o = upItem_(r, w.admin); o.archived = true; return o; }));   // V4.45
+  if (w.admin) {
+    const tr = {}; try { allMembers_().forEach(function (m) { if (m.trial) tr[m.no] = true; }); } catch (e) {}
+    items.forEach(function (o) { if (tr[o.memberNo]) o.trial = true; });
+    psEnsureDaily_();
+  }
   items.sort(function (a, b) { return b.at - a.at; });
-  return { admin: w.admin, items: items.slice(0, UP_LIST_MAX) };
+  return { admin: w.admin, items: items.slice(0, UP_LIST_MAX), archiveDays: ARCH_DAYS };
 }
 /** Administrator: p = {id, status: 'Received' | 'Needs review' | 'Answered'} → the updated request. "Answered" needs an answer or a result formula. */
 function psUploadSetStatus(sess, p) {
@@ -874,9 +885,12 @@ function psUploadSetStatus(sess, p) {
 }
 /** One request with its result formula (if any). */
 function psUploadGet(sess, id) {
-  const w = who_(sess), R = upRows_(), f = upFind_(R, id);
+  const w = who_(sess), R = upRows_();
+  let f = upFind_(R, id), arch = false;
+  if (!f) { f = upFind_({ v: upArchRows_() }, id); arch = !!f; }   // V4.45: archived requests stay readable
   if (!f || !upMine_(w, f.v)) throw new Error('This request was not found.');
   const o = upItem_(f.v, w.admin);
+  if (arch) o.archived = true;
   const rr = o.hasFormula ? upReadResults_(f.v) : { results: [] };   // hasFormula is false for a member while in review
   o.results = rr.results;
   if (rr.error && w.admin) o.resultsError = rr.error;
@@ -1113,7 +1127,8 @@ const REF_ALIAS = { 'mcp': 'monocalcium phosphate', 'monocalcium phosphate': 'mo
   'dicalcium phosphate': 'dicalcium phosphate dihydrate', 'ls': 'limestone', 'lsp': 'limestone', 'limestone': 'limestone', 'limestone powder': 'limestone',
   'soya oil': 'soybean oil', 'soybean oil': 'soybean oil', 'sodium bi carb': 'sodium bicarbonate', 'sodium bicarbonate': 'sodium bicarbonate',
   'sodibicurb': 'sodium bicarbonate', 'soda': 'sodium bicarbonate', 'salt': 'sodium chloride', 'maize': 'maize', 'corn': 'maize',
-  'soya meal': 'soybean meal', 'soybean meal': 'soybean meal', 'sbm': 'soybean meal', 'wheat': 'wheat', 'rice bran': 'rice bran',
+  'soya meal': 'soybean meal', 'soybean meal': 'soybean meal', 'sbm': 'soybean meal', 'soya': 'soybean meal', 'soy': 'soybean meal',
+  'soyabean meal': 'soybean meal', 'soya bean meal': 'soybean meal', 'soymeal': 'soybean meal', 'soya doc': 'soybean meal', 'soybean': 'soybean meal', 'wheat': 'wheat', 'rice bran': 'rice bran',
   'fish meal': 'fish meal', 'palm oil': 'palm oil', 'ddgs': 'maize distillers dried grains with solubles' };
 /* the company lab rows that stand for a generic name (lab names are codes like "3_ GR YEL CORN-(US)") */
 const LAB_ALIAS = { 'maize': 'GR YEL CORN-(US)', 'soybean meal': 'SOYBEAN MEAL-LOC', 'wheat': 'GR WHEAT', 'rice bran': 'RICE BRAN POLISH',
@@ -1223,4 +1238,72 @@ function psRefDefaults(sess, p) {
       missing: need.filter(function (k) { return nut[k] == null; }) };
   });
   return { items: items, note: ft.error && admin ? 'Feedtables reference not found: ' + ft.error : '' };
+}
+
+/* ---------------- V4.45: 90-day archive and daily jobs ----------------
+ * Once a day (psDailyJobs, a time trigger made by psInstallDailyTrigger, or set up by itself the first time the
+ * administrator opens the request list): requests answered more than ARCH_DAYS days ago move from the sheet "Uploads" to
+ * "Uploads_archive" (same book, same columns), and their Drive files (result formulas, review package, uploaded copy)
+ * move to the folder "archive" in PathwaySolution_V4_members. Nothing is deleted. Requests still Received or in
+ * Needs review stay where they are, however old. Members and the team still see archived requests (marked archived). */
+const ARCH_DAYS = 90, ARCH_SHEET = 'Uploads_archive', ARCH_MAX_PER_RUN = 300;
+function upArchSheet_() {
+  const b = upBook_(); let sh = b.getSheetByName(ARCH_SHEET);
+  if (!sh) { sh = b.insertSheet(ARCH_SHEET); sh.getRange(1, 1, 1, UP_HEAD.length).setValues([UP_HEAD]).setFontWeight('bold').setBackground('#e3f1e7'); sh.setFrozenRows(1); }
+  else ensureHead_(sh, UP_HEAD);
+  return sh;
+}
+function upArchRows_() {
+  try { const sh = upBook_().getSheetByName(ARCH_SHEET); return sh ? rows_(sh) : []; } catch (e) { return []; }
+}
+function upCountByMember_() {
+  const n = {}; rows_(upSheet_()).concat(upArchRows_()).forEach(function (r) { const k = upStr_(r[2]); if (k) n[k] = (n[k] || 0) + 1; });
+  return n;
+}
+function archFolder_() { const r = root_(), it = r.getFoldersByName('archive'); return it.hasNext() ? it.next() : r.createFolder('archive'); }
+/** Moves the finished requests older than ARCH_DAYS. Returns {moved, files}. */
+function archiveUploads_(now) {
+  now = now || Date.now();
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(30000)) return { moved: 0, files: 0, busy: true };
+  try {
+    const sh = upSheet_(), v = rows_(sh), cut = now - ARCH_DAYS * 864e5, pick = [];
+    v.forEach(function (r, i) { if (pick.length < ARCH_MAX_PER_RUN && upStr_(r[1]) && ms_(r[0]) && ms_(r[0]) < cut && /^answered/i.test(upStr_(r[9]))) pick.push({ i: i + 2, r: r }); });
+    if (!pick.length) return { moved: 0, files: 0 };
+    const ash = upArchSheet_(), W = UP_HEAD.length;
+    // text cells keep their leading apostrophe, so member numbers such as 0012 stay text
+    const out = pick.map(function (x) { const a = x.r.slice(0, W); while (a.length < W) a.push(''); return a.map(function (c) { return typeof c === 'string' && c !== '' ? "'" + c : c; }); });
+    ash.getRange(ash.getLastRow() + 1, 1, out.length, W).setValues(out);
+    let files = 0, af = null;
+    pick.forEach(function (x) { [12, 22, 26].forEach(function (c) { const id = upStr_(x.r[c]); if (!id) return;
+      try { af = af || archFolder_(); DriveApp.getFileById(id).moveTo(af); files++; } catch (e) { Logger.log('Archive file ' + id + ': ' + e); } }); });
+    for (let k = pick.length - 1; k >= 0; k--) sh.deleteRow(pick[k].i);
+    return { moved: pick.length, files: files };
+  } finally { lock.releaseLock(); }
+}
+/** Trials that ended more than TRIAL_KEEP_DAYS days ago are paused and archived (all data kept, never deleted). */
+function trialSweep_(now) {
+  now = now || Date.now(); let n = 0;
+  allMembers_().forEach(function (m) {
+    const t = trialInfo_(m, now);
+    if (!t || !t.ended || m.archived || now - t.ends < TRIAL_KEEP_DAYS * 864e5) return;
+    m.active = false; m.archived = now; m.trial.autoArchived = true; putMember_(m); n++;
+  });
+  return n;
+}
+/** The daily job. */
+function psDailyJobs() {
+  const a = archiveUploads_(), t = trialSweep_();
+  Logger.log('Daily: ' + a.moved + ' requests archived (' + a.files + ' files), ' + t + ' ended trials archived');
+  return { archived: a, trials: t };
+}
+/** Run once in the editor (Run → psInstallDailyTrigger), or let the request list set it up by itself. */
+function psInstallDailyTrigger() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'psDailyJobs') ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('psDailyJobs').timeBased().everyDays(1).atHour(3).create();
+  PropertiesService.getScriptProperties().setProperty('PS_DAILY_TRIGGER', String(Date.now()));
+  return 'psDailyJobs will run every day at about 3 am (' + Session.getScriptTimeZone() + ')';
+}
+function psEnsureDaily_() {
+  try { if (PropertiesService.getScriptProperties().getProperty('PS_DAILY_TRIGGER')) return; psInstallDailyTrigger(); } catch (e) { Logger.log('Daily trigger not set up: ' + e); }
 }

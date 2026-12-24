@@ -61,7 +61,7 @@ function doPost(e) {
       psCommentAdd: psCommentAdd, psCommentDelete: psCommentDelete,
       psRevisionAdd: psRevisionAdd,   // V4.10: suggested revision of a formula attached to a Free board post
       psUploadSend: psUploadSend,
-      psUploadList: psUploadList, psUploadGet: psUploadGet, psUploadAnswer: psUploadAnswer, psUploadDecide: psUploadDecide, psUploadSetStatus: psUploadSetStatus, psBdStandards: psBdStandards, psReviewDraftsNow: psReviewDraftsNow, psRefDefaults: psRefDefaults };   // V4.17: AI Review   // V4.16 (Board.gs): a member sends a file for review to the owner's Gmail
+      psUploadList: psUploadList, psUploadGet: psUploadGet, psUploadAnswer: psUploadAnswer, psUploadDecide: psUploadDecide, psUploadSetStatus: psUploadSetStatus, psBdStandards: psBdStandards, psReviewDraftsNow: psReviewDraftsNow, psRefDefaults: psRefDefaults, psAdminTrial: psAdminTrial, psTrialRequest: psTrialRequest };   // V4.45: trial accounts   // V4.17: AI Review   // V4.16 (Board.gs): a member sends a file for review to the owner's Gmail
     if (typeof req.fn !== 'string' || !Object.prototype.hasOwnProperty.call(fns, req.fn)) throw new Error('Unknown request.');
     out = { ok: true, result: fns[req.fn].apply(null, Array.isArray(req.args) ? req.args : []) };
   } catch (err) {
@@ -96,11 +96,13 @@ function psLogin(input, password, remember) {
   checkLock_(cache, key);
   if (!m && hasPendingRequest_(typed)) { fail_(cache, key); throw new Error(PENDING_LOGIN); }   // V4.6.1
   if (!m || !m.pw || !pwOk_(pw, m.pw)) { fail_(cache, key); throw new Error('Wrong member number or password.'); }
+  if (m.trial && !m.trial.start) { m.trial.start = Date.now(); putMember_(m); }   // V4.45: the trial clock starts at the first sign-in
+  if (trialEnded_(m)) { cache.remove('fail:' + key); throw new Error(TRIAL_ENDED); }
   if (!m.active) throw new Error('This member account is paused. Please contact the administrator.');
   cache.remove('fail:' + key);
   noteVisit_(m.no, Date.now());   // V4.8: last sign-in and sign-in count
   const token = newSession_({ role: 'member', no: m.no, v: m.pw.v }, remember === true);
-  return { role: 'member', user: m.no, token: token, member: { no: m.no, name: m.name } };
+  return { role: 'member', user: m.no, token: token, member: { no: m.no, name: m.name, trial: trialInfo_(m) } };
 }
 
 function psLogout(sess) {
@@ -327,13 +329,14 @@ function me_(sess) {
   }
   const m = memberByNo_(s.no);
   if (!m || m.no === MASTER_NO || !m.pw || m.pw.v !== s.v) throw new Error(SESSION_ENDED);
+  if (trialEnded_(m)) throw new Error(TRIAL_ENDED);
   if (!m.active) throw new Error('This member account is paused. Please contact the administrator.');
   return { admin: false, s: s, rec: m };
 }
 function psAccount(sess) {
   const c = me_(sess);
   if (c.admin) return { role: 'admin', no: ADMIN_LOGIN, name: 'Administrator', email: PropertiesService.getScriptProperties().getProperty('adminEmail') || '' };
-  return { role: 'member', no: c.rec.no, name: c.rec.name, email: c.rec.email || '' };
+  return { role: 'member', no: c.rec.no, name: c.rec.name, email: c.rec.email || '', trial: trialInfo_(c.rec) };
 }
 /** Checks the current password the same way as sign-in (counts wrong tries, locks after 5). */
 function checkOwnPw_(c, pw) {
@@ -595,6 +598,7 @@ function ctx_(sess) {
   }
   const m = memberByNo_(s.no);
   if (!m || m.no === MASTER_NO || m.no !== no || !m.pw || m.pw.v !== s.v) throw new Error(SESSION_ENDED);
+  if (trialEnded_(m)) throw new Error(TRIAL_ENDED);
   if (!m.active) throw new Error('This member account is paused. Please contact the administrator.');
   return { admin: false, member: m, folder: DriveApp.getFolderById(m.folderId) };
 }
@@ -643,7 +647,9 @@ function memberByNo_(no) {
 }
 function putMember_(m) { PropertiesService.getScriptProperties().setProperty('m:' + m.no.toLowerCase(), JSON.stringify(m)); }
 function adminList_() {
-  return allMembers_().map(function (m) {
+  const all = allMembers_();
+  let used = {}; if (all.some(function (m) { return m.trial; })) try { used = upCountByMember_(); } catch (e) {}
+  return all.map(function (m) {
     let last = null;
     const cached = CacheService.getScriptCache().get('ls:' + m.no.toLowerCase());   // V4.13: set on each save
     if (cached) { try { last = JSON.parse(cached); } catch (e) {} }
@@ -653,7 +659,7 @@ function adminList_() {
     }
     const v = visitsOf_(m.no);
     return { no: m.no, name: m.name, email: m.email || '', active: m.active, archived: m.archived || null, master: m.no === MASTER_NO, hasPw: !!m.pw, last: last,
-      visits: { n: v.n, last: v.last, first: v.first } };
+      visits: { n: v.n, last: v.last, first: v.first }, trial: m.trial ? Object.assign(trialInfo_(m), { uploads: used[m.no] || 0, max: TRIAL_UPLOADS }) : null };
   });
 }
 /* ---------------- V4.8: member sign-ins ----------------
@@ -838,4 +844,106 @@ function cleanMemberDataV462() {
   });
   Logger.log(log.join('\n'));
   return log;
+}
+
+/* ---------------- V4.45: 7-day trial accounts ----------------
+ * The administrator makes a trial account ("Create trial account"): a member number TRnnnn and a password, shown once.
+ * Nothing is mailed. The account starts like any new member (master data, Bangladesh default formulas, only our own
+ * additives, with no price), but every raw-material price is moved 5–10 % up or down from the test account's price, so real
+ * prices are never shown as they are. Script Property PS_TRIAL_PRICES_FROM = the member number or name to take
+ * prices from (default: the first member whose number or name contains "test"; without one, the master prices).
+ * The 7 days count from the first sign-in. AI Review: at most TRIAL_UPLOADS requests. After the end the account cannot sign
+ * in; the page shows "Trial ended" with "Request full account" (mails the administrator). The daily job (Board.gs,
+ * psDailyJobs) archives a trial TRIAL_KEEP_DAYS after its end (paused, all data kept, never deleted). The administrator
+ * can extend a trial or make it a full member account, keeping all data. */
+const TRIAL_DAYS = 7, TRIAL_UPLOADS = 3, TRIAL_KEEP_DAYS = 30, TRIAL_WARN_DAYS = 2;
+const TRIAL_ENDED = 'Your 7-day trial has ended. Thank you for trying PathwaySolution.';
+function trialInfo_(m, now) {
+  if (!m || !m.trial) return null;
+  now = now || Date.now();
+  const t = m.trial, days = +t.days || TRIAL_DAYS, ends = t.start ? t.start + days * 864e5 : 0;
+  return { start: t.start || 0, days: days, ends: ends, left: ends ? Math.max(0, Math.ceil((ends - now) / 864e5)) : days,
+    ended: !!ends && now >= ends, warn: !!ends && now < ends && ends - now <= TRIAL_WARN_DAYS * 864e5, requested: t.requested || 0, max: TRIAL_UPLOADS };
+}
+function trialEnded_(m) { const t = trialInfo_(m); return !!(t && t.ended); }
+
+/** Administrator: p = {op:'create', name, email} | {op:'extend', no, days} | {op:'convert', no} */
+function psAdminTrial(sess, p) {
+  requireAdmin_(sess);
+  p = p || {};
+  if (p.op === 'create') {
+    let no = '';
+    for (let i = 0; i < 20 && !no; i++) { const c = 'TR' + ('000' + secureInt_(10000)).slice(-4); if (!memberByNo_(c)) no = c; }
+    if (!no) throw new Error('Could not make a free trial number. Please try again.');
+    const name = String(p.name || '').trim().slice(0, 80) || 'Trial ' + no;
+    const password = randomPw_();
+    createMember_({ no: no, name: name, email: p.email, from: 'master' }, hashPw_(password, 1));
+    const m = memberByNo_(no);
+    m.trial = { days: TRIAL_DAYS, created: Date.now() };
+    putMember_(m);
+    let priced = 0; try { priced = trialPrices_(m); } catch (e) { Logger.log('Trial prices ' + no + ': ' + e); }
+    return { members: adminList_(), password: password, no: no, trial: true, priced: priced };
+  }
+  const m = memberByNo_(p.no);
+  if (!m || !m.trial) throw new Error('Trial account not found.');
+  if (p.op === 'extend') {
+    const add = Math.min(60, Math.max(1, Math.floor(+p.days || TRIAL_DAYS)));
+    const t = trialInfo_(m);
+    // an ended trial starts again from today; a running one gets the days on top
+    if (t.ended) { m.trial.start = Date.now(); m.trial.days = add; } else m.trial.days = (+m.trial.days || TRIAL_DAYS) + add;
+    if (m.trial.autoArchived) { delete m.archived; m.active = true; delete m.trial.autoArchived; }
+    putMember_(m);
+    return { members: adminList_() };
+  }
+  if (p.op === 'convert') {
+    delete m.trial; delete m.archived; m.active = true;   // a full member account, with all its data
+    putMember_(m);
+    return { members: adminList_() };
+  }
+  throw new Error('Unknown request.');
+}
+
+/** Raw-material prices of a new trial account: the test account's (or the master's) price moved 5–10 % up or down.
+ *  Additives keep no price. Returns how many prices were set. */
+function trialPrices_(m) {
+  const props = PropertiesService.getScriptProperties(), want = String(props.getProperty('PS_TRIAL_PRICES_FROM') || '').trim().toLowerCase();
+  const src = allMembers_().filter(function (x) { return x.no !== MASTER_NO && !x.trial && x.no !== m.no; })
+    .filter(function (x) { return want ? (x.no.toLowerCase() === want || x.name.toLowerCase() === want) : /test/i.test(x.no + ' ' + x.name); })[0];
+  const base = {};
+  if (src) try {
+    const se = JSON.parse(readText_(newestJson_(DriveApp.getFolderById(src.folderId)))), sd = se.data || se;
+    (sd.ingredients || []).forEach(function (g) { if (+g.price > 0 && !isAdditive_(g) && (!g.cur || g.cur === 'BDT')) base[normIng_(g.name)] = +g.price; });
+  } catch (e) { Logger.log('Trial price source ' + src.no + ': ' + e); }
+  const folder = DriveApp.getFolderById(m.folderId), f = newestJson_(folder);
+  const env = JSON.parse(readText_(f)), d = env.data || env, byId = {};
+  let n = 0;
+  (d.ingredients || []).forEach(function (g) {
+    if (isAdditive_(g) || g.premixId) { g.price = 0; byId[g.id] = 0; return; }
+    const b = base[normIng_(g.name)] != null ? base[normIng_(g.name)] : (!g.cur || g.cur === 'BDT' ? +g.price : 0);
+    if (!(b > 0)) { byId[g.id] = +g.price || 0; return; }
+    const r = (0.05 + Math.random() * 0.05) * (Math.random() < 0.5 ? -1 : 1);
+    g.price = Math.round(b * (1 + r) * 100) / 100; delete g.cur; delete g.est; g.source = 'Trial – indicative price'; byId[g.id] = g.price; n++;
+  });
+  (d.archive || []).forEach(function (a) { if (a.at && a.at.prices) Object.keys(a.at.prices).forEach(function (id) { a.at.prices[id] = byId[id] != null ? byId[id] : 0; }); });
+  d.priceLog = [];
+  const now = Date.now(), text = stamp_(JSON.stringify(env), m.no, 'admin', now);
+  f.setContent(text); f.setDescription(JSON.stringify({ savedBy: 'admin', savedAt: now, size: text.length }));
+  return n;
+}
+
+/** Trial ended: the member asks for a full account (password checked as at sign-in). Mails the administrator once a day at most. */
+function psTrialRequest(input, password) {
+  const typed = String(input || '').trim().toLowerCase(), pw = String(password || '');
+  const cache = CacheService.getScriptCache();
+  const m = allMembers_().filter(function (x) { return x.no !== MASTER_NO && (x.no.toLowerCase() === typed || x.name.toLowerCase() === typed); })[0];
+  const key = m ? m.no.toLowerCase() : 'x:' + typed;
+  checkLock_(cache, key);
+  if (!m || !m.pw || !pwOk_(pw, m.pw)) { fail_(cache, key); throw new Error('Wrong member number or password.'); }
+  if (!m.trial) throw new Error('This is not a trial account.');
+  if (m.trial.requested && Date.now() - m.trial.requested < 864e5) return { ok: true, again: true };
+  m.trial.requested = Date.now(); putMember_(m);
+  const to = adminEmail_();
+  if (to) try { MailApp.sendEmail({ to: to, subject: '[PS Trial] Full account request: ' + m.no + ' ' + m.name,
+    body: 'The trial account ' + m.no + ' (' + m.name + (m.email ? ', ' + m.email : '') + ') asks for a full account.\n\nOpen Members in PathwaySolution and use "Make full member" (all data is kept) or "Extend".\n', name: APP_TITLE }); } catch (e) { Logger.log('Trial request mail: ' + e); }
+  return { ok: true };
 }
