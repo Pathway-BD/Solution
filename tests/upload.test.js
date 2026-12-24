@@ -524,6 +524,10 @@ test('UI: automatic review – a 3-stage file gives 3 least-cost results within 
       const out = ['Sodium Bicarbonate', 'Sodium Bi carb', 'Soda bicarb', 'NaHCO3', 'Soda', 'Bicarbonate'].map(n => (upMatchIng(n) || {}).id);
       S.ingredients = keep; return out; });
     assert.deepStrictEqual(sb, ['tSB1', 'tSB1', 'tSB1', 'tSB1', 'tSB1', 'tSB1']);
+    // V4.29 QA: an Excel file (a "No." column, 3 stages, a price column, a total row) is read, not only CSV and pasted text
+    const X = await page.evaluate(d => upAuto({ level: 'L1', animal: 'Broiler', file: { name: 'ahmed_3stage.xlsx', data: d } }), fs.readFileSync(path.join(__dirname, 'fixtures', 'ahmed_3stage.xlsx')).toString('base64'));
+    assert.deepStrictEqual([X.detected, X.ok, X.reasons], [3, true, []]);
+    assert.deepStrictEqual(X.results.map(r => r.label), ['Starter', 'Grower', 'Finisher']);
     // the administrator's weekly summary
     const wk = await page.evaluate(() => { const t = Date.now(); upL.list = { items: [{ at: t, status: 'Answered', handledBy: 'Auto' }, { at: t, status: 'Answered', handledBy: 'Auto' }, { at: t, status: 'Answered', handledBy: 'Claude draft' },
       { at: t, status: 'Answered', handledBy: 'Admin' }, { at: t, status: 'Needs review' }, { at: t - 9 * 864e5, status: 'Answered', handledBy: 'Auto' }] }; const h = upWeek(); upL.list = null; return h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); });

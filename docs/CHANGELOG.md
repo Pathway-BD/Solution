@@ -1,5 +1,12 @@
 # PathwaySolution changelog
 
+## V4.30 (2026-12-24)
+
+QA pass of the whole AI Review flow. A new end-to-end test (tests/e2e.test.js) runs the real page against the real server code, with 35 checks.
+- **Fixed: Excel files were not read by the automatic review.** The .xlsx reader was given the wrong kind of buffer, so every Excel request went to Needs review with "The file could not be read". Only CSV and pasted text had been tested. A 3-stage Excel fixture is now in the tests.
+- The administrator's request detail shows the upload **ID** (to match the mail and "[PS Answer] <ID>" drafts), the number of formulas in the file, and Handled by.
+- No server change.
+
 ## V4.29 (2026-12-24)
 
 - **Answers from Gmail drafts, cost line:** the cost of the formula sent is compared only when every ingredient in it has a price. An unpriced or unmatched item (e.g. Soya oil) used to count as 0, which made the old formula look cheaper and the new one look dearer. In that case it now reads "49.44 Tk/kg (no comparison: no price in the formula sent for Soya Oil, …)". A cost written in the draft is not used then. Items without a price in the result (premixes) are named: "not costed: Premix".
