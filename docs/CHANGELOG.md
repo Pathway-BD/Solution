@@ -1,5 +1,13 @@
 # PathwaySolution changelog
 
+## V4.28 (2026-12-24)
+
+- **AI Review form on one screen**, with no scrolling, at 1366×768 and 1440×900 with the sidebar open; Submit ends near y=640.
+  - The service cards are shorter: icon beside the title, short text.
+  - Each step's heading and hint are on one line.
+  - Step 2 (upload or type) and step 3 (Animal, Stage, Target, Note) sit side by side, with Submit full width under them.
+  - Narrow windows put step 3 under step 2, and phones keep one column. No change to what is sent.
+
 ## V4.27 (2026-12-24)
 
 - Automatic review, ingredient names: when several of the member's ingredients fit a name, the one **with a price** is taken first, then the one named most like the line sent, then a plain item over a feed-mix item. In the live test "Sodium Bicarbonate" took the unpriced "Sodibicurb / Soda" although a priced "Sodium Bi carb" was there. More names for sodium bicarbonate: Sodium Bicarbonate, Sodium Bi carb, Soda bicarb, NaHCO3, Bicarbonate.

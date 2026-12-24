@@ -316,7 +316,7 @@ test('UI: Ask Pathway – choose level, file rules, send, confirmation', { skip:
     assert.strictEqual(await page.$('.uppanel'), null);
     assert.deepStrictEqual(await page.evaluate(() => { const t = s => [...document.querySelectorAll(s)].map(e => Math.round(e.getBoundingClientRect().top));
       const a = document.querySelector('.updrop').getBoundingClientRect(), b = document.querySelector('.upman').getBoundingClientRect();
-      return { cards: new Set(t('.uplvb')).size, sels: new Set(t('.upsel')).size, side: a.right < b.left }; }), { cards: 1, sels: 1, side: true });
+      return { cards: new Set(t('.uplvb')).size, sels: new Set(t('.upsel')).size, side: a.right < b.left }; }), { cards: 1, sels: 3, side: true });   // V4.28: the dropdowns stack in step 3, beside step 2
     assert.ok(await page.isDisabled('[data-act="upSend"]'), 'send waits for a level');
     assert.ok(await page.isDisabled('[data-act="upPick"]'), 'file waits for a level');
     assert.match(await page.textContent('.upw'), /Select a service.*Auto Formula.*Nutrient Check.*Technical Consulting/s);
@@ -350,6 +350,15 @@ test('UI: Ask Pathway – choose level, file rules, send, confirmation', { skip:
     await page.fill('#upNote', 'Broiler starter, please check lysine');
     await page.click('[data-act="upSend"]');
     await page.waitForSelector('.updone');
+    // V4.28: the form fits on one screen
+    for (const [w, h] of [[1366, 768], [1440, 900]]) {
+      const pg = await browser.newPage({ viewport: { width: w, height: h } });
+      await pg.goto('file://' + path.join(__dirname, '..', 'index.html')); await pg.waitForFunction(() => typeof viewUpload === 'function');
+      await pg.evaluate(() => { psSess.token = 't'; psSess.role = 'member'; psSess.no = '1001'; upL.list = { items: [] }; ui.view = 'upload'; ui.up = { level: 'L1', file: null, matrix: null, slot: 'file', text: '', note: '', animal: '', stage: '', target: '', busy: false, err: '' }; render(); });
+      const b = await pg.evaluate(() => [document.querySelector('.upfoot').getBoundingClientRect().bottom, document.querySelector('.upsec3').getBoundingClientRect().left > document.querySelector('.upsec2').getBoundingClientRect().right - 5]);
+      assert.ok(b[0] <= h - 26, `${w}×${h}: Submit and its note above the status bar (${b[0]})`); assert.ok(b[1], 'step 3 beside step 2');
+      await pg.close();
+    }
     assert.match(await page.textContent('.updone'), /Thank you\. Your answer will appear in My requests within 24 hours\./);
     assert.ok(!/Reference|\bU[A-Z0-9]{3,}\b/.test(await page.textContent('.updone')), 'no upload id for the member');
     const c = await page.evaluate(() => __calls.find(x => x.fn === 'psUploadSend').args[0]);
