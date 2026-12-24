@@ -21,7 +21,7 @@ function psMember(no){ try{ if(window.PS_GA&&window.gtag) gtag('set','user_prope
 function psTrack(name,params){ try{ if(window.PS_GA&&window.gtag) gtag('event',name,Object.assign({page_path:location.pathname,send_to:PS_GA},params||{})); }catch(e){} }
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PathwaySolution V4.20 · Feed Formulation</title>
+<title>PathwaySolution V4.21 · Feed Formulation</title>
 <link rel="icon" href="favicon.ico?v=3" sizes="any">
 <link rel="icon" type="image/png" href="icons/icon-32.png?v=3">
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=3">
@@ -292,6 +292,27 @@ html.nosess #app{visibility:hidden}
 .updet p{margin:0 0 6px}
 .upans{margin:0 0 8px}.upans p{margin:4px 0 0}
 .upfx{border:1px solid #dfe6e1;border-radius:8px;padding:8px 10px;margin:0 0 8px;background:#fff}
+/* V4.21: the answer window and the result formulas */
+#modal .box.upam{width:min(880px,94vw);max-height:88vh;overflow:auto;padding:16px 24px}
+.upamh{display:flex;align-items:center;gap:8px}.upamh h3{margin:0}.upamm{margin:4px 0 12px}
+.upans{margin:0 0 12px}.upbl{margin:0;padding-left:18px;font-size:13.5px;line-height:1.5}.upbl li{margin:0 0 2px}.upbl1{margin:0;font-size:13.5px}
+.uptabs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 8px}
+.uptabs>button:not(.btn){border:1px solid #d6dfd9;background:#fff;border-radius:999px;padding:4px 12px;font-size:13px;cursor:pointer;color:#2a3a31}
+.uptabs>button.on{background:#17553a;border-color:#17553a;color:#fff}.uptabs i{font-style:normal;font-weight:700}.uptabs i.ok{color:#2a9d5b}.uptabs i.no{color:#b33}.uptabs button.on i{color:#fff}
+.upres{border:1px solid #dfe6e1;border-radius:10px;padding:12px 16px;background:#fff}
+.upresh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px}.upresh .si{width:15px;height:15px;vertical-align:-2px}
+.upresb{display:grid;grid-template-columns:minmax(0,max-content) minmax(220px,300px);justify-content:start;gap:16px 32px;align-items:start}
+.upamh .sp{flex:1}
+.upresb>table:only-child{grid-column:1/-1;max-width:360px}
+.upsum{margin:0;padding-left:18px;font-size:13px;line-height:1.55}.upsum b{color:#14201a}
+.upres .upfxt{width:100%;min-width:0}
+@media (max-width:640px){.upresb{grid-template-columns:1fr}}
+.upclamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.upci .upvw{margin-top:2px}
+.upadm>b{display:inline-block;margin-top:8px}
+.upresf{display:grid;gap:6px;margin:4px 0 0}
+.upresr{display:grid;grid-template-columns:minmax(0,1.5fr) 96px minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.8fr) 32px;gap:6px;align-items:center}
+.upresr.hd span{font-size:11.5px;color:#68716a}.upresr input,.upresr select{width:100%;min-width:0;box-sizing:border-box;font-size:12.5px;padding:4px 6px}
 .upfxh{display:flex;align-items:baseline;gap:10px;margin-bottom:4px}.upfxh .si{width:15px;height:15px;vertical-align:-2px}
 .upfxt{border-collapse:collapse;font-size:12.5px;min-width:280px}.upfxt td,.upfxt th{padding:2px 8px 2px 0;border:0}
 .upfx .acts,.upadm .acts{display:flex;gap:8px;align-items:center;margin-top:8px}
@@ -1439,7 +1460,7 @@ const CAT_KO={'곡물·박류':'Grains & meals','미네랄':'Minerals','아미�
 const migrate=d=>{(d.ingredients||[]).forEach(g=>{if(CAT_KO[g.cat])g.cat=CAT_KO[g.cat];if(CAT_KO[g.sub])g.sub=CAT_KO[g.sub]; g.nut=g.nut||{}; if(/^l-?meth/i.test(g.name||'')&&g.nut.Met==null&&g.nut.MC>=90) g.nut.Met=g.nut.MC; if(/^l-?lys/i.test(g.name||'')&&g.nut.Lys==null) g.nut.Lys=78;}); ensureSettings(d); return d;};
 const LSKEY='pathwaysolution.data.v1', OLDKEY='feedFormulation.data.en.v1';
 const TRASH_DAYS=15;
-const APP_VERSION='4.20', APP_BUILD='2026-12-24', DATA_SCHEMA=2;
+const APP_VERSION='4.21', APP_BUILD='2026-12-24', DATA_SCHEMA=2;
 const IS_GAS=(()=>{ try{ return !!(window.google&&google.script&&google.script.run); }catch(e){ return false; } })();
 if(IS_GAS) document.documentElement.classList.add('nosess');
 const psShell=()=>{ document.documentElement.classList.toggle('nosess',IS_GAS&&!psSess.no); if(document.getElementById('saveState')) renderSaveState(); };
@@ -4645,7 +4666,7 @@ const UP_LEVELS=[['L1','Auto Formula','Get formula suggestions and least-cost fo
 const UP_OPT={animal:['Broiler','Layer','Breeder','Sonali','Duck','Swine','Dairy cattle','Beef cattle','Goat','Fish','Shrimp','Other'],
   stage:['Pre-starter','Starter','Grower','Finisher','Pre-lay','Layer phase 1','Layer phase 2','Lactation','Other'],
   target:['FCR','Feed cost','Growth / weight gain','Egg production','Nutrient balance','Ingredient change','Other']};
-const UP_EXT=['xlsx','xls','csv','txt'], UP_MAX=2*1024*1024, UP_ACTS=['upPanel','upLevel','upPick','upClear','upSend','upAgain','upRefresh','upOpen','upAnswer','upApply','upDecline'];
+const UP_EXT=['xlsx','xls','csv','txt'], UP_MAX=2*1024*1024, UP_ACTS=['upView','upTab','upApplyAll','upResAdd','upResDel','upPanel','upLevel','upPick','upClear','upSend','upAgain','upRefresh','upOpen','upAnswer','upApply','upDecline'];
 const UP_RULE='Only Excel and text (memo) files up to 2 MB are accepted. If your file is larger, contains large images, or is a PDF, please contact us separately.';
 const upS=()=>ui.up||(ui.up={level:'',file:null,matrix:null,slot:'file',text:'',note:'',animal:'',stage:'',target:'',busy:false,done:null,err:''});
 const upSize=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(0)+' KB':(n/1048576).toFixed(2)+' MB';
@@ -4684,24 +4705,78 @@ function upForm(){
     <p class="muted small upfoot">Up to 5 requests in 24 hours · ${u.level?'':'Select a service to start · '}Your file goes only to Pathway.</p>`;
 }
 function upStatus(x){
-  if(x.decision) return `<span class="upst ${x.decision==='Applied'?'ok':'no'}">${esc(x.decision)}</span>`;
+  if(x.decision) return `<span class="upst ${/^Applied/.test(x.decision)?'ok':'no'}">${esc(x.decision)}</span>`;
+  const d=upDecs(x), k=d.filter(Boolean).length;
+  if(k) return `<span class="upst ans">Chosen ${k}/${d.length}</span>`;
   return `<span class="upst ${/answer/i.test(x.status)?'ans':''}">${esc(x.status||'Received')}</span>`;
 }
-function upDetail(x,admin){
-  const D=upL.det[x.id], F=D&&D.formula;
-  const fx=!x.hasFormula?'':!D?'<p class="muted small">Loading the result formula…</p>':!F?'<p class="neg small">The result formula could not be read.</p>':
-    `<div class="upfx"><div class="upfxh"><b>${svgI('flask')} ${esc(F.name)}</b><span class="muted small">${esc([F.stage,F.type,F.standard].filter(Boolean).join(' · '))}</span></div>
-      <table class="upfxt"><thead><tr><th>Ingredient</th><th class="num">%</th></tr></thead><tbody>${F.items.map(i=>`<tr><td>${esc(i.name)}${admin||ing(i.key)||upFindIng(i)?'':' <span class="neg small" title="Not in your RM Matrix">not in your list</span>'}</td><td class="num">${fmt(i.pct,2)}</td></tr>`).join('')}</tbody></table>
-      ${admin?'':x.decision?`<p class="muted small">${esc(x.decision)}${x.decidedAt?' · '+dtm(x.decidedAt):''}</p>`
-        :`<div class="acts"><button class="btn pri" data-act="upApply" data-id="${esc(x.id)}">${svgI('check')} Apply to my formulas</button><button class="btn" data-act="upDecline" data-id="${esc(x.id)}">Decline</button></div>`}</div>`;
-  const ans=x.answer?`<div class="upans"><b>Answer</b>${x.answeredAt?` <span class="muted small">${dtm(x.answeredAt)}</span>`:''}<p>${esc(x.answer).replace(/\n/g,'<br>')}</p></div>`:'';
-  const adm=!admin?'':`<div class="upadm"><b>Your answer</b>
-      <textarea id="upAns" class="upta" rows="3" placeholder="Answer for the member">${esc(x.answer||'')}</textarea>
-      <label class="small">Result formula (optional, sent without prices) <select id="upAnsF"><option value="">— none —</option>${brdMyFormulas().map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('')}</select></label>
-      <div class="acts"><button class="btn pri" data-act="upAnswer" data-id="${esc(x.id)}">Save answer</button>${x.memberEmail?`<span class="muted small">Member email: ${esc(x.memberEmail)}</span>`:''}</div></div>`;
+/* V4.21: an answer can hold several result formulas (e.g. starter, grower, finisher), each with a short summary and its own choice */
+const upNRes=x=>x.formulas!=null?+x.formulas:(x.hasFormula?1:0);
+const upDecs=x=>{ const n=upNRes(x), d=Array.isArray(x.decisions)?x.decisions:(n===1&&x.decision?[x.decision]:[]); return Array.from({length:n},(_,i)=>d[i]||''); };
+const upRes=D=>!D?[]:Array.isArray(D.results)?D.results:D.formula?[{label:'',summary:null,formula:D.formula}]:[];
+const UP_SUM=[['cost','Cost'],['fixed','Fixed'],['changes','Main changes'],['notes','Notes']];
+/* the answer text as a short list: one point per line (leading "-", "•" or "*" is dropped) */
+function upBullets(t){ const L=String(t||'').split(/\n+/).map(l=>l.replace(/^\s*[-•*·]\s*/,'').trim()).filter(Boolean);
+  return !L.length?'':L.length===1?`<p class="upbl1">${esc(L[0])}</p>`:`<ul class="upbl">${L.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`; }
+function upResHtml(x,r,i,admin){
+  const F=r.formula, dec=upDecs(x)[i]||'', sm=r.summary||{}, pts=UP_SUM.filter(([k])=>sm[k]);
+  const miss=admin?[]:F.items.filter(it=>it.pct>0&&!ing(it.key)&&!upFindIng(it));
+  return `<div class="upres"><div class="upresh"><b>${svgI('flask')} ${esc(F.name)}</b><span class="muted small">${esc([F.stage,F.type,F.standard].filter(Boolean).join(' · '))}</span>
+      ${admin?'':dec?`<span class="upst ${dec==='Applied'?'ok':'no'}">${esc(dec)}</span>`:`<span class="sp"></span><button class="btn sm pri" data-act="upApply" data-id="${esc(x.id)}" data-i="${i}">${svgI('check')} Apply</button><button class="btn sm" data-act="upDecline" data-id="${esc(x.id)}" data-i="${i}">Decline</button>`}</div>
+    <div class="upresb">${pts.length?`<ul class="upsum">${pts.map(([k,l])=>`<li><b>${l}:</b> ${esc(sm[k])}</li>`).join('')}</ul>`:''}
+      <table class="upfxt nomark"><thead><tr><th>Ingredient</th><th class="num">%</th></tr></thead><tbody>${F.items.map(it=>`<tr><td>${esc(it.name)}${admin||ing(it.key)||upFindIng(it)?'':' <span class="neg small" title="Not in your RM Matrix">not in your list</span>'}</td><td class="num">${fmt(it.pct,2)}</td></tr>`).join('')}</tbody></table></div>
+    ${miss.length?`<p class="neg small">Not in your RM Matrix, left out when applied: ${miss.map(m=>esc(m.name)).join(', ')}</p>`:''}</div>`;
+}
+/* the whole answer: points, then the result formulas as tabs (one at a time) */
+function upAnsHtml(x,admin){
+  const D=upL.det[x.id], rs=upRes(D), n=upNRes(x);
+  const ans=x.answer?`<div class="upans">${upBullets(x.answer)}</div>`:'';
+  let fx='';
+  if(n&&!D) fx='<p class="muted small">Loading the result formulas…</p>';
+  else if(n&&!rs.length) fx='<p class="neg small">The result formulas could not be read.</p>';
+  else if(rs.length){ const t=Math.min(+(ui.upTab||{})[x.id]||0,rs.length-1), d=upDecs(x), open=d.filter(v=>!v).length;
+    fx=`${rs.length>1?`<div class="uptabs">${rs.map((r,i)=>`<button class="${i===t?'on':''}" data-act="upTab" data-id="${esc(x.id)}" data-i="${i}">${esc(r.label||r.formula.stage||r.formula.name||('Formula '+(i+1)))}${d[i]?` <i class="${d[i]==='Applied'?'ok':'no'}">${d[i]==='Applied'?'✓':'✕'}</i>`:''}</button>`).join('')}
+      ${!admin&&open>1?`<span class="sp"></span><button class="btn sm pri" data-act="upApplyAll" data-id="${esc(x.id)}">${svgI('check')} Apply all (${open})</button>`:''}</div>`:''}${upResHtml(x,rs[t],t,admin)}`; }
+  return ans+fx;
+}
+/* members: the wide answer window (the side panel keeps only a short summary) */
+function upViewModal(id){
+  const x=upL.list&&upL.list.items.find(y=>y.id===id); if(!x) return;
+  if(upNRes(x)&&!upL.det[id]) upLoadDet(id,()=>{ if(upModalOn()) upViewModal(id); });
   const meta=[x.animal,x.stage,x.target].filter(Boolean).join(' · ');
-  const inner=`${meta?`<p class="small muted">${esc(meta)}</p>`:''}${x.note?`<p class="small"><b>Note:</b> ${esc(x.note)}</p>`:''}${ans}${fx}${adm}${!x.note&&!ans&&!fx&&!adm?'<p class="muted small">No answer yet.</p>':''}`;
-  return admin?`<tr class="updet"><td colspan="6">${inner}</td></tr>`:`<div class="updet">${inner}</div>`;
+  mOk=null; modal(`<div class="upamh"><h3>${esc(upLvName(x.level))}</h3>${upStatus(x)}<span class="sp"></span><button class="btn sm" data-act="closeModal" title="Close">✕</button></div>
+    <p class="muted small upamm">${esc(x.file)} · sent ${dtm(x.at)}${x.answeredAt?' · answered '+dtm(x.answeredAt):''}${meta?' · '+esc(meta):''}</p>
+    ${x.note?`<p class="small"><b>Your note:</b> ${esc(x.note)}</p>`:''}${upAnsHtml(x,false)||'<p class="muted">No answer yet.</p>'}`,false);
+  document.getElementById('modalBox').classList.add('upam');
+}
+const upModalOn=()=>document.getElementById('modal').classList.contains('on')&&document.getElementById('modalBox').classList.contains('upam');
+function upLoadDet(id,then){ if(upL.det[id]&&upL.det[id]._loading) return; upL.det[id]={_loading:1};
+  gas('psUploadGet',id).then(d=>{ upL.det[id]=d; const L=upL.list&&upL.list.items, k=L?L.findIndex(y=>y.id===id):-1; if(k>=0) L[k]=Object.assign({},L[k],d,{formula:undefined,results:undefined}); render(); if(then) then(); })
+    .catch(e=>{ upL.det[id]={results:[]}; toast(e.message); render(); if(then) then(); }); }
+/* administrator: several result formulas, each with a label and a short summary */
+function upDraft(x){ ui.upDraft=ui.upDraft||{}; return ui.upDraft[x.id]||(ui.upDraft[x.id]={answer:x.answer||'',res:[{fid:'',label:'',cost:'',fixed:'',changes:'',notes:''}]}); }
+function upDraftRead(id){ const d=ui.upDraft&&ui.upDraft[id]; if(!d) return; const a=document.getElementById('upAns'); if(a) d.answer=a.value;
+  document.querySelectorAll('[data-upr]').forEach(el=>{ const r=d.res[+el.dataset.upr]; if(!r) return; el.querySelectorAll('[data-f]').forEach(i=>{ r[i.dataset.f]=i.value; }); }); }
+function upAdmForm(x){
+  const d=upDraft(x), fs=brdMyFormulas(), has=upNRes(x);
+  return `<div class="upadm"><b>Your answer</b> <span class="muted small">one point per line</span>
+    <textarea id="upAns" class="upta" rows="3" placeholder="- What you checked&#10;- What you changed and why&#10;- What the member should watch">${esc(d.answer)}</textarea>
+    <b>Result formulas</b> <span class="muted small">sent without prices${has?` · saving new ones replaces the ${has} sent before`:''}</span>
+    <div class="upresf"><div class="upresr hd"><span>Formula</span><span>Label</span><span>Cost (before → after)</span><span>Fixed</span><span>Main changes</span><span>Notes</span><span></span></div>
+    ${d.res.map((r,i)=>`<div class="upresr" data-upr="${i}"><select data-f="fid"><option value="">— none —</option>${fs.map(f=>`<option value="${esc(f.id)}" ${f.id===r.fid?'selected':''}>${esc(f.name)}</option>`).join('')}</select>
+      <input data-f="label" maxlength="60" value="${esc(r.label)}" placeholder="Starter"><input data-f="cost" maxlength="120" value="${esc(r.cost)}" placeholder="52.4 → 49.8 Tk/kg">
+      <input data-f="fixed" maxlength="200" value="${esc(r.fixed)}" placeholder="Lys, Met below std"><input data-f="changes" maxlength="200" value="${esc(r.changes)}" placeholder="Soya +3%, DDGS −2%">
+      <input data-f="notes" maxlength="200" value="${esc(r.notes)}" placeholder="optional"><button class="btn sm" data-act="upResDel" data-id="${esc(x.id)}" data-i="${i}" title="Remove" ${d.res.length<2?'disabled':''}>✕</button></div>`).join('')}</div>
+    <div class="acts">${d.res.length<8?`<button class="btn sm" data-act="upResAdd" data-id="${esc(x.id)}">+ Add result formula</button>`:''}<span class="sp"></span>${x.memberEmail?`<span class="muted small">Member email: ${esc(x.memberEmail)}</span>`:''}<button class="btn pri" data-act="upAnswer" data-id="${esc(x.id)}">Save answer</button></div></div>`;
+}
+function upDetail(x,admin){
+  const meta=[x.animal,x.stage,x.target].filter(Boolean).join(' · ');
+  if(!admin){ const n=upNRes(x), d=upDecs(x), k=d.filter(Boolean).length, ans=/answer/i.test(x.status)||x.answer||n;
+    return `<div class="updet">${meta?`<p class="small muted">${esc(meta)}</p>`:''}${x.note?`<p class="small upclamp"><b>Note:</b> ${esc(x.note)}</p>`:''}
+      ${ans?`<p class="small">${x.answeredAt?`Answered ${dtm(x.answeredAt)}`:'Answered'}${n?` · <b>${n}</b> result formula${n>1?'s':''}`:''}${n&&k?` · chosen ${k}/${n}`:''}</p>
+        <button class="btn sm pri upvw" data-act="upView" data-id="${esc(x.id)}">View answer</button>`:'<p class="muted small">No answer yet.</p>'}</div>`; }
+  const inner=`${meta?`<p class="small muted">${esc(meta)}</p>`:''}${x.note?`<p class="small"><b>Note:</b> ${esc(x.note)}</p>`:''}${upAnsHtml(x,true)}${upAdmForm(x)}`;
+  return `<tr class="updet"><td colspan="6">${inner}</td></tr>`;
 }
 function upList(){
   if(!upL.list&&!upL.loading) setTimeout(upLoad,0);
@@ -4756,19 +4831,32 @@ async function upAct(a,b){
   if(a==='upPanel'){ try{ localStorage.setItem(UP_PANEL_KEY,upPanelPref()?'closed':'open'); }catch(e){} render(); return; }
   if(a==='upRefresh'){ upL.list=null; upL.det={}; render(); return; }
   if(a==='upOpen'){ const id=b.dataset.id; ui.upOpen=ui.upOpen===id?null:id; const x=ui.upOpen&&upL.list.items.find(y=>y.id===id);
-    if(x&&x.hasFormula&&!upL.det[id]) gas('psUploadGet',id).then(d=>{ upL.det[id]=d; render(); }).catch(e=>{ upL.det[id]={formula:null}; toast(e.message); render(); });
+    if(x&&x.hasFormula&&!upL.det[id]&&psSess.role==='admin') upLoadDet(id);
     render(); return; }
-  if(a==='upAnswer'){ if(upL.busy) return; const id=b.dataset.id, ans=document.getElementById('upAns').value, fsel=document.getElementById('upAnsF').value, f=fsel?byId(S.formulas,fsel):null;
+  if(a==='upView'){ upViewModal(b.dataset.id); return; }
+  if(a==='upTab'){ ui.upTab=ui.upTab||{}; ui.upTab[b.dataset.id]=+b.dataset.i; if(upModalOn()) upViewModal(b.dataset.id); else render(); return; }
+  if(a==='upResAdd'||a==='upResDel'){ const id=b.dataset.id; upDraftRead(id); const d=ui.upDraft[id];
+    if(a==='upResAdd') d.res.push({fid:'',label:'',cost:'',fixed:'',changes:'',notes:''}); else d.res.splice(+b.dataset.i,1); render(); return; }
+  if(a==='upAnswer'){ if(upL.busy) return; const id=b.dataset.id; upDraftRead(id); const d=ui.upDraft[id];
+    const results=d.res.filter(r=>r.fid&&byId(S.formulas,r.fid)).map(r=>({label:r.label.trim(),summary:{cost:r.cost.trim(),fixed:r.fixed.trim(),changes:r.changes.trim(),notes:r.notes.trim()},formula:brdSnap(byId(S.formulas,r.fid))}));
     upL.busy=true; b.disabled=true;
-    try{ const d=await gas('psUploadAnswer',{id,answer:ans,formula:f?brdSnap(f):null}); upL.det[id]=d; const L=upL.list.items, k=L.findIndex(y=>y.id===id); if(k>=0) L[k]=Object.assign({},L[k],d,{formula:undefined}); toast('Answer saved'); }
+    try{ const r=await gas('psUploadAnswer',{id,answer:d.answer,results,formula:results.length?results[0].formula:null}); upL.det[id]=r; delete ui.upDraft[id];
+      const L=upL.list.items, k=L.findIndex(y=>y.id===id); if(k>=0) L[k]=Object.assign({},L[k],r,{formula:undefined,results:undefined}); toast('Answer saved'+(results.length?` with ${results.length} result formula${results.length>1?'s':''}`:'')); }
     catch(e){ infoBox('Could not save the answer',esc(e.message)); }
     upL.busy=false; render(); return; }
-  if(a==='upApply'||a==='upDecline'){ const id=b.dataset.id, D=upL.det[id]; if(!D||!D.formula||upL.busy) return;
-    const decide=async(dec,after)=>{ upL.busy=true; try{ const x=await gas('psUploadDecide',{id,decision:dec}); const L=upL.list.items, k=L.findIndex(y=>y.id===id); if(k>=0) L[k]=Object.assign({},L[k],x); if(after) after(); }catch(e){ infoBox('Could not save your choice',esc(e.message)); } upL.busy=false; render(); };
-    if(a==='upDecline'){ confirmBox('Decline this result?','The result formula is not added to your formulas. You can still read the answer.','Decline',()=>decide('declined')); return; }
-    const F=D.formula, miss=F.items.filter(i=>i.pct>0&&!ing(i.key)&&!upFindIng(i));
-    confirmBox('Apply to my formulas?',`<b>${esc(F.name)} (AI Review)</b> is added to your formulas as a new formula with ${F.items.length} ingredients. Your other formulas do not change.${miss.length?`<br><span class="neg">Not in your RM Matrix, left out: ${miss.map(x=>esc(x.name)).join(', ')}</span>`:''}`,'Apply',
-      ()=>decide('applied',()=>{ upApplyFormula(F,id); commit(); toast('Added to your formulas: '+F.name+' (AI Review)'); }),false);
+  if(a==='upApply'||a==='upDecline'||a==='upApplyAll'){ const id=b.dataset.id, D=upL.det[id], rs=upRes(D); if(!rs.length||upL.busy) return;
+    const x=upL.list.items.find(y=>y.id===id), dec=upDecs(x), back=()=>upViewModal(id);
+    const decide=async(choice,index,after)=>{ upL.busy=true; try{ const y=await gas('psUploadDecide',index==null?{id,decision:choice}:{id,decision:choice,index}); const L=upL.list.items, k=L.findIndex(z=>z.id===id);
+        if(k>=0) L[k]=Object.assign({},L[k],y); if(after) after(); }catch(e){ upL.busy=false; infoBox('Could not save your choice',esc(e.message)); render(); return; } upL.busy=false; render(); back(); };
+    const missOf=F=>F.items.filter(i=>i.pct>0&&!ing(i.key)&&!upFindIng(i)).map(i=>esc(i.name));
+    if(a==='upApplyAll'){ const idx=dec.map((v,i)=>v?-1:i).filter(i=>i>=0); if(!idx.length) return;
+      confirmBox(`Apply ${idx.length} formulas?`,`Added to your formulas as new formulas:<br>${idx.map(i=>`<b>${esc(rs[i].formula.name)} (AI Review)</b>`).join('<br>')}<br>Your other formulas do not change.`,'Apply all',
+        ()=>decide('applied',null,()=>{ idx.forEach(i=>upApplyFormula(rs[i].formula,id)); commit(); toast(`Added ${idx.length} formulas to your formulas`); }),false); return; }
+    const i=Math.min(+b.dataset.i||0,rs.length-1), F=rs[i].formula, idx=rs.length>1?i:null;
+    if(a==='upDecline'){ confirmBox('Decline this result?',`<b>${esc(F.name)}</b> is not added to your formulas. You can still read the answer.`,'Decline',()=>decide('declined',idx)); return; }
+    const miss=missOf(F);
+    confirmBox('Apply to my formulas?',`<b>${esc(F.name)} (AI Review)</b> is added to your formulas as a new formula with ${F.items.length} ingredients. Your other formulas do not change.${miss.length?`<br><span class="neg">Not in your RM Matrix, left out: ${miss.join(', ')}</span>`:''}`,'Apply',
+      ()=>decide('applied',idx,()=>{ upApplyFormula(F,id); commit(); toast('Added to your formulas: '+F.name+' (AI Review)'); }),false);
     return; }
   if(a==='upSend'){
     if(u.busy) return;
