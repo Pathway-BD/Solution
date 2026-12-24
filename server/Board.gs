@@ -727,7 +727,8 @@ function upAutoCheck_(a, level) {
     out.state = 'published';
     out.answer = ['- Automatic least-cost review of ' + out.results.length + ' formula' + (out.results.length > 1 ? 's' : '') + ' with your own RM Matrix prices',
       '- Each result meets every nutrient limit of its standard and adds up to 100%', '- Every ingredient you sent is kept; premixes and additives at the amount you sent (listed with each result)',
-      '- Check a result before you use it; applying it adds a new formula and changes nothing else'].join('\n');
+      '- Check a result before you use it; applying it adds a new formula and changes nothing else'].concat(
+      list.some(function (r) { return r && r.check && +r.check.defaults > 0; }) ? ['- Ingredients not in your RM Matrix use internal data – recommended default values (±5%); add them to your RM Matrix for exact results'] : []).join('\n');
     out.log = 'Published (' + out.results.length + ' of ' + out.detected + ' formulas)';
   } else {
     out.state = 'review';
@@ -1125,18 +1126,39 @@ function refLab_() {
 }
 /** The Feedtables sheet, parsed: {rows: [{name, id, nut, sid}], map: {norm PS name: norm feed name or id}} or {error} */
 function refFeedtables_() {
-  let file = null;
+  // V4.41: the file sits in PathwaySolution_V4_members itself (or its folder Reference): "Raw materia Matrix_reference_2026-12-18.xlsx"
+  // or "feedtables_reference_…". A Google Sheet is read directly; an .xlsx is turned into a Google Sheet once (Advanced Drive
+  // service), kept next to it and remembered in the Script Property PS_REF_SHEET.
+  const NAME = /(matrix_reference|feedtables_reference)/i, props = PropertiesService.getScriptProperties();
+  let sheetId = props.getProperty('PS_REF_SHEET'), xlsx = null, gsheet = null, src = '';
   try {
-    const it = root_().getFoldersByName('Reference');
-    const dir = it.hasNext() ? it.next() : null;
-    if (!dir) return { error: 'folder "Reference" not found in ' + ROOT_FOLDER_NAME };
-    const fs = dir.getFiles();
-    while (fs.hasNext()) { const f = fs.next(); if (/^feedtables_reference/i.test(f.getName()) && f.getMimeType() === MimeType.GOOGLE_SHEETS && (!file || f.getLastUpdated() > file.getLastUpdated())) file = f; }
-    if (!file) return { error: 'no Google Sheet "feedtables_reference_…" in Reference (an .xlsx must be opened in Google Sheets and saved as a Google Sheet)' };
-  } catch (e) { return { error: 'Reference folder: ' + String(e && e.message || e).slice(0, 150) }; }
-  const ss = SpreadsheetApp.openById(file.getId()), sh = ss.getSheetByName('PS_compare');
-  if (!sh) return { error: 'sheet PS_compare not found in ' + file.getName() };
-  return refParse_(sh.getDataRange().getValues(), ss.getSheetByName('Mapping') ? ss.getSheetByName('Mapping').getDataRange().getValues() : [], file.getName());
+    const dirs = [root_()], sub = root_().getFoldersByName('Reference'); if (sub.hasNext()) dirs.push(sub.next());
+    dirs.forEach(function (dir) { const fs = dir.getFiles();
+      while (fs.hasNext()) { const f = fs.next(); if (!NAME.test(f.getName()) || f.isTrashed()) continue;
+        if (f.getMimeType() === MimeType.GOOGLE_SHEETS) { if (!gsheet || f.getLastUpdated() > gsheet.getLastUpdated()) gsheet = f; }
+        else if (/\.xlsx$/i.test(f.getName())) { if (!xlsx || f.getLastUpdated() > xlsx.getLastUpdated()) xlsx = f; } } });
+  } catch (e) { return { error: 'Drive: ' + String(e && e.message || e).slice(0, 150) }; }
+  if (gsheet && (!xlsx || gsheet.getLastUpdated() >= xlsx.getLastUpdated())) { sheetId = gsheet.getId(); src = gsheet.getName(); }
+  else if (xlsx) {
+    const memo = props.getProperty('PS_REF_SRC');
+    if (!(sheetId && memo === xlsx.getId() + '|' + xlsx.getLastUpdated().getTime())) {
+      if (typeof Drive === 'undefined' || !Drive.Files) return { error: 'found ' + xlsx.getName() + ', but it is an .xlsx: open it in Google Sheets and save it as a Google Sheet in the same folder (or turn on the Advanced Drive service)' };
+      try {
+        const c = Drive.Files.copy({ title: xlsx.getName().replace(/\.xlsx$/i, '') + ' (sheet)', mimeType: MimeType.GOOGLE_SHEETS, name: xlsx.getName().replace(/\.xlsx$/i, '') + ' (sheet)' }, xlsx.getId(), { convert: true });
+        sheetId = c.id; props.setProperty('PS_REF_SHEET', sheetId); props.setProperty('PS_REF_SRC', xlsx.getId() + '|' + xlsx.getLastUpdated().getTime());
+      } catch (e) { return { error: 'could not convert ' + xlsx.getName() + ': ' + String(e && e.message || e).slice(0, 120) }; }
+    }
+    src = xlsx.getName();
+  }
+  if (!sheetId) return { error: 'no "…Matrix_reference_….xlsx" or "feedtables_reference_…" in ' + ROOT_FOLDER_NAME };
+  const ck = CacheService.getScriptCache(), key = 'psref_' + sheetId;
+  try { const c = ck.get(key); if (c) return JSON.parse(c); } catch (e) { /* not cached */ }
+  let ss; try { ss = SpreadsheetApp.openById(sheetId); } catch (e) { props.deleteProperty('PS_REF_SHEET'); return { error: 'reference sheet could not be opened' }; }
+  const sh = ss.getSheetByName('PS_compare');
+  if (!sh) return { error: 'sheet PS_compare not found in ' + src };
+  const out = refParse_(sh.getDataRange().getValues(), ss.getSheetByName('Mapping') ? ss.getSheetByName('Mapping').getDataRange().getValues() : [], src);
+  try { const t = JSON.stringify(out); if (t.length < 90000) ck.put(key, t, 21600); } catch (e) { /* too big to cache */ }
+  return out;
 }
 const REF_COLS = [['ME', /^(ame?n?|me)\b.*broiler|^ame?n\b|^me\b/], ['CP', /^cp\b|crude protein/], ['CF', /^cf\b|crude fib/], ['EE', /^ee\b|ether extract|crude fat/],
   ['Ca', /^ca\b|calcium/], ['AvP', /^avp\b|available p/], ['Na', /^na\b|sodium/], ['K', /^k\b|potassium/], ['Cl', /^cl\b|chlorine|chloride/],
@@ -1174,10 +1196,9 @@ function refFind_(rows, key) {
 }
 /** Member or team: p = {names: [...], basis: 'total'|'sid'} → {items: [{name, found, refName, src, nut, missing, mineral}], note} */
 function psRefDefaults(sess, p) {
-  who_(sess);
   p = p || {};
   const names = (Array.isArray(p.names) ? p.names : []).slice(0, 20).map(function (x) { return upLine_(x, 80); }).filter(Boolean);
-  const lab = refLab_(), ft = refFeedtables_(), ftRows = ft.rows || [];
+  const admin = !!who_(sess).admin, lab = refLab_(), ft = refFeedtables_(), ftRows = ft.rows || [];
   const KEYS = ['ME', 'CP', 'CF', 'EE', 'Ca', 'AvP', 'Na', 'Met', 'MC', 'Lys', 'Thr', 'Val', 'Trp', 'Arg', 'Ile'];
   const items = names.map(function (name) {
     const n = refNorm_(name), al = REF_ALIAS[n] || n, nut = {}, src = [];
@@ -1191,8 +1212,9 @@ function psRefDefaults(sess, p) {
       if (used) src.push('Feedtables (INRAE-CIRAD-AFZ): ' + fr.name); }
     const mineral = REF_MINERAL.test(al);
     const need = mineral ? ['Ca', 'AvP', 'Na'] : ['ME', 'CP', 'Lys', 'Met'];
-    return { name: name, found: src.length > 0, refName: fr ? fr.name : labRow ? labRow.name : '', src: src.join('; '), nut: nut, mineral: mineral,
+    // members see only "Internal data – recommended default values"; the team sees the actual source
+    return { name: name, found: src.length > 0, refName: admin ? (fr ? fr.name : labRow ? labRow.name : '') : '', src: admin ? src.join('; ') : (src.length ? 'Internal data – recommended default values' : ''), nut: nut, mineral: mineral,
       missing: need.filter(function (k) { return nut[k] == null; }) };
   });
-  return { items: items, note: ft.error ? 'Feedtables reference not found: ' + ft.error : '' };
+  return { items: items, note: ft.error && admin ? 'Feedtables reference not found: ' + ft.error : '' };
 }

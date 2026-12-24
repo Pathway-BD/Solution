@@ -405,7 +405,12 @@ test('UI: Ask Pathway – choose level, file rules, send, confirmation', { skip:
     await page.waitForSelector('.upboard .uprow');
     assert.match(await page.textContent('.upboard .uprow'), /Nutrient Check.*starter\.csv.*Received/s);
     // Consulting: other thank-you text
-    await page.click('.subtabs [data-view="upload"]');
+    { const t = await page.$(".subtabs"); assert.ok(!t, 'no folder tabs on AI Review / My requests (V4.41)'); }
+    assert.ok(await page.evaluate(() => location.hash === '#myreq' && document.querySelector('#nav .navsub.on') && !document.querySelector('#nav [data-g="ai"]:not(.navsub).on')), 'only My requests is highlighted');
+    await page.click('#nav [data-g="ai"]:not(.navsub)');
+    assert.ok(await page.evaluate(() => ui.view === 'upload' && location.hash === '#upload'), 'the side menu AI Review opens the form');
+    await page.goBack(); await page.waitForFunction(() => ui.view === 'myreq');
+    await page.goForward(); await page.waitForFunction(() => ui.view === 'upload');
     await page.click('[data-act="upAgain"]');
     await page.click('[data-act="upLevel"][data-lv="L3"]');
     await page.fill('#upText', 'Maize 60');
@@ -627,7 +632,9 @@ test('server: V4.40 default values for an ingredient not in the RM Matrix – la
     ['Monocalcium phosphate', '12395', '', '', 16.7, 22.4, 22.4, 0.072, '', '', '', ''],
     ['Maize', '1', 13.6, 8.1, 0.05, 0.25, 0.07, 0.01, 0.25, 0.21, 0.17, 0.36]];
   ctx.refFeedtables_ = () => ctx.refParse_(sheet, [], 'feedtables_reference_2026-12-18');
-  const r = JSON.parse(JSON.stringify(ctx.psRefDefaults('s', { names: ['MCP', 'Maize', 'Unobtainium'] })));
+  const r = JSON.parse(JSON.stringify(ctx.psRefDefaults('admin', { names: ['MCP', 'Maize', 'Unobtainium'] })));
+  const rm = JSON.parse(JSON.stringify(ctx.psRefDefaults('s', { names: ['MCP', 'Maize'] })));
+  assert.deepStrictEqual(rm.items.map(i => [i.src, i.refName, i.nut.Ca]), [['Internal data – recommended default values', '', 16.7], ['Internal data – recommended default values', '', 0.02]], 'members never see which table');
   const [mcp, mz, un] = r.items;
   assert.deepStrictEqual([mcp.nut.Ca, mcp.nut.AvP, mcp.nut.Na, mcp.mineral, mcp.missing], [16.7, 22.4, 0.072, true, []]);
   assert.match(mcp.src, /Feedtables \(INRAE-CIRAD-AFZ\): Monocalcium phosphate/);
@@ -637,7 +644,8 @@ test('server: V4.40 default values for an ingredient not in the RM Matrix – la
   assert.ok(JSON.stringify(r).length < 2000 && !/DCP|Monocalcium.*Maize.*Monocalcium/.test(JSON.stringify(r.items.map(i => i.nut))), 'only the rows asked for');
   // no Feedtables file: lab values only, and a clear note
   ctx.refFeedtables_ = () => ({ error: 'folder "Reference" not found in PathwaySolution_V4_members' });
-  const r2 = JSON.parse(JSON.stringify(ctx.psRefDefaults('s', { names: ['DCP', 'MCP'] })));
+  const r2 = JSON.parse(JSON.stringify(ctx.psRefDefaults('admin', { names: ['DCP', 'MCP'] })));
+  assert.strictEqual(ctx.psRefDefaults('s', { names: ['DCP'] }).note, '', 'the missing-file note is for the team only');
   assert.match(r2.note, /Feedtables reference not found: folder "Reference"/);
   assert.deepStrictEqual([r2.items[0].nut.Ca, r2.items[0].missing, r2.items[1].found], [20, ['AvP', 'Na'], false]);
 });
