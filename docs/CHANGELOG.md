@@ -1,5 +1,14 @@
 # PathwaySolution changelog
 
+## V4.18 (2026-12-24)
+
+- AI Review send form redesigned (modern, minimal):
+  1. **Select a service**: three cards with icon, title and short description – Auto Formula (calculator), Nutrient Check (bar chart), **Technical Consulting** (chat; renamed from Consulting everywhere). The selected card has a green frame, light green fill and a check badge.
+  2. **Upload your formula**: a large drag-and-drop area with "Browse files" is the main way; an "OR" divider separates "Enter formula manually" (example placeholder). The Nutrient Check matrix row stays (also takes a dropped file).
+  3. **Additional information (optional)**: Animal, Stage and Target / concern dropdowns and a Note with practical examples.
+  - Full-width "Submit request →" button. The form now uses the full width; My requests is below it.
+- Server (Board.gs): Animal, Stage and Target / concern go into the mail body and three new columns of the Uploads sheet (added automatically); "Technical Consulting" in the mail. Paste Board.gs and deploy a new version.
+
 ## V4.17 (2026-12-24)
 
 - **AI Review** is now its own page, with its own sidebar button (sparkle icon) after Library. Review keeps only Customer requests.
