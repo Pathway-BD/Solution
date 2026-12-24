@@ -503,6 +503,11 @@ test('UI: automatic review – a 3-stage file gives 3 least-cost results within 
     assert.deepStrictEqual([pi('tPMX').fixed, pi('tSOIL').fixed, pi('tSOIL').price, pi('tSOIL').nut.ME], [true, false, 0, 8800]);
     assert.ok(O.pkg.ingredients.some(g => g.name === 'Maize' && g.price > 0 && g.nut.ME > 0));
     assert.strictEqual(A.pkg, undefined, 'no package when published at once');
+    // several items fit one name: the priced one wins (live test: "Sodium Bicarbonate" took the unpriced "Sodibicurb / Soda")
+    const sb = await page.evaluate(() => { const keep = S.ingredients; S.ingredients = S.ingredients.filter(g => !/soda|bicarb|bicurb/i.test(g.name)); S.ingredients.push({ id: 'tSB0', name: 'Sodibicurb / Soda', cat: 'Additives', price: 0, nut: {} }, { id: 'tSB1', name: 'Sodium Bi carb', cat: 'Minerals', price: 60, nut: { Na: 27 } });
+      const out = ['Sodium Bicarbonate', 'Sodium Bi carb', 'Soda bicarb', 'NaHCO3', 'Soda', 'Bicarbonate'].map(n => (upMatchIng(n) || {}).id);
+      S.ingredients = keep; return out; });
+    assert.deepStrictEqual(sb, ['tSB1', 'tSB1', 'tSB1', 'tSB1', 'tSB1', 'tSB1']);
     // the administrator's weekly summary
     const wk = await page.evaluate(() => { const t = Date.now(); upL.list = { items: [{ at: t, status: 'Answered', handledBy: 'Auto' }, { at: t, status: 'Answered', handledBy: 'Auto' }, { at: t, status: 'Answered', handledBy: 'Claude draft' },
       { at: t, status: 'Answered', handledBy: 'Admin' }, { at: t, status: 'Needs review' }, { at: t - 9 * 864e5, status: 'Answered', handledBy: 'Auto' }] }; const h = upWeek(); upL.list = null; return h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); });

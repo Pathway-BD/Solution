@@ -21,7 +21,7 @@ function psMember(no){ try{ if(window.PS_GA&&window.gtag) gtag('set','user_prope
 function psTrack(name,params){ try{ if(window.PS_GA&&window.gtag) gtag('event',name,Object.assign({page_path:location.pathname,send_to:PS_GA},params||{})); }catch(e){} }
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PathwaySolution V4.26 · Feed Formulation</title>
+<title>PathwaySolution V4.27 · Feed Formulation</title>
 <link rel="icon" href="favicon.ico?v=3" sizes="any">
 <link rel="icon" type="image/png" href="icons/icon-32.png?v=3">
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=3">
@@ -1481,7 +1481,7 @@ const CAT_KO={'곡물·박류':'Grains & meals','미네랄':'Minerals','아미�
 const migrate=d=>{(d.ingredients||[]).forEach(g=>{if(CAT_KO[g.cat])g.cat=CAT_KO[g.cat];if(CAT_KO[g.sub])g.sub=CAT_KO[g.sub]; g.nut=g.nut||{}; if(/^l-?meth/i.test(g.name||'')&&g.nut.Met==null&&g.nut.MC>=90) g.nut.Met=g.nut.MC; if(/^l-?lys/i.test(g.name||'')&&g.nut.Lys==null) g.nut.Lys=78;}); ensureSettings(d); return d;};
 const LSKEY='pathwaysolution.data.v1', OLDKEY='feedFormulation.data.en.v1';
 const TRASH_DAYS=15;
-const APP_VERSION='4.26', APP_BUILD='2026-12-24', DATA_SCHEMA=2;
+const APP_VERSION='4.27', APP_BUILD='2026-12-24', DATA_SCHEMA=2;
 const IS_GAS=(()=>{ try{ return !!(window.google&&google.script&&google.script.run); }catch(e){ return false; } })();
 if(IS_GAS) document.documentElement.classList.add('nosess');
 const psShell=()=>{ document.documentElement.classList.toggle('nosess',IS_GAS&&!psSess.no); if(document.getElementById('saveState')) renderSaveState(); };
@@ -4903,7 +4903,7 @@ function upApplyFormula(F,id,r){
    The server checks the count and the totals again before it publishes. */
 const UP_ALIAS=[['maize','corn','yellowcorn','yellowmaize'],['soyameal','soybeanmeal','sbm','soymeal','soyabeanmeal','soybeanmeal46','soyameal46','soya','soyabean','soybean','soy','soyadoc','soydoc'],['ffsoya','fullfatsoya','fullfatsoybean','ffsoybean'],
   ['ricepolish','ricebran','polish','ricepolis'],['dorb','deoiledricebran'],['ddgs'],['soyaoil','soyoil','soybeanoil','soyabeanoil','vegetableoil','vegoil','crudesoyoil','oil','fat'],['palmoil','palmolein','palmfat'],['dcp','dicalciumphosphate','dicalcium'],['mcp','monocalciumphosphate','monocalcium'],
-  ['lsp','limestone','limestonepowder','stonepowder','calciumcarbonate','lsgranular','limestonegrit','shellgrit'],['salt','nacl','commonsalt'],['sodibicurb','sodiumbicarbonate','sodabicarb','bicarb','sodiumbicarb','soda','sodabicarbonate','sodiumbicarb'],
+  ['lsp','limestone','limestonepowder','stonepowder','calciumcarbonate','lsgranular','limestonegrit','shellgrit'],['salt','nacl','commonsalt'],['sodibicurb','sodiumbicarbonate','sodabicarb','bicarb','sodiumbicarb','soda','sodabicarbonate','nahco3','sodiumbicarbonat','bicarbonate','sodiumbicarbon','sodabicarbonat','sodibicarb'],
   ['lmeth','dlmethionine','methionine','dlmet','meth','met','dlm'],['llysine','lysine','lys','lysinehcl','llysinehcl'],['threonine','thr','lthreonine'],['valine','lvaline'],['cholinechloride','choline'],
   ['wheatbran'],['wheatflour','wheat'],['brokenrice'],['mustaredoilcake','mustardoilcake','moc','mustardcake'],['poultrymeal','pbm','poultrybymeal'],['meatbonemeal','mbm','meatandbonemeal'],['dryfishmixed','fishmeal','dryfish'],['premix','vitaminpremix','vtm','vitamintracemineral','vitaminmineralpremix','vitaminmineralspremix','vitaminsmineralspremix','vitaminsandmineralspremix','vitaminandmineralpremix','vitminpremix','vitaminmineral','vitaminminerals','mineralpremix','vmp']];
 const upNorm=t=>String(t||'').toLowerCase().replace(/\(.*?\)/g,'').replace(/[^a-z0-9]+/g,'');
@@ -4918,7 +4918,10 @@ function upMatchIng(name){
   let grp=UP_ALIAS.find(G=>G.includes(n));
   if(!grp){ let bl=0; UP_ALIAS.forEach(G=>G.forEach(k=>{ if(k.length>=4&&n.startsWith(k)&&k.length>bl){ bl=k.length; grp=G; } })); }
   if(!grp&&/premix/.test(n)) grp=UP_ALIAS.find(G=>G[0]==='premix');
-  if(grp){ for(const k of [...grp].sort((a,b)=>(b===n)-(a===n))){ const hit=pool.filter(g=>by(g)===k||k.length>=3&&by(g).startsWith(k)&&!UP_ALIAS.some(G=>G!==grp&&G.some(q=>q.length>k.length&&by(g).startsWith(q)))); if(hit.length) return best(hit); } }
+  // every ingredient of the member that any name of the group fits; of these the priced one first, then the one named like the
+  // line sent, then a plain (not feed-mix) item
+  if(grp){ const fits=g=>grp.some(k=>by(g)===k||k.length>=3&&by(g).startsWith(k)&&!UP_ALIAS.some(G=>G!==grp&&G.some(q=>q.length>k.length&&by(g).startsWith(q))));
+    const hit=pool.filter(fits); if(hit.length) return hit.slice().sort((p,q)=>((valOf(q,null).price>0)-(valOf(p,null).price>0))||((by(q)===n||by(q).startsWith(n)||n.startsWith(by(q)))-(by(p)===n||by(p).startsWith(n)||n.startsWith(by(p))))||((p.cat==='Feed mix items')-(q.cat==='Feed mix items')))[0]; }
   const part=pool.filter(g=>by(g).length>=4&&(n.includes(by(g))||by(g).includes(n)&&n.length>=4));
   return part.length===1?part[0]:null;
 }

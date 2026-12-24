@@ -1,5 +1,10 @@
 # PathwaySolution changelog
 
+## V4.27 (2026-12-24)
+
+- Automatic review, ingredient names: when several of the member's ingredients fit a name, the one **with a price** is taken first, then the one named most like the line sent, then a plain item over a feed-mix item. In the live test "Sodium Bicarbonate" took the unpriced "Sodibicurb / Soda" although a priced "Sodium Bi carb" was there. More names for sodium bicarbonate: Sodium Bicarbonate, Sodium Bi carb, Soda bicarb, NaHCO3, Bicarbonate.
+- No server change.
+
 ## V4.26 (2026-12-24)
 
 - **No internal ids for members.** Upload ids (e.g. UMY14JR0WK8) are no longer shown to members: not on the thank-you box (it shows type, file and time), not in result names, tabs or the answer window. Ids stay in the administrator's views, the mails and the sheet.
