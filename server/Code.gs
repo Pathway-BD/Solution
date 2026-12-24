@@ -61,7 +61,7 @@ function doPost(e) {
       psCommentAdd: psCommentAdd, psCommentDelete: psCommentDelete,
       psRevisionAdd: psRevisionAdd,   // V4.10: suggested revision of a formula attached to a Free board post
       psUploadSend: psUploadSend,
-      psUploadList: psUploadList, psUploadGet: psUploadGet, psUploadAnswer: psUploadAnswer, psUploadDecide: psUploadDecide };   // V4.17: AI Review   // V4.16 (Board.gs): a member sends a file for review to the owner's Gmail
+      psUploadList: psUploadList, psUploadGet: psUploadGet, psUploadAnswer: psUploadAnswer, psUploadDecide: psUploadDecide, psUploadSetStatus: psUploadSetStatus };   // V4.17: AI Review   // V4.16 (Board.gs): a member sends a file for review to the owner's Gmail
     if (typeof req.fn !== 'string' || !Object.prototype.hasOwnProperty.call(fns, req.fn)) throw new Error('Unknown request.');
     out = { ok: true, result: fns[req.fn].apply(null, Array.isArray(req.args) ? req.args : []) };
   } catch (err) {

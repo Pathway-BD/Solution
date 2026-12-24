@@ -1,5 +1,14 @@
 # PathwaySolution changelog
 
+## V4.22 (2026-12-24)
+
+- **My requests** is its own page under AI Review (sidebar: "└ My requests"; also a tab next to AI Review). It lists the requests as a board: received, type, file, number of result formulas, status, answered. Clicking a row opens the whole answer in the wide window. The right-side panel is gone; the AI Review form has the page to itself (max 960 px, centred).
+- **New answers are announced:** a count on "AI Review" in the sidebar and on the My requests tab, a "New" mark on the row, and after sign-in a notice "You have 1 new answer from AI Review – View". Opening the answer clears it (kept in this browser). No email.
+- After sending, the thank-you box has a "My requests" button.
+- **Needs review:** the administrator can hold a request ("Needs review"); the member then sees "In review" and no answer until it is published ("Publish the answer").
+- Administrator: "All requests" (the My requests tab) with filters (Open / Needs review / Answered / All, by type) and oldest-first order, so requests are handled in the order received; Technical Consulting rows are marked.
+- **Server change:** Board.gs (`psUploadSetStatus`; members see "In review" with no answer while a request needs review) and Code.gs (registers `psUploadSetStatus`). Paste both and deploy a new version.
+
 ## V4.21 (2026-12-24)
 
 - AI Review answers no longer squeeze into the narrow My requests panel. The panel card shows a short summary (answered date, number of result formulas, choices made) and a **View answer** button; the answer opens in a wide window (880 px).
