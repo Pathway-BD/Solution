@@ -498,16 +498,18 @@ function authorizeV46() {
 }
 
 /* ---------------- V4.16: customer file uploads for review ----------------
- * A member picks the kind of feedback (L1/L2/L3), attaches one Excel or text file (max 2 MB) or pastes text,
+ * A member picks the kind of feedback (L1 Auto Formula / L2 Nutrient Check / L3 Consulting), attaches one Excel or
+ * text file (max 2 MB) or pastes text, and for L2 a nutrient matrix file (L2 without a matrix is handled as L1),
  * and sends it. The file is mailed as an attachment to the script owner's own Gmail (subject starts with
  * "[PS Upload][L1]" so it can be found later) and logged in the "Uploads" sheet of the spreadsheet
  * "PathwaySolution uploads" in the members folder. No third-party service is called.
  */
-const UP_LEVELS = { L1: 'Tidy up my formula', L2: 'Nutrient check vs. standard', L3: 'Improvement suggestions' };
+const UP_LEVELS = { L1: 'Auto Formula', L2: 'Nutrient Check', L3: 'Consulting' };   // V4.16.1: L2 without a matrix file is handled as L1
 const UP_EXT = { xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', xls: 'application/vnd.ms-excel', csv: 'text/csv', txt: 'text/plain' };
 const UP_MAX_BYTES = 2 * 1024 * 1024, UP_PER_DAY = 5, UP_ALL_PER_DAY = 60, UP_MAX_NOTE = 2000, UP_MAX_TEXT = 50000;
 const UP_RULE = 'Only Excel and text (memo) files up to 2 MB are accepted. If your file is larger, contains large images, or is a PDF, please contact us separately.';
-const UP_HEAD = ['Received', 'Upload ID', 'Member no.', 'Member name', 'Member email', 'Level', 'File name', 'Size (bytes)', 'Note', 'Status'];
+const UP_HEAD = ['Received', 'Upload ID', 'Member no.', 'Member name', 'Member email', 'Level', 'File name', 'Size (bytes)', 'Note', 'Status',
+  'Answer', 'Answered', 'Result formula file', 'Decision', 'Decided'];   // V4.17: answers, result formula, member's apply/decline
 function upBook_() { return book_('upBook', 'PathwaySolution uploads', { Uploads: UP_HEAD }); }
 function upSheet_() { return upBook_().getSheetByName('Uploads'); }
 function upOwner_() {
@@ -524,33 +526,42 @@ function upLooksOk_(ext, bytes) {
   for (let i = 0; i < n; i++) if (b(i) === 0) return false;    // text files have no NUL bytes
   return !(b(0) === 0x25 && b(1) === 0x50 && b(2) === 0x44 && b(3) === 0x46);   // %PDF
 }
-/** p = {level:'L1'|'L2'|'L3', note, text, file:{name, data(base64)}} → {id, left} */
+/** One attached file {name, data(base64)} → {blob, name, size}; throws UP_RULE for a wrong type or size. */
+function upFile_(f) {
+  const fname = oneLine_(String(f.name || ''), 120).replace(/[\\\/:*?"<>|]+/g, '_');
+  const ext = (fname.match(/\.([A-Za-z0-9]+)$/) || ['', ''])[1].toLowerCase();
+  if (!Object.prototype.hasOwnProperty.call(UP_EXT, ext)) throw new Error(UP_RULE);
+  if (String(f.data).length > Math.ceil(UP_MAX_BYTES / 3) * 4 + 8) throw new Error(UP_RULE);
+  let bytes;
+  try { bytes = Utilities.base64Decode(String(f.data)); } catch (e) { throw new Error('The file could not be read. Please try again.'); }
+  if (!bytes.length) throw new Error('The file is empty.');
+  if (bytes.length > UP_MAX_BYTES || !upLooksOk_(ext, bytes)) throw new Error(UP_RULE);
+  return { blob: Utilities.newBlob(bytes, UP_EXT[ext], fname), name: fname, size: bytes.length };
+}
+/** p = {level:'L1'|'L2'|'L3', note, text, file:{name, data(base64)}, matrix:{name, data}} → {id, left, level, email} */
 function psUploadSend(sess, p) {
   const w = who_(sess);
   if (w.admin) throw new Error('Please sign in with a member account to send a file.');
   p = p || {};
-  const level = String(p.level || '');
-  if (!Object.prototype.hasOwnProperty.call(UP_LEVELS, level)) throw new Error('Please choose what kind of feedback you want.');
+  const asked = String(p.level || '');
+  if (!Object.prototype.hasOwnProperty.call(UP_LEVELS, asked)) throw new Error('Please choose what you would like to do.');
   const note = String(p.note || '').slice(0, UP_MAX_NOTE).trim();
   const text = String(p.text || '');
   if (text.length > UP_MAX_TEXT) throw new Error('The pasted text is too long. Please send it as a file.');
   let blob = null, fname = '', size = 0;
   if (p.file && p.file.data) {
-    fname = oneLine_(String(p.file.name || ''), 120).replace(/[\\\/:*?"<>|]+/g, '_');
-    const ext = (fname.match(/\.([A-Za-z0-9]+)$/) || ['', ''])[1].toLowerCase();
-    if (!Object.prototype.hasOwnProperty.call(UP_EXT, ext)) throw new Error(UP_RULE);
-    if (String(p.file.data).length > Math.ceil(UP_MAX_BYTES / 3) * 4 + 8) throw new Error(UP_RULE);
-    let bytes;
-    try { bytes = Utilities.base64Decode(String(p.file.data)); } catch (e) { throw new Error('The file could not be read. Please try again.'); }
-    size = bytes.length;
-    if (!size) throw new Error('The file is empty.');
-    if (size > UP_MAX_BYTES || !upLooksOk_(ext, bytes)) throw new Error(UP_RULE);
-    blob = Utilities.newBlob(bytes, UP_EXT[ext], fname);
+    const F = upFile_(p.file);
+    blob = F.blob; fname = F.name; size = F.size;
   } else if (text.trim()) {
     fname = 'pasted-formula.txt';
     blob = Utilities.newBlob(text, 'text/plain', fname);
     size = text.length;
   } else throw new Error('Please attach a file or paste your formula.');
+  const mx = asked === 'L2' && p.matrix && p.matrix.data ? upFile_(p.matrix) : null;
+  const level = asked === 'L2' && !mx ? 'L1' : asked;
+  const lvTxt = level + ' – ' + UP_LEVELS[level] + (level !== asked ? ' (Nutrient Check asked, no matrix file sent)' : '');
+  const files = fname + (mx ? ' + matrix: ' + mx.name : '');
+  if (mx) size += mx.size;
   const to = upOwner_();
   if (!to) throw new Error('File uploads are not available right now. Please contact us.');
   const m = memberByNo_(w.no) || {};
@@ -562,7 +573,7 @@ function psUploadSend(sess, p) {
     const mine = recent.filter(function (r) { return String(r[2]).replace(/^'/, '') === w.no; }).length;
     if (mine >= UP_PER_DAY) throw new Error('You can send up to ' + UP_PER_DAY + ' files in 24 hours. Please try again later.');
     if (recent.length >= UP_ALL_PER_DAY) throw new Error('We have received many files today. Please try again tomorrow.');
-    const id = 'U' + now.toString(36).toUpperCase();
+    const id = 'U' + now.toString(36).toUpperCase() + ('0' + Math.floor(Math.random() * 1296).toString(36).toUpperCase()).slice(-2);
     const when = new Date(now);
     const mail = {
       to: to,
@@ -572,16 +583,91 @@ function psUploadSend(sess, p) {
         'Member no.: ' + w.no + '\n' +
         'Member name: ' + (m.name || w.name || '') + '\n' +
         'Member email: ' + (m.email || '(none on file)') + '\n' +
-        'Requested: ' + level + ' – ' + UP_LEVELS[level] + '\n' +
-        'File: ' + fname + ' (' + size + ' bytes)\n' +
+        'Requested: ' + lvTxt + '\n' +
+        'File: ' + files + ' (' + size + ' bytes)\n' +
         'Received: ' + when.toISOString() + '\n\n' +
         'Note from the member:\n' + (note || '(none)') + '\n',
       name: APP_TITLE + ' uploads',
-      attachments: [blob]
+      attachments: mx ? [blob, mx.blob] : [blob]
     };
     if (EMAIL_RE.test(m.email || '')) mail.replyTo = m.email;   // "Reply" in Gmail goes to the member
     MailApp.sendEmail(mail);
-    sh.appendRow([when, id, txt_(w.no), txt_(m.name || w.name || ''), txt_(m.email || ''), level, txt_(fname), size, txt_(note), 'Received']);
-    return { id: id, left: UP_PER_DAY - mine - 1, email: !!m.email };
+    sh.appendRow([when, id, txt_(w.no), txt_(m.name || w.name || ''), txt_(m.email || ''), level !== asked ? level + ' (from L2, no matrix)' : level, txt_(files), size, txt_(note), 'Received']);
+    return { id: id, left: UP_PER_DAY - mine - 1, email: !!m.email, level: level };
+  } finally { lock.releaseLock(); }
+}
+
+/* ---------------- V4.17: AI Review – request list, answers with a result formula, apply / decline ----------------
+ * The administrator answers a request in the app (AI Review page): a text answer and, optionally, one of the
+ * administrator's formulas as the result. The result is kept as a price-free snapshot (cleanSnapshot_) in a JSON
+ * file in the member's "Board formulas" folder; the Uploads row keeps the answer, the time and the file id.
+ * Status and Answer can also be typed into the sheet by hand. The member sees their own requests, and for a result
+ * formula chooses Apply (the page adds it to their formulas) or Decline; the choice is written to the row.
+ */
+const UP_LIST_MAX = 200, UP_MAX_ANSWER = 5000;
+function upRows_() { const sh = upSheet_(); return { sh: sh, v: rows_(sh) }; }
+function upFind_(R, id) {
+  id = String(id || '');
+  for (let i = R.v.length - 1; i >= 0; i--) if (String(R.v[i][1]).replace(/^'/, '') === id && id) return { row: i + 2, v: R.v[i] };
+  return null;
+}
+const upStr_ = function (x) { return String(x == null ? '' : x).replace(/^'/, ''); };
+function upItem_(r, admin) {
+  const o = { id: upStr_(r[1]), at: ms_(r[0]), level: upStr_(r[5]), file: upStr_(r[6]), size: +r[7] || 0, note: upStr_(r[8]),
+    status: upStr_(r[9]) || 'Received', answer: upStr_(r[10]), answeredAt: ms_(r[11]), hasFormula: !!upStr_(r[12]),
+    decision: upStr_(r[13]), decidedAt: ms_(r[14]) };
+  if (admin) { o.memberNo = upStr_(r[2]); o.memberName = upStr_(r[3]); o.memberEmail = upStr_(r[4]); }
+  return o;
+}
+function upMine_(w, r) { return w.admin || upStr_(r[2]) === w.no; }
+/** The signed-in member's requests (the administrator: everyone's), newest first. */
+function psUploadList(sess) {
+  const w = who_(sess), R = upRows_();
+  const items = R.v.filter(function (r) { return upStr_(r[1]) && upMine_(w, r); }).map(function (r) { return upItem_(r, w.admin); });
+  items.sort(function (a, b) { return b.at - a.at; });
+  return { admin: w.admin, items: items.slice(0, UP_LIST_MAX) };
+}
+/** One request with its result formula (if any). */
+function psUploadGet(sess, id) {
+  const w = who_(sess), R = upRows_(), f = upFind_(R, id);
+  if (!f || !upMine_(w, f.v)) throw new Error('This request was not found.');
+  const o = upItem_(f.v, w.admin);
+  o.formula = o.hasFormula ? readJsonFile_(upStr_(f.v[12])) : null;
+  return o;
+}
+/** Administrator: p = {id, answer, formula (snapshot, optional)} → the updated request. */
+function psUploadAnswer(sess, p) {
+  const w = who_(sess);
+  if (!w.admin) throw new Error('Only the administrator can answer requests.');
+  p = p || {};
+  const answer = String(p.answer || '').slice(0, UP_MAX_ANSWER).trim();
+  const snap = p.formula ? cleanSnapshot_(p.formula) : null;
+  if (!answer && !snap) throw new Error('Write an answer or attach a result formula.');
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) throw new Error('Busy, please try again.');
+  try {
+    const R = upRows_(), f = upFind_(R, p.id);
+    if (!f) throw new Error('This request was not found.');
+    const no = upStr_(f.v[2]);
+    const fileId = snap ? saveJsonFile_(no, 'AI review ' + upStr_(f.v[1]) + '.json', snap) : upStr_(f.v[12]);
+    R.sh.getRange(f.row, 10, 1, 6).setValues([['Answered', txt_(answer), new Date(), fileId, '', '']]);
+    return psUploadGet(sess, p.id);
+  } finally { lock.releaseLock(); }
+}
+/** Member: p = {id, decision:'applied'|'declined'} for an answered request with a result formula. */
+function psUploadDecide(sess, p) {
+  const w = who_(sess);
+  if (w.admin) throw new Error('Only the member who sent the request can decide.');
+  p = p || {};
+  const d = p.decision === 'applied' ? 'Applied' : p.decision === 'declined' ? 'Declined' : '';
+  if (!d) throw new Error('Unknown choice.');
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) throw new Error('Busy, please try again.');
+  try {
+    const R = upRows_(), f = upFind_(R, p.id);
+    if (!f || !upMine_(w, f.v)) throw new Error('This request was not found.');
+    if (!upStr_(f.v[12])) throw new Error('This request has no result formula.');
+    R.sh.getRange(f.row, 14, 1, 2).setValues([[d, new Date()]]);
+    return upItem_(R.sh.getRange(f.row, 1, 1, UP_HEAD.length).getValues()[0], false);
   } finally { lock.releaseLock(); }
 }
