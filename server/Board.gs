@@ -912,12 +912,18 @@ function upCheckAnswer_(pkg, ans, detected) {
     if (out.length) bad.push('outside the standard: ' + out.join(', '));
     if (bad.length) { why.push(lab + ': ' + bad.join('; ')); return; }
     const before = upMix_(pkg, sent)._cost, after = v._cost, s = r.summary || {};
+    // V4.29: a cost comparison only when every ingredient of the formula sent has a price (unmatched or unpriced ones would count
+    // as 0 and make the old formula look cheaper); items without a price on both sides (premixes) are named
+    const noOld = F.rows.filter(function (x) { const g = x.id && by[x.id]; return x.pct > 0 && (!g || (!g.fixed && !(g.price > 0))); }).map(function (x) { return x.id && by[x.id] ? by[x.id].name : x.name; });
+    const noBoth = Object.keys(pct).filter(function (id) { return !(by[id].price > 0); }).map(function (id) { return by[id].name; });
+    const costTxt = (noOld.length ? upR2_(after) + ' Tk/kg (no comparison: no price in the formula sent for ' + noOld.slice(0, 4).join(', ') + ')'
+      : upR2_(before) + ' → ' + upR2_(after) + ' Tk/kg (' + (after - before >= 0 ? '+' : '') + upR2_(after - before) + ')') + (noBoth.length ? ' · not costed: ' + noBoth.slice(0, 4).join(', ') : '');
     const ch = Object.keys(Object.assign({}, pct, sent)).map(function (id) { return { n: by[id].name, d: (pct[id] || 0) - (sent[id] || 0) }; })
       .filter(function (c) { return Math.abs(c.d) >= 0.05; }).sort(function (a, b) { return Math.abs(b.d) - Math.abs(a.d); }).slice(0, 4);
     const snap = { name: (lab + ' – reviewed').slice(0, 80), stage: F.stage || lab, type: 'Mash', batchKg: 1000, standard: F.standard.name,
       items: Object.keys(pct).map(function (id) { return { key: id, name: by[id].name, pct: Math.round(pct[id] * 1e4) / 1e4 }; }).sort(function (a, b) { return b.pct - a.pct; }), nutrients: nutL };
     results.push(upResult_({ label: lab, formula: snap, summary: {
-      cost: upLine_(s.cost) || (upR2_(before) + ' → ' + upR2_(after) + ' Tk/kg (' + (after - before >= 0 ? '+' : '') + upR2_(after - before) + ')'),
+      cost: noOld.length ? costTxt : (upLine_(s.cost) || costTxt),
       fixed: upLine_(s.fixed) || 'Within ' + F.standard.name,
       changes: upLine_(s.changes) || (ch.length ? ch.map(function (c) { return c.n + ' ' + (c.d > 0 ? '+' : '−') + upR2_(Math.abs(c.d)) + '%'; }).join(', ') : 'No change needed'),
       notes: upLine_(s.notes) } }));

@@ -1,5 +1,10 @@
 # PathwaySolution changelog
 
+## V4.29 (2026-12-24)
+
+- **Answers from Gmail drafts, cost line:** the cost of the formula sent is compared only when every ingredient in it has a price. An unpriced or unmatched item (e.g. Soya oil) used to count as 0, which made the old formula look cheaper and the new one look dearer. In that case it now reads "49.44 Tk/kg (no comparison: no price in the formula sent for Soya Oil, …)". A cost written in the draft is not used then. Items without a price in the result (premixes) are named: "not costed: Premix".
+- **Server change:** Board.gs.
+
 ## V4.28 (2026-12-24)
 
 - **AI Review form on one screen**, with no scrolling, at 1366×768 and 1440×900 with the sidebar open; Submit ends near y=640.

@@ -265,7 +265,7 @@ test('server: V4.25 review package and answers from Gmail drafts', () => {
   const F = g.results[0].formula;
   assert.deepStrictEqual(F.items.map(i => [i.key, i.pct]), [['f7', 55.9], ['f8', 41.5], ['f20', 2.1], ['pmx', 0.5]]);
   assert.strictEqual(F.standard, std.name); assert.ok(F.nutrients.find(n => n.k === 'Ca').v >= 0.8);
-  assert.match(g.results[0].summary.cost, /→ .* Tk\/kg/); assert.strictEqual(g.results[0].summary.notes, 'checked');
+  assert.strictEqual(g.results[0].summary.cost, '47.58 → 49.44 Tk/kg (+1.86) · not costed: Premix', 'both priced: compared; the premix without a price is named'); assert.strictEqual(g.results[0].summary.notes, 'checked');
   assert.ok(!JSON.stringify(g).includes('"price"'), 'no price reaches the member');
   // once answered, another draft for it is refused; a request without a package too
   const d4 = draft('[PS Answer] ' + r.id, ans(good)); ctx.psReviewDrafts(); assert.match(d4.body, /is Answered, not waiting/);
@@ -273,6 +273,13 @@ test('server: V4.25 review package and answers from Gmail drafts', () => {
   const d5 = draft('[PS Answer] ' + r0.id, ans(good).replace(r.id, r0.id)); ctx.psReviewDrafts(); assert.match(d5.body, /no review package/);
   const d6 = draft('[PS Answer] hello', ans(good)); ctx.psReviewDrafts(); assert.match(d6.body, /subject must be/);
   assert.throws(() => ctx.psReviewDraftsNow('s'), /Only the administrator/);
+  // V4.29: the formula sent had an unpriced oil and an unmatched item: no +/− comparison, even if the draft gives one
+  const pk2 = JSON.parse(JSON.stringify(pkg)); pk2.formulas[0].rows = [{ name: 'Corn', pct: 58, id: 'f7' }, { name: 'Soya', pct: 35, id: 'f8' }, { name: 'Soya oil', pct: 2, id: 'oil' }, { name: 'Mystery', pct: 2.5, id: null }, { name: 'LSP', pct: 2, id: 'f20' }, { name: 'Premix', pct: 0.5, id: 'pmx' }];
+  pk2.formulas[0].standard.vals = { CP: { min: 20 } };
+  const rc = send({ level: 'L1', text: 'x', auto: { v: 1, ok: false, detected: 1, results: [], reasons: ['x'], pkg: pk2 } });
+  const dd = draft('[PS Answer] ' + rc.id, JSON.stringify({ uploadId: rc.id, results: [{ label: 'Grower', ingredients: good, summary: { cost: '48.44 → 52.19 Tk/kg (+3.75)' } }] }));
+  ctx.psReviewDrafts(); assert.ok(dd.deleted, dd.body);
+  assert.strictEqual(J(ctx.psUploadGet('s', rc.id)).results[0].summary.cost, '49.44 Tk/kg (no comparison: no price in the formula sent for Soya Oil, Mystery) · not costed: Premix');
   // V4.26: who handled it, in the sheet, in a mail line and for the administrator's weekly summary
   assert.strictEqual(R2[23], 'Claude draft'); assert.ok(typeof R2[24].getTime === 'function');
   assert.ok(mails.some(x => x.subject === '[PS Upload][Answered] ' + r.id + ' · Handled by: Claude draft'));
