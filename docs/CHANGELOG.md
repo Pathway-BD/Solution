@@ -1,5 +1,10 @@
 # PathwaySolution changelog
 
+## V4.31 (2026-12-24)
+
+- **Test accounts without the daily upload limit.** Script Property `PS_UPLOAD_LIMIT_EXEMPT` holds member numbers or login names, separated by commas, e.g. `1011, ahmed-test` (any case). Members in it skip the limit of 5 requests in 24 hours. The limit of 60 requests a day for everyone together stays. With the property empty or missing, nothing changes.
+- **Server change:** Board.gs.
+
 ## V4.30 (2026-12-24)
 
 QA pass of the whole AI Review flow. A new end-to-end test (tests/e2e.test.js) runs the real page against the real server code, with 35 checks.

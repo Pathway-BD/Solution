@@ -513,6 +513,14 @@ const UP_HEAD = ['Received', 'Upload ID', 'Member no.', 'Member name', 'Member e
   'Result formulas', 'Decisions', 'Formulas in file', 'Auto review', 'Review package', 'Handled by', 'Handled at'];   // V4.26: who answered it (Auto / Claude draft / Admin) and when   // V4.25: the review package file (Needs review)   // V4.23: formulas found in the file; what the automatic review did   // V4.21: several result formulas per answer (e.g. starter, grower, finisher) and a choice per formula   // V4.18: animal, stage, target   // V4.17: answers, result formula, member's apply/decline
 function upBook_() { return book_('upBook', 'PathwaySolution uploads', { Uploads: UP_HEAD }); }
 function upSheet_() { return upBook_().getSheetByName('Uploads'); }
+/** V4.31: Script Property PS_UPLOAD_LIMIT_EXEMPT = member numbers or login names, comma-separated (e.g. "1011, ahmed-test").
+ *  Those members skip the limit of UP_PER_DAY requests in 24 hours; the limit for everyone together stays. */
+function upExempt_(w, m) {
+  const raw = PropertiesService.getScriptProperties().getProperty('PS_UPLOAD_LIMIT_EXEMPT') || '';
+  const L = raw.split(/[,;\n]+/).map(function (x) { return x.trim().toLowerCase(); }).filter(Boolean);
+  if (!L.length) return false;
+  return [w.no, w.name, m && m.no, m && m.name, m && m.login, m && m.user].some(function (x) { return x != null && L.indexOf(String(x).trim().toLowerCase()) >= 0; });
+}
 function upOwner_() {
   try { const e = Session.getEffectiveUser().getEmail(); if (e) return e; } catch (err) {}
   return PropertiesService.getScriptProperties().getProperty('adminEmail') || '';
@@ -573,7 +581,8 @@ function psUploadSend(sess, p) {
     const sh = upSheet_(), now = Date.now(), since = now - 24 * 3600 * 1000;
     const recent = rows_(sh).filter(function (r) { return ms_(r[0]) > since; });
     const mine = recent.filter(function (r) { return String(r[2]).replace(/^'/, '') === w.no; }).length;
-    if (mine >= UP_PER_DAY) throw new Error('You can send up to ' + UP_PER_DAY + ' files in 24 hours. Please try again later.');
+    const exempt = upExempt_(w, m);   // V4.31: test accounts listed in PS_UPLOAD_LIMIT_EXEMPT skip the per-member limit
+    if (mine >= UP_PER_DAY && !exempt) throw new Error('You can send up to ' + UP_PER_DAY + ' files in 24 hours. Please try again later.');
     if (recent.length >= UP_ALL_PER_DAY) throw new Error('We have received many files today. Please try again tomorrow.');
     const id = 'U' + now.toString(36).toUpperCase() + ('0' + Math.floor(Math.random() * 1296).toString(36).toUpperCase()).slice(-2);
     const when = new Date(now);
@@ -610,7 +619,7 @@ function psUploadSend(sess, p) {
     sh.appendRow([when, id, txt_(w.no), txt_(m.name || w.name || ''), txt_(m.email || ''), level !== asked ? level + ' (from L2, no matrix)' : level, txt_(files), size, txt_(note),
       pub ? 'Answered' : au.state === 'review' ? 'Needs review' : 'Received', pub ? txt_(au.answer) : '', pub ? when : '', resFile, '', '', txt_(animal), txt_(stage), txt_(target),
       au.results.length || '', '', au.detected || '', au.state ? txt_(au.log) : '', pkgFile, pub ? 'Auto' : '', pub ? when : '']);
-    return { id: id, left: UP_PER_DAY - mine - 1, email: !!m.email, level: level, auto: au.state };
+    return { id: id, left: exempt ? UP_PER_DAY : UP_PER_DAY - mine - 1, email: !!m.email, level: level, auto: au.state };
   } finally { lock.releaseLock(); }
 }
 
