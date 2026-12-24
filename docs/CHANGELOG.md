@@ -1,5 +1,11 @@
 # PathwaySolution changelog
 
+## V4.19 (2026-12-24)
+
+- AI Review: **My requests** is now a panel on the right of the form (members). It folds to a thin "My requests (n)" bar with one click and opens again the same way; the choice is kept in this browser. Each request is a compact card (type, status, file, date) that opens in place with the answer and result formula.
+- The form keeps its rows with the panel open: 3 service cards in one row, upload | OR | manual side by side, 3 dropdowns in one row (checked at 1280, 1366 and 1920 wide). If the window is too narrow for both, the panel folds by itself; opening it then lays it over the form instead of squeezing it.
+- Client only; no server file changed.
+
 ## V4.18 (2026-12-24)
 
 - AI Review send form redesigned (modern, minimal):

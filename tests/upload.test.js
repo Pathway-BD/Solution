@@ -145,7 +145,18 @@ test('UI: Ask Pathway – choose level, file rules, send, confirmation', { skip:
       document.getElementById('psGate').classList.remove('on'); document.documentElement.classList.remove('nosess'); ui.view = 'upload'; render(); });
     assert.match(await page.textContent('#nav'), /Library\s*AI Review\s*Review/);
     assert.match(await page.textContent('.uphd'), /AI Review/);
-    assert.match(await page.textContent('.uplist'), /My requests.*No requests yet/s);
+    await page.waitForSelector('.uppanel:has-text("No requests yet")');
+    // the right-side panel folds and unfolds, and the form keeps its rows (3 cards, upload | OR | manual, 3 dropdowns)
+    const rows = () => page.evaluate(() => { const t = s => [...document.querySelectorAll(s)].map(e => Math.round(e.getBoundingClientRect().top));
+      const a = document.querySelector('.updrop').getBoundingClientRect(), b = document.querySelector('.upman').getBoundingClientRect(), p = document.querySelector('.uppanel').getBoundingClientRect(), f = document.querySelector('.upw').getBoundingClientRect();
+      return { cards: new Set(t('.uplvb')).size, sels: new Set(t('.upsel')).size, side: a.right < b.left, panelRight: p.left >= f.right }; });
+    assert.deepStrictEqual(await rows(), { cards: 1, sels: 1, side: true, panelRight: true });
+    await page.click('.uppanel [data-act="upPanel"]');
+    await page.waitForSelector('.uppanel.shut .uptog');
+    assert.strictEqual(await page.evaluate(() => localStorage.getItem('ps.upPanel')), 'closed');
+    assert.deepStrictEqual(await rows(), { cards: 1, sels: 1, side: true, panelRight: true });
+    await page.click('.uptog');
+    await page.waitForSelector('.uppanel:not(.shut)');
     assert.ok(await page.isDisabled('[data-act="upSend"]'), 'send waits for a level');
     assert.ok(await page.isDisabled('[data-act="upPick"]'), 'file waits for a level');
     assert.match(await page.textContent('.upw'), /Select a service.*Auto Formula.*Nutrient Check.*Technical Consulting/s);
@@ -184,8 +195,8 @@ test('UI: Ask Pathway – choose level, file rules, send, confirmation', { skip:
     assert.strictEqual(c.level, 'L2'); assert.deepStrictEqual([c.animal, c.stage, c.target], ['Broiler', 'Starter', 'FCR']); assert.strictEqual(c.note, 'Broiler starter, please check lysine');
     assert.strictEqual(c.file.name, 'starter.csv'); assert.strictEqual(c.matrix.name, 'matrix.xlsx'); assert.strictEqual(Buffer.from(c.file.data, 'base64').toString(), 'Maize,60\nSoya,35\n');
     // the request is in the list
-    await page.waitForSelector('.uprow');
-    assert.match(await page.textContent('.uprow'), /Nutrient Check.*starter\.csv.*Received/);
+    await page.waitForSelector('.upch');
+    assert.match(await page.textContent('.upch'), /Nutrient Check.*Received.*starter\.csv/s);
     // Consulting: other thank-you text
     await page.click('[data-act="upAgain"]');
     await page.click('[data-act="upLevel"][data-lv="L3"]');
@@ -198,9 +209,9 @@ test('UI: Ask Pathway – choose level, file rules, send, confirmation', { skip:
     await page.evaluate(() => { const x = window.__reqs[1]; x.status = 'Answered'; x.answer = 'Try this one.'; x.hasFormula = true;
       window.__fx = { name: 'Starter AI', stage: 'Starter', type: 'Crumble', batchKg: 1000, standard: '', items: [{ key: 'f7', name: 'Maize', pct: 60 }, { key: 'zz9', name: 'Unobtainium', pct: 40 }], nutrients: [] }; });
     await page.click('[data-act="upRefresh"]');
-    await page.waitForSelector('.uprow');
+    await page.waitForSelector('.upch');
     const before = await page.evaluate(() => S.formulas.length);
-    await page.click(`.uprow:has-text("Answered")`);
+    await page.click(`.upch:has-text("Answered")`);
     await page.waitForSelector('[data-act="upApply"]');
     assert.match(await page.textContent('.updet'), /Try this one\..*Starter AI.*Unobtainium.*not in your list/s);
     await page.click('[data-act="upApply"]');
