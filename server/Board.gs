@@ -644,6 +644,9 @@ const UP_LIST_MAX = 200, UP_MAX_ANSWER = 5000, UP_MAX_RESULTS = 8;
 /** V4.23: the automatic review done in the member's browser (index.html upAuto). It is published only when every check
  *  holds again here: an Auto Formula request, at least one formula found, one result for every formula found, every result
  *  adds up to 100% and is within its standard. Anything else waits as "Needs review" with the reasons (results kept as a draft). */
+function upAutoOff_() {
+  return String(PropertiesService.getScriptProperties().getProperty('PS_AUTO_PUBLISH') || '').trim().toLowerCase() === 'off';
+}
 function upAutoCheck_(a, level) {
   const out = { state: '', results: [], detected: 0, answer: '', log: '' };
   if (!a || typeof a !== 'object') return out;   // an older page: no automatic review
@@ -669,6 +672,9 @@ function upAutoCheck_(a, level) {
     if (out.results.length > out.detected) why.push('more results than formulas found');
     if (a.ok !== true) why.push('the automatic review did not pass');
   }
+  // V4.33: kill switch – Script Property PS_AUTO_PUBLISH = "off" sends every automatic answer to Needs review
+  // (the results and the review package stay; Gmail drafts and "Publish the answer" still work). Unset or anything else = on.
+  if (upAutoOff_()) why.push('automatic publishing is switched off (PS_AUTO_PUBLISH = off)');
   const uniq = why.filter(function (t, i) { return t && why.indexOf(t) === i; });
   if (!uniq.length) {
     out.state = 'published';
