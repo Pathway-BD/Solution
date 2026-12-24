@@ -1,5 +1,15 @@
 # PathwaySolution changelog
 
+## V4.46 (2026-12-24)
+
+Trial accounts, as set out (live check of V4.45):
+- **Formulas:** only the 9 Bangladesh default formulas; the master's working formulas are no longer copied.
+- **Additives:** one clean entry per Pathway product with its proper name (misspelled copies such as "Edopower Plus" and "Yeamuneup" are merged, and formulas point to the kept one), no price. Choline chloride and soda are raw materials (Minerals) with a test-based price like the others.
+- **Prices:** the notice after "Create trial account" says how many raw materials got a price and which have none in the test data; the admin list shows "N no price" (the names are in its tooltip).
+- **Re-seed data** (trial rows in Members): starts a trial's data again from the trial set-up. The old file is kept as a .bak in its folder.
+- **Default values:** a plain "Soya" / "Soya meal" / "Soybean meal" takes the regular soybean meal from Feedtables, not the oil-rich, full-fat or expeller one. "Full fat soya" goes to the full-fat entry.
+- **Server change:** Code.gs, Board.gs.
+
 ## V4.45 (2026-12-24)
 
 - **7-day trial accounts.** Members → "Create trial account" (name / company, optional email) makes a member number TRnnnn and a password, shown once. Nothing is mailed.

@@ -1129,6 +1129,7 @@ const REF_ALIAS = { 'mcp': 'monocalcium phosphate', 'monocalcium phosphate': 'mo
   'sodibicurb': 'sodium bicarbonate', 'soda': 'sodium bicarbonate', 'salt': 'sodium chloride', 'maize': 'maize', 'corn': 'maize',
   'soya meal': 'soybean meal', 'soybean meal': 'soybean meal', 'sbm': 'soybean meal', 'soya': 'soybean meal', 'soy': 'soybean meal',
   'soyabean meal': 'soybean meal', 'soya bean meal': 'soybean meal', 'soymeal': 'soybean meal', 'soya doc': 'soybean meal', 'soybean': 'soybean meal', 'wheat': 'wheat', 'rice bran': 'rice bran',
+  'full fat soya': 'soybean full fat', 'full fat soybean': 'soybean full fat', 'ff soya': 'soybean full fat', 'ffsoya': 'soybean full fat',
   'fish meal': 'fish meal', 'palm oil': 'palm oil', 'ddgs': 'maize distillers dried grains with solubles' };
 /* the company lab rows that stand for a generic name (lab names are codes like "3_ GR YEL CORN-(US)") */
 const LAB_ALIAS = { 'maize': 'GR YEL CORN-(US)', 'soybean meal': 'SOYBEAN MEAL-LOC', 'wheat': 'GR WHEAT', 'rice bran': 'RICE BRAN POLISH',
@@ -1213,7 +1214,12 @@ function refFind_(rows, key) {
   if (exact) return exact;
   const words = key.split(' ').filter(Boolean);
   const all = rows.filter(function (r) { const n = refNorm_(r.name); return words.every(function (w) { return (' ' + n + ' ').indexOf(' ' + w) >= 0; }); });
-  return all.sort(function (p, q) { return p.name.length - q.name.length; })[0] || null;
+  // V4.45.1: a plain name ("soybean meal") means the regular product: oil-rich, full-fat or expeller variants come last
+  const ODD = /^(oil|fat|full|expeller|extruded|dehulled|hulls?|raw|toasted|fermented|concentrate|isolate)$/;
+  const RICH = /oil (5 20|20|> ?5|5 to 20)|full fat|expeller|extruded/;
+  const pen = function (r) { const n = refNorm_(r.name); if (words.indexOf('full') >= 0 || words.indexOf('fat') >= 0) return 0;
+    return (RICH.test(n) ? 2 : 0) + n.split(' ').filter(function (w) { return words.indexOf(w) < 0 && ODD.test(w); }).length; };
+  return all.sort(function (p, q) { return pen(p) - pen(q) || p.name.length - q.name.length; })[0] || null;
 }
 /** Member or team: p = {names: [...], basis: 'total'|'sid'} → {items: [{name, found, refName, src, nut, missing, mineral}], note} */
 function psRefDefaults(sess, p) {

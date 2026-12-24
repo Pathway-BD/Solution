@@ -233,12 +233,7 @@ function createMember_(p, pwRec) {
     const all = allMembers_();
     if (all.some(function (x) { return x.no.toLowerCase() === no.toLowerCase(); })) throw new Error('Member number ' + no + ' already exists.');
     if (all.some(function (x) { return x.name.toLowerCase() === name.toLowerCase(); })) throw new Error('A member with this name already exists.');
-    let text = null;
-    if (p.from !== 'blank') { const mf = newestJson_(folderOf_(MASTER_NO)); if (mf) text = readText_(mf); }
-    if (!text) text = typeof p.blank === 'string' ? p.blank : null;
-    if (!text) throw new Error('No starting data found.');
-    text = memberSafeText_(text);   // V4.6.2: members get only our own additives, all additive prices 0
-    text = withBdDefaults_(text, { prices: p.from !== 'blank' });   // V4.9 (BdDefaults.gs): Bangladesh default formulas, prices in Tk
+    const text = memberStartText_(p);
     const folder = root_().createFolder(no + ' - ' + cleanName_(name).replace(/\.json$/, ''));
     const now = Date.now();
     const f = folder.createFile('data.json', stamp_(text, no, 'admin', now), 'application/json');
@@ -246,6 +241,16 @@ function createMember_(p, pwRec) {
     putMember_({ no: no, name: name, email: email, active: true, folderId: folder.getId(), created: now, pw: pwRec });
     return no;
   } finally { lock.releaseLock(); }
+}
+
+/** The starting data of a new member: a copy of the master data (or the blank start), member-safe, with the Bangladesh defaults. */
+function memberStartText_(p) {
+  let text = null;
+  if (p.from !== 'blank') { const mf = newestJson_(folderOf_(MASTER_NO)); if (mf) text = readText_(mf); }
+  if (!text) text = typeof p.blank === 'string' ? p.blank : null;
+  if (!text) throw new Error('No starting data found.');
+  text = memberSafeText_(text);   // V4.6.2: members get only our own additives, all additive prices 0
+  return withBdDefaults_(text, { prices: p.from !== 'blank' });   // V4.9 (BdDefaults.gs): Bangladesh default formulas, prices in Tk
 }
 
 function psAdminUpdate(sess, p) {
@@ -659,7 +664,7 @@ function adminList_() {
     }
     const v = visitsOf_(m.no);
     return { no: m.no, name: m.name, email: m.email || '', active: m.active, archived: m.archived || null, master: m.no === MASTER_NO, hasPw: !!m.pw, last: last,
-      visits: { n: v.n, last: v.last, first: v.first }, trial: m.trial ? Object.assign(trialInfo_(m), { uploads: used[m.no] || 0, max: TRIAL_UPLOADS }) : null };
+      visits: { n: v.n, last: v.last, first: v.first }, trial: m.trial ? Object.assign(trialInfo_(m), { uploads: used[m.no] || 0, max: TRIAL_UPLOADS, noPrice: m.trial.noPrice || [] }) : null };
   });
 }
 /* ---------------- V4.8: member sign-ins ----------------
@@ -881,8 +886,8 @@ function psAdminTrial(sess, p) {
     const m = memberByNo_(no);
     m.trial = { days: TRIAL_DAYS, created: Date.now() };
     putMember_(m);
-    let priced = 0; try { priced = trialPrices_(m); } catch (e) { Logger.log('Trial prices ' + no + ': ' + e); }
-    return { members: adminList_(), password: password, no: no, trial: true, priced: priced };
+    let seed = null; try { seed = trialSeed_(m); } catch (e) { Logger.log('Trial seed ' + no + ': ' + e); }
+    return { members: adminList_(), password: password, no: no, trial: true, seed: seed };
   }
   const m = memberByNo_(p.no);
   if (!m || !m.trial) throw new Error('Trial account not found.');
@@ -895,6 +900,14 @@ function psAdminTrial(sess, p) {
     putMember_(m);
     return { members: adminList_() };
   }
+  if (p.op === 'reseed') {   // V4.45.1: start the trial's data again (the old file is kept as a .bak in its folder)
+    const folder = DriveApp.getFolderById(m.folderId), old = newestJson_(folder);
+    if (old) old.setName('data.before-reseed-' + Date.now() + '.bak');
+    const now = Date.now(), text = stamp_(memberStartText_({ from: 'master' }), m.no, 'admin', now);
+    folder.createFile('data.json', text, 'application/json').setDescription(JSON.stringify({ savedBy: 'admin', savedAt: now, size: text.length }));
+    const seed = trialSeed_(m);
+    return { members: adminList_(), reseeded: m.no, seed: seed };
+  }
   if (p.op === 'convert') {
     delete m.trial; delete m.archived; m.active = true;   // a full member account, with all its data
     putMember_(m);
@@ -903,32 +916,57 @@ function psAdminTrial(sess, p) {
   throw new Error('Unknown request.');
 }
 
-/** Raw-material prices of a new trial account: the test account's (or the master's) price moved 5–10 % up or down.
- *  Additives keep no price. Returns how many prices were set. */
-function trialPrices_(m) {
+/** V4.45.1: the data of a trial account, as Ralph set it:
+ *  - formulas: only the Bangladesh default formulas (no working formulas of the master or any other account);
+ *  - additives: one clean entry per Pathway product, with its proper name and no price (misspelled copies are merged);
+ *    choline chloride and soda are raw materials here (Minerals), priced like the others;
+ *  - raw-material prices: the test account's price (or the master's) moved 5–10 % up or down.
+ *  Returns {priced, total, noPrice: [names]}. */
+function trialSeed_(m) {
   const props = PropertiesService.getScriptProperties(), want = String(props.getProperty('PS_TRIAL_PRICES_FROM') || '').trim().toLowerCase();
   const src = allMembers_().filter(function (x) { return x.no !== MASTER_NO && !x.trial && x.no !== m.no; })
     .filter(function (x) { return want ? (x.no.toLowerCase() === want || x.name.toLowerCase() === want) : /test/i.test(x.no + ' ' + x.name); })[0];
   const base = {};
   if (src) try {
     const se = JSON.parse(readText_(newestJson_(DriveApp.getFolderById(src.folderId)))), sd = se.data || se;
-    (sd.ingredients || []).forEach(function (g) { if (+g.price > 0 && !isAdditive_(g) && (!g.cur || g.cur === 'BDT')) base[normIng_(g.name)] = +g.price; });
+    (sd.ingredients || []).forEach(function (g) { if (+g.price > 0 && (!isAdditive_(g) || commodity_(g.name)) && (!g.cur || g.cur === 'BDT')) base[normIng_(g.name)] = +g.price; });
   } catch (e) { Logger.log('Trial price source ' + src.no + ': ' + e); }
   const folder = DriveApp.getFolderById(m.folderId), f = newestJson_(folder);
-  const env = JSON.parse(readText_(f)), d = env.data || env, byId = {};
-  let n = 0;
-  (d.ingredients || []).forEach(function (g) {
+  const env = JSON.parse(readText_(f)), d = env.data || env;
+  // formulas: the Bangladesh defaults only
+  const bd = {}; BD_DEFAULTS.formulas.forEach(function (x) { bd[x.id] = true; });
+  d.formulas = (d.formulas || []).filter(function (x) { return bd[x.id]; });
+  d.archive = (d.archive || []).filter(function (a) { return bd[a.fid]; });
+  // additives: one entry per Pathway product, canonical name, no price; duplicates point to the kept one
+  const keep = {}, swap = {};
+  d.ingredients = (d.ingredients || []).filter(function (g) {
+    if (!isAdditive_(g)) return true;
+    if (commodity_(g.name)) { g.cat = 'Minerals'; delete g.sub; return true; }   // choline chloride, soda: raw materials
+    const op = OUR_PRODUCTS.filter(function (q) { return q[0].some(function (k) { return normIng_(g.name).indexOf(k) === 0; }); })[0];
+    if (!op) return false;
+    if (keep[op[1]]) { swap[g.id] = keep[op[1]].id; return false; }
+    g.name = op[1]; g.price = 0; g.supplier = ''; delete g.cur; keep[op[1]] = g; return true;
+  });
+  const fix = function (it) { if (it && swap[it.ing]) it.ing = swap[it.ing]; };
+  d.formulas.forEach(function (x) { (x.items || []).forEach(fix); if (swap[x.balancer]) x.balancer = swap[x.balancer]; });
+  (d.premixes || []).forEach(function (pm) { (pm.items || []).forEach(fix); });
+  d.archive.forEach(function (a) { ((a.snap && a.snap.items) || []).forEach(fix); });
+  // prices
+  const byId = {}, noPrice = []; let n = 0;
+  d.ingredients.forEach(function (g) {
     if (isAdditive_(g) || g.premixId) { g.price = 0; byId[g.id] = 0; return; }
     const b = base[normIng_(g.name)] != null ? base[normIng_(g.name)] : (!g.cur || g.cur === 'BDT' ? +g.price : 0);
-    if (!(b > 0)) { byId[g.id] = +g.price || 0; return; }
+    if (!(b > 0)) { g.price = 0; delete g.cur; byId[g.id] = 0; noPrice.push(g.name); return; }
     const r = (0.05 + Math.random() * 0.05) * (Math.random() < 0.5 ? -1 : 1);
     g.price = Math.round(b * (1 + r) * 100) / 100; delete g.cur; delete g.est; g.source = 'Trial – indicative price'; byId[g.id] = g.price; n++;
   });
-  (d.archive || []).forEach(function (a) { if (a.at && a.at.prices) Object.keys(a.at.prices).forEach(function (id) { a.at.prices[id] = byId[id] != null ? byId[id] : 0; }); });
+  d.archive.forEach(function (a) { if (a.at && a.at.prices) Object.keys(a.at.prices).forEach(function (id) { a.at.prices[id] = byId[id] != null ? byId[id] : 0; }); });
   d.priceLog = [];
   const now = Date.now(), text = stamp_(JSON.stringify(env), m.no, 'admin', now);
   f.setContent(text); f.setDescription(JSON.stringify({ savedBy: 'admin', savedAt: now, size: text.length }));
-  return n;
+  const seed = { priced: n, total: d.ingredients.filter(function (g) { return !isAdditive_(g) && !g.premixId; }).length, noPrice: noPrice.slice(0, 60) };
+  const mm = memberByNo_(m.no); if (mm && mm.trial) { mm.trial.noPrice = seed.noPrice; putMember_(mm); }
+  return seed;
 }
 
 /** Trial ended: the member asks for a full account (password checked as at sign-in). Mails the administrator once a day at most. */
