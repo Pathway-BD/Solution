@@ -1,5 +1,18 @@
 # PathwaySolution changelog
 
+## V4.40 (2026-12-24)
+
+- **Try in formula: Uploaded values are display only.** Clicking one no longer copies it into Trial.
+- **Ingredients not in the RM Matrix get default values** (e.g. MCP). The server looks them up and returns only those rows; the tables never go to the browser or into this repository.
+  - Lookup order: the member's RM Matrix first, then the **company lab average** (CP, EE, CF, Ca), then **Feedtables (INRAE-CIRAD-AFZ)** for everything else (ME, AvP, Na, amino acids, and feeds the lab table lacks).
+  - Lab table fixes: the ash column is not used (100 was a placeholder for Ca carbonate and DCP), and generic maize uses the US corn row. Names like MCP, DCP, LS, soya oil, sodium bi carb and salt are matched by alias.
+  - The row shows **ⓘ default**. Its tooltip says the ingredient is not in your matrix, names the source, and lists the values with no default; none are made up. Incomplete defaults also appear under Check.
+  - Without a price the row shows a "no price, enter Tk/kg" box. Find lowest cost keeps such an ingredient at its amount until a price is entered.
+  - **Add to my matrix** saves the ingredient, with the default values and any price entered, into the RM Matrix after a confirmation in the same row.
+  - If the Feedtables file is not found, the window says so plainly.
+- **Server change:** Board.gs (`psRefDefaults`) and Code.gs (action list). The company lab table is a separate file, **LabAverage.gs**, that goes only into the Apps Script project, not GitHub (ignored in .gitignore).
+- **Feedtables file:** a Google Sheet named `feedtables_reference_…`, with sheets PS_compare and Mapping, in the folder **Reference** inside PathwaySolution_V4_members. An .xlsx must be opened in Google Sheets and saved as a Google Sheet.
+
 ## V4.39 (2026-12-24)
 
 Live admin check of V4.38:

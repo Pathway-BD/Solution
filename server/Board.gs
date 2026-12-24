@@ -1093,3 +1093,106 @@ function psInstallReviewTrigger() {
   ScriptApp.newTrigger('psReviewDrafts').timeBased().everyMinutes(10).create();
   return 'psReviewDrafts will run every 10 minutes for ' + upOwner_();
 }
+
+/* ---------------- V4.40: default values for an ingredient that is not in the member's RM Matrix ----------------
+ * Sources, in this order (the member's own RM Matrix always comes first, in the page):
+ *   1. Company lab average – CP, EE, CF, Ca (as fed). Internal data: it lives only in the Apps Script project, in a file
+ *      LabAverage.gs that defines PS_LAB_AVG (never in the public repository). Ash, ADF, NDF, total P are not used.
+ *   2. Feedtables (INRAE-CIRAD-AFZ) – a Google Sheet "feedtables_reference_…" (sheets PS_compare and Mapping) in the
+ *      folder Reference inside PathwaySolution_V4_members: ME (AMEn broiler), CP, CF, EE, Ca, AvP, Na, K, Cl and the
+ *      amino acids (total and SID), for whatever the lab table does not give.
+ * Only the values of the ingredients asked for are returned; the tables themselves never leave the server. */
+const REF_ALIAS = { 'mcp': 'monocalcium phosphate', 'monocalcium phosphate': 'monocalcium phosphate', 'dcp': 'dicalcium phosphate dihydrate',
+  'dicalcium phosphate': 'dicalcium phosphate dihydrate', 'ls': 'limestone', 'lsp': 'limestone', 'limestone': 'limestone', 'limestone powder': 'limestone',
+  'soya oil': 'soybean oil', 'soybean oil': 'soybean oil', 'sodium bi carb': 'sodium bicarbonate', 'sodium bicarbonate': 'sodium bicarbonate',
+  'sodibicurb': 'sodium bicarbonate', 'soda': 'sodium bicarbonate', 'salt': 'sodium chloride', 'maize': 'maize', 'corn': 'maize',
+  'soya meal': 'soybean meal', 'soybean meal': 'soybean meal', 'sbm': 'soybean meal', 'wheat': 'wheat', 'rice bran': 'rice bran',
+  'fish meal': 'fish meal', 'palm oil': 'palm oil', 'ddgs': 'maize distillers dried grains with solubles' };
+/* the company lab rows that stand for a generic name (lab names are codes like "3_ GR YEL CORN-(US)") */
+const LAB_ALIAS = { 'maize': 'GR YEL CORN-(US)', 'soybean meal': 'SOYBEAN MEAL-LOC', 'wheat': 'GR WHEAT', 'rice bran': 'RICE BRAN POLISH',
+  'sodium chloride': 'SALT', 'limestone': 'CA CARB(FINE)', 'dicalcium phosphate dihydrate': 'DCP', 'fish meal': 'BROWN FISH MEAL',
+  'soybean oil': 'VEGETABLE OIL(RBD)', 'palm oil': 'VEGETABLE OIL(RBD)', 'barley': 'GR BARLEY', 'molasses': 'MOLASSES',
+  'animal fat': 'ANIMAL FAT', 'corn gluten meal': 'CORN GLUTEN', 'palm kernel meal': 'PALM KERNEL MEAL', 'copra meal': 'COPRA MEAL', 'rapeseed meal': 'RAPESEED MEAL-IND' };
+const refNorm_ = function (x) { return String(x == null ? '' : x).toLowerCase().replace(/^\s*\d+_\s*/, '').replace(/[^a-z0-9+]+/g, ' ').trim(); };
+const REF_MINERAL = /phosphate|limestone|carbonate|chloride|bicarbonate|salt|dcp|mcp/;
+/** The company lab table (PS_LAB_AVG from LabAverage.gs, if that file is in the project) as {norm name: {name, CP, EE, CF, Ca}} */
+function refLab_() {
+  const L = typeof PS_LAB_AVG !== 'undefined' && Array.isArray(PS_LAB_AVG) ? PS_LAB_AVG : [], out = {};
+  L.forEach(function (r) { if (!r || !r.name) return; const o = { name: String(r.name).replace(/^\s*\d+_\s*/, '').trim() };
+    ['CP', 'EE', 'CF', 'Ca'].forEach(function (k) { const v = r[k]; if (v !== '' && v != null && v !== '.' && isFinite(+v)) o[k] = +v; });
+    out[refNorm_(r.name)] = o; });
+  return out;
+}
+/** The Feedtables sheet, parsed: {rows: [{name, id, nut, sid}], map: {norm PS name: norm feed name or id}} or {error} */
+function refFeedtables_() {
+  let file = null;
+  try {
+    const it = root_().getFoldersByName('Reference');
+    const dir = it.hasNext() ? it.next() : null;
+    if (!dir) return { error: 'folder "Reference" not found in ' + ROOT_FOLDER_NAME };
+    const fs = dir.getFiles();
+    while (fs.hasNext()) { const f = fs.next(); if (/^feedtables_reference/i.test(f.getName()) && f.getMimeType() === MimeType.GOOGLE_SHEETS && (!file || f.getLastUpdated() > file.getLastUpdated())) file = f; }
+    if (!file) return { error: 'no Google Sheet "feedtables_reference_…" in Reference (an .xlsx must be opened in Google Sheets and saved as a Google Sheet)' };
+  } catch (e) { return { error: 'Reference folder: ' + String(e && e.message || e).slice(0, 150) }; }
+  const ss = SpreadsheetApp.openById(file.getId()), sh = ss.getSheetByName('PS_compare');
+  if (!sh) return { error: 'sheet PS_compare not found in ' + file.getName() };
+  return refParse_(sh.getDataRange().getValues(), ss.getSheetByName('Mapping') ? ss.getSheetByName('Mapping').getDataRange().getValues() : [], file.getName());
+}
+const REF_COLS = [['ME', /^(ame?n?|me)\b.*broiler|^ame?n\b|^me\b/], ['CP', /^cp\b|crude protein/], ['CF', /^cf\b|crude fib/], ['EE', /^ee\b|ether extract|crude fat/],
+  ['Ca', /^ca\b|calcium/], ['AvP', /^avp\b|available p/], ['Na', /^na\b|sodium/], ['K', /^k\b|potassium/], ['Cl', /^cl\b|chlorine|chloride/],
+  ['MC', /met\s*\+\s*cys|methionine\s*\+\s*cystine|\bm\s*\+\s*c\b|\bsaa\b/], ['Met', /\bmet\b|methionine/], ['Lys', /\blys\b|lysine/], ['Thr', /\bthr\b|threonine/],
+  ['Trp', /\btrp\b|tryptophan/], ['Val', /\bval\b|valine/], ['Arg', /\barg\b|arginine/], ['Ile', /\bile\b|isoleucine/]];
+function refParse_(v, map, src) {
+  if (!v || v.length < 2) return { error: 'PS_compare is empty' };
+  const h = v[0].map(function (x) { return String(x || '').toLowerCase().trim(); });
+  const nameC = h.findIndex(function (x) { return /feed|name|ingredient/.test(x) && !/mean|min|max|sd/.test(x); }), idC = h.findIndex(function (x) { return /\bid\b/.test(x); });
+  if (nameC < 0) return { error: 'no feed name column in PS_compare' };
+  const cols = [];
+  h.forEach(function (x, i) { if (!/\bmean\b/.test(x)) return;
+    const hit = REF_COLS.filter(function (c) { return c[1].test(x) && !(c[0] === 'Met' && /cys/.test(x)); })[0]; if (!hit) return;
+    if (/phytate|total p\b/.test(x) && hit[0] !== 'AvP') return;
+    cols.push({ k: hit[0], i: i, sid: /\bsid\b|digest/.test(x) }); });
+  const rows = v.slice(1).filter(function (r) { return r[nameC]; }).map(function (r) {
+    const o = { name: String(r[nameC]).trim(), id: idC >= 0 ? String(r[idC]).trim() : '', nut: {}, sid: {} };
+    cols.forEach(function (c) { const x = r[c.i]; if (x === '' || x == null || !isFinite(+x)) return; let y = +x;
+      if (c.k === 'ME' && y > 0 && y < 50) y = Math.round(y * 239.006);   // MJ/kg → kcal/kg
+      (c.sid ? o.sid : o.nut)[c.k] = y; });
+    return o; });
+  const m = {};
+  if (map && map.length > 1) { const mh = map[0].map(function (x) { return String(x || '').toLowerCase(); });
+    const a = mh.findIndex(function (x) { return /ps|pathway|our|ingredient|alias/.test(x); }), b = mh.findIndex(function (x, i) { return i !== a && /feedtables|feed|id/.test(x); });
+    if (a >= 0 && b >= 0) map.slice(1).forEach(function (r) { if (r[a] && r[b]) m[refNorm_(r[a])] = refNorm_(r[b]); }); }
+  return { rows: rows, map: m, src: src };
+}
+function refFind_(rows, key) {
+  if (!key) return null;
+  const exact = rows.filter(function (r) { return refNorm_(r.name) === key || refNorm_(r.id) === key; })[0];
+  if (exact) return exact;
+  const words = key.split(' ').filter(Boolean);
+  const all = rows.filter(function (r) { const n = refNorm_(r.name); return words.every(function (w) { return (' ' + n + ' ').indexOf(' ' + w) >= 0; }); });
+  return all.sort(function (p, q) { return p.name.length - q.name.length; })[0] || null;
+}
+/** Member or team: p = {names: [...], basis: 'total'|'sid'} → {items: [{name, found, refName, src, nut, missing, mineral}], note} */
+function psRefDefaults(sess, p) {
+  who_(sess);
+  p = p || {};
+  const names = (Array.isArray(p.names) ? p.names : []).slice(0, 20).map(function (x) { return upLine_(x, 80); }).filter(Boolean);
+  const lab = refLab_(), ft = refFeedtables_(), ftRows = ft.rows || [];
+  const KEYS = ['ME', 'CP', 'CF', 'EE', 'Ca', 'AvP', 'Na', 'Met', 'MC', 'Lys', 'Thr', 'Val', 'Trp', 'Arg', 'Ile'];
+  const items = names.map(function (name) {
+    const n = refNorm_(name), al = REF_ALIAS[n] || n, nut = {}, src = [];
+    const lk = LAB_ALIAS[al] ? refNorm_(LAB_ALIAS[al]) : null, labRow = lk ? lab[lk] : lab[n];
+    if (labRow) { ['CP', 'EE', 'CF', 'Ca'].forEach(function (k) { if (labRow[k] != null) nut[k] = labRow[k]; }); src.push('Company lab average (' + labRow.name + ')'); }
+    const fk = ft.map && (ft.map[n] || ft.map[al]);
+    const fr = ftRows.length ? (fk ? refFind_(ftRows, fk) : null) || refFind_(ftRows, al) : null;
+    if (fr) { const aa = p.basis === 'sid' ? fr.sid : fr.nut; let used = false;
+      KEYS.forEach(function (k) { if (nut[k] != null) return; const x = ['Met', 'MC', 'Lys', 'Thr', 'Val', 'Trp', 'Arg', 'Ile'].indexOf(k) >= 0 ? (aa[k] != null ? aa[k] : null) : fr.nut[k]; if (x != null) { nut[k] = x; used = true; } });
+      if (fr.nut.K != null) nut.K = fr.nut.K; if (fr.nut.Cl != null) nut.Cl = fr.nut.Cl;
+      if (used) src.push('Feedtables (INRAE-CIRAD-AFZ): ' + fr.name); }
+    const mineral = REF_MINERAL.test(al);
+    const need = mineral ? ['Ca', 'AvP', 'Na'] : ['ME', 'CP', 'Lys', 'Met'];
+    return { name: name, found: src.length > 0, refName: fr ? fr.name : labRow ? labRow.name : '', src: src.join('; '), nut: nut, mineral: mineral,
+      missing: need.filter(function (k) { return nut[k] == null; }) };
+  });
+  return { items: items, note: ft.error ? 'Feedtables reference not found: ' + ft.error : '' };
+}
