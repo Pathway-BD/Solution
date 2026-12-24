@@ -1,5 +1,14 @@
 # PathwaySolution changelog
 
+## V4.32 (2026-12-24)
+
+Live QA: an automatic answer cut a "Vitamin & Minerals Premix" (0.23%) and sodium bicarbonate to 0%. Both were filed under Minerals, so they were treated as free minerals. About Tk 1.38 of the Tk 3.41 "saving" came from leaving the premix out, while the answer text said premixes were kept.
+- **Fixed by name, whatever the category:** premixes, vitamins, trace-mineral premixes, coccidiostats and other medications, enzymes, toxin binders, acidifiers, pro- and prebiotics, antioxidants, choline, betaine, emulsifiers, flavours, pigments and yeasts keep the amount sent. This applies in every least-cost run, not only in AI Review, and in the review package for draft answers.
+- **Minerals and amino acids** (salt, soda, DCP/MCP, limestone, Met, Lys, Thr …) may still be adjusted, but not below half of what was sent.
+- **New safeguard, in the page and again on the server:** an automatic answer is published only if no ingredient that was sent is left out and every fixed ingredient is exactly as sent. Otherwise it goes to Needs review with the names. An older page that does not report this check is never published.
+- The answer text now says "Every ingredient you sent is kept; premixes and additives at the amount you sent", and each result lists them with their % ("kept as sent: Vitamin & Minerals Premix 0.23%").
+- **Server change:** Board.gs.
+
 ## V4.31 (2026-12-24)
 
 - **Test accounts without the daily upload limit.** Script Property `PS_UPLOAD_LIMIT_EXEMPT` holds member numbers or login names, separated by commas, e.g. `1011, ahmed-test` (any case). Members in it skip the limit of 5 requests in 24 hours. The limit of 60 requests a day for everyone together stays. With the property empty or missing, nothing changes.
