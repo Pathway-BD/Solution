@@ -21,7 +21,7 @@ function psMember(no){ try{ if(window.PS_GA&&window.gtag) gtag('set','user_prope
 function psTrack(name,params){ try{ if(window.PS_GA&&window.gtag) gtag('event',name,Object.assign({page_path:location.pathname,send_to:PS_GA},params||{})); }catch(e){} }
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PathwaySolution V4.45 · Feed Formulation</title>
+<title>PathwaySolution V4.46 · Feed Formulation</title>
 <link rel="icon" href="favicon.ico?v=3" sizes="any">
 <link rel="icon" type="image/png" href="icons/icon-32.png?v=3">
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=3">
@@ -1523,7 +1523,7 @@ const CAT_KO={'곡물·박류':'Grains & meals','미네랄':'Minerals','아미�
 const migrate=d=>{(d.ingredients||[]).forEach(g=>{if(CAT_KO[g.cat])g.cat=CAT_KO[g.cat];if(CAT_KO[g.sub])g.sub=CAT_KO[g.sub]; g.nut=g.nut||{}; if(/^l-?meth/i.test(g.name||'')&&g.nut.Met==null&&g.nut.MC>=90) g.nut.Met=g.nut.MC; if(/^l-?lys/i.test(g.name||'')&&g.nut.Lys==null) g.nut.Lys=78;}); ensureSettings(d); return d;};
 const LSKEY='pathwaysolution.data.v1', OLDKEY='feedFormulation.data.en.v1';
 const TRASH_DAYS=15;
-const APP_VERSION='4.45', APP_BUILD='2026-12-24', DATA_SCHEMA=2;
+const APP_VERSION='4.46', APP_BUILD='2026-12-24', DATA_SCHEMA=2;
 const IS_GAS=(()=>{ try{ return !!(window.google&&google.script&&google.script.run); }catch(e){ return false; } })();
 if(IS_GAS) document.documentElement.classList.add('nosess');
 const psShell=()=>{ document.documentElement.classList.toggle('nosess',IS_GAS&&!psSess.no); if(document.getElementById('saveState')) renderSaveState(); };
@@ -2074,8 +2074,8 @@ async function psLeaveCurrent(){
 }
 function psAdminRow(m){
   const last=m.last?dshort(m.last.savedAt)+(m.last.savedBy?' · '+esc(m.last.savedBy):''):'–';
-  const t=m.trial, st=m.master?'<span class="muted">admin only</span>':!m.hasPw?'<span class="paused">No password</span>':t?`<span class="trialchip ${t.ended||t.warn?'warn':''}" title="Trial account">${t.ended?'Trial ended':t.start?'Trial · '+t.left+' day'+(t.left===1?'':'s')+' left':'Trial · not signed in yet'}</span> <span class="small muted" title="AI Review requests used">AI ${t.uploads||0}/${t.max||3}</span>${t.requested?' <span class="small neg" title="Asked for a full account">asked for full</span>':''}`:m.active?'Active':'<span class="paused">Paused</span>';
-  const acts=`<button class="btn sm pri" data-ps="open" data-no="${esc(m.no)}">Open</button>`+(m.trial?` <button class="btn sm" data-ps="trialExt" data-no="${esc(m.no)}" title="${m.trial.ended?'Start 7 new days from today':'Add 7 days'}">+7 days</button> <button class="btn sm" data-ps="trialFull" data-no="${esc(m.no)}" title="Make it a full member account; all data is kept">Make full member</button>`:'')+(m.master?'':
+  const t=m.trial, st=m.master?'<span class="muted">admin only</span>':!m.hasPw?'<span class="paused">No password</span>':t?`<span class="trialchip ${t.ended||t.warn?'warn':''}" title="Trial account">${t.ended?'Trial ended':t.start?'Trial · '+t.left+' day'+(t.left===1?'':'s')+' left':'Trial · not signed in yet'}</span> <span class="small muted" title="AI Review requests used">AI ${t.uploads||0}/${t.max||3}</span>${t.noPrice&&t.noPrice.length?` <span class="small muted" title="No price in the test data: ${esc(t.noPrice.join(', '))}">${t.noPrice.length} no price</span>`:''}${t.requested?' <span class="small neg" title="Asked for a full account">asked for full</span>':''}`:m.active?'Active':'<span class="paused">Paused</span>';
+  const acts=`<button class="btn sm pri" data-ps="open" data-no="${esc(m.no)}">Open</button>`+(m.trial?` <button class="btn sm" data-ps="trialExt" data-no="${esc(m.no)}" title="${m.trial.ended?'Start 7 new days from today':'Add 7 days'}">+7 days</button> <button class="btn sm" data-ps="trialFull" data-no="${esc(m.no)}" title="Make it a full member account; all data is kept">Make full member</button> <button class="btn sm" data-ps="trialReseed" data-no="${esc(m.no)}" title="Start its data again from the trial set-up (the old file is kept as a backup in its folder)">Re-seed data</button>`:'')+(m.master?'':
    ` <button class="btn sm" data-ps="edit" data-no="${esc(m.no)}">Edit</button> <button class="btn sm" data-ps="resetpw" data-no="${esc(m.no)}">New password</button> <button class="btn sm" data-ps="${m.active?'pause':'resume'}" data-no="${esc(m.no)}">${m.active?'Pause':'Activate'}</button>`+(m.active?'':` <button class="btn sm danger" data-ps="archive" data-no="${esc(m.no)}" title="Move this paused member to the archive. Nothing is deleted.">Archive</button>`));
   const vi=m.visits||{}, vl=m.master?'':vi.last?dshort(vi.last):'<span class="muted">never</span>', vn=m.master?'':(vi.n||0).toLocaleString('en-US');
   return `<tr><td><b>${esc(m.no)}</b></td><td>${esc(m.name)}</td><td>${m.master?'':esc(m.email)}</td><td>${st}</td><td class="small">${vl}</td><td class="small" style="text-align:right">${vn}</td><td class="small">${last}</td><td class="acts">${acts}</td></tr>`;
@@ -2120,7 +2120,9 @@ function psAdminShow(msg){
 async function psAdminCall(fn,arg){
   const err=document.getElementById('psAErr'); if(err) err.textContent='Working…';
   try{ const r=await gas(fn,arg); psSess.members=Array.isArray(r)?r:r.members;
-    psSess.notice=r&&r.trial?'Trial account <b>'+esc(r.no)+'</b> · password <code class="pwshow">'+esc(r.password)+'</code> – give both to the customer now. They are not shown again. The 7 days start at the first sign-in.'
+    const sd=r&&r.seed, sdTxt=sd?` Prices: ${sd.priced} of ${sd.total} raw materials${sd.noPrice&&sd.noPrice.length?' – no price in the test data: '+esc(sd.noPrice.slice(0,12).join(', '))+(sd.noPrice.length>12?' …':''):''}.`:'';
+    psSess.notice=r&&r.trial?'Trial account <b>'+esc(r.no)+'</b> · password <code class="pwshow">'+esc(r.password)+'</code> – give both to the customer now. They are not shown again. The 7 days start at the first sign-in.'+sdTxt
+      :r&&r.reseeded?'Data of <b>'+esc(r.reseeded)+'</b> started again.'+sdTxt
       :r&&r.password?'Password for <b>'+esc(r.no)+'</b>: <code class="pwshow">'+esc(r.password)+'</code> – send it to the member now. It is not shown again.'
       :r&&r.deleted?'Member <b>'+esc(r.deleted)+'</b> deleted.'+(r.trashed?' Their Drive folder is in the Drive trash for 30 days.':' Their Drive folder was not found, so nothing was moved to the trash.'):'';
     psAdminShow(); psSess.notice=''; }catch(e){ if(err&&psGate().classList.contains('on')) err.textContent=e.message; }
@@ -2152,6 +2154,7 @@ async function psAdminClick(e){
   if(act==='archive'){ if(!confirm('Move '+no+' ('+m.name+') to the archive? The account stays paused and keeps all its data. You can restore it later.')) return; psSess.archOpen=true; return psAdminCall('psAdminArchive',{no,archived:true}); }
   if(act==='unarchive') return psAdminCall('psAdminArchive',{no,archived:false});
   if(act==='trialNew') return psAdminCall('psAdminTrial',{op:'create',name:document.getElementById('psTName').value,email:document.getElementById('psTEmail').value});
+  if(act==='trialReseed'){ if(!confirm('Start the data of '+no+' ('+m.name+') again from the trial set-up?\n\nBangladesh default formulas, our additives without price, indicative prices. Anything the customer changed is replaced (the old file stays as a backup in its folder).')) return; return psAdminCall('psAdminTrial',{op:'reseed',no}); }
   if(act==='trialExt') return psAdminCall('psAdminTrial',{op:'extend',no,days:7});
   if(act==='trialFull'){ if(!confirm('Make '+no+' ('+m.name+') a full member account? All its data is kept; the trial limits end.')) return; return psAdminCall('psAdminTrial',{op:'convert',no}); }
   if(act==='delete'){ const t=prompt('Delete '+no+' ('+m.name+') for good?\n\nThe account is removed and the member number can be used again. Their Drive folder goes to the Drive trash (restorable there for 30 days). Board posts keep their name.\n\nType the member number '+no+' to confirm:');

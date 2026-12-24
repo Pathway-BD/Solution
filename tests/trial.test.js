@@ -84,17 +84,22 @@ function server() {
   uploads.rows.length = 0; uploads.rows.push(vm.runInContext('UP_HEAD', ctx).slice()); book.sheets.Uploads = uploads;
   ctx.upSheet_ = () => uploads;
   // made-up starting data: master 0000 and a test account with its own prices
-  const env = ings => JSON.stringify({ app: 'PathwaySolution', schema: 2, data: { ingredients: ings, formulas: [], standards: [], archive: [], settings: {} } });
-  const addMember = (no, name, ings) => { const d = root.createFolder(no + ' - ' + name); d.createFile('data.json', env(ings));
+  const env = (ings, fs) => JSON.stringify({ app: 'PathwaySolution', schema: 2, data: { ingredients: ings, formulas: fs || [], standards: [], archive: [], settings: {} } });
+  const addMember = (no, name, ings, fs) => { const d = root.createFolder(no + ' - ' + name); d.createFile('data.json', env(ings, fs));
     props['m:' + no.toLowerCase()] = JSON.stringify({ no, name, active: true, folderId: d.id, created: 1 }); return d; };
   addMember('0000', 'Master data', [
     { id: 'MZ', name: 'Maize', cat: 'Grains & meals', price: 30, nut: { CP: 7 } },
     { id: 'SBM', name: 'Soya Meal', cat: 'Grains & meals', price: 60, nut: { CP: 46 } },
     { id: 'LIP', name: 'Lipidol Plus', cat: 'Additives', price: 900, nut: {} },
-    { id: 'XEN', name: 'Other Brand Enzyme', cat: 'Enzymes', price: 500, nut: {} }]);
+    { id: 'XEN', name: 'Other Brand Enzyme', cat: 'Enzymes', price: 500, nut: {} },
+    { id: 'EP1', name: 'Endopower Plus', cat: 'Enzymes', price: 0, nut: {} }, { id: 'EP2', name: 'Edopower Plus', cat: 'Enzymes', price: 0, nut: {} },
+    { id: 'YU', name: 'Yeamuneup', cat: 'Additives', price: 0, nut: {} }, { id: 'LIP2', name: 'Lipidol plus ', cat: 'Additives', price: 0, nut: {} },
+    { id: 'CHO', name: 'Choline Chloride 60%', cat: 'Additives', price: 0, nut: {} }],
+    [{ id: 'W1', name: 'Layer (working)', items: [{ ing: 'MZ', pct: 60 }, { ing: 'EP2', pct: 0.05 }] }]);
   addMember('ahmed-test', 'Ahmed test', [
     { id: 'MZ', name: 'Maize', cat: 'Grains & meals', price: 40, nut: {} },
-    { id: 'SBM', name: 'Soya Meal', cat: 'Grains & meals', price: 70, nut: {} }]);
+    { id: 'SBM', name: 'Soya Meal', cat: 'Grains & meals', price: 70, nut: {} },
+    { id: 'CHO', name: 'Choline Chloride 60%', cat: 'Additives', price: 250, nut: {} }]);
   props.admin = JSON.stringify(Object.assign(ctx.hashPw_('admin-pass', 1), {}));
   return { ctx, props, mails, root, folders, files, uploads, book };
 }
@@ -114,6 +119,20 @@ test('Trial account: made by the administrator with indicative prices, our addit
   assert.strictEqual(g('Lipidol Plus').price, 0, 'our additive stays, no price');
   assert.ok(!g('Other Brand Enzyme'), 'other brands are not given to a trial');
   assert.ok(d.formulas.length > 0, 'Bangladesh default formulas are there');
+  assert.ok(d.formulas.every(f => /^BD_/.test(f.id)), 'only the Bangladesh default formulas: ' + d.formulas.map(f => f.name).join(', '));
+  // one clean entry per Pathway product, no misspelled copies; choline is a raw material with a test-based price
+  const adds = d.ingredients.filter(x => ['Additives', 'Enzymes'].includes(x.cat)).map(x => x.name);
+  assert.strictEqual(new Set(adds).size, adds.length, 'no duplicates: ' + adds.join(', '));
+  assert.ok(!adds.some(n => /edopower|yeamuneup|choline/i.test(n)), adds.join(', '));
+  assert.ok(adds.includes('Endopower Plus') && adds.includes('Yeamune-Up') && adds.includes('Lipidol Plus'));
+  const ch = g('Choline Chloride 60%'); assert.ok(ch && ch.cat === 'Minerals' && Math.abs(ch.price / 250 - 1) >= 0.0499, JSON.stringify(ch));
+  assert.ok(r.seed && r.seed.priced >= 3 && Array.isArray(r.seed.noPrice) && r.seed.noPrice.length === r.seed.total - r.seed.priced);
+  // re-seed: starts the data again, keeps the old file as a backup
+  const tok = { token: adm };
+  const dir = S.folders[C.memberByNo_(r.no).folderId];
+  const rs = C.psAdminTrial(tok, { op: 'reseed', no: r.no });
+  assert.strictEqual(rs.reseeded, r.no); assert.ok(dir.files.some(f => /\.bak$/.test(f.name)));
+  assert.ok(dataOf(S, r.no).formulas.every(f => /^BD_/.test(f.id)));
   // first sign-in starts the clock
   const L = C.psLogin(r.no, r.password);
   assert.ok(L.member.trial && L.member.trial.left === 7 && L.member.trial.start > 0);
@@ -184,4 +203,13 @@ test('Daily job: ended trials are archived after 30 days (never deleted); answer
   const A2 = C.memberByNo_(a.no); assert.ok(!A2.archived && A2.active && !A2.trial.autoArchived);
   // a second run moves nothing
   assert.strictEqual(C.psDailyJobs().archived.moved, 0);
+});
+
+test('Default values: plain "Soya" / "Soybean meal" is the regular meal, not the oil-rich or full-fat one', () => {
+  const S = server(), C = S.ctx;
+  const rows = ['Soybean meal, oil 5-20%', 'Soybean meal, oil < 5%, crude protein 46%', 'Soybean, full fat, extruded', 'Soybean hulls'].map(n => ({ name: n, id: n }));
+  const al = vm.runInContext('REF_ALIAS', C);
+  assert.strictEqual(C.refFind_(rows, al.soya).name, 'Soybean meal, oil < 5%, crude protein 46%');
+  assert.strictEqual(C.refFind_(rows, al['soybean meal']).name, 'Soybean meal, oil < 5%, crude protein 46%');
+  assert.strictEqual(C.refFind_(rows, al['full fat soya']).name, 'Soybean, full fat, extruded');
 });
