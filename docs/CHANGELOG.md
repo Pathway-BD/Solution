@@ -1,5 +1,16 @@
 # PathwaySolution changelog
 
+## V4.39 (2026-12-24)
+
+Live admin check of V4.38:
+- **The team's Try in formula uses the member's own data.** Uploaded, Proposed and Trial, with their cost, nutrients and Find lowest cost, all use the requesting member's RM Matrix (prices and nutrients from the request's package), the data the answer was worked out with. Before, an admin saw the costs of the master data (51.92 instead of the 50.61 on the answer card). The window header says which prices are used.
+  - The server now keeps the package for every request that has one, not only for Needs review; it goes with the mail only for review.
+  - For older requests without a package, the header says the admin's master data is used.
+- **Find lowest cost totals exactly 100.00%.** An ingredient left outside the calculation (not in the data) keeps its amount and takes its share of the 100%. Before: 100.19% when the master data had no premix.
+- **Every ingredient % in AI Review uses 2 decimals** (more if Settings asks for more): Uploaded, Proposed, Diff, Trial, total and answer cards. No more 25.14 next to 25.3. ME stays a whole number.
+- **"fixed" label for sodium bicarbonate without a Library limit,** the same in every view, and the Library limits a member saved travel with the package.
+- **Server change:** Board.gs.
+
 ## V4.38 (2026-12-24)
 
 - **Try in formula: uploaded vs proposed at a glance.** The columns are **Uploaded | Proposed | Diff | Trial %**. Diff is Proposed − Uploaded, blue for up and orange for down.

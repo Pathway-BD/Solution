@@ -94,9 +94,9 @@ test('E2E: AI Review from upload to answer, member and administrator', { skip: !
   await page.click('#modalBox [data-act="upTryOpt"]'); await page.waitForTimeout(300);
   const t3 = await page.textContent('#upTryOut');
   const dp = await page.evaluate(() => [DEC('pct'), [...document.querySelectorAll('.uptryi')].map(i => i.value)]);
-  ok('Try in formula: amounts shown with the decimals set in Settings (small ones with 2)', dp[1].every(v => { const n = +v, d = (v.split('.')[1] || '').length; return d <= Math.max(dp[0], 2); }) && dp[1].filter(v => +v >= 1 && (v.split('.')[1] || '').length > dp[0]).length <= 1, JSON.stringify(dp));
+  ok('Try in formula: amounts shown with 2 decimals (or more if set in Settings)', dp[1].every(v => { const n = +v, d = (v.split('.')[1] || '').length; return d === Math.max(dp[0], 2); }), JSON.stringify(dp));
   ok('Try in formula: shown amounts add up to exactly 100', Math.abs(dp[1].reduce((t, v) => t + +v, 0) - 100) < 1e-6, String(dp[1].reduce((t, v) => t + +v, 0)));
-  ok('Try in formula: Find lowest cost gives 100% within the standard', /OK:/.test(t3) && /Total 100(\.0+)?%/.test(t3), t3.slice(0, 300));
+  ok('Try in formula: Find lowest cost gives 100% within the standard', /OK:/.test(t3) && /Total 100\.00%/.test(t3), t3.slice(0, 300));
   await page.click('#modalBox [data-act="upTryRes"]'); await page.fill(`.uptryi[data-k="${k}"]`, '0');
   const t2 = await page.textContent('#upTryOut');
   const nh = await page.textContent('#upTryOut .uptryn thead'), cr = await page.textContent('#upTryOut .upcost');
@@ -201,6 +201,20 @@ test('E2E: AI Review from upload to answer, member and administrator', { skip: !
   const lt2 = await page.textContent('.upadmin');
   ok('Admin sees upload ids', /ID U[A-Z0-9]{8,}/.test(lt2), lt2.slice(300, 1200));
   ok('Admin sees the reason headline in the list and the detail', /Consulting – manual/.test(await page.textContent('.upadmin .upwhyl')) && /Needs review:.*Consulting – manual/.test(await page.textContent('.upadmin .upwhy')));
+  // V4.39: the team's Try in formula uses the member's own data from the package: an admin master without the soda and with other prices
+  const xa = S.rows.find(r => /ahmed_3stage/.test(r[6]) && r[9] === 'Needs review');
+  await page.evaluate(() => { ui.upF = { st: 'all', lv: '', sort: 'new' }; ui.upOpen = null; render(); });
+  await page.click(`.upadmin tr.uprow[data-id="${xa[1]}"]`);
+  const keepIng = await page.evaluate(() => { const k = JSON.stringify(S.ingredients); S.ingredients = S.ingredients.filter(g => g.id !== 'f43').map(g => ({ ...g, price: (+g.price || 0) * 2 })); return k; });
+  await page.waitForSelector('.upadmin [data-act="upTry"]', { timeout: 8000 }); await page.click('.upadmin [data-act="upTry"]'); await page.waitForSelector('#modalBox .uptryt', { timeout: 8000 });
+  const at = await page.textContent('#modalBox');
+  ok("Admin Try: the member's prices and nutrients, soda found and marked fixed", /prices: the member's prices and nutrients/.test(at) && /Sodibicurb \/ Soda fixed/.test(at) && !/not in your list/.test(at), at.slice(0, 400));
+  await page.click('#modalBox [data-act="upTryOpt"]'); await page.waitForTimeout(300);
+  ok('Admin Try: Find lowest cost totals exactly 100.00%', /Total 100\.00%/.test(await page.textContent('#upTryOut')), await page.textContent('#upTryOut .uptryk'));
+  const decs = await page.$$eval('#modalBox .uptryt tbody td.num', t => t.map(x => x.textContent.trim()).filter(v => /^[+−-]?\d/.test(v)));
+  ok('AI Review %: always 2 decimals', decs.every(v => /\.\d{2}$/.test(v)), JSON.stringify(decs.slice(0, 12)));
+  await page.click('#modalBox [data-act="upTryBack"]');
+  await page.evaluate(k => { S.ingredients = JSON.parse(k); }, keepIng);
   const ld = await page.evaluate(() => { const x = upL.list.items.find(y => upNRes(y)); const keep = upL.det[x.id]; upL.det[x.id] = { _loading: 1 }; const h = upAnsHtml(x, false); upL.det[x.id] = keep; return h; });
   ok('While the answer loads: "Loading…", not an error', /Loading the result formulas/.test(ld) && !/could not be opened/.test(ld), ld.slice(0, 200));
   ok('No page errors', errs.length === 0, errs.join(' | '));
