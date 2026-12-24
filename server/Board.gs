@@ -504,12 +504,12 @@ function authorizeV46() {
  * "[PS Upload][L1]" so it can be found later) and logged in the "Uploads" sheet of the spreadsheet
  * "PathwaySolution uploads" in the members folder. No third-party service is called.
  */
-const UP_LEVELS = { L1: 'Auto Formula', L2: 'Nutrient Check', L3: 'Consulting' };   // V4.16.1: L2 without a matrix file is handled as L1
+const UP_LEVELS = { L1: 'Auto Formula', L2: 'Nutrient Check', L3: 'Technical Consulting' };   // V4.16.1: L2 without a matrix file is handled as L1
 const UP_EXT = { xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', xls: 'application/vnd.ms-excel', csv: 'text/csv', txt: 'text/plain' };
 const UP_MAX_BYTES = 2 * 1024 * 1024, UP_PER_DAY = 5, UP_ALL_PER_DAY = 60, UP_MAX_NOTE = 2000, UP_MAX_TEXT = 50000;
 const UP_RULE = 'Only Excel and text (memo) files up to 2 MB are accepted. If your file is larger, contains large images, or is a PDF, please contact us separately.';
 const UP_HEAD = ['Received', 'Upload ID', 'Member no.', 'Member name', 'Member email', 'Level', 'File name', 'Size (bytes)', 'Note', 'Status',
-  'Answer', 'Answered', 'Result formula file', 'Decision', 'Decided'];   // V4.17: answers, result formula, member's apply/decline
+  'Answer', 'Answered', 'Result formula file', 'Decision', 'Decided', 'Animal', 'Stage', 'Target / concern'];   // V4.18: animal, stage, target   // V4.17: answers, result formula, member's apply/decline
 function upBook_() { return book_('upBook', 'PathwaySolution uploads', { Uploads: UP_HEAD }); }
 function upSheet_() { return upBook_().getSheetByName('Uploads'); }
 function upOwner_() {
@@ -546,6 +546,7 @@ function psUploadSend(sess, p) {
   const asked = String(p.level || '');
   if (!Object.prototype.hasOwnProperty.call(UP_LEVELS, asked)) throw new Error('Please choose what you would like to do.');
   const note = String(p.note || '').slice(0, UP_MAX_NOTE).trim();
+  const animal = oneLine_(p.animal, 40), stage = oneLine_(p.stage, 40), target = oneLine_(p.target, 60);   // V4.18
   const text = String(p.text || '');
   if (text.length > UP_MAX_TEXT) throw new Error('The pasted text is too long. Please send it as a file.');
   let blob = null, fname = '', size = 0;
@@ -585,6 +586,9 @@ function psUploadSend(sess, p) {
         'Member email: ' + (m.email || '(none on file)') + '\n' +
         'Requested: ' + lvTxt + '\n' +
         'File: ' + files + ' (' + size + ' bytes)\n' +
+        'Animal: ' + (animal || '–') + '\n' +
+        'Stage: ' + (stage || '–') + '\n' +
+        'Target / concern: ' + (target || '–') + '\n' +
         'Received: ' + when.toISOString() + '\n\n' +
         'Note from the member:\n' + (note || '(none)') + '\n',
       name: APP_TITLE + ' uploads',
@@ -592,7 +596,7 @@ function psUploadSend(sess, p) {
     };
     if (EMAIL_RE.test(m.email || '')) mail.replyTo = m.email;   // "Reply" in Gmail goes to the member
     MailApp.sendEmail(mail);
-    sh.appendRow([when, id, txt_(w.no), txt_(m.name || w.name || ''), txt_(m.email || ''), level !== asked ? level + ' (from L2, no matrix)' : level, txt_(files), size, txt_(note), 'Received']);
+    sh.appendRow([when, id, txt_(w.no), txt_(m.name || w.name || ''), txt_(m.email || ''), level !== asked ? level + ' (from L2, no matrix)' : level, txt_(files), size, txt_(note), 'Received', '', '', '', '', '', txt_(animal), txt_(stage), txt_(target)]);
     return { id: id, left: UP_PER_DAY - mine - 1, email: !!m.email, level: level };
   } finally { lock.releaseLock(); }
 }
@@ -615,7 +619,7 @@ const upStr_ = function (x) { return String(x == null ? '' : x).replace(/^'/, ''
 function upItem_(r, admin) {
   const o = { id: upStr_(r[1]), at: ms_(r[0]), level: upStr_(r[5]), file: upStr_(r[6]), size: +r[7] || 0, note: upStr_(r[8]),
     status: upStr_(r[9]) || 'Received', answer: upStr_(r[10]), answeredAt: ms_(r[11]), hasFormula: !!upStr_(r[12]),
-    decision: upStr_(r[13]), decidedAt: ms_(r[14]) };
+    decision: upStr_(r[13]), decidedAt: ms_(r[14]), animal: upStr_(r[15]), stage: upStr_(r[16]), target: upStr_(r[17]) };
   if (admin) { o.memberNo = upStr_(r[2]); o.memberName = upStr_(r[3]); o.memberEmail = upStr_(r[4]); }
   return o;
 }

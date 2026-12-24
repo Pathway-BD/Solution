@@ -27,7 +27,7 @@ function server() {
   vm.createContext(ctx); vm.runInContext(SRC, ctx);
   ctx.who_ = s => (s === 'admin' ? { admin: true, no: 'admin', name: 'Administrator' } : s === 'other' ? { admin: false, no: '1002', name: 'Blue Feeds' } : { admin: false, no: '1001', name: 'Green Farm' });
   ctx.memberByNo_ = () => ({ no: '1001', name: 'Green Farm', email: 'farm@example.com' });
-  ctx.upSheet_ = () => ({ appendRow: r => rows.push(r.concat(['', '', '', '', ''])), getLastRow: () => rows.length + 1, getLastColumn: () => 15,
+  ctx.upSheet_ = () => ({ appendRow: r => rows.push(r.slice()), getLastRow: () => rows.length + 1, getLastColumn: () => 18,
     getRange: (row, col, nr, nc) => ({
       getValues: () => rows.slice(row - 2, row - 2 + nr).map(r => r.slice(col - 1, col - 1 + nc)),
       setValues: v => { v[0].forEach((x, i) => { rows[row - 2][col - 1 + i] = x; }); } }) });
@@ -41,7 +41,7 @@ const XLSX = b64(Buffer.concat([Buffer.from('PK\x03\x04'), Buffer.alloc(200, 1)]
 
 test('server: psUploadSend mails the file to the owner and logs it; rules and daily cap', () => {
   const { ctx, mails, rows } = server();
-  const r = ctx.psUploadSend('s', { level: 'L2', note: 'Broiler starter', file: { name: 'my formula.xlsx', data: XLSX }, matrix: { name: 'mx.csv', data: b64('CP,ME\n1,2') } });
+  const r = ctx.psUploadSend('s', { level: 'L2', note: 'Broiler starter', animal: 'Broiler', stage: 'Starter', target: 'FCR', file: { name: 'my formula.xlsx', data: XLSX }, matrix: { name: 'mx.csv', data: b64('CP,ME\n1,2') } });
   assert.strictEqual(mails.length, 1);
   const m = mails[0];
   assert.strictEqual(m.to, 'owner@example.com');
@@ -52,6 +52,8 @@ test('server: psUploadSend mails the file to the owner and logs it; rules and da
   assert.deepStrictEqual(Array.from(m.attachments, a => a.name), ['my formula.xlsx', 'mx.csv']);
   assert.strictEqual(rows.length, 1); assert.strictEqual(rows[0][5], 'L2'); assert.strictEqual(rows[0][9], 'Received'); assert.strictEqual(rows[0][7], 204 + 9);
   assert.strictEqual(r.left, 4); assert.strictEqual(r.email, true); assert.strictEqual(r.level, 'L2');
+  assert.match(m.body, /Animal: Broiler\nStage: Starter\nTarget \/ concern: FCR/);
+  assert.deepStrictEqual(Array.from(rows[0].slice(15, 18)), ['\'Broiler', '\'Starter', '\'FCR']);
 
   // pasted text; Nutrient Check without a matrix is handled as Auto Formula
   const r2 = ctx.psUploadSend('s', { level: 'L2', text: 'Maize 60\nSoya 35' });
@@ -146,7 +148,7 @@ test('UI: Ask Pathway – choose level, file rules, send, confirmation', { skip:
     assert.match(await page.textContent('.uplist'), /My requests.*No requests yet/s);
     assert.ok(await page.isDisabled('[data-act="upSend"]'), 'send waits for a level');
     assert.ok(await page.isDisabled('[data-act="upPick"]'), 'file waits for a level');
-    assert.match(await page.textContent('.upw'), /What would you like to do\?.*Auto Formula.*Nutrient Check.*Consulting/s);
+    assert.match(await page.textContent('.upw'), /Select a service.*Auto Formula.*Nutrient Check.*Technical Consulting/s);
     await page.click('[data-act="upLevel"][data-lv="L1"]');
     assert.strictEqual(await page.$('.upmx'), null, 'no matrix slot for Auto Formula');
     await page.click('[data-act="upLevel"][data-lv="L2"]');
@@ -161,18 +163,25 @@ test('UI: Ask Pathway – choose level, file rules, send, confirmation', { skip:
       assert.match(await page.textContent('#modal'), /Only Excel and text \(memo\) files up to 2 MB are accepted\. If your file is larger, contains large images, or is a PDF, please contact us separately\./);
       await page.click('#modal [data-act="closeModal"]');
     }
+    // drag & drop onto the upload area
+    await page.evaluate(() => { const dt = new DataTransfer(); dt.items.add(new File(['Maize,1'], 'dropped.csv', { type: 'text/csv' }));
+      document.querySelector('.updrop').dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt })); });
+    await page.waitForSelector('.updrop .upchip');
+    assert.match(await page.textContent('.updrop .upchip'), /dropped\.csv/);
+    await page.click('.updrop [data-act="upClear"]');
     await page.setInputFiles('#upFile', { name: 'starter.csv', mimeType: 'text/csv', buffer: Buffer.from('Maize,60\nSoya,35\n') });
-    await page.waitForSelector('.upfile .upchip');
-    assert.match(await page.textContent('.upfile .upchip'), /starter\.csv/);
+    await page.waitForSelector('.updrop .upchip');
+    assert.match(await page.textContent('.updrop .upchip'), /starter\.csv/);
     await page.click('[data-act="upPick"][data-slot="matrix"]');
     await page.setInputFiles('#upFile', { name: 'matrix.xlsx', mimeType: 'application/octet-stream', buffer: Buffer.from('PK..') });
     await page.waitForSelector('.upmx .upchip');
+    await page.selectOption('#up_animal', 'Broiler'); await page.selectOption('#up_stage', 'Starter'); await page.selectOption('#up_target', 'FCR');
     await page.fill('#upNote', 'Broiler starter, please check lysine');
     await page.click('[data-act="upSend"]');
     await page.waitForSelector('.updone');
     assert.match(await page.textContent('.updone'), /Thank you\. Your answer will be sent by email in about 30 minutes to 1 hour\./);
     const c = await page.evaluate(() => __calls.find(x => x.fn === 'psUploadSend').args[0]);
-    assert.strictEqual(c.level, 'L2'); assert.strictEqual(c.note, 'Broiler starter, please check lysine');
+    assert.strictEqual(c.level, 'L2'); assert.deepStrictEqual([c.animal, c.stage, c.target], ['Broiler', 'Starter', 'FCR']); assert.strictEqual(c.note, 'Broiler starter, please check lysine');
     assert.strictEqual(c.file.name, 'starter.csv'); assert.strictEqual(c.matrix.name, 'matrix.xlsx'); assert.strictEqual(Buffer.from(c.file.data, 'base64').toString(), 'Maize,60\nSoya,35\n');
     // the request is in the list
     await page.waitForSelector('.uprow');
