@@ -510,7 +510,7 @@ const UP_MAX_BYTES = 2 * 1024 * 1024, UP_PER_DAY = 5, UP_ALL_PER_DAY = 60, UP_MA
 const UP_RULE = 'Only Excel and text (memo) files up to 2 MB are accepted. If your file is larger, contains large images, or is a PDF, please contact us separately.';
 const UP_HEAD = ['Received', 'Upload ID', 'Member no.', 'Member name', 'Member email', 'Level', 'File name', 'Size (bytes)', 'Note', 'Status',
   'Answer', 'Answered', 'Result formula file', 'Decision', 'Decided', 'Animal', 'Stage', 'Target / concern',
-  'Result formulas', 'Decisions', 'Formulas in file', 'Auto review'];   // V4.23: formulas found in the file; what the automatic review did   // V4.21: several result formulas per answer (e.g. starter, grower, finisher) and a choice per formula   // V4.18: animal, stage, target   // V4.17: answers, result formula, member's apply/decline
+  'Result formulas', 'Decisions', 'Formulas in file', 'Auto review', 'Review package'];   // V4.25: the review package file (Needs review)   // V4.23: formulas found in the file; what the automatic review did   // V4.21: several result formulas per answer (e.g. starter, grower, finisher) and a choice per formula   // V4.18: animal, stage, target   // V4.17: answers, result formula, member's apply/decline
 function upBook_() { return book_('upBook', 'PathwaySolution uploads', { Uploads: UP_HEAD }); }
 function upSheet_() { return upBook_().getSheetByName('Uploads'); }
 function upOwner_() {
@@ -580,6 +580,9 @@ function psUploadSend(sess, p) {
     const au = upAutoCheck_(p.auto, level);   // V4.23
     let resFile = '';
     if (au.results.length) resFile = saveJsonFile_(w.no, 'AI review ' + id + '.json', { v: 2, results: au.results, auto: true });
+    // V4.25: a request that waits for review keeps its review package (Drive) and the mail carries a copy as an attachment
+    const pkg = au.state === 'review' ? upPackage_(p.auto && p.auto.pkg, id, w.no) : null;
+    const pkgFile = pkg ? saveJsonFile_(w.no, 'AI review ' + id + ' package.json', pkg) : '';
     const mail = {
       to: to,
       subject: '[PS Upload][' + level + '] ' + w.no + ' ' + fname + (au.state ? ' · Auto: ' + (au.state === 'published' ? 'Published' : 'Needs review') : ''),
@@ -595,16 +598,17 @@ function psUploadSend(sess, p) {
         'Target / concern: ' + (target || '–') + '\n' +
         'Received: ' + when.toISOString() + '\n\n' +
         'Note from the member:\n' + (note || '(none)') + '\n' +
-        (au.state ? '\nAutomatic review: ' + au.log + '\n' + (au.state === 'published' ? 'The answer is published in the member\'s My requests.' : 'Open AI Review → All requests → Needs review to check and publish it.') + '\n' : ''),
+        (au.state ? '\nAutomatic review: ' + au.log + '\n' + (au.state === 'published' ? 'The answer is published in the member\'s My requests.' : 'Open AI Review → All requests → Needs review to check and publish it.') + '\n' : '') +
+        (pkg ? '\nReview package attached (ps-review-' + id + '.json). To answer by mail, save a Gmail DRAFT (do not send it) with the subject\n[PS Answer] ' + id + '\nand the answer JSON as its text (docs/ps-review-schema.md). It is checked and published within 10 minutes.\n' : ''),
       name: APP_TITLE + ' uploads',
-      attachments: mx ? [blob, mx.blob] : [blob]
+      attachments: (mx ? [blob, mx.blob] : [blob]).concat(pkg ? [Utilities.newBlob(JSON.stringify(pkg, null, 1), 'application/json', 'ps-review-' + id + '.json')] : [])
     };
     if (EMAIL_RE.test(m.email || '')) mail.replyTo = m.email;   // "Reply" in Gmail goes to the member
     MailApp.sendEmail(mail);
     const pub = au.state === 'published';
     sh.appendRow([when, id, txt_(w.no), txt_(m.name || w.name || ''), txt_(m.email || ''), level !== asked ? level + ' (from L2, no matrix)' : level, txt_(files), size, txt_(note),
       pub ? 'Answered' : au.state === 'review' ? 'Needs review' : 'Received', pub ? txt_(au.answer) : '', pub ? when : '', resFile, '', '', txt_(animal), txt_(stage), txt_(target),
-      au.results.length || '', '', au.detected || '', au.state ? txt_(au.log) : '']);
+      au.results.length || '', '', au.detected || '', au.state ? txt_(au.log) : '', pkgFile]);
     return { id: id, left: UP_PER_DAY - mine - 1, email: !!m.email, level: level, auto: au.state };
   } finally { lock.releaseLock(); }
 }
@@ -811,4 +815,156 @@ function psUploadDecide(sess, p) {
     R.sh.getRange(f.row, 19, 1, 2).setValues([[n, JSON.stringify(ds)]]);
     return upItem_(R.sh.getRange(f.row, 1, 1, UP_HEAD.length).getValues()[0], false);
   } finally { lock.releaseLock(); }
+}
+
+/* ---------------- V4.25: answers from Gmail drafts ----------------
+ * A request that waits for review carries a review package (built by the member's page: the formulas as sent, the member's
+ * ingredients with nutrients and prices, the standards). Whoever answers – the team or Claude working from the mail –
+ * saves a Gmail DRAFT in the mailbox of the account that owns this script, subject "[PS Answer] <Upload ID>", with the
+ * answer JSON as its text. Every 10 minutes psReviewDrafts reads those drafts (drafts only: mail received from anyone
+ * else is never read), checks the answer against the package with the same safeguards as the automatic review, and
+ * publishes it, or renames the draft "[PS Answer rejected] …" with the reasons. Nothing else in the mailbox is touched.
+ * One-time set-up: run psInstallReviewTrigger once in the editor and allow Gmail access. Format: docs/ps-review-schema.md
+ */
+const UP_PKG_MAX = 600000, UP_DRAFT_TAG = '[PS Answer]', UP_DRAFT_MAX = 20;
+const upN_ = function (x) { const v = +x; return isFinite(v) ? v : 0; };
+/** The package from the member's page, kept to what the check needs, with the request's id and member number. */
+function upPackage_(pkg, id, no) {
+  if (!pkg || typeof pkg !== 'object' || !Array.isArray(pkg.formulas) || !Array.isArray(pkg.ingredients)) return null;
+  const nk = function (k) { return /^[A-Za-z0-9]{1,12}$/.test(String(k)); };
+  const vals = function (o) { const r = {}; Object.keys(o || {}).slice(0, 40).forEach(function (k) { if (!nk(k)) return; const x = o[k] || {}, m = {};
+    if (x.min != null && isFinite(+x.min)) m.min = +x.min; if (x.max != null && isFinite(+x.max)) m.max = +x.max; r[k] = m; }); return r; };
+  const out = { v: 1, kind: 'ps-review', uploadId: id, memberNo: no, animal: upLine_(pkg.animal, 40), currency: 'BDT', priceNote: 'price per kg in BDT (Tk)',
+    nutrients: (Array.isArray(pkg.nutrients) ? pkg.nutrients : []).slice(0, 40).filter(function (n) { return n && nk(n.k); }).map(function (n) { return { k: String(n.k), label: upLine_(n.label, 60), unit: upLine_(n.unit, 16) }; }),
+    rules: pkg.rules && typeof pkg.rules === 'object' ? JSON.parse(JSON.stringify(pkg.rules)) : {},
+    formulas: pkg.formulas.slice(0, 50).map(function (f) { f = f || {}; return { label: upLine_(f.label, 60), sheet: upLine_(f.sheet, 60), stage: upLine_(f.stage, 30),
+      standard: f.standard ? { id: upLine_(f.standard.id, 40), name: upLine_(f.standard.name, 120), vals: vals(f.standard.vals) } : null,
+      rows: (Array.isArray(f.rows) ? f.rows : []).slice(0, 80).map(function (r) { r = r || {}; return { name: upLine_(r.name, 80), pct: upN_(r.pct), id: r.id ? upLine_(r.id, 40) : null }; }),
+      problems: (Array.isArray(f.problems) ? f.problems : []).slice(0, 10).map(function (t) { return upLine_(t, 300); }) }; }),
+    ingredients: pkg.ingredients.slice(0, 300).filter(function (g) { return g && g.id; }).map(function (g) { const nut = {};
+      Object.keys(g.nut || {}).slice(0, 40).forEach(function (k) { if (nk(k) && isFinite(+g.nut[k])) nut[k] = +g.nut[k]; });
+      return { id: upLine_(g.id, 40), name: upLine_(g.name, 120), cat: upLine_(g.cat, 40), kind: upLine_(g.kind, 40), fixed: g.fixed === true, price: upN_(g.price), nut: nut,
+        maxPct: g.maxPct != null && isFinite(+g.maxPct) ? +g.maxPct : null, refDoseGt: g.refDoseGt != null && isFinite(+g.refDoseGt) ? +g.refDoseGt : null }; }) };
+  return JSON.stringify(out).length > UP_PKG_MAX ? null : out;
+}
+/** The nutrients of a mix (pct by ingredient id) from the package's ingredient values; DEB from Na, K and Cl. */
+function upMix_(pkg, pct) {
+  const by = {}; pkg.ingredients.forEach(function (g) { by[g.id] = g; });
+  const v = {}, keys = {}; pkg.ingredients.forEach(function (g) { Object.keys(g.nut).forEach(function (k) { keys[k] = 1; }); });
+  Object.keys(keys).forEach(function (k) { let t = 0; Object.keys(pct).forEach(function (id) { t += pct[id] / 100 * upN_((by[id] || { nut: {} }).nut[k]); }); v[k] = t; });
+  v.DEB = upN_(v.K) > 0 ? upN_(v.Na) * 10000 / 22.99 + upN_(v.K) * 10000 / 39.1 - upN_(v.Cl) * 10000 / 35.45 : 0;
+  let cost = 0; Object.keys(pct).forEach(function (id) { cost += pct[id] / 100 * upN_((by[id] || {}).price); });
+  v._cost = cost; return v;
+}
+const upR2_ = function (x) { return (Math.round(x * 100) / 100).toFixed(2); };
+/** Checks one answer (the JSON of a draft) against the request's package; returns {ok, results, answer, reasons}. */
+function upCheckAnswer_(pkg, ans, detected) {
+  const why = [], results = [];
+  const by = {}, byName = {}; pkg.ingredients.forEach(function (g) { by[g.id] = g; byName[String(g.name).toLowerCase().replace(/\s+/g, ' ').trim()] = g; });
+  const list = Array.isArray(ans.results) ? ans.results : [];
+  const need = Math.max(pkg.formulas.length, detected || 0);
+  if (list.length !== need) why.push(list.length + ' results for ' + need + ' formulas');
+  if (list.length > UP_MAX_RESULTS) return { ok: false, reasons: ['at most ' + UP_MAX_RESULTS + ' results'] };
+  list.forEach(function (r, i) {
+    r = r || {};
+    const F = pkg.formulas[i], lab = upLine_(r.label, 60) || (F && F.label) || ('Formula ' + (i + 1)), bad = [];
+    if (!F) { why.push(lab + ': no such formula in the request'); return; }
+    if (!F.standard) bad.push('no standard in the package for this formula');
+    const pct = {};
+    (Array.isArray(r.ingredients) ? r.ingredients : []).forEach(function (it) {
+      it = it || {};
+      const g = it.id && by[it.id] ? by[it.id] : byName[String(it.name || '').toLowerCase().replace(/\s+/g, ' ').trim()];
+      const p = +it.pct;
+      if (!g) { bad.push('not one of the member\'s ingredients: ' + upLine_(it.name || it.id, 60)); return; }
+      if (!isFinite(p) || p < 0 || p > 100) { bad.push(g.name + ': % must be 0 to 100'); return; }
+      if (p > 0) pct[g.id] = (pct[g.id] || 0) + p;
+    });
+    const sum = Object.keys(pct).reduce(function (t, k) { return t + pct[k]; }, 0);
+    if (Math.abs(sum - 100) > 0.05) bad.push('adds up to ' + upR2_(sum) + '%');
+    Object.keys(pct).forEach(function (id) { const g = by[id];
+      if (!g.fixed && !(g.price > 0)) bad.push('no price: ' + g.name);
+      if (g.maxPct != null && pct[id] > g.maxPct + 1e-6) bad.push(g.name + ' above ' + g.maxPct + '%');
+      if (g.refDoseGt != null && pct[id] * 1e4 > g.refDoseGt * (1 + 1e-6)) bad.push(g.name + ' above its dose');
+    });
+    // fixed ingredients (premixes, additives, enzymes) stay as sent
+    const sent = {}; F.rows.forEach(function (x) { if (x.id) sent[x.id] = (sent[x.id] || 0) + x.pct; });
+    pkg.ingredients.forEach(function (g) { if (!g.fixed) return; const a = pct[g.id] || 0, b = sent[g.id] || 0;
+      if (Math.abs(a - b) > 0.01) bad.push(g.name + ' must stay at ' + upR2_(b) + '% (sent)'); });
+    const v = upMix_(pkg, pct), out = [], nutL = [];
+    if (F.standard) Object.keys(F.standard.vals).forEach(function (k) { const s0 = F.standard.vals[k], x = upN_(v[k]);
+      if (s0.min != null && x < s0.min - Math.abs(s0.min) * 0.002 - 1e-9) out.push(k + ' ' + upR2_(x) + ' < ' + s0.min);
+      if (s0.max != null && x > s0.max + Math.abs(s0.max) * 0.002 + 1e-9) out.push(k + ' ' + upR2_(x) + ' > ' + s0.max);
+      const m = pkg.nutrients.filter(function (n) { return n.k === k; })[0] || { label: k, unit: '' };
+      nutL.push({ k: k, label: m.label, unit: m.unit, v: Math.round(x * 1e4) / 1e4, min: s0.min == null ? null : s0.min, max: s0.max == null ? null : s0.max }); });
+    if (out.length) bad.push('outside the standard: ' + out.join(', '));
+    if (bad.length) { why.push(lab + ': ' + bad.join('; ')); return; }
+    const before = upMix_(pkg, sent)._cost, after = v._cost, s = r.summary || {};
+    const ch = Object.keys(Object.assign({}, pct, sent)).map(function (id) { return { n: by[id].name, d: (pct[id] || 0) - (sent[id] || 0) }; })
+      .filter(function (c) { return Math.abs(c.d) >= 0.05; }).sort(function (a, b) { return Math.abs(b.d) - Math.abs(a.d); }).slice(0, 4);
+    const snap = { name: (lab + ' – reviewed').slice(0, 80), stage: F.stage || lab, type: 'Mash', batchKg: 1000, standard: F.standard.name,
+      items: Object.keys(pct).map(function (id) { return { key: id, name: by[id].name, pct: Math.round(pct[id] * 1e4) / 1e4 }; }).sort(function (a, b) { return b.pct - a.pct; }), nutrients: nutL };
+    results.push(upResult_({ label: lab, formula: snap, summary: {
+      cost: upLine_(s.cost) || (upR2_(before) + ' → ' + upR2_(after) + ' Tk/kg (' + (after - before >= 0 ? '+' : '') + upR2_(after - before) + ')'),
+      fixed: upLine_(s.fixed) || 'Within ' + F.standard.name,
+      changes: upLine_(s.changes) || (ch.length ? ch.map(function (c) { return c.n + ' ' + (c.d > 0 ? '+' : '−') + upR2_(Math.abs(c.d)) + '%'; }).join(', ') : 'No change needed'),
+      notes: upLine_(s.notes) } }));
+  });
+  const answer = String(ans.answerText || '').slice(0, UP_MAX_ANSWER).trim() ||
+    ['- Reviewed by the Pathway team with your own RM Matrix prices', '- Each result meets every nutrient limit of its standard and adds up to 100%',
+      '- Premixes and additives were kept as you sent them', '- Check a result before you use it; applying it adds a new formula and changes nothing else'].join('\n');
+  return { ok: !why.length && results.length === need && need > 0, results: results, answer: answer, reasons: why };
+}
+/** One draft: publish the answer or give the reasons. */
+function upApplyDraft_(id, body) {
+  const R = upRows_(), f = upFind_(R, id);
+  if (!f) return { ok: false, reasons: ['no request ' + id] };
+  const st = upStr_(f.v[9]);
+  if (!/^(needs review|received)$/i.test(st)) return { ok: false, reasons: ['request ' + id + ' is ' + (st || 'not open') + ', not waiting for an answer'] };
+  const t = String(body || ''), a = t.indexOf('{'), b = t.lastIndexOf('}');
+  let ans = null; try { ans = JSON.parse(t.slice(a, b + 1)); } catch (e) { return { ok: false, reasons: ['the draft text is not valid JSON'] }; }
+  if (!ans || (ans.uploadId && String(ans.uploadId) !== id)) return { ok: false, reasons: ['uploadId in the JSON is not ' + id] };
+  const pf = upStr_(f.v[22]), pkg = pf ? readJsonFile_(pf) : null;
+  const log = function (txt) { R.sh.getRange(f.row, 22, 1, 1).setValues([[txt_((upStr_(f.v[21]) ? upStr_(f.v[21]) + ' | ' : '') + txt)]]); };
+  if (!pkg) { const why = ['no review package for this request (sent before V4.25, or not an Auto Formula request): answer it in the app'];
+    log('Draft answer rejected – ' + why[0]); return { ok: false, reasons: why }; }
+  const c = upCheckAnswer_(pkg, ans, +f.v[20] || 0);
+  if (!c.ok) { log('Draft answer rejected – ' + c.reasons.join('; ').slice(0, 800)); return { ok: false, reasons: c.reasons }; }
+  const no = upStr_(f.v[2]), fileId = saveJsonFile_(no, 'AI review ' + id + '.json', { v: 2, results: c.results, from: 'draft' });
+  R.sh.getRange(f.row, 10, 1, 6).setValues([['Answered', txt_(c.answer), new Date(), fileId, '', '']]);
+  R.sh.getRange(f.row, 19, 1, 2).setValues([[c.results.length, '']]);
+  log('Draft answer: Published (' + c.results.length + ' of ' + c.results.length + ')');
+  return { ok: true, n: c.results.length };
+}
+/** Time-driven (every 10 minutes): the owner's drafts "[PS Answer] <id>". Received mail is never read. */
+function psReviewDrafts() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) return { done: 0, busy: true };
+  const owner = upOwner_(), done = [];
+  try {
+    const drafts = GmailApp.getDrafts();
+    for (let i = 0; i < drafts.length && done.length < UP_DRAFT_MAX; i++) {
+      const d = drafts[i], m = d.getMessage(), sub = String(m.getSubject() || '').trim();
+      if (sub.indexOf(UP_DRAFT_TAG) !== 0) continue;
+      const mm = sub.slice(UP_DRAFT_TAG.length).trim().match(/^(U[A-Z0-9]{4,20})$/);
+      let r;
+      try { r = mm ? upApplyDraft_(mm[1], m.getPlainBody()) : { ok: false, reasons: ['the subject must be "' + UP_DRAFT_TAG + ' <Upload ID>"'] }; }
+      catch (e) { r = { ok: false, reasons: ['error: ' + String(e && e.message || e).slice(0, 200)] }; }
+      const id = mm ? mm[1] : sub.slice(0, 40);
+      if (r.ok) d.deleteDraft();
+      else d.update(owner, '[PS Answer rejected] ' + id, 'Not published:\n- ' + r.reasons.join('\n- ') + '\n\nFix the answer and save it again as a new draft "' + UP_DRAFT_TAG + ' ' + id + '".\n\n---\n' + m.getPlainBody());
+      done.push({ id: id, ok: r.ok, reasons: r.reasons || [] });
+    }
+  } finally { lock.releaseLock(); }
+  return { done: done.length, items: done };
+}
+/** Administrator, from the app: check the drafts now. */
+function psReviewDraftsNow(sess) {
+  if (!who_(sess).admin) throw new Error('Only the administrator can do this.');
+  return psReviewDrafts();
+}
+/** Run once in the Apps Script editor (Run → psInstallReviewTrigger) and allow Gmail access: checks the drafts every 10 minutes. */
+function psInstallReviewTrigger() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'psReviewDrafts') ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('psReviewDrafts').timeBased().everyMinutes(10).create();
+  return 'psReviewDrafts will run every 10 minutes for ' + upOwner_();
 }

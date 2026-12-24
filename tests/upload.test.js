@@ -27,7 +27,7 @@ function server() {
   vm.createContext(ctx); vm.runInContext(SRC, ctx);
   ctx.who_ = s => (s === 'admin' ? { admin: true, no: 'admin', name: 'Administrator' } : s === 'other' ? { admin: false, no: '1002', name: 'Blue Feeds' } : { admin: false, no: '1001', name: 'Green Farm' });
   ctx.memberByNo_ = () => ({ no: '1001', name: 'Green Farm', email: 'farm@example.com' });
-  ctx.upSheet_ = () => ({ appendRow: r => rows.push(r.slice()), getLastRow: () => rows.length + 1, getLastColumn: () => 22,
+  ctx.upSheet_ = () => ({ appendRow: r => rows.push(r.slice()), getLastRow: () => rows.length + 1, getLastColumn: () => 23,
     getRange: (row, col, nr, nc) => ({
       getValues: () => rows.slice(row - 2, row - 2 + nr).map(r => r.slice(col - 1, col - 1 + nc)),
       setValues: v => { v[0].forEach((x, i) => { rows[row - 2][col - 1 + i] = x; }); } }) });
@@ -211,6 +211,68 @@ test('server: V4.23 automatic review – published only when every check holds, 
   assert.throws(() => ctx.psBdStandards('s'), /Only the administrator/);
   const sd = J(ctx.psBdStandards('admin')); assert.ok(sd.some(x => x.name === 'BD std · Broiler Grower (21–28 d)')); assert.ok(!JSON.stringify(sd).includes('price'));
   void r3; void r4; void r5;
+});
+
+test('server: V4.25 review package and answers from Gmail drafts', () => {
+  const { ctx, mails, rows, files } = server();
+  const J = x => JSON.parse(JSON.stringify(x));
+  const send = p => { const x = ctx.psUploadSend('s', p); rows.forEach(r => { r[0] = new Date(1e12); }); return x; };
+  const std = { id: 'stdBD_BR2', name: 'BD std · Broiler Grower (21–28 d)', vals: { CP: { min: 20 }, ME: { min: 3000 }, Ca: { min: 0.8, max: 1.0 } } };
+  const pkg = { v: 1, animal: 'broiler', nutrients: [{ k: 'CP', label: 'CP crude protein', unit: '%' }, { k: 'ME', label: 'ME', unit: 'kcal/kg' }, { k: 'Ca', label: 'Ca calcium', unit: '%' }],
+    formulas: [{ label: 'Grower', stage: 'grower', standard: std, rows: [{ name: 'Corn', pct: 62, id: 'f7' }, { name: 'Soya', pct: 35, id: 'f8' }, { name: 'LSP', pct: 2.5, id: 'f20' }, { name: 'Premix', pct: 0.5, id: 'pmx' }], problems: ['no price in your RM Matrix: Soya Oil'] }],
+    ingredients: [{ id: 'f7', name: 'Maize', fixed: false, price: 39, nut: { CP: 8, ME: 3300 } }, { id: 'f8', name: 'Soya Meal', fixed: false, price: 66, nut: { CP: 46, ME: 2400, Ca: 0.3 } },
+      { id: 'f20', name: 'LSP', fixed: false, price: 12, nut: { Ca: 38 }, maxPct: 3 }, { id: 'pmx', name: 'Premix', fixed: true, price: 0, nut: {} }, { id: 'oil', name: 'Soya Oil', fixed: false, price: 0, nut: { ME: 8800 } }] };
+  const r = send({ level: 'L1', text: 'x', auto: { v: 1, ok: false, detected: 1, results: [], reasons: ['Grower: no price in your RM Matrix: Soya Oil'], pkg } });
+  assert.strictEqual(r.auto, 'review');
+  const row = rows[rows.length - 1], m = mails[mails.length - 1];
+  assert.ok(row[22], 'package file kept'); assert.strictEqual(files[row[22]].obj.uploadId, r.id); assert.strictEqual(files[row[22]].obj.memberNo, '1001');
+  assert.deepStrictEqual(Array.from(m.attachments, a => a.name).slice(-1), ['ps-review-' + r.id + '.json']);
+  assert.match(m.body, new RegExp('\\[PS Answer\\] ' + r.id));
+  // the Gmail mock: drafts only; reading received mail would fail the test
+  const drafts = [];
+  const draft = (subject, body) => { const d = { subject, body, deleted: false, getMessage: () => ({ getSubject: () => d.subject, getPlainBody: () => d.body }),
+    deleteDraft() { d.deleted = true; }, update(to, sub, b) { d.to = to; d.subject = sub; d.body = b; } }; drafts.push(d); return d; };
+  ctx.GmailApp = { getDrafts: () => drafts.filter(d => !d.deleted), search() { throw new Error('received mail must not be read'); }, getInboxThreads() { throw new Error('received mail must not be read'); } };
+  const ans = ings => JSON.stringify({ uploadId: r.id, results: [{ label: 'Grower', ingredients: ings, summary: { notes: 'checked' } }], answerText: '- Soya Oil left out (no price)\n- Ca brought within' });
+  const good = [{ name: 'Maize', pct: 55.9 }, { id: 'f8', pct: 41.5 }, { name: 'lsp', pct: 2.1 }, { name: 'Premix', pct: 0.5 }];
+  // ME = .559*3300 + .415*2400 = 2840.7 < 3000 → rejected first; Ca = .415*.3 + .021*38 = 0.92 within
+  const d1 = draft('[PS Answer] ' + r.id, 'Here it is:\n' + ans(good));
+  const d2 = draft('Re: something else', '{"results":[]}');
+  let o = ctx.psReviewDrafts();
+  assert.strictEqual(o.done, 1, 'other drafts are left alone'); assert.strictEqual(d2.subject, 'Re: something else');
+  assert.match(d1.subject, /^\[PS Answer rejected\] /); assert.match(d1.body, /outside the standard: ME 2840\.70 < 3000\n/); assert.strictEqual(d1.to, 'owner@example.com');
+  assert.strictEqual(rows[rows.length - 1][9], 'Needs review'); assert.match(rows[rows.length - 1][21], /Draft answer rejected – Grower: outside the standard: ME/);
+  // more bad answers: total, not the member's ingredient, unpriced, premix changed, LSP over its top, wrong count
+  const cases = [
+    [[{ name: 'Maize', pct: 60 }, { name: 'Soya Meal', pct: 30 }], /adds up to 90\.00%/],
+    [[{ name: 'Unobtainium', pct: 1 }, ...good.slice(1), { name: 'Maize', pct: 54.62 }], /not one of the member's ingredients: Unobtainium/],
+    [[{ name: 'Soya Oil', pct: 2 }, { name: 'Maize', pct: 53.62 }, ...good.slice(1)], /no price: Soya Oil/],
+    [[{ name: 'Maize', pct: 56.1 }, { id: 'f8', pct: 41.5 }, { name: 'LSP', pct: 2.1 }, { name: 'Premix', pct: 0.3 }], /Premix must stay at 0\.50% \(sent\)/],
+    [[{ name: 'Maize', pct: 54 }, { id: 'f8', pct: 41.5 }, { name: 'LSP', pct: 4 }, { name: 'Premix', pct: 0.5 }], /LSP above 3%/],
+  ];
+  for (const [ings, re] of cases) { const d = draft('[PS Answer] ' + r.id, ans(ings)); ctx.psReviewDrafts(); assert.match(d.body, re); assert.ok(!d.deleted); }
+  const dc = draft('[PS Answer] ' + r.id, JSON.stringify({ results: [] })); ctx.psReviewDrafts(); assert.match(dc.body, /0 results for 1 formulas/);
+  const dj = draft('[PS Answer] ' + r.id, 'not json'); ctx.psReviewDrafts(); assert.match(dj.body, /not valid JSON/);
+  // a good answer: ME met with oil-free changes (more maize energy is not enough, so relax the standard in this test package)
+  files[row[22]].obj.formulas[0].standard.vals.ME = { min: 2800 };
+  const d3 = draft('[PS Answer] ' + r.id, ans(good));
+  o = ctx.psReviewDrafts();
+  assert.ok(d3.deleted, 'published drafts are deleted'); assert.deepStrictEqual(J(o.items.map(x => x.ok)), [true]);
+  const R2 = rows[rows.length - 1];
+  assert.strictEqual(R2[9], 'Answered'); assert.match(R2[10], /Soya Oil left out/); assert.strictEqual(R2[18], 1); assert.match(R2[21], /Draft answer: Published \(1 of 1\)/);
+  const g = J(ctx.psUploadGet('s', r.id));
+  assert.strictEqual(g.status, 'Answered'); assert.strictEqual(g.results.length, 1);
+  const F = g.results[0].formula;
+  assert.deepStrictEqual(F.items.map(i => [i.key, i.pct]), [['f7', 55.9], ['f8', 41.5], ['f20', 2.1], ['pmx', 0.5]]);
+  assert.strictEqual(F.standard, std.name); assert.ok(F.nutrients.find(n => n.k === 'Ca').v >= 0.8);
+  assert.match(g.results[0].summary.cost, /→ .* Tk\/kg/); assert.strictEqual(g.results[0].summary.notes, 'checked');
+  assert.ok(!JSON.stringify(g).includes('"price"'), 'no price reaches the member');
+  // once answered, another draft for it is refused; a request without a package too
+  const d4 = draft('[PS Answer] ' + r.id, ans(good)); ctx.psReviewDrafts(); assert.match(d4.body, /is Answered, not waiting/);
+  const r0 = send({ level: 'L1', text: 'x', auto: { v: 1, ok: false, detected: 1, results: [], reasons: ['x'] } });
+  const d5 = draft('[PS Answer] ' + r0.id, ans(good).replace(r.id, r0.id)); ctx.psReviewDrafts(); assert.match(d5.body, /no review package/);
+  const d6 = draft('[PS Answer] hello', ans(good)); ctx.psReviewDrafts(); assert.match(d6.body, /subject must be/);
+  assert.throws(() => ctx.psReviewDraftsNow('s'), /Only the administrator/);
 });
 
 /* ---------- UI ---------- */
@@ -418,6 +480,13 @@ test('UI: automatic review – a 3-stage file gives 3 least-cost results within 
       ['Soya Meal', 'Soya Oil', 'Soya Oil', 'Vitamin Mineral Premix', 'Vitamin Mineral Premix', 'Palm Oil', 'Soya Meal']);
     const O = await page.evaluate(() => upAuto({ level: 'L1', animal: 'Broiler', text: 'Ingredient\tGrower\nCorn\t55\nSoya\t28\nFull fat soya\t8\nSoya oil\t4\nDCP\t1.5\nLimestone\t1\nSalt\t0.3\nVitamin & Minerals Premix\t0.25\nDL-Methionine\t0.25\nLysine\t0.2\nDDGS\t1.45' }));
     assert.strictEqual(O.ok, false); assert.match(O.reasons.join(' '), /Grower: no price in your RM Matrix: Soya Oil$/, 'the premix needs no price (kept as sent); the oil does');
+    assert.ok(O.pkg && O.pkg.kind === 'ps-review'); assert.strictEqual(O.pkg.formulas.length, 1);
+    assert.strictEqual(O.pkg.formulas[0].standard.name.replace(/ \(.*$/, ''), 'BD std · Broiler Grower'); assert.ok(O.pkg.formulas[0].standard.vals.ME.min > 0);
+    const so = O.pkg.formulas[0].rows.find(x => x.name === 'Soya oil'); assert.strictEqual(so.id, 'tSOIL'); assert.ok(Math.abs(so.pct - 4) < 0.01, 'as % of the formula');
+    const pi = id => O.pkg.ingredients.find(g => g.id === id);
+    assert.deepStrictEqual([pi('tPMX').fixed, pi('tSOIL').fixed, pi('tSOIL').price, pi('tSOIL').nut.ME], [true, false, 0, 8800]);
+    assert.ok(O.pkg.ingredients.some(g => g.name === 'Maize' && g.price > 0 && g.nut.ME > 0));
+    assert.strictEqual(A.pkg, undefined, 'no package when published at once');
     // consulting is never automatic
     const C = await page.evaluate(() => upAuto({ level: 'L3', text: 'Corn 60' }));
     assert.deepStrictEqual([C.ok, C.detected, C.reasons[0]], [false, 0, 'Technical Consulting is handled by the team']);

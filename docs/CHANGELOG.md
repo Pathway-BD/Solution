@@ -1,5 +1,15 @@
 # PathwaySolution changelog
 
+## V4.25 (2026-12-24)
+
+- **Answers from Gmail drafts, without using the app's screens.** A request that the automatic review cannot publish keeps a **review package**: the formulas as sent, the member's ingredients with nutrients and prices, and the standard of each formula. It goes into the member's Drive folder and is attached to the [PS Upload] mail as `ps-review-<id>.json`.
+  - The answer is saved as a Gmail **draft** (not sent) in the script owner's mailbox, subject `[PS Answer] <id>`, with the answer JSON as its text.
+  - The new trigger `psReviewDrafts` runs every 10 minutes and checks each such draft against the package kept on the server: one result per formula, the member's own ingredients only, 100%, priced, premixes and additives as sent, within the top limits, every nutrient within its standard.
+  - It publishes the answer and deletes the draft, or renames the draft `[PS Answer rejected] <id>` with the reasons and writes them to the sheet.
+  - Drafts only: mail received from others is never read. Format and checks: `docs/ps-review-schema.md`.
+- **Server change:** Board.gs (package in `psUploadSend`, a new *Review package* column, `psReviewDrafts`, `psInstallReviewTrigger`, `psReviewDraftsNow`) and Code.gs (registers `psReviewDraftsNow`).
+- **One-time step:** run `psInstallReviewTrigger` in the editor and allow Gmail access.
+
 ## V4.24 (2026-12-24)
 
 Fixes from the live test of the automatic review (member 1011, a pasted 3-stage formula that went to Needs review):
