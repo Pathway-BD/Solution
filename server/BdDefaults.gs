@@ -70,3 +70,11 @@ function checkBdDefaultsV49() {
   Logger.log(out.join('\n'));
   return out;
 }
+
+/** V4.23: administrator – the Bangladesh default standards (no prices, no formulas), so the page can add any that are
+ *  missing to Master data (0000), the administrator's workspace. */
+function psBdStandards(sess) {
+  const w = who_(sess);
+  if (!w.admin) throw new Error('Only the administrator can do this.');
+  return JSON.parse(JSON.stringify(BD_DEFAULTS.standards));
+}

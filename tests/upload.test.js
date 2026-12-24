@@ -27,7 +27,7 @@ function server() {
   vm.createContext(ctx); vm.runInContext(SRC, ctx);
   ctx.who_ = s => (s === 'admin' ? { admin: true, no: 'admin', name: 'Administrator' } : s === 'other' ? { admin: false, no: '1002', name: 'Blue Feeds' } : { admin: false, no: '1001', name: 'Green Farm' });
   ctx.memberByNo_ = () => ({ no: '1001', name: 'Green Farm', email: 'farm@example.com' });
-  ctx.upSheet_ = () => ({ appendRow: r => rows.push(r.slice()), getLastRow: () => rows.length + 1, getLastColumn: () => 20,
+  ctx.upSheet_ = () => ({ appendRow: r => rows.push(r.slice()), getLastRow: () => rows.length + 1, getLastColumn: () => 22,
     getRange: (row, col, nr, nc) => ({
       getValues: () => rows.slice(row - 2, row - 2 + nr).map(r => r.slice(col - 1, col - 1 + nc)),
       setValues: v => { v[0].forEach((x, i) => { rows[row - 2][col - 1 + i] = x; }); } }) });
@@ -156,6 +156,49 @@ test('server: request list, admin answer with a price-free result formula, membe
   assert.strictEqual(J(ctx.psUploadGet('s', a.id)).results.length, 3, 'published again');
 });
 
+test('server: V4.23 automatic review – published only when every check holds, else Needs review', () => {
+  const { ctx, mails, rows, files } = server();
+  const J = x => JSON.parse(JSON.stringify(x));
+  const send = (who, p) => { const x = ctx.psUploadSend(who, p); rows.forEach(r => { r[0] = new Date(1e12); }); return x; };   // older than a day: no daily cap here
+  const snap = (n, st, pct) => ({ name: n, stage: st, items: [{ key: 'f7', name: 'Maize', pct: pct }, { key: 'f8', name: 'Soya', pct: 100 - pct }], nutrients: [] });
+  const res = [['Starter', 55], ['Grower', 60], ['Finisher', 64]].map(([l, p]) => ({ label: l, summary: { cost: '52.50 → 52.91 Tk/kg (+0.41)', fixed: 'Lys brought within BD std', changes: 'Soya +3%', notes: '' }, formula: snap('Br ' + l, l, p), check: { sum: 1000, outside: 0 } }));
+  // all checks hold: published at once, with three results
+  const r = send('s', { level: 'L1', animal: 'Broiler', text: 'x', auto: { v: 1, ok: true, detected: 3, results: res, reasons: [] } });
+  assert.strictEqual(r.auto, 'published');
+  const row = rows[rows.length - 1];
+  assert.strictEqual(row[9], 'Answered'); assert.match(row[10], /Automatic least-cost review of 3 formulas/); assert.strictEqual(row[18], 3); assert.strictEqual(row[20], 3); assert.match(row[21], /Published \(3 of 3/);
+  assert.match(mails[mails.length - 1].subject, /Auto: Published$/);
+  const g = J(ctx.psUploadGet('s', r.id));
+  assert.strictEqual(g.status, 'Answered'); assert.strictEqual(g.results.length, 3); assert.deepStrictEqual(Array.from(g.results, x => x.label), ['Starter', 'Grower', 'Finisher']);
+  // only 2 of 3 answered: held, the member sees "In review" and nothing else
+  const r2 = send('s', { level: 'L1', text: 'x', auto: { v: 1, ok: true, detected: 3, results: res.slice(0, 2), reasons: [] } });
+  assert.strictEqual(r2.auto, 'review');
+  assert.strictEqual(rows[rows.length - 1][9], 'Needs review'); assert.match(rows[rows.length - 1][21], /2 of 3 formulas answered/);
+  assert.match(mails[mails.length - 1].subject, /Auto: Needs review$/);
+  const h = J(ctx.psUploadGet('s', r2.id)); assert.deepStrictEqual([h.status, h.results.length, h.answer], ['In review', 0, '']);
+  const ad = J(ctx.psUploadGet('admin', r2.id)); assert.strictEqual(ad.results.length, 2, 'the draft is kept for the team'); assert.strictEqual(ad.detected, 3); assert.match(ad.auto, /2 of 3/);
+  // publishing is refused while a formula is missing; adding the third lets it through
+  assert.throws(() => ctx.psUploadSetStatus('admin', { id: r2.id, status: 'Answered' }), /3 formulas were found in the file but only 2/);
+  assert.throws(() => ctx.psUploadAnswer('admin', { id: r2.id, answer: 'x', results: res.slice(0, 1) }), /3 formulas were found in the file but the answer has 1/);
+  assert.strictEqual(J(ctx.psUploadAnswer('admin', { id: r2.id, answer: '- Checked', results: res })).status, 'Answered');
+  // a result outside its standard, a total that is not 100%, reasons from the page, consulting
+  const off = JSON.parse(JSON.stringify(res)); off[1].check.outside = 2; off[2].formula.items[0].pct = 70;
+  const r3 = send('s', { level: 'L1', text: 'x', auto: { v: 1, ok: true, detected: 3, results: off } });
+  assert.match(rows[rows.length - 1][21], /Grower: not shown to be within the standard.*Finisher: adds up to 106%/);
+  const r4 = send('s', { level: 'L1', text: 'x', auto: { v: 1, ok: false, detected: 1, results: [], reasons: ['Starter: not in your RM Matrix: Unobtainium'] } });
+  assert.match(rows[rows.length - 1][21], /Unobtainium.*0 of 1 formulas answered/);
+  const r5 = send('s', { level: 'L3', text: 'x', auto: { v: 1, ok: false, detected: 0, results: [], reasons: ['Technical Consulting is handled by the team'] } });
+  assert.strictEqual(rows[rows.length - 1][9], 'Needs review'); assert.match(rows[rows.length - 1][21], /^'?Needs review – Technical Consulting is handled by the team$/);
+  // an older page sends no automatic review: as before
+  send('s', { level: 'L1', text: 'x' });
+  assert.deepStrictEqual([rows[rows.length - 1][9], rows[rows.length - 1][21]], ['Received', '']);
+  assert.ok(!JSON.stringify(files).includes('price'), 'no price kept');
+  // Master data gets the BD standards from the server (administrator only; no prices)
+  assert.throws(() => ctx.psBdStandards('s'), /Only the administrator/);
+  const sd = J(ctx.psBdStandards('admin')); assert.ok(sd.some(x => x.name === 'BD std · Broiler Grower (21–28 d)')); assert.ok(!JSON.stringify(sd).includes('price'));
+  void r3; void r4; void r5;
+});
+
 /* ---------- UI ---------- */
 test('UI: Ask Pathway – choose level, file rules, send, confirmation', { skip: !pw && 'playwright not found', timeout: 60000 }, async () => {
   const browser = await pw.chromium.launch();
@@ -222,7 +265,7 @@ test('UI: Ask Pathway – choose level, file rules, send, confirmation', { skip:
     await page.fill('#upNote', 'Broiler starter, please check lysine');
     await page.click('[data-act="upSend"]');
     await page.waitForSelector('.updone');
-    assert.match(await page.textContent('.updone'), /Thank you\. Your answer will be sent by email in about 30 minutes to 1 hour\./);
+    assert.match(await page.textContent('.updone'), /Thank you\. Your answer will appear in My requests within 24 hours\./);
     const c = await page.evaluate(() => __calls.find(x => x.fn === 'psUploadSend').args[0]);
     assert.strictEqual(c.level, 'L2'); assert.deepStrictEqual([c.animal, c.stage, c.target], ['Broiler', 'Starter', 'FCR']); assert.strictEqual(c.note, 'Broiler starter, please check lysine');
     assert.strictEqual(c.file.name, 'starter.csv'); assert.strictEqual(c.matrix.name, 'matrix.xlsx'); assert.strictEqual(Buffer.from(c.file.data, 'base64').toString(), 'Maize,60\nSoya,35\n');
@@ -296,6 +339,56 @@ test('UI: Ask Pathway – choose level, file rules, send, confirmation', { skip:
     assert.match(await page.textContent('.upboard'), /Applied 2\/3/);
     const dc = await page.evaluate(() => __calls.filter(c => c.fn === 'psUploadDecide').slice(-2).map(c => c.args[0]));
     assert.deepStrictEqual(dc.map(c => [c.decision, c.index]), [['declined', 1], ['applied', undefined]]);
+    assert.deepStrictEqual(errs, []);
+  } finally { await browser.close(); }
+});
+
+/* ---------- V4.23: the automatic review in the browser, with a 3-stage sample ---------- */
+test('UI: automatic review – a 3-stage file gives 3 least-cost results within the standard; gaps go to review', { skip: !pw && 'playwright not found', timeout: 60000 }, async () => {
+  const bd = (() => { const c = {}; vm.createContext(c); vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'server', 'BdDefaults.gs'), 'utf8') + '\nthis.__bd = BD_DEFAULTS;', c); return c.__bd; })();
+  const browser = await pw.chromium.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
+    const errs = []; page.on('pageerror', e => errs.push(String(e)));
+    await page.goto('file://' + path.join(__dirname, '..', 'index.html'));
+    await page.waitForFunction(() => typeof upAuto === 'function');
+    await page.evaluate(bd => { S.standards.push(...bd.standards.map(x => JSON.parse(JSON.stringify(x))));
+      for (const id in bd.prices) { const g = S.ingredients.find(x => x.id === id); if (g) g.price = bd.prices[id].price; } S.settings.cur.display = 'BDT'; }, { standards: bd.standards, prices: bd.prices });
+    const csv = ['Ingredient,Starter,Grower,Finisher,Price Tk', 'Corn,52,55,58,39', 'Soybean meal,32,28,24,66', 'Full fat soya,8,8,8,80', 'DDGS,1.35,1.6,2.33,54', 'Palm oil,3,4,4.5,182',
+      'DCP,1.7,1.5,1.4,68', 'Limestone,1,1,0.9,12', 'Salt,0.3,0.3,0.3,20', 'Sodium bicarbonate,0.1,0.1,0.1,60', 'DL-Methionine,0.3,0.25,0.22,420', 'Lysine,0.2,0.2,0.2,230', 'Threonine,0.05,0.05,0.05,250', 'Total,100,100,100,'].join('\n');
+    const A = await page.evaluate(d => upAuto({ level: 'L1', animal: 'Broiler', stage: '', file: { name: 'Ahmed broiler 3 stages.csv', data: d } }), Buffer.from(csv).toString('base64'));
+    assert.strictEqual(A.detected, 3, 'three formulas found; the price column and the total row are left out');
+    assert.deepStrictEqual(A.reasons, []);
+    assert.strictEqual(A.ok, true);
+    assert.deepStrictEqual(A.results.map(r => r.label), ['Starter', 'Grower', 'Finisher']);
+    for (const r of A.results) {
+      const sum = r.formula.items.reduce((t, i) => t + i.pct, 0);
+      assert.ok(Math.abs(sum - 100) < 0.05, r.label + ' adds up to 100%');
+      assert.strictEqual(r.check.outside, 0);
+      assert.match(r.formula.standard, /^BD std · Broiler (Starter|Grower|Finisher)/);
+      assert.match(r.summary.cost, /→ .*Tk\/kg|→ .*\/kg/);
+      assert.ok(!r.formula.items.some(i => 'price' in i), 'no price in the result');
+      for (const n of r.formula.nutrients) { if (n.min != null) assert.ok(n.v >= n.min * 0.998, `${r.label} ${n.k} ${n.v} >= ${n.min}`); if (n.max != null) assert.ok(n.v <= n.max * 1.002, `${r.label} ${n.k} ${n.v} <= ${n.max}`); }
+    }
+    assert.match(A.results[0].formula.standard, /Starter \(11–20 d\)/, 'Starter is not taken for Pre-starter');
+    // sodium bicarbonate and synthetic amino acids are free to move (not kept at the amount sent)
+    assert.ok(!/Sodibicurb|L-Meth|L-lysine|Threonine/.test(A.results.map(r => r.summary.notes).join(' ')), 'kept-as-sent list holds no mineral source or amino acid');
+    // an unknown ingredient, a column that does not add up and a missing stage go to review with the reasons
+    const bad = ['Ingredient,Starter,Grower', 'Corn,52,55', 'Soybean meal,40,30', 'Unobtainium,8,8', 'DCP,0,1'].join('\n');
+    const B = await page.evaluate(d => upAuto({ level: 'L1', animal: 'Broiler', file: { name: 'x.csv', data: d } }), Buffer.from(bad).toString('base64'));
+    assert.strictEqual(B.detected, 2); assert.strictEqual(B.ok, false); assert.strictEqual(B.results.length, 0);
+    assert.match(B.reasons.join(' | '), /Starter: not in your RM Matrix: Unobtainium.*Grower: amounts add up to 94/s);
+    // pasted text, one formula, the stage from the form
+    const T = await page.evaluate(() => upAuto({ level: 'L1', animal: 'Broiler', stage: 'Grower', text: 'Corn 55%\nSoybean meal 28%\nFull fat soya 8%\nDDGS 1.6%\nPalm oil 4%\nDCP 1.5%\nLimestone 1%\nSalt 0.3%\nSoda 0.1%\nDL-Methionine 0.25%\nLysine 0.2%\nThreonine 0.05%' }));
+    assert.strictEqual(T.detected, 1); assert.strictEqual(T.ok, true, T.reasons.join('; ')); assert.match(T.results[0].formula.standard, /Grower/);
+    // the optimizer's kinds: MCP and Lys filed as feed-mix items, and soda filed as an additive, are free to move; premixes and additives are kept
+    assert.deepStrictEqual(await page.evaluate(() => [optKind({ cat: 'Feed mix items', sub: 'Minerals', name: 'MCP' }), optKind({ cat: 'Feed mix items', sub: 'Amino acids', name: 'Lys' }),
+      optKind({ cat: 'Additives', name: 'Sodibicurb / Soda' }), optFixed({ cat: 'Additives', name: 'Lipidol Plus' }), optFixed({ cat: 'Feed mix items', sub: 'Additives', name: 'Endopower Plus' }),
+      optFixed({ cat: 'Additives', name: 'Choline Chloride' }), optFixed({ cat: 'Feed mix items', sub: 'Minerals', name: 'MCP' }), optFixed({ premixId: 'p', cat: 'Feed mix (linked)', name: 'x' })]),
+      ['Minerals', 'Amino acids', 'Minerals', true, true, true, false, true]);
+    // consulting is never automatic
+    const C = await page.evaluate(() => upAuto({ level: 'L3', text: 'Corn 60' }));
+    assert.deepStrictEqual([C.ok, C.detected, C.reasons[0]], [false, 0, 'Technical Consulting is handled by the team']);
     assert.deepStrictEqual(errs, []);
   } finally { await browser.close(); }
 });

@@ -510,7 +510,7 @@ const UP_MAX_BYTES = 2 * 1024 * 1024, UP_PER_DAY = 5, UP_ALL_PER_DAY = 60, UP_MA
 const UP_RULE = 'Only Excel and text (memo) files up to 2 MB are accepted. If your file is larger, contains large images, or is a PDF, please contact us separately.';
 const UP_HEAD = ['Received', 'Upload ID', 'Member no.', 'Member name', 'Member email', 'Level', 'File name', 'Size (bytes)', 'Note', 'Status',
   'Answer', 'Answered', 'Result formula file', 'Decision', 'Decided', 'Animal', 'Stage', 'Target / concern',
-  'Result formulas', 'Decisions'];   // V4.21: several result formulas per answer (e.g. starter, grower, finisher) and a choice per formula   // V4.18: animal, stage, target   // V4.17: answers, result formula, member's apply/decline
+  'Result formulas', 'Decisions', 'Formulas in file', 'Auto review'];   // V4.23: formulas found in the file; what the automatic review did   // V4.21: several result formulas per answer (e.g. starter, grower, finisher) and a choice per formula   // V4.18: animal, stage, target   // V4.17: answers, result formula, member's apply/decline
 function upBook_() { return book_('upBook', 'PathwaySolution uploads', { Uploads: UP_HEAD }); }
 function upSheet_() { return upBook_().getSheetByName('Uploads'); }
 function upOwner_() {
@@ -577,9 +577,12 @@ function psUploadSend(sess, p) {
     if (recent.length >= UP_ALL_PER_DAY) throw new Error('We have received many files today. Please try again tomorrow.');
     const id = 'U' + now.toString(36).toUpperCase() + ('0' + Math.floor(Math.random() * 1296).toString(36).toUpperCase()).slice(-2);
     const when = new Date(now);
+    const au = upAutoCheck_(p.auto, level);   // V4.23
+    let resFile = '';
+    if (au.results.length) resFile = saveJsonFile_(w.no, 'AI review ' + id + '.json', { v: 2, results: au.results, auto: true });
     const mail = {
       to: to,
-      subject: '[PS Upload][' + level + '] ' + w.no + ' ' + fname,
+      subject: '[PS Upload][' + level + '] ' + w.no + ' ' + fname + (au.state ? ' · Auto: ' + (au.state === 'published' ? 'Published' : 'Needs review') : ''),
       body: 'New file for review (PathwaySolution)\n\n' +
         'Upload ID: ' + id + '\n' +
         'Member no.: ' + w.no + '\n' +
@@ -591,14 +594,18 @@ function psUploadSend(sess, p) {
         'Stage: ' + (stage || '–') + '\n' +
         'Target / concern: ' + (target || '–') + '\n' +
         'Received: ' + when.toISOString() + '\n\n' +
-        'Note from the member:\n' + (note || '(none)') + '\n',
+        'Note from the member:\n' + (note || '(none)') + '\n' +
+        (au.state ? '\nAutomatic review: ' + au.log + '\n' + (au.state === 'published' ? 'The answer is published in the member\'s My requests.' : 'Open AI Review → All requests → Needs review to check and publish it.') + '\n' : ''),
       name: APP_TITLE + ' uploads',
       attachments: mx ? [blob, mx.blob] : [blob]
     };
     if (EMAIL_RE.test(m.email || '')) mail.replyTo = m.email;   // "Reply" in Gmail goes to the member
     MailApp.sendEmail(mail);
-    sh.appendRow([when, id, txt_(w.no), txt_(m.name || w.name || ''), txt_(m.email || ''), level !== asked ? level + ' (from L2, no matrix)' : level, txt_(files), size, txt_(note), 'Received', '', '', '', '', '', txt_(animal), txt_(stage), txt_(target)]);
-    return { id: id, left: UP_PER_DAY - mine - 1, email: !!m.email, level: level };
+    const pub = au.state === 'published';
+    sh.appendRow([when, id, txt_(w.no), txt_(m.name || w.name || ''), txt_(m.email || ''), level !== asked ? level + ' (from L2, no matrix)' : level, txt_(files), size, txt_(note),
+      pub ? 'Answered' : au.state === 'review' ? 'Needs review' : 'Received', pub ? txt_(au.answer) : '', pub ? when : '', resFile, '', '', txt_(animal), txt_(stage), txt_(target),
+      au.results.length || '', '', au.detected || '', au.state ? txt_(au.log) : '']);
+    return { id: id, left: UP_PER_DAY - mine - 1, email: !!m.email, level: level, auto: au.state };
   } finally { lock.releaseLock(); }
 }
 
@@ -610,6 +617,45 @@ function psUploadSend(sess, p) {
  * formula chooses Apply (the page adds it to their formulas) or Decline; the choice is written to the row.
  */
 const UP_LIST_MAX = 200, UP_MAX_ANSWER = 5000, UP_MAX_RESULTS = 8;
+/** V4.23: the automatic review done in the member's browser (index.html upAuto). It is published only when every check
+ *  holds again here: an Auto Formula request, at least one formula found, one result for every formula found, every result
+ *  adds up to 100% and is within its standard. Anything else waits as "Needs review" with the reasons (results kept as a draft). */
+function upAutoCheck_(a, level) {
+  const out = { state: '', results: [], detected: 0, answer: '', log: '' };
+  if (!a || typeof a !== 'object') return out;   // an older page: no automatic review
+  const why = [];
+  out.detected = Math.max(0, Math.min(50, Math.floor(+a.detected || 0)));
+  const list = Array.isArray(a.results) ? a.results.slice(0, UP_MAX_RESULTS) : [];
+  list.forEach(function (r, i) {
+    const x = upResult_(r);
+    if (!x) { why.push('result ' + (i + 1) + ' has no formula'); return; }
+    const sum = x.formula.items.reduce(function (t, it) { return t + (+it.pct || 0); }, 0);
+    if (Math.abs(sum - 100) > 0.5) why.push(x.label + ': adds up to ' + Math.round(sum * 100) / 100 + '%');
+    if (!r.check || +r.check.outside !== 0) why.push(x.label + ': not shown to be within the standard');
+    out.results.push(x);
+  });
+  (Array.isArray(a.reasons) ? a.reasons : []).slice(0, 10).forEach(function (t) { why.push(upLine_(t, 300)); });
+  if (level === 'L3') why.unshift('Technical Consulting is handled by the team');
+  else if (level === 'L2') why.unshift('Nutrient Check with a matrix file is checked by the team');
+  else {
+    if (!out.detected) why.push('no formula found in the file');
+    if (out.results.length < out.detected) why.push(out.results.length + ' of ' + out.detected + ' formulas answered');
+    if (out.results.length > out.detected) why.push('more results than formulas found');
+    if (a.ok !== true) why.push('the automatic review did not pass');
+  }
+  const uniq = why.filter(function (t, i) { return t && why.indexOf(t) === i; });
+  if (!uniq.length) {
+    out.state = 'published';
+    out.answer = ['- Automatic least-cost review of ' + out.results.length + ' formula' + (out.results.length > 1 ? 's' : '') + ' with your own RM Matrix prices',
+      '- Each result meets every nutrient limit of its standard and adds up to 100%', '- Premixes and additives were kept as you sent them',
+      '- Check a result before you use it; applying it adds a new formula and changes nothing else'].join('\n');
+    out.log = 'Published (' + out.results.length + ' of ' + out.detected + ' formulas)';
+  } else {
+    out.state = 'review';
+    out.log = 'Needs review – ' + uniq.join('; ').slice(0, 900);
+  }
+  return out;
+}
 function upRows_() { const sh = upSheet_(); return { sh: sh, v: rows_(sh) }; }
 function upFind_(R, id) {
   id = String(id || '');
@@ -625,7 +671,7 @@ function upItem_(r, admin) {
   o.decisions = upDecs_(r[19], o.formulas, o.decision);
   // V4.22: "Needs review" (set by the administrator or by a failed check) hides any answer from the member, who sees "In review"
   if (!admin && /^needs review/i.test(o.status)) { o.status = 'In review'; o.answer = ''; o.answeredAt = 0; o.hasFormula = false; o.formulas = 0; o.decisions = []; o.decision = ''; }
-  if (admin) { o.memberNo = upStr_(r[2]); o.memberName = upStr_(r[3]); o.memberEmail = upStr_(r[4]); }
+  if (admin) { o.memberNo = upStr_(r[2]); o.memberName = upStr_(r[3]); o.memberEmail = upStr_(r[4]); o.detected = +r[20] || 0; o.auto = upStr_(r[21]); }
   return o;
 }
 /** Per-formula choices ('Applied' | 'Declined' | ''), one per result formula. Older rows have only the one Decision. */
@@ -681,6 +727,10 @@ function psUploadSetStatus(sess, p) {
     const R = upRows_(), f = upFind_(R, p.id);
     if (!f) throw new Error('This request was not found.');
     if (st === 'Answered' && !upStr_(f.v[10]) && !upStr_(f.v[12])) throw new Error('Write an answer or attach a result formula first.');
+    const det = +f.v[20] || 0, n = upStr_(f.v[12]) ? (+f.v[18] || 1) : 0;
+    if (st === 'Answered' && det && n < det) throw new Error(det + ' formulas were found in the file but only ' + n + ' have a result. Add the missing ones first.');
+    if (st === 'Answered' && !upStr_(f.v[10])) R.sh.getRange(f.row, 11, 1, 2).setValues([['- Reviewed by the Pathway team', new Date()]]);
+    else if (st === 'Answered' && !f.v[11]) R.sh.getRange(f.row, 12, 1, 1).setValues([[new Date()]]);
     R.sh.getRange(f.row, 10, 1, 1).setValues([[st]]);
     return psUploadGet(sess, p.id);
   } finally { lock.releaseLock(); }
@@ -712,7 +762,8 @@ function psUploadAnswer(sess, p) {
     if (!f) throw new Error('This request was not found.');
     const no = upStr_(f.v[2]);
     const fileId = res.length ? saveJsonFile_(no, 'AI review ' + upStr_(f.v[1]) + '.json', { v: 2, results: res }) : upStr_(f.v[12]);
-    const n = res.length || (fileId ? (+f.v[18] || 1) : 0);
+    const n = res.length || (fileId ? (+f.v[18] || 1) : 0), det = +f.v[20] || 0;
+    if (det && n < det) throw new Error(det + ' formulas were found in the file but the answer has ' + n + '. Add a result for every formula (or use Needs review).');
     R.sh.getRange(f.row, 10, 1, 6).setValues([['Answered', txt_(answer), new Date(), fileId, '', '']]);
     R.sh.getRange(f.row, 19, 1, 2).setValues([[n || '', '']]);
     return psUploadGet(sess, p.id);
