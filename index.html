@@ -21,7 +21,7 @@ function psMember(no){ try{ if(window.PS_GA&&window.gtag) gtag('set','user_prope
 function psTrack(name,params){ try{ if(window.PS_GA&&window.gtag) gtag('event',name,Object.assign({page_path:location.pathname,send_to:PS_GA},params||{})); }catch(e){} }
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PathwaySolution V4.37 · Feed Formulation</title>
+<title>PathwaySolution V4.38 · Feed Formulation</title>
 <link rel="icon" href="favicon.ico?v=3" sizes="any">
 <link rel="icon" type="image/png" href="icons/icon-32.png?v=3">
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=3">
@@ -346,6 +346,8 @@ nav button.navsub .ni{width:20px}nav button.navsub .nl:before{content:'└ ';col
 .uptryt,.uptryn{width:100%;font-size:12.5px}.uptryt td,.uptryn td,.uptryt th,.uptryn th{padding:2px 5px}
 .uptry .uptryi{width:78px!important;min-width:0;text-align:right;padding:1px 4px!important;height:24px!important}.uptryt td:last-child{width:86px}.uptryt tr.gone td{background:#fdecec}.uptryn tr.bad td{background:#fdecec}
 .uploading .spin{display:inline-block;width:11px;height:11px;border:2px solid #ccc;border-top-color:#2a7;border-radius:50%;animation:upspin .8s linear infinite;vertical-align:-1px;margin-right:4px}@keyframes upspin{to{transform:rotate(360deg)}}
+.updiff{border-radius:3px;padding:0 3px;font-weight:600}.updiff.up{background:#e3f1ff;color:#1559a5}.updiff.dn{background:#fff1dc;color:#a15c00}
+.uptryn tr.upcost td{border-bottom:2px solid #ddd}.uptryn td:first-child{white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis}.uptryn td,.uptryn th{padding:2px 4px}.uptryn td i{font-style:normal;font-size:11px}
 .uptryk{display:flex;flex-wrap:wrap;gap:4px 12px;margin:0 0 6px;font-size:12.5px}
 .linkb{background:none;border:0;color:var(--pri,#1a6);cursor:pointer;padding:0;text-decoration:underline dotted}
 @container (max-width:760px){.uptry{grid-template-columns:1fr}}.upid{font-family:ui-monospace,Menlo,Consolas,monospace;user-select:all}
@@ -1518,7 +1520,7 @@ const CAT_KO={'곡물·박류':'Grains & meals','미네랄':'Minerals','아미�
 const migrate=d=>{(d.ingredients||[]).forEach(g=>{if(CAT_KO[g.cat])g.cat=CAT_KO[g.cat];if(CAT_KO[g.sub])g.sub=CAT_KO[g.sub]; g.nut=g.nut||{}; if(/^l-?meth/i.test(g.name||'')&&g.nut.Met==null&&g.nut.MC>=90) g.nut.Met=g.nut.MC; if(/^l-?lys/i.test(g.name||'')&&g.nut.Lys==null) g.nut.Lys=78;}); ensureSettings(d); return d;};
 const LSKEY='pathwaysolution.data.v1', OLDKEY='feedFormulation.data.en.v1';
 const TRASH_DAYS=15;
-const APP_VERSION='4.37', APP_BUILD='2026-12-24', DATA_SCHEMA=2;
+const APP_VERSION='4.38', APP_BUILD='2026-12-24', DATA_SCHEMA=2;
 const IS_GAS=(()=>{ try{ return !!(window.google&&google.script&&google.script.run); }catch(e){ return false; } })();
 if(IS_GAS) document.documentElement.classList.add('nosess');
 const psShell=()=>{ document.documentElement.classList.toggle('nosess',IS_GAS&&!psSess.no); if(document.getElementById('saveState')) renderSaveState(); };
@@ -4846,15 +4848,19 @@ function upTryOpen(id,i){
   r.formula.items.forEach(it=>add(it,'ans')); (Array.isArray(r.sent)?r.sent:[]).forEach(it=>add(it,'sent'));
   rows.forEach(w=>{ w.t=w.ans||0; });
   const std=S.standards.find(z=>z.name===r.formula.standard)||null;
-  ui.upTry={id,i:+i||0,rows,std:std&&std.id,hasSent:Array.isArray(r.sent)&&r.sent.length>0,name:upApplyName(x,r)};
+  ui.upTry={id,i:+i||0,rows,std:std&&std.id,hasSent:Array.isArray(r.sent)&&r.sent.length>0,sentFrom:r.sentFrom||'',name:upApplyName(x,r)};
   upTryModal();
 }
+/* V4.38: cost and nutrients of one column: 'sent' (uploaded), 'ans' (proposed) or 't' (trial) */
+function upColCalc(T,col){ const rows=T.rows.filter(w=>w.key&&(+w[col]||0)>0); if(!rows.length) return null;
+  const tot=rows.reduce((t,w)=>t+(+w[col]||0),0), f={id:uid('TRY'),name:'c',standard:T.std||'',batchKg:1000,balancer:'',items:rows.map(w=>({ing:w.key,kg:(+w[col]||0)/tot*1000})),cost:{},mmUnit:'%'};
+  const r=calcFeed(f,null); delete cache['f'+f.id+'|own']; return {cost:r.rawKg,nut:r.nut}; }
 function upTryCalc(T){
   const items=T.rows.filter(w=>w.key&&w.t>0).map(w=>({ing:w.key,kg:w.t*10})), std=byId(S.standards,T.std);
   const f={id:uid('TRY'),name:'Trial',standard:T.std||'',batchKg:1000,balancer:'',items,cost:{},mmUnit:'%'};
   const r=calcFeed(f,null), sv=std?effVals(f,std):{}, tot=T.rows.reduce((t,w)=>t+(+w.t||0),0); delete cache['f'+f.id+'|own'];   // V4.36: a new id each time – calcFeed caches by id
   const nut=NUTS.filter(n=>sv[n.k]&&(sv[n.k].min!=null||sv[n.k].max!=null)).map(n=>{ const v=r.nut[n.k]||0, s0=sv[n.k];
-    return {l:n.l,u:n.u,d:n.d,v,min:s0.min,max:s0.max,bad:s0.min!=null&&v<s0.min*0.998?'low':s0.max!=null&&v>s0.max*1.002?'high':''}; });
+    return {k:n.k,l:n.l,u:n.u,d:n.d,v,min:s0.min,max:s0.max,bad:s0.min!=null&&v<s0.min*0.998?'low':s0.max!=null&&v>s0.max*1.002?'high':''}; });
   const prob=[];
   if(Math.abs(tot-100)>0.05) prob.push(`Adds up to ${PCT(tot)}%, not 100%`);
   const low=nut.filter(n=>n.bad); if(low.length) prob.push('Outside the standard: '+low.map(n=>`${n.l} ${n.bad}`).join(', '));
@@ -4881,17 +4887,24 @@ function upTryOpt(T){
   for(const dp of [DEC('pct'),DEC('pct')+1,DEC('pct')+2]){ T.rows.forEach((w,i)=>{ w.t=precise[i]; }); upRoundTo100(T.rows,dp); if(!upTryCalc(T).prob.length) break; if(dp===DEC('pct')+2) T.rows.forEach((w,i)=>{ w.t=precise[i]; }); }
   return {cost:upTryCalc(T).cost};
 }
-function upTryOut(T){ const c=upTryCalc(T);
-  return `<div class="uptryk"><span>Total <b class="${Math.abs(c.tot-100)>0.05?'neg':''}">${PCT(c.tot)}%</b></span><span>Cost <b>${money(c.cost,'cost')} ${SYM()}/kg</b></span><span>${c.std?esc(c.std.name):'No standard found'}</span></div>
+function upTryOut(T){ const c=upTryCalc(T), U=T.hasSent?upColCalc(T,'sent'):null, P=upColCalc(T,'ans');
+  const bad=(n,v)=>v==null?'':n.min!=null&&v<n.min*0.998?'low':n.max!=null&&v>n.max*1.002?'high':'';
+  const cell=(n,v)=>v==null?'<td class="num muted">–</td>':`<td class="num ${bad(n,v)?'neg':''}">${fmt(v,n.d)}</td>`;
+  return `<div class="uptryk"><span>Total <b class="${Math.abs(c.tot-100)>0.05?'neg':''}">${PCT(c.tot)}%</b></span><span>${c.std?esc(c.std.name):'No standard found'}</span></div>
     ${c.prob.length?`<div class="upwhy"><b>Check:</b> ${c.prob.map(p=>`<span class="upwc">${esc(p)}</span>`).join('')}</div>`:'<div class="upwhy ok"><b>OK:</b> <span class="upwc">100%, within the standard, nothing left out</span></div>'}
-    ${c.nut.length?`<table class="uptryn nomark"><thead><tr><th>Nutrient</th><th class="num">Trial</th><th class="num">Min</th><th class="num">Max</th></tr></thead><tbody>${c.nut.map(n=>`<tr class="${n.bad?'bad':''}"><td>${esc(n.l)} <span class="muted">${esc(n.u||'')}</span></td><td class="num">${fmt(n.v,n.d)}${n.bad?` <i class="neg">${n.bad}</i>`:''}</td><td class="num muted">${n.min!=null?fmt(n.min,n.d):'–'}</td><td class="num muted">${n.max!=null?fmt(n.max,n.d):'–'}</td></tr>`).join('')}</tbody></table>`:''}`; }
+    <table class="uptryn nomark"><thead><tr><th></th>${U?'<th class="num">Uploaded</th>':''}<th class="num">Proposed</th><th class="num">Trial</th><th class="num">Min</th><th class="num">Max</th></tr></thead><tbody>
+      <tr class="upcost"><td><b>Cost</b> <span class="muted">${SYM()}/kg</span></td>${U?`<td class="num">${money(U.cost,'cost')}</td>`:''}<td class="num">${P?money(P.cost,'cost'):'–'}</td><td class="num"><b>${money(c.cost,'cost')}</b></td><td></td><td></td></tr>
+      ${c.nut.map(n=>`<tr class="${n.bad?'bad':''}"><td>${esc(n.l)} <span class="muted">${esc(n.u||'')}</span></td>${U?cell(n,U.nut[n.k]):''}${P?cell(n,P.nut[n.k]):'<td class="num muted">–</td>'}<td class="num"><b>${fmt(n.v,n.d)}</b>${n.bad?` <i class="neg">${n.bad}</i>`:''}</td><td class="num muted">${n.min!=null?fmt(n.min,n.d):'–'}</td><td class="num muted">${n.max!=null?fmt(n.max,n.d):'–'}</td></tr>`).join('')}</tbody></table>`; }
+const upDiffCell=w=>{ const d=(+w.ans||0)-(+w.sent||0); if(Math.abs(d)<0.005) return '<td class="num muted">–</td>';
+  return `<td class="num"><span class="updiff ${d>0?'up':'dn'}">${d>0?'+':'−'}${PCTs(Math.abs(d))}</span></td>`; };
 function upTryModal(){ const T=ui.upTry; if(!T) return;
   const opts=S.ingredients.filter(g=>!T.rows.some(w=>w.key===g.id)).sort((p,q)=>p.name.localeCompare(q.name)).map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('');
   mOk=null; modal(`<div class="upamh"><h3>Try in formula</h3><span class="muted small">${esc(T.name)} · trial, not saved</span><span class="sp"></span><button class="btn sm" data-act="upTryBack" title="Close without saving">✕</button></div>
-    <div class="uptry"><div><table class="uptryt nomark"><thead><tr><th>Ingredient</th>${T.hasSent?'<th class="num" title="As you sent it – click to use">Sent</th>':''}<th class="num">Answer</th><th class="num">Trial %</th></tr></thead><tbody>
+    <div class="uptry"><div><table class="uptryt nomark"><thead><tr><th>Ingredient</th>${T.hasSent?'<th class="num" title="The formula as uploaded – click a value to use it">Uploaded</th>':''}<th class="num" title="Our proposal">Proposed</th>${T.hasSent?'<th class="num" title="Proposed − Uploaded">Diff</th>':''}<th class="num">Trial %</th></tr></thead><tbody>
       ${T.rows.map((w,k)=>`<tr class="${(w.sent||0)>0&&!(w.ans>0)?'gone':''}"><td>${esc(w.name)}${w.key?'':' <span class="neg small">not in your list</span>'}${w.key&&optFixed(ing(w.key))?' <span class="muted small">fixed</span>':''}</td>
-        ${T.hasSent?`<td class="num">${w.sent!=null?`<button class="linkb" data-act="upTrySent" data-k="${k}">${PCTs(w.sent)}</button>`:'–'}</td>`:''}<td class="num">${w.ans!=null?PCTs(w.ans):'–'}</td>
+        ${T.hasSent?`<td class="num">${w.sent!=null?`<button class="linkb" data-act="upTrySent" data-k="${k}">${PCTs(w.sent)}</button>`:'–'}</td>`:''}<td class="num">${w.ans!=null?PCTs(w.ans):'–'}</td>${T.hasSent?upDiffCell(w):''}
         <td class="num"><input class="uptryi" type="number" step="any" min="0" max="100" data-k="${k}" value="${pctInS(w.t)}"></td></tr>`).join('')}</tbody></table>
+      ${T.hasSent?'':'<p class="small muted">The uploaded formula is not stored for this answer (sent before 24 Dec 2026 and published at once), so only the proposal is shown.</p>'}
       <div class="acts"><button class="btn sm pri" data-act="upTryOpt" title="Lowest cost for the trial ingredients, with the same safeguards as the automatic review: premixes and additives stay, Library limits, Na/Cl kept, the standard met">${svgI('sparkle')} Find lowest cost</button><select id="upTryIng"><option value="">+ Add an ingredient…</option>${opts}</select><button class="btn sm" data-act="upTryAdd">Add</button><button class="btn sm" data-act="upTryRes" title="Back to the answer's %">Reset</button></div></div>
       <div id="upTryOut">${upTryOut(T)}</div></div>
     <div class="acts"><span class="muted small">Closing changes nothing.</span><span class="sp"></span><button class="btn" data-act="upTryBack">Close</button><button class="btn pri" data-act="upTrySave">${svgI('save')} Save as new formula</button></div>`,true);
@@ -5240,7 +5253,12 @@ async function upAct(a,b){
       const L=upL.list.items, k=L.findIndex(y=>y.id===id); if(k>=0) L[k]=Object.assign({},L[k],r,{formula:undefined,results:undefined}); toast('Answer saved'+(results.length?` with ${results.length} result formula${results.length>1?'s':''}`:'')); }
     catch(e){ infoBox('Could not save the answer',esc(e.message)); }
     upL.busy=false; render(); return; }
-  if(a==='upTry'){ const id=b.dataset.id, i=b.dataset.i; if(!upL.det[id]){ upLoadDet(id,()=>upTryOpen(id,i)); return; } upTryOpen(id,i); return; }
+  if(a==='upTry'){ const id=b.dataset.id, i=b.dataset.i; const D=upL.det[id];
+    if(!D||D._loading||!upRes(D).length||upRes(D).some(r=>!('sentFrom' in r)&&!(Array.isArray(r.sent)&&r.sent.length))&&!D._sentTried){   // V4.38: load the uploaded formula first
+      mOk=null; modal('<div class="upamh"><h3>Try in formula</h3><span class="sp"></span><button class="btn sm" data-act="closeModal">✕</button></div><p class="muted small uploading"><span class="spin"></span> Loading uploaded formula…</p>',true);
+      document.getElementById('modalBox').classList.add('upam');
+      delete upL.det[id]; upLoadDet(id,()=>{ if(upL.det[id]) upL.det[id]._sentTried=1; if(upModalOn()) upTryOpen(id,i); }); return; }
+    upTryOpen(id,i); return; }
   if(a==='upTryBack'){ const T=ui.upTry; ui.upTry=null; closeModal(); const x=T&&upL.list&&upL.list.items.find(y=>y.id===T.id); if(x&&psSess.role!=='admin') upViewModal(T.id); return; }
   if(a==='upTrySent'||a==='upTryRes'||a==='upTryAdd'){ const T=ui.upTry; if(!T) return;
     if(a==='upTrySent'){ const w=T.rows[+b.dataset.k]; if(w) w.t=w.sent||0; }
