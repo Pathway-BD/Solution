@@ -176,7 +176,7 @@ test('server: V4.23 automatic review – published only when every check holds, 
   const J = x => JSON.parse(JSON.stringify(x));
   const send = (who, p) => { const x = ctx.psUploadSend(who, p); rows.forEach(r => { r[0] = new Date(1e12); }); return x; };   // older than a day: no daily cap here
   const snap = (n, st, pct) => ({ name: n, stage: st, items: [{ key: 'f7', name: 'Maize', pct: pct }, { key: 'f8', name: 'Soya', pct: 100 - pct }], nutrients: [] });
-  const res = [['Starter', 55], ['Grower', 60], ['Finisher', 64]].map(([l, p]) => ({ label: l, summary: { cost: '52.50 → 52.91 Tk/kg (+0.41)', fixed: 'Lys brought within BD std', changes: 'Soya +3%', notes: '' }, formula: snap('Br ' + l, l, p), check: { sum: 1000, outside: 0 } }));
+  const res = [['Starter', 55], ['Grower', 60], ['Finisher', 64]].map(([l, p]) => ({ label: l, summary: { cost: '52.50 → 52.91 Tk/kg (+0.41)', fixed: 'Lys brought within BD std', changes: 'Soya +3%', notes: '' }, formula: snap('Br ' + l, l, p), check: { sum: 1000, outside: 0, dropped: 0, moved: 0 } }));
   // all checks hold: published at once, with three results
   const r = send('s', { level: 'L1', animal: 'Broiler', text: 'x', auto: { v: 1, ok: true, detected: 3, results: res, reasons: [] } });
   assert.strictEqual(r.auto, 'published');
@@ -200,6 +200,10 @@ test('server: V4.23 automatic review – published only when every check holds, 
   const off = JSON.parse(JSON.stringify(res)); off[1].check.outside = 2; off[2].formula.items[0].pct = 70;
   const r3 = send('s', { level: 'L1', text: 'x', auto: { v: 1, ok: true, detected: 3, results: off } });
   assert.match(rows[rows.length - 1][21], /Grower: not shown to be within the standard.*Finisher: adds up to 106%/);
+  // V4.32: a result without the "nothing left out" check (an older page) is not published
+  const old = JSON.parse(JSON.stringify(res)); old.forEach(x => { delete x.check.dropped; delete x.check.moved; });
+  send('s', { level: 'L1', text: 'x', auto: { v: 1, ok: true, detected: 3, results: old } });
+  assert.strictEqual(rows[rows.length - 1][9], 'Needs review'); assert.match(rows[rows.length - 1][21], /not shown that every ingredient sent is kept/);
   const r4 = send('s', { level: 'L1', text: 'x', auto: { v: 1, ok: false, detected: 1, results: [], reasons: ['Starter: not in your RM Matrix: Unobtainium'] } });
   assert.match(rows[rows.length - 1][21], /Unobtainium.*0 of 1 formulas answered/);
   const r5 = send('s', { level: 'L3', text: 'x', auto: { v: 1, ok: false, detected: 0, results: [], reasons: ['Technical Consulting is handled by the team'] } });
@@ -299,7 +303,7 @@ test('server: V4.25 review package and answers from Gmail drafts', () => {
   assert.strictEqual(R2[23], 'Claude draft'); assert.ok(typeof R2[24].getTime === 'function');
   assert.ok(mails.some(x => x.subject === '[PS Upload][Answered] ' + r.id + ' · Handled by: Claude draft'));
   assert.strictEqual(J(ctx.psUploadGet('admin', r.id)).handledBy, 'Claude draft'); assert.strictEqual(J(ctx.psUploadGet('s', r.id)).handledBy, undefined);
-  const pa = send({ level: 'L1', text: 'x', auto: { v: 1, ok: true, detected: 1, results: [{ label: 'G', formula: { name: 'G', items: [{ key: 'f7', name: 'Maize', pct: 100 }] }, check: { sum: 1000, outside: 0 } }] } });
+  const pa = send({ level: 'L1', text: 'x', auto: { v: 1, ok: true, detected: 1, results: [{ label: 'G', formula: { name: 'G', items: [{ key: 'f7', name: 'Maize', pct: 100 }] }, check: { sum: 1000, outside: 0, dropped: 0, moved: 0 } }] } });
   assert.strictEqual(rows.find(x => x[1] === pa.id)[23], 'Auto'); assert.match(mails[mails.length - 1].body, /Handled by: Auto\n/);
   const pb = send({ level: 'L3', text: 'x' }); assert.match(mails[mails.length - 1].body, /Handled by: waiting \(Received\)/);
   ctx.psUploadAnswer('admin', { id: pb.id, answer: '- We will call you' });
@@ -543,6 +547,20 @@ test('UI: automatic review – a 3-stage file gives 3 least-cost results within 
     const X = await page.evaluate(d => upAuto({ level: 'L1', animal: 'Broiler', file: { name: 'ahmed_3stage.xlsx', data: d } }), fs.readFileSync(path.join(__dirname, 'fixtures', 'ahmed_3stage.xlsx')).toString('base64'));
     assert.deepStrictEqual([X.detected, X.ok, X.reasons], [3, true, []]);
     assert.deepStrictEqual(X.results.map(r => r.label), ['Starter', 'Grower', 'Finisher']);
+    // V4.32 live case: a premix and soda filed under "Minerals" – the premix stays exactly as sent, nothing is left out
+    const LV = await page.evaluate(() => { const keep = S.ingredients.slice();
+      S.ingredients.push({ id: 'lvPMX', name: 'Vitamin & Minerals Premix', cat: 'Minerals', price: 600, nut: {} }, { id: 'lvSB', name: 'Sodium Bi carb', cat: 'Minerals', price: 60, nut: { Na: 27 } },
+        { id: 'lvCC', name: 'Coccidiostat (Salinomycin)', cat: 'Minerals', price: 900, nut: {} }, { id: 'lvTB', name: 'Toxin binder', cat: 'Grains & meals', price: 150, nut: {} });
+      const kinds = ['lvPMX', 'lvSB', 'lvCC', 'lvTB'].map(id => [optKind(ing(id)), optFixed(ing(id))]);
+      return upAuto({ level: 'L1', animal: 'Broiler', text: 'Ingredient\tGrower\nCorn\t55\nSoya\t28\nFull fat soya\t8\nPalm oil\t4\nDDGS\t1.22\nDCP\t1.5\nLimestone\t1\nSalt\t0.3\nSodium Bicarbonate\t0.1\nVitamin & Minerals Premix\t0.23\nCoccidiostat (Salinomycin)\t0.05\nToxin binder\t0.1\nDL-Methionine\t0.25\nLysine\t0.2\nThreonine\t0.05' })
+        .then(A => { S.ingredients = keep; return { A, kinds }; }); });
+    assert.deepStrictEqual(LV.kinds, [['Additives', true], ['Minerals', false], ['Additives', true], ['Additives', true]]);
+    assert.strictEqual(LV.A.ok, true, LV.A.reasons.join('; '));
+    const it = LV.A.results[0].formula.items, pc = k => (it.find(i => i.key === k) || { pct: 0 }).pct;
+    assert.deepStrictEqual([pc('lvPMX'), pc('lvCC'), pc('lvTB')], [0.23, 0.05, 0.1], 'premix, coccidiostat and binder exactly as sent');
+    assert.ok(pc('lvSB') >= 0.05, 'soda may move but is not left out: ' + pc('lvSB'));
+    assert.match(LV.A.results[0].summary.notes, /kept as sent: .*Vitamin & Minerals Premix 0\.23%/);
+    assert.deepStrictEqual([LV.A.results[0].check.dropped, LV.A.results[0].check.moved], [0, 0]);
     // the administrator's weekly summary
     const wk = await page.evaluate(() => { const t = Date.now(); upL.list = { items: [{ at: t, status: 'Answered', handledBy: 'Auto' }, { at: t, status: 'Answered', handledBy: 'Auto' }, { at: t, status: 'Answered', handledBy: 'Claude draft' },
       { at: t, status: 'Answered', handledBy: 'Admin' }, { at: t, status: 'Needs review' }, { at: t - 9 * 864e5, status: 'Answered', handledBy: 'Auto' }] }; const h = upWeek(); upL.list = null; return h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); });

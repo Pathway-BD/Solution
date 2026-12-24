@@ -21,7 +21,7 @@ function psMember(no){ try{ if(window.PS_GA&&window.gtag) gtag('set','user_prope
 function psTrack(name,params){ try{ if(window.PS_GA&&window.gtag) gtag('event',name,Object.assign({page_path:location.pathname,send_to:PS_GA},params||{})); }catch(e){} }
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PathwaySolution V4.31 · Feed Formulation</title>
+<title>PathwaySolution V4.32 · Feed Formulation</title>
 <link rel="icon" href="favicon.ico?v=3" sizes="any">
 <link rel="icon" type="image/png" href="icons/icon-32.png?v=3">
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=3">
@@ -1506,7 +1506,7 @@ const CAT_KO={'곡물·박류':'Grains & meals','미네랄':'Minerals','아미�
 const migrate=d=>{(d.ingredients||[]).forEach(g=>{if(CAT_KO[g.cat])g.cat=CAT_KO[g.cat];if(CAT_KO[g.sub])g.sub=CAT_KO[g.sub]; g.nut=g.nut||{}; if(/^l-?meth/i.test(g.name||'')&&g.nut.Met==null&&g.nut.MC>=90) g.nut.Met=g.nut.MC; if(/^l-?lys/i.test(g.name||'')&&g.nut.Lys==null) g.nut.Lys=78;}); ensureSettings(d); return d;};
 const LSKEY='pathwaysolution.data.v1', OLDKEY='feedFormulation.data.en.v1';
 const TRASH_DAYS=15;
-const APP_VERSION='4.31', APP_BUILD='2026-12-24', DATA_SCHEMA=2;
+const APP_VERSION='4.32', APP_BUILD='2026-12-24', DATA_SCHEMA=2;
 const IS_GAS=(()=>{ try{ return !!(window.google&&google.script&&google.script.run); }catch(e){ return false; } })();
 if(IS_GAS) document.documentElement.classList.add('nosess');
 const psShell=()=>{ document.documentElement.classList.toggle('nosess',IS_GAS&&!psSess.no); if(document.getElementById('saveState')) renderSaveState(); };
@@ -2358,7 +2358,11 @@ function histCore(sp,exId){
    sodium bicarbonate is a sodium source even when filed under Additives. Only premixes, additives, enzymes and items
    with no known kind keep their amount when they have no Min/Max. */
 const SODA_RE=/bi\s*-?\s*carb|sodibicurb|\bsoda\b|nahco3/i;
+/* V4.32: premixes, vitamins, medications, enzymes, binders and other additives keep their amount whatever category they
+   are filed under (live test: a "Vitamin & Minerals Premix" filed under Minerals was cut to 0%) */
+const FIXED_RE=/premix|vitamin|\bvit\b|\bvtm\b|\bvmp\b|trace\s*min|coccid|anticoc|salinomycin|monensin|maduramicin|diclazuril|narasin|enzyme|phytase|xylanase|protease|amylase|toxin|binder|mycotox|acidifier|probiotic|prebiotic|antioxid|choline|betaine|emulsif|lipidol|endo.?power|promoter|antibiotic|flavou?r|pigment|yeast|organic\s*(min|trace)|chelate/i;
 function optKind(g){ if(!g) return ''; if(g.premixId) return 'Premix';
+  if(FIXED_RE.test(g.name||'')) return 'Additives';
   if(g.cat==='Feed mix items') return ['Minerals','Amino acids','Grains & meals','Oils & fats'].includes(g.sub)?g.sub:'Feed mix items';
   if(g.cat==='Additives'&&SODA_RE.test(g.name||'')) return 'Minerals';
   return g.cat||''; }
@@ -5056,7 +5060,10 @@ async function upAuto(u){
     // stay close to the formula sent: grains, meals and oils move at most ±5 points (then ±10) and by at most half their amount
     // up or down (at least 1 point); minerals and amino acids follow the optimizer's own limits
     let o=null, band=0;
-    for(const B of [5,10]){ const fb={...f0,id:uid('UPA'),items:f0.items.map(i=>{ const k=optKind(ing(i.ing)); if(!['Grains & meals','Oils & fats'].includes(k)) return i;
+    // minerals and amino acids may not fall below half of what was sent (none is left out)
+    for(const B of [5,10]){ const fb={...f0,id:uid('UPA'),items:f0.items.map(i=>{ const k=optKind(ing(i.ing));
+        if(['Minerals','Amino acids'].includes(k)) return {...i,min:Math.round(i.kg/10*0.5*1e4)/1e4};
+        if(!['Grains & meals','Oils & fats'].includes(k)) return i;
         const cur=i.kg/10, w=Math.min(B,Math.max(1,cur*0.5)); return {...i,min:Math.max(0,Math.round((cur-w)*1e4)/1e4),max:Math.round((cur+w)*1e4)/1e4}; })};
       const t=optimizeFeed(fb,{}); if(!t.err&&t.status==='optimal'){ o=t; band=B; break; } if(!o) o=t; }
     if(!o||o.err||o.status!=='optimal'){ chk.problems.push(o&&o.err?o.err.replace(/<[^>]+>/g,''):'the standard cannot be met within ±10 points of the formula sent ('+((o&&o.short||[]).map(x=>x.k).join(', ')||'no solution')+')'); continue; }
@@ -5064,15 +5071,21 @@ async function upAuto(u){
     const r1=calcFeed(f1,null), sum=f1.items.reduce((t,i)=>t+i.kg,0), lowAfter=NUTS.filter(n=>{ const s0=sv[n.k]; return s0&&s0.min!=null&&r1.nut[n.k]<s0.min*0.998||s0&&s0.max!=null&&r1.nut[n.k]>s0.max*1.002; }).map(n=>n.l);
     if(Math.abs(sum-1000)>1) chk.problems.push(`result adds up to ${fmt(sum/10,2)}%`);
     if(lowAfter.length) chk.problems.push('still outside the standard: '+lowAfter.join(', '));
+    // safeguard: nothing that was sent may disappear, and fixed ingredients stay exactly as sent
+    const got={}; f1.items.forEach(i=>{ got[i.ing]=(got[i.ing]||0)+i.kg; });
+    const dropped=f0.items.filter(i=>i.kg>0&&!(got[i.ing]>0)).map(i=>ing(i.ing).name);
+    const moved=f0.items.filter(i=>optFixed(ing(i.ing))&&Math.abs((got[i.ing]||0)-i.kg)>0.01).map(i=>ing(i.ing).name);
+    if(dropped.length) chk.problems.push('left out of the result: '+dropped.slice(0,6).join(', '));
+    if(moved.length) chk.problems.push('changed although it must stay as sent: '+moved.slice(0,6).join(', '));
     if(chk.problems.length) continue;
     const before=r0.rawKg, after=r1.rawKg, d=after-before;
     const ch=o.V.map((v,j)=>({n:v.g.name,d:o.x[j]*100-(v.cur*100)})).filter(c=>Math.abs(c.d)>=0.05).sort((p,q)=>Math.abs(q.d)-Math.abs(p.d)).slice(0,4);
-    const fixedN=o.V.filter(v=>v.fixed).map(v=>v.g.name);
+    const fixedN=f0.items.filter(i=>optFixed(ing(i.ing))).map(i=>`${ing(i.ing).name} ${fmt(i.kg/10,2)}%`);
     const snap=brdSnap({...f1,name:(fx.label+' – least cost').slice(0,80)});
     A.results.push({label:fx.label.slice(0,60),summary:{cost:`${money(before,'cost')} → ${money(after,'cost')} ${SYM()}/kg (${d>0?'+':''}${money(d,'cost')})`,
       fixed:lowBefore.length?lowBefore.join(', ')+' brought within '+std.name.replace(/^BD std ·\s*/,'BD std '):'Already met '+std.name.replace(/^BD std ·\s*/,'BD std '),
       changes:ch.length?ch.map(c=>`${c.n} ${c.d>0?'+':'−'}${fmt(Math.abs(c.d),1)}%`).join(', '):'No change needed',
-      notes:[`Grains and oils moved ±${band} points at most`,fixedN.length?'kept as sent: '+fixedN.slice(0,5).join(', '):''].filter(Boolean).join('; ')},formula:snap,check:{sum:Math.round(sum*100)/100,outside:lowAfter.length}});
+      notes:[`Grains and oils moved ±${band} points at most`,fixedN.length?'kept as sent: '+fixedN.slice(0,5).join(', '):'',`minerals and amino acids kept at least half of what was sent`].filter(Boolean).join('; ')},formula:snap,check:{sum:Math.round(sum*100)/100,outside:lowAfter.length,dropped:dropped.length,moved:moved.length}});
   }
   const bad=A.checks.filter(c=>c.problems.length);
   if(bad.length&&A._pf) A.pkg=upPackage(animal,A._pf);

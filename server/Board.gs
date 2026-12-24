@@ -656,6 +656,8 @@ function upAutoCheck_(a, level) {
     const sum = x.formula.items.reduce(function (t, it) { return t + (+it.pct || 0); }, 0);
     if (Math.abs(sum - 100) > 0.5) why.push(x.label + ': adds up to ' + Math.round(sum * 100) / 100 + '%');
     if (!r.check || +r.check.outside !== 0) why.push(x.label + ': not shown to be within the standard');
+    // V4.32: nothing sent may be left out and fixed ingredients (premixes, additives) stay as sent; an older page does not say so
+    if (!r.check || r.check.dropped !== 0 || r.check.moved !== 0) why.push(x.label + ': not shown that every ingredient sent is kept and premixes stay as sent');
     out.results.push(x);
   });
   (Array.isArray(a.reasons) ? a.reasons : []).slice(0, 10).forEach(function (t) { why.push(upLine_(t, 300)); });
@@ -671,7 +673,7 @@ function upAutoCheck_(a, level) {
   if (!uniq.length) {
     out.state = 'published';
     out.answer = ['- Automatic least-cost review of ' + out.results.length + ' formula' + (out.results.length > 1 ? 's' : '') + ' with your own RM Matrix prices',
-      '- Each result meets every nutrient limit of its standard and adds up to 100%', '- Premixes and additives were kept as you sent them',
+      '- Each result meets every nutrient limit of its standard and adds up to 100%', '- Every ingredient you sent is kept; premixes and additives at the amount you sent (listed with each result)',
       '- Check a result before you use it; applying it adds a new formula and changes nothing else'].join('\n');
     out.log = 'Published (' + out.results.length + ' of ' + out.detected + ' formulas)';
   } else {
