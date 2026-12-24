@@ -1,5 +1,13 @@
 # PathwaySolution changelog
 
+## V4.37 (2026-12-24)
+
+- **Decimals in AI Review follow Settings.** % use the "%" decimals (default 1), nutrients their own setting (ME 0), and cost the cost setting. Stored values keep full precision; only the display rounds.
+  - Two exceptions: amounts under 1% (premixes, additives, amino acids) show at least 2 places, so 0.23% never reads 0.2%; and a value with 2 places or fewer (as sent, e.g. 1.35) shows as it is.
+  - Applies to Try in formula (Sent, Answer, Trial, total, nutrients with their min/max), the answer cards, the "kept as sent" and Library-limit notes, and the review messages.
+- **Find lowest cost rounds its result to the decimals shown and makes it exactly 100%.** Minerals and amino acids round up, so they never land just under a minimum; the largest grain takes the rest. If that rounding would break the standard, it tries one or two more places.
+- No server change.
+
 ## V4.36 (2026-12-24)
 
 - **Try in formula – Find lowest cost** (left of "Add an ingredient"). It works out the lowest cost for the trial ingredients with the same safeguards as the automatic review: premixes and additives stay, Library limits apply, sodium bicarbonate stays as sent without one, other minerals and amino acids keep at least half, Na and Cl stay near the formula sent, and the standard is met. It starts from the amounts sent.
