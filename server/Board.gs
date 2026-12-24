@@ -590,8 +590,10 @@ function psUploadSend(sess, p) {
     let resFile = '';
     if (au.results.length) resFile = saveJsonFile_(w.no, 'AI review ' + id + '.json', { v: 2, results: au.results, auto: true });
     // V4.25: a request that waits for review keeps its review package (Drive) and the mail carries a copy as an attachment
-    const pkg = au.state === 'review' ? upPackage_(p.auto && p.auto.pkg, id, w.no) : null;
-    const pkgFile = pkg ? saveJsonFile_(w.no, 'AI review ' + id + ' package.json', pkg) : '';
+    // V4.39: the package is kept for every request that has one (the team's "Try in formula" then uses the member's own
+    // prices and nutrients); it goes with the mail only when the request waits for review
+    const pkgAll = p.auto && p.auto.pkg ? upPackage_(p.auto.pkg, id, w.no) : null, pkg = au.state === 'review' ? pkgAll : null;
+    const pkgFile = pkgAll ? saveJsonFile_(w.no, 'AI review ' + id + ' package.json', pkgAll) : '';
     const mail = {
       to: to,
       subject: '[PS Upload][' + level + '] ' + w.no + ' ' + fname + (au.state ? ' · Auto: ' + (au.state === 'published' ? 'Published' : 'Needs review' + (upWhy_(au.log).length ? ' – ' + upWhyHead_(upWhy_(au.log)) : '')) : ''),
@@ -818,11 +820,11 @@ function upReadResults_(r) {
 }
 /** V4.38: a result without the formula as uploaded gets it from the review package of the request (Drive), matched by
  *  label, else by position. Each result then says where its "sent" came from: 'answer', 'package' or '' (not stored). */
-function upFillSent_(results, r) {
-  if (!results.length) return;
+function upFillSent_(results, r, alsoData) {
+  if (!results.length) return null;
   const need = results.some(function (x) { return !(Array.isArray(x.sent) && x.sent.length); });
   let pkg = null;
-  if (need && upStr_(r[22])) { try { pkg = readJsonFile_(upStr_(r[22]).replace(/^.*\/d\/([A-Za-z0-9_-]+).*$/, '$1').trim()); } catch (e) { pkg = null; } }
+  if ((need || alsoData) && upStr_(r[22])) { try { pkg = readJsonFile_(upStr_(r[22]).replace(/^.*\/d\/([A-Za-z0-9_-]+).*$/, '$1').trim()); } catch (e) { pkg = null; } }
   const F = pkg && Array.isArray(pkg.formulas) ? pkg.formulas : [];
   results.forEach(function (x, i) {
     if (Array.isArray(x.sent) && x.sent.length) { x.sentFrom = 'answer'; return; }
@@ -831,6 +833,7 @@ function upFillSent_(results, r) {
     x.sent = rows.filter(function (y) { return y && +y.pct > 0; }).slice(0, 80).map(function (y) { return { key: y.id && /^[A-Za-z0-9_.-]+$/.test(String(y.id)) ? String(y.id) : '', name: upLine_(y.name, 120), pct: Math.round((+y.pct || 0) * 10000) / 10000 }; });
     x.sentFrom = x.sent.length ? 'package' : '';
   });
+  return pkg;
 }
 function upMine_(w, r) { return w.admin || upStr_(r[2]) === w.no; }
 /** The signed-in member's requests (the administrator: everyone's), newest first. */
@@ -870,8 +873,10 @@ function psUploadGet(sess, id) {
   const rr = o.hasFormula ? upReadResults_(f.v) : { results: [] };   // hasFormula is false for a member while in review
   o.results = rr.results;
   if (rr.error && w.admin) o.resultsError = rr.error;
-  upFillSent_(o.results, f.v);   // V4.38: the formula as uploaded, for "Try in formula" (also for answers made before V4.34)
+  const pk = upFillSent_(o.results, f.v, w.admin);   // V4.38: the formula as uploaded, for "Try in formula" (also for answers made before V4.34)
   o.formula = o.results.length ? o.results[0].formula : null;   // older clients read one formula
+  // V4.39: the team sees the answer with the member's own prices and nutrients (the data it was worked out with)
+  if (w.admin && pk && Array.isArray(pk.ingredients)) o.memberData = { ingredients: pk.ingredients.slice(0, 300) };
   return o;
 }
 /** Administrator: p = {id, answer, results: [{label, summary:{cost, fixed, changes, notes}, formula}]} (or one `formula`, as before) → the updated request.
