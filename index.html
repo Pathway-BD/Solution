@@ -21,7 +21,7 @@ function psMember(no){ try{ if(window.PS_GA&&window.gtag) gtag('set','user_prope
 function psTrack(name,params){ try{ if(window.PS_GA&&window.gtag) gtag('event',name,Object.assign({page_path:location.pathname,send_to:PS_GA},params||{})); }catch(e){} }
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PathwaySolution V4.23 · Feed Formulation</title>
+<title>PathwaySolution V4.24 · Feed Formulation</title>
 <link rel="icon" href="favicon.ico?v=3" sizes="any">
 <link rel="icon" type="image/png" href="icons/icon-32.png?v=3">
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=3">
@@ -1480,7 +1480,7 @@ const CAT_KO={'곡물·박류':'Grains & meals','미네랄':'Minerals','아미�
 const migrate=d=>{(d.ingredients||[]).forEach(g=>{if(CAT_KO[g.cat])g.cat=CAT_KO[g.cat];if(CAT_KO[g.sub])g.sub=CAT_KO[g.sub]; g.nut=g.nut||{}; if(/^l-?meth/i.test(g.name||'')&&g.nut.Met==null&&g.nut.MC>=90) g.nut.Met=g.nut.MC; if(/^l-?lys/i.test(g.name||'')&&g.nut.Lys==null) g.nut.Lys=78;}); ensureSettings(d); return d;};
 const LSKEY='pathwaysolution.data.v1', OLDKEY='feedFormulation.data.en.v1';
 const TRASH_DAYS=15;
-const APP_VERSION='4.23', APP_BUILD='2026-12-24', DATA_SCHEMA=2;
+const APP_VERSION='4.24', APP_BUILD='2026-12-24', DATA_SCHEMA=2;
 const IS_GAS=(()=>{ try{ return !!(window.google&&google.script&&google.script.run); }catch(e){ return false; } })();
 if(IS_GAS) document.documentElement.classList.add('nosess');
 const psShell=()=>{ document.documentElement.classList.toggle('nosess',IS_GAS&&!psSess.no); if(document.getElementById('saveState')) renderSaveState(); };
@@ -4708,7 +4708,7 @@ const UP_LEVELS=[['L1','Auto Formula','Get formula suggestions and least-cost fo
 const UP_OPT={animal:['Broiler','Layer','Breeder','Sonali','Duck','Swine','Dairy cattle','Beef cattle','Goat','Fish','Shrimp','Other'],
   stage:['Pre-starter','Starter','Grower','Finisher','Pre-lay','Layer phase 1','Layer phase 2','Lactation','Other'],
   target:['FCR','Feed cost','Growth / weight gain','Egg production','Nutrient balance','Ingredient change','Other']};
-const UP_EXT=['xlsx','xls','csv','txt'], UP_MAX=2*1024*1024, UP_ACTS=['upGoNew','upBanX','upFilt','upStatusSet','upView','upTab','upApplyAll','upResAdd','upResDel','upLevel','upPick','upClear','upSend','upAgain','upRefresh','upOpen','upAnswer','upApply','upDecline'];
+const UP_EXT=['xlsx','xls','csv','txt'], UP_MAX=2*1024*1024, UP_ACTS=['upRetry','upGoNew','upBanX','upFilt','upStatusSet','upView','upTab','upApplyAll','upResAdd','upResDel','upLevel','upPick','upClear','upSend','upAgain','upRefresh','upOpen','upAnswer','upApply','upDecline'];
 const UP_RULE='Only Excel and text (memo) files up to 2 MB are accepted. If your file is larger, contains large images, or is a PDF, please contact us separately.';
 const upS=()=>ui.up||(ui.up={level:'',file:null,matrix:null,slot:'file',text:'',note:'',animal:'',stage:'',target:'',busy:false,done:null,err:''});
 const upSize=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(0)+' KB':(n/1048576).toFixed(2)+' MB';
@@ -4767,7 +4767,10 @@ function upStatus(x){
 /* V4.21: an answer can hold several result formulas (e.g. starter, grower, finisher), each with a short summary and its own choice */
 const upNRes=x=>x.formulas!=null?+x.formulas:(x.hasFormula?1:0);
 const upDecs=x=>{ const n=upNRes(x), d=Array.isArray(x.decisions)?x.decisions:(n===1&&x.decision?[x.decision]:[]); return Array.from({length:n},(_,i)=>d[i]||''); };
-const upRes=D=>!D?[]:Array.isArray(D.results)?D.results:D.formula?[{label:'',summary:null,formula:D.formula}]:[];
+/* the result formulas of an answer; older answers (V4.17–V4.20) have one formula only */
+const upOkF=F=>!!F&&Array.isArray(F.items);
+const upRes=D=>{ if(!D) return []; const L=(Array.isArray(D.results)?D.results:[]).filter(r=>r&&upOkF(r.formula));
+  return L.length?L:upOkF(D.formula)?[{label:'',summary:null,formula:D.formula}]:[]; };
 const UP_SUM=[['cost','Cost'],['fixed','Fixed'],['changes','Main changes'],['notes','Notes']];
 /* the answer text as a short list: one point per line (leading "-", "•" or "*" is dropped) */
 function upBullets(t){ const L=String(t||'').split(/\n+/).map(l=>l.replace(/^\s*[-•*·]\s*/,'').trim()).filter(Boolean);
@@ -4787,7 +4790,7 @@ function upAnsHtml(x,admin){
   const ans=x.answer?`<div class="upans">${upBullets(x.answer)}</div>`:'';
   let fx='';
   if(n&&!D) fx='<p class="muted small">Loading the result formulas…</p>';
-  else if(n&&!rs.length) fx='<p class="neg small">The result formulas could not be read.</p>';
+  else if(n&&!rs.length) fx=`<p class="neg small">The result formula could not be opened${admin&&D.resultsError?' ('+esc(D.resultsError)+')':''}. <button class="btn sm" data-act="upRetry" data-id="${esc(x.id)}">Try again</button></p>`;
   else if(rs.length){ const t=Math.min(+(ui.upTab||{})[x.id]||0,rs.length-1), d=upDecs(x), open=d.filter(v=>!v).length;
     fx=`${rs.length>1?`<div class="uptabs">${rs.map((r,i)=>`<button class="${i===t?'on':''}" data-act="upTab" data-id="${esc(x.id)}" data-i="${i}">${esc(r.label||r.formula.stage||r.formula.name||('Formula '+(i+1)))}${d[i]?` <i class="${d[i]==='Applied'?'ok':'no'}">${d[i]==='Applied'?'✓':'✕'}</i>`:''}</button>`).join('')}
       ${!admin&&open>1?`<span class="sp"></span><button class="btn sm pri" data-act="upApplyAll" data-id="${esc(x.id)}">${svgI('check')} Apply all (${open})</button>`:''}</div>`:''}${upResHtml(x,rs[t],t,admin)}`; }
@@ -4883,20 +4886,24 @@ function upApplyFormula(F,id){
    animal and stage, and the least-cost formula is worked out with the member's own prices. The checks below must all
    pass for the answer to be published at once; otherwise the request waits for the team ("In review").
    The server checks the count and the totals again before it publishes. */
-const UP_ALIAS=[['maize','corn','yellowcorn','yellowmaize'],['soyameal','soybeanmeal','sbm','soymeal','soyabeanmeal','soybeanmeal46','soyameal46'],['ffsoya','fullfatsoya','fullfatsoybean','ffsoybean'],
-  ['ricepolish','ricebran','polish','ricepolis'],['dorb','deoiledricebran'],['ddgs'],['palmoil','soyoil','soybeanoil','vegetableoil','vegoil','oil'],['dcp','dicalciumphosphate','dicalcium'],['mcp','monocalciumphosphate','monocalcium'],
+const UP_ALIAS=[['maize','corn','yellowcorn','yellowmaize'],['soyameal','soybeanmeal','sbm','soymeal','soyabeanmeal','soybeanmeal46','soyameal46','soya','soyabean','soybean','soy','soyadoc','soydoc'],['ffsoya','fullfatsoya','fullfatsoybean','ffsoybean'],
+  ['ricepolish','ricebran','polish','ricepolis'],['dorb','deoiledricebran'],['ddgs'],['soyaoil','soyoil','soybeanoil','soyabeanoil','vegetableoil','vegoil','crudesoyoil','oil','fat'],['palmoil','palmolein','palmfat'],['dcp','dicalciumphosphate','dicalcium'],['mcp','monocalciumphosphate','monocalcium'],
   ['lsp','limestone','limestonepowder','stonepowder','calciumcarbonate','lsgranular','limestonegrit','shellgrit'],['salt','nacl','commonsalt'],['sodibicurb','sodiumbicarbonate','sodabicarb','bicarb','sodiumbicarb','soda','sodabicarbonate','sodiumbicarb'],
   ['lmeth','dlmethionine','methionine','dlmet','meth','met','dlm'],['llysine','lysine','lys','lysinehcl','llysinehcl'],['threonine','thr','lthreonine'],['valine','lvaline'],['cholinechloride','choline'],
-  ['wheatbran'],['wheatflour','wheat'],['brokenrice'],['mustaredoilcake','mustardoilcake','moc','mustardcake'],['poultrymeal','pbm','poultrybymeal'],['meatbonemeal','mbm','meatandbonemeal'],['dryfishmixed','fishmeal','dryfish'],['premix','vitaminpremix','vtm','vitamintracemineral','vitaminmineralpremix']];
+  ['wheatbran'],['wheatflour','wheat'],['brokenrice'],['mustaredoilcake','mustardoilcake','moc','mustardcake'],['poultrymeal','pbm','poultrybymeal'],['meatbonemeal','mbm','meatandbonemeal'],['dryfishmixed','fishmeal','dryfish'],['premix','vitaminpremix','vtm','vitamintracemineral','vitaminmineralpremix','vitaminmineralspremix','vitaminsmineralspremix','vitaminsandmineralspremix','vitaminandmineralpremix','vitminpremix','vitaminmineral','vitaminminerals','mineralpremix','vmp']];
 const upNorm=t=>String(t||'').toLowerCase().replace(/\(.*?\)/g,'').replace(/[^a-z0-9]+/g,'');
 function upMatchIng(name){
-  const n=upNorm(name); if(!n) return null;
-  const pool=S.ingredients.filter(g=>!g.premixId), by=g=>upNorm(g.name);
+  const n=upNorm(name.replace(/&/g,' and ')); if(!n) return null;
+  const pool=S.ingredients.filter(g=>!g.hidden), by=g=>upNorm(g.name);
   // of several matches, the one with a price comes first, then one that is not a feed-mix item
   const best=L=>L.slice().sort((p,q)=>((valOf(q,null).price>0)-(valOf(p,null).price>0))||((p.cat==='Feed mix items')-(q.cat==='Feed mix items')))[0]||null;
   const exact=pool.filter(g=>by(g)===n); if(exact.length) return best(exact);
-  const grp=UP_ALIAS.find(G=>G.some(k=>n===k||k.length>=4&&n.startsWith(k)));
-  if(grp){ const hit=pool.filter(g=>grp.some(k=>by(g)===k||k.length>=3&&by(g).startsWith(k))); if(hit.length) return best(hit); }
+  // the group whose key is the name itself, else whose key starts the name (the longest such key wins: "soyaoil" before "soya");
+  // any name with "premix" in it is a premix
+  let grp=UP_ALIAS.find(G=>G.includes(n));
+  if(!grp){ let bl=0; UP_ALIAS.forEach(G=>G.forEach(k=>{ if(k.length>=4&&n.startsWith(k)&&k.length>bl){ bl=k.length; grp=G; } })); }
+  if(!grp&&/premix/.test(n)) grp=UP_ALIAS.find(G=>G[0]==='premix');
+  if(grp){ for(const k of [...grp].sort((a,b)=>(b===n)-(a===n))){ const hit=pool.filter(g=>by(g)===k||k.length>=3&&by(g).startsWith(k)&&!UP_ALIAS.some(G=>G!==grp&&G.some(q=>q.length>k.length&&by(g).startsWith(q)))); if(hit.length) return best(hit); } }
   const part=pool.filter(g=>by(g).length>=4&&(n.includes(by(g))||by(g).includes(n)&&n.length>=4));
   return part.length===1?part[0]:null;
 }
@@ -4924,15 +4931,35 @@ function upGridFormulas(G,sheet){
     if(vals.length<2) continue;
     const first=rows.find(x=>upNum(x.r[c])!=null), head=[]; for(let i=(first?first.i:0)-1;i>=0&&head.length<3;i--) if(isTxt(G[i][c])) head.push(String(G[i][c]).trim());
     const h=head.join(' ');
-    if(/price|cost|rate|tk|taka|bdt|usd|amount|value|\$/i.test(h)) continue;
+    if(/price|cost|rate|\btk\b|taka|bdt|usd|amount|value|\$/i.test(h)) continue;
+    // a serial-number column (No., #, S/N, Sl …, or just 1, 2, 3 …) is not a formula
+    if(/^(no\.?|#|s\.?\s*\/?\s*n\.?|sl\.?(\s*no\.?)?|sr\.?(\s*no\.?)?|serial(\s*no\.?)?|sn)$/i.test(h)) continue;
+    const all=rows.map(x=>upNum(x.r[c])).filter(v=>v!=null);
+    if(all.length>=3&&all.every((v,k)=>v===k+1||v===k)) continue;
     out.push({label:(h||sheet||'Formula').slice(0,60),sheet:sheet||'',rows:vals});
   }
   return out;
 }
-function upTextGrid(t){ return String(t||'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>{
-  let c=l.includes('\t')?l.split('\t'):l.includes(';')?l.split(';'):l.split(/,(?=\s*[^\d\s])|,(?=\s*\d)/);
-  if(c.length<2){ const m=l.match(/^(.*?)[\s:=–-]+([\d.,]+)\s*(%|kg)?$/i); c=m?[m[1],m[2]]:[l]; }
-  return c.map(x=>x.trim()); }); }
+function upTextGrid(t){
+  const L=String(t||'').split(/\r?\n/).map(l=>l.replace(/^ +| +$/g,'')).filter(l=>l.trim()), isN=x=>upNum(x)!=null;   // tabs kept: an empty first cell keeps the columns in line
+  const G=L.map(l=>{
+    if(l.includes('\t')) return l.split('\t').map(x=>x.trim());
+    if(l.includes(';')) return l.split(';').map(x=>x.trim());
+    if(/,\s*\S/.test(l)&&l.split(',').length>2) return l.split(',').map(x=>x.trim());
+    // spaces: an optional serial number, the name, then the numbers
+    const w=l.replace(/[:=]/g,' ').split(/\s+/).map(x=>x.replace(/,$/,'')); let i=0, ser='';
+    if(w.length>2&&/^\d+[.)]?$/.test(w[0])&&!isN(w[1])){ ser=w[0].replace(/[.)]$/,''); i=1; }
+    let j=w.length; while(j>i&&(isN(w[j-1])||/^(%|kg)$/i.test(w[j-1]))) j--;
+    const nums=w.slice(j).filter(isN);
+    if(!nums.length) return {head:l};
+    return [ser,w.slice(i,j).join(' ').replace(/[\s–-]+$/,''),...nums]; });
+  const W=Math.max(2,...G.filter(Array.isArray).map(r=>r.length));
+  return G.map(r=>{ if(Array.isArray(r)) return r;
+    // a heading line: the stage names (Pre-starter, Starter, Grower …) over the number columns, from the right
+    const st=[]; const re=/pre[\s-]*starter|starter|grower|finisher|pre[\s-]*lay(?:er|ing)?|layer\s*\d|phase\s*\d|peak|post[\s-]*peak/ig; let m;
+    while((m=re.exec(r.head))) st.push(m[0]);
+    if(!st.length) return [r.head];
+    const row=Array(W).fill(''); st.slice(-(W-2)).forEach((x,k,a)=>{ row[W-a.length+k]=x; }); return row; }); }
 async function upReadFormulas(u){
   if(!u.file) return upGridFormulas(upTextGrid(u.text),'');
   const ext=(u.file.name.match(/\.([a-z0-9]+)$/i)||['',''])[1].toLowerCase(), bin=atob(u.file.data);
@@ -5011,6 +5038,7 @@ async function upAct(a,b){
     if(x&&x.hasFormula&&!upL.det[id]&&psSess.role==='admin') upLoadDet(id);
     render(); return; }
   if(a==='upView'){ upViewModal(b.dataset.id); return; }
+  if(a==='upRetry'){ delete upL.det[b.dataset.id]; upLoadDet(b.dataset.id,()=>{ if(upModalOn()) upViewModal(b.dataset.id); }); render(); return; }
   if(a==='upTab'){ ui.upTab=ui.upTab||{}; ui.upTab[b.dataset.id]=+b.dataset.i; if(upModalOn()) upViewModal(b.dataset.id); else render(); return; }
   if(a==='upResAdd'||a==='upResDel'){ const id=b.dataset.id; upDraftRead(id); const d=ui.upDraft[id];
     if(a==='upResAdd') d.res.push({fid:'',label:'',cost:'',fixed:'',changes:'',notes:''}); else d.res.splice(+b.dataset.i,1); render(); return; }

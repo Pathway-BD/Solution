@@ -1,5 +1,15 @@
 # PathwaySolution changelog
 
+## V4.24 (2026-12-24)
+
+Fixes from the live test of the automatic review (member 1011, a pasted 3-stage formula that went to Needs review):
+- A serial-number column (No., #, S/N, Sl, Sr, or plain 1, 2, 3 …) is no longer read as a formula (it gave "total 107" and "0 of 4 formulas").
+- Pasted tables separated by spaces ("1. Corn 52% 55% 58%") and a heading line ("No. Ingredient Starter Grower Finisher") are read column by column; an empty first cell keeps the columns in line.
+- Stage per formula from its column heading (Pre-starter, Starter, Grower, Finisher, Pre-lay, Layer 1/2 …), so Stage can be left blank.
+- More names: Soya / Soybean / Soy = soybean meal; Soya oil / Soybean oil (no longer taken for Soya Meal); Palm oil on its own; any "… Premix" (e.g. "Vitamin & Minerals Premix") finds the premix, linked premixes included. An ingredient with no price still sends the request to review, naming it ("no price in your RM Matrix: Soya Oil"); premixes and additives need no price (kept as sent).
+- Older answers with one result formula (V4.17–V4.20) open again: the server reads the snapshot in any of its forms and, if the file id in the sheet cannot be opened, finds the file "AI review <id>.json" in the member's Board formulas folder. If it still cannot be read, the member gets "Try again"; the administrator also sees the reason.
+- **Server change:** Board.gs only. Paste it and deploy a new version.
+
 ## V4.23 (2026-12-24)
 
 - **Automatic AI Review (Auto Formula).** When a member sends a request, their own page reads the file or pasted text (xlsx, csv, txt): every formula in it is found (each stage column or sheet; price columns and the total row are left out), the ingredients are matched to the member's RM Matrix (names and common aliases: corn → Maize, SBM → Soya Meal, DL-Methionine → L-Meth …; of two matches the priced one), the standard is chosen from the animal and stage (BD std · Broiler Starter / Grower / Finisher …), and the least-cost formula is worked out with the member's own prices. Grains, meals and oils move at most ±5 points from the formula sent (±10 if needed); minerals and amino acids follow the optimizer's limits; premixes and additives stay as sent.

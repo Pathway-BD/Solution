@@ -193,6 +193,20 @@ test('server: V4.23 automatic review – published only when every check holds, 
   send('s', { level: 'L1', text: 'x' });
   assert.deepStrictEqual([rows[rows.length - 1][9], rows[rows.length - 1][21]], ['Received', '']);
   assert.ok(!JSON.stringify(files).includes('price'), 'no price kept');
+  // older answers (one formula, V4.17–V4.20) stay readable: the snapshot itself, a wrapped one, and a file found by its name
+  const legacy = { kind: 'formula', name: 'Br Grower', stage: 'Grower', items: [{ key: 'f7', name: 'Maize', pct: 60 }, { key: 'f8', name: 'Soya', pct: 40 }], nutrients: [] };
+  for (const [nm, obj] of [['snapshot', legacy], ['wrapped', { formula: legacy }]]) {
+    const L = send('s', { level: 'L1', text: 'x' }); const row = rows.find(x => x[1] === L.id);
+    files['old' + nm] = { no: '1001', name: 'AI review ' + L.id + '.json', obj }; row[9] = 'Answered'; row[10] = '- Old answer'; row[11] = new Date(); row[12] = 'old' + nm;
+    const g = J(ctx.psUploadGet('s', L.id)); assert.strictEqual(g.results.length, 1, nm); assert.strictEqual(g.results[0].formula.name, 'Br Grower'); assert.strictEqual(g.formulas, 1);
+  }
+  const L2 = send('s', { level: 'L1', text: 'x' }), row2 = rows.find(x => x[1] === L2.id);
+  row2[9] = 'Answered'; row2[12] = 'gone';
+  ctx.boardFolder_ = () => ({ getFilesByName: n => { const L = n === 'AI review ' + L2.id + '.json' ? [{ getLastUpdated: () => new Date(1), getBlob: () => ({ getDataAsString: () => JSON.stringify(legacy) }) }] : []; let i = 0; return { hasNext: () => i < L.length, next: () => L[i++] }; } });
+  assert.strictEqual(J(ctx.psUploadGet('s', L2.id)).results.length, 1, 'found by name');
+  ctx.boardFolder_ = () => ({ getFilesByName: () => ({ hasNext: () => false }) });
+  const g2 = J(ctx.psUploadGet('admin', L2.id)); assert.strictEqual(g2.results.length, 0); assert.match(g2.resultsError, /not found/);
+  assert.strictEqual(J(ctx.psUploadGet('s', L2.id)).resultsError, undefined, 'the member does not see the reason');
   // Master data gets the BD standards from the server (administrator only; no prices)
   assert.throws(() => ctx.psBdStandards('s'), /Only the administrator/);
   const sd = J(ctx.psBdStandards('admin')); assert.ok(sd.some(x => x.name === 'BD std · Broiler Grower (21–28 d)')); assert.ok(!JSON.stringify(sd).includes('price'));
@@ -386,6 +400,24 @@ test('UI: automatic review – a 3-stage file gives 3 least-cost results within 
       optKind({ cat: 'Additives', name: 'Sodibicurb / Soda' }), optFixed({ cat: 'Additives', name: 'Lipidol Plus' }), optFixed({ cat: 'Feed mix items', sub: 'Additives', name: 'Endopower Plus' }),
       optFixed({ cat: 'Additives', name: 'Choline Chloride' }), optFixed({ cat: 'Feed mix items', sub: 'Minerals', name: 'MCP' }), optFixed({ premixId: 'p', cat: 'Feed mix (linked)', name: 'x' })]),
       ['Minerals', 'Amino acids', 'Minerals', true, true, true, false, true]);
+    // live test (V4.23.1): a pasted 3-stage table with a "No." column, short names, the stage only in the headings
+    const rowsP = [['Corn', 52, 55, 58], ['Soya', 32, 28, 24], ['Full fat soya', 8, 8, 8], ['DDGS', 1.35, 1.6, 2.33], ['Palm oil', 3, 4, 4.5], ['DCP', 1.7, 1.5, 1.4], ['Limestone', 1, 1, 0.9],
+      ['Salt', 0.3, 0.3, 0.3], ['Soda', 0.1, 0.1, 0.1], ['DL-Methionine', 0.3, 0.25, 0.22], ['Lysine', 0.2, 0.2, 0.2], ['Threonine', 0.05, 0.05, 0.05]];
+    const tab = ['No.\tIngredient\tStarter\tGrower\tFinisher', ...rowsP.map((r, i) => [i + 1, ...r].join('\t')), '\tTotal\t100\t100\t100'].join('\n');
+    const spc = ['No. Ingredient Starter Grower Finisher', ...rowsP.map((r, i) => `${i + 1}. ${r[0]} ${r.slice(1).map(v => v + '%').join(' ')}`)].join('\n');
+    const noHead = ['Sl\tIngredient\tStarter\tGrower\tFinisher', ...rowsP.map((r, i) => [i + 1, ...r].join('\t'))].join('\n').replace(/^Sl\t/, '\t');   // the serial column without a heading
+    for (const [nm, t] of [['tabs', tab], ['spaces', spc], ['serial without heading', noHead]]) {
+      const P = await page.evaluate(t => upAuto({ level: 'L1', animal: 'Broiler', stage: '', text: t }), t);
+      assert.strictEqual(P.detected, 3, nm + ': the No. column is not a formula');
+      assert.deepStrictEqual(P.reasons, [], nm);
+      assert.deepStrictEqual(P.results.map(r => r.formula.standard.replace(/ \(.*$/, '')), ['BD std · Broiler Starter', 'BD std · Broiler Grower', 'BD std · Broiler Finisher'], nm + ': stage from the headings');
+    }
+    // names: Soya = soybean meal, Soya oil is not Soya Meal, a "Vitamin & Minerals Premix" finds the premix; an unpriced one is named
+    await page.evaluate(() => { S.ingredients.push({ id: 'tPMX', name: 'Vitamin Mineral Premix', cat: 'Additives', price: 0, nut: {} }, { id: 'tSOIL', name: 'Soya Oil', cat: 'Oils & fats', price: 0, nut: { ME: 8800 } }); });
+    assert.deepStrictEqual(await page.evaluate(() => ['Soya', 'Soya oil', 'Soybean oil', 'Vitamin & Minerals Premix', 'Premix', 'Palm oil', 'SBM'].map(n => (upMatchIng(n) || {}).name)),
+      ['Soya Meal', 'Soya Oil', 'Soya Oil', 'Vitamin Mineral Premix', 'Vitamin Mineral Premix', 'Palm Oil', 'Soya Meal']);
+    const O = await page.evaluate(() => upAuto({ level: 'L1', animal: 'Broiler', text: 'Ingredient\tGrower\nCorn\t55\nSoya\t28\nFull fat soya\t8\nSoya oil\t4\nDCP\t1.5\nLimestone\t1\nSalt\t0.3\nVitamin & Minerals Premix\t0.25\nDL-Methionine\t0.25\nLysine\t0.2\nDDGS\t1.45' }));
+    assert.strictEqual(O.ok, false); assert.match(O.reasons.join(' '), /Grower: no price in your RM Matrix: Soya Oil$/, 'the premix needs no price (kept as sent); the oil does');
     // consulting is never automatic
     const C = await page.evaluate(() => upAuto({ level: 'L3', text: 'Corn 60' }));
     assert.deepStrictEqual([C.ok, C.detected, C.reasons[0]], [false, 0, 'Technical Consulting is handled by the team']);

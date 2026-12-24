@@ -702,9 +702,24 @@ function upResult_(r) {
 }
 /** The saved result file: V4.21 {v:2, results:[…]}; before that one formula snapshot. */
 function upResults_(obj) {
-  if (!obj) return [];
-  if (obj.v === 2 && Array.isArray(obj.results)) return obj.results;
-  return [{ label: '', summary: null, formula: obj }];
+  if (!obj || typeof obj !== 'object') return [];
+  const ok = function (f) { return !!f && typeof f === 'object' && Array.isArray(f.items); };
+  if (Array.isArray(obj.results)) return obj.results.filter(function (r) { return r && ok(r.formula); });
+  if (ok(obj.formula)) return [{ label: '', summary: null, formula: obj.formula }];   // a wrapped single formula
+  return ok(obj) ? [{ label: '', summary: null, formula: obj }] : [];               // V4.17–V4.20: the snapshot itself
+}
+/** The result file of a request; if the id in the sheet cannot be opened, the file is looked up by its name
+ *  ("AI review <id>.json") in the member's "Board formulas" folder, newest first. */
+function upReadResults_(r) {
+  const id = upStr_(r[12]).replace(/^.*\/d\/([A-Za-z0-9_-]+).*$/, '$1').trim();
+  let L = upResults_(id ? readJsonFile_(id) : null);
+  if (L.length) return { results: L };
+  try {
+    const it = boardFolder_(upStr_(r[2])).getFilesByName('AI review ' + upStr_(r[1]) + '.json');
+    let best = null; while (it.hasNext()) { const f = it.next(); if (!best || f.getLastUpdated() > best.getLastUpdated()) best = f; }
+    if (best) L = upResults_(JSON.parse(best.getBlob().getDataAsString('UTF-8')));
+  } catch (e) { return { results: [], error: String(e && e.message || e).slice(0, 200) }; }
+  return L.length ? { results: L } : { results: [], error: 'result file ' + (id || '(none)') + ' not found or not a formula' };
 }
 function upMine_(w, r) { return w.admin || upStr_(r[2]) === w.no; }
 /** The signed-in member's requests (the administrator: everyone's), newest first. */
@@ -740,7 +755,9 @@ function psUploadGet(sess, id) {
   const w = who_(sess), R = upRows_(), f = upFind_(R, id);
   if (!f || !upMine_(w, f.v)) throw new Error('This request was not found.');
   const o = upItem_(f.v, w.admin);
-  o.results = o.hasFormula ? upResults_(readJsonFile_(upStr_(f.v[12]))) : [];   // hasFormula is false for a member while in review
+  const rr = o.hasFormula ? upReadResults_(f.v) : { results: [] };   // hasFormula is false for a member while in review
+  o.results = rr.results;
+  if (rr.error && w.admin) o.resultsError = rr.error;
   o.formula = o.results.length ? o.results[0].formula : null;   // older clients read one formula
   return o;
 }
