@@ -21,7 +21,7 @@ function psMember(no){ try{ if(window.PS_GA&&window.gtag) gtag('set','user_prope
 function psTrack(name,params){ try{ if(window.PS_GA&&window.gtag) gtag('event',name,Object.assign({page_path:location.pathname,send_to:PS_GA},params||{})); }catch(e){} }
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PathwaySolution V4.43 · Feed Formulation</title>
+<title>PathwaySolution V4.44 · Feed Formulation</title>
 <link rel="icon" href="favicon.ico?v=3" sizes="any">
 <link rel="icon" type="image/png" href="icons/icon-32.png?v=3">
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=3">
@@ -1144,6 +1144,8 @@ nav#nav button{padding:9px 10px;font-size:13.5px}
  nav#nav button .nc{position:absolute;top:1px;right:1px} nav#nav button .nc .cnt{font-size:9px;padding:0 4px}
 }
 @media (max-width:760px){header.xltitle .bfull{display:none} header.xltitle .bmini{display:inline} header.xltitle{padding:0;justify-content:center}}
+/* V4.44: phones – the side menu is a 48 px icon bar; the menu button opens it over the page as a drawer */
+@media (max-width:760px){#app,#app.nav-c,#app.nav-m{grid-template-columns:48px minmax(0,1fr)} #app.nav-m nav#nav{position:relative;z-index:60;width:210px} .split{grid-template-columns:minmax(0,1fr)!important} .split>.listgrip{display:none} .split>aside.list{max-height:40vh;overflow:auto}}
 @media print{.subtabs,.fsum .fdet,.fsum .csbtn{display:none!important}}
 /* ===== V4.4.1: sticky-note page tabs · Settings in the left bar · large RM Matrix editor ===== */
 .subtabs{gap:6px;align-items:flex-end;border-bottom:2px solid #d9ddd6;padding:6px 4px 0;margin:-2px 0 14px;overflow-x:auto;overflow-y:hidden}
@@ -1520,17 +1522,17 @@ const CAT_KO={'곡물·박류':'Grains & meals','미네랄':'Minerals','아미�
 const migrate=d=>{(d.ingredients||[]).forEach(g=>{if(CAT_KO[g.cat])g.cat=CAT_KO[g.cat];if(CAT_KO[g.sub])g.sub=CAT_KO[g.sub]; g.nut=g.nut||{}; if(/^l-?meth/i.test(g.name||'')&&g.nut.Met==null&&g.nut.MC>=90) g.nut.Met=g.nut.MC; if(/^l-?lys/i.test(g.name||'')&&g.nut.Lys==null) g.nut.Lys=78;}); ensureSettings(d); return d;};
 const LSKEY='pathwaysolution.data.v1', OLDKEY='feedFormulation.data.en.v1';
 const TRASH_DAYS=15;
-const APP_VERSION='4.43', APP_BUILD='2026-12-24', DATA_SCHEMA=2;
+const APP_VERSION='4.44', APP_BUILD='2026-12-24', DATA_SCHEMA=2;
 const IS_GAS=(()=>{ try{ return !!(window.google&&google.script&&google.script.run); }catch(e){ return false; } })();
 if(IS_GAS) document.documentElement.classList.add('nosess');
 const psShell=()=>{ document.documentElement.classList.toggle('nosess',IS_GAS&&!psSess.no); if(document.getElementById('saveState')) renderSaveState(); };
 const PS_LAST=LSKEY+'.lastLogin';
 const psLast=()=>{ try{ const v=JSON.parse(localStorage.getItem(PS_LAST)||'null'); return v&&v.id?v:null; }catch(e){ return null; } };
-const DEF_SET={nut:{aa:'total'},dec:{kg:2,pct:1,price:2,cost:2,amount:0,nut:2,matrix:2,energy:0},cur:{display:'BDT',rates:[{code:'USD',sym:'US$',rate:122.80,date:'2026-12-09'},{code:'KRW',sym:'₩',rate:0.0835,date:'2026-12-09'}]}};
+const DEF_SET={nut:{aa:'total'},dec:{kg:2,pct:2,price:2,cost:2,amount:0,nut:2,matrix:2,energy:0},cur:{display:'BDT',rates:[{code:'USD',sym:'US$',rate:122.80,date:'2026-12-09'},{code:'KRW',sym:'₩',rate:0.0835,date:'2026-12-09'}]}};
 function ensureSettings(d){ d.settings=d.settings||JSON.parse(JSON.stringify(DEF_SET)); d.settings.dec=Object.assign({},DEF_SET.dec,d.settings.dec||{});
   /* V4.14.5: new default decimals – % with 1 place, nutrient values with 2. Data still on the old defaults (% 2, nutrients 3)
      moves once to the new ones; a number someone chose in Settings stays. */
-  if(!d.settings.decV){ if(+d.settings.dec.pct===2) d.settings.dec.pct=1; if(+d.settings.dec.nut===3) d.settings.dec.nut=2; d.settings.decV=2; } d.settings.nut=Object.assign({},DEF_SET.nut,d.settings.nut||{}); d.settings.cur=d.settings.cur||JSON.parse(JSON.stringify(DEF_SET.cur)); d.settings.cur.rates=d.settings.cur.rates||[]; d.trash=(d.trash||[]).filter(t=>Date.now()-t.deletedAt<TRASH_DAYS*86400000); }
+  if(!d.settings.decV){ if(+d.settings.dec.pct===2) d.settings.dec.pct=1; if(+d.settings.dec.nut===3) d.settings.dec.nut=2; d.settings.decV=2; } if(d.settings.decV<3){ if(+d.settings.dec.pct===1) d.settings.dec.pct=2; d.settings.decV=3; } /* V4.44: % with 2 decimals everywhere; other values set in Settings stay */ d.settings.nut=Object.assign({},DEF_SET.nut,d.settings.nut||{}); d.settings.cur=d.settings.cur||JSON.parse(JSON.stringify(DEF_SET.cur)); d.settings.cur.rates=d.settings.cur.rates||[]; d.trash=(d.trash||[]).filter(t=>Date.now()-t.deletedAt<TRASH_DAYS*86400000); }
 
 /* ---------- state ---------- */
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -3925,7 +3927,7 @@ let phPending=null;
 async function importPhaseFile(file){
   if(!('DecompressionStream' in window)){ infoBox('Cannot import','Excel import needs a current Chrome or Edge browser.'); return; }
   let sh; try{ sh=await readXlsx(new Uint8Array(await file.arrayBuffer())); }catch(e){ infoBox('Could not read this file',esc(e.message)); return; }
-  if(sh['_ps']&&sh['_ps'].A1==='PATHWAYSOLUTION_TEMPLATE'){ infoBox('This is a Formula Request file','Use <b>Data Input → Import customer Excel</b> for the PathwaySolution Formula Request template.'); return; }
+  if(sh['_ps']&&sh['_ps'].A1==='PATHWAYSOLUTION_TEMPLATE'){ infoBox('This is a Formula Request file','Use <b>Data Input → Import filled-in template</b> for the PathwaySolution Formula Request template.'); return; }
   const res=Object.keys(sh).map(n=>parsePhaseSheet(sh[n],n)).filter(Boolean).sort((a,b)=>b.score-a.score)[0];
   if(!res){ infoBox('No formulas found','Put the ingredient names in one column and one column per phase next to it, with the phase name in the header row (kg or % per phase).'); return; }
   const unm=[...new Set(res.ingRows.filter(x=>!x.g&&res.phases.some(p=>p.items.some(i=>i.row===x.name))).map(x=>x.name))];
@@ -3999,11 +4001,11 @@ function viewReview(){
   let f=byId(S.formulas,ui.revId); if(!f||!f.review){ f=rl.find(x=>['pending','changes'].includes(x.review.status))||rl[0]; ui.revId=f&&f.id; }
   const grp=st=>rl.filter(x=>x.review.status===st);
   const li=x=>`<div class="item ${f&&x.id===f.id?'on':''}" data-rev="${x.id}"><b>${esc(x.name)}</b><span>${esc(x.customer||'—')} · ${esc(x.review.importedAt||'')}</span></div>`;
-  const list=`<aside class="list"><button class="btn sm pri" data-act="importXlsx" style="width:100%;margin-bottom:8px">Import customer Excel</button>${tplBtns()}
+  const list=`<aside class="list"><button class="btn sm pri" data-act="importXlsx" style="width:100%;margin-bottom:8px" title="For the PathwaySolution Formula Request template a customer filled in. A member's own formula file goes through AI Review instead.">Import filled-in template</button>${tplBtns()}
     ${Object.keys(REVST).map(st=>{const g=grp(st); return `<div class="grp">${REVST[st][0]} (${g.length})</div>${g.map(li).join('')}`}).join('')}</aside>`;
   if(!f) return `<div class="split">${list}<div class="card"><h3>No customer requests yet</h3>
-    <p style="margin:0 0 12px">Send customers the <b>PathwaySolution Formula Request</b> Excel template. When they return it, click <b>Import customer Excel</b>. The formula is created with status "In review" and appears here with automatic checks.</p>
-    <ol class="tplsteps"><li><b>Download template</b> and send the file, or <b>Copy link</b> and send the link (WhatsApp, email …).</li><li>The customer fills in the yellow cells: their ingredients and kg, their prices, and optional Min / Max targets.</li><li>When the file comes back, click <b>Import customer Excel</b>.</li></ol>${tplBtns()}</div></div>`;
+    <p style="margin:0 0 12px">Send customers the <b>PathwaySolution Formula Request</b> Excel template. When they return it, click <b>Import filled-in template</b>. The formula is created with status "In review" and appears here with automatic checks.</p>
+    <ol class="tplsteps"><li><b>Download template</b> and send the file, or <b>Copy link</b> and send the link (WhatsApp, email …).</li><li>The customer fills in the yellow cells: their ingredients and kg, their prices, and optional Min / Max targets.</li><li>When the file comes back, click <b>Import filled-in template</b>.</li></ol>${tplBtns()}</div></div>`;
   const rv=f.review, r=calcFeed(f), ro=calcFeed(f,null), std=byId(S.standards,f.standard), checks=reviewChecks(f), MXR=matrixOf(f);
   const nrows=NUTS.map(n=>{ const s=std?std.vals[n.k]:null, st=stdStatus(r.nut[n.k],s), tv=ro.nut[n.k], dif=Math.abs(tv-r.nut[n.k])>Math.max(1e-6,Math.abs(r.nut[n.k])*0.005);
     return `<tr><td>${n.l} <span class="muted small">${n.u}</span></td><td class="n"><b>${fmt(r.nut[n.k],n.d)}</b></td><td class="n ${dif?'warn-t':''}">${fmt(tv,n.d)}</td><td class="n muted">${stdText(s,n.d)}</td><td><span class="badge ${st.cls}">${st.t}</span></td></tr>`;}).join('');
@@ -4804,7 +4806,7 @@ function upForm(){
       <div class="updrop ${u.file?'has':''} ${off?'off':''}" data-drop="file">${u.file?chip(u.file,'file'):`${svgI('upload')}<b>Drag &amp; drop your file here</b><span class="muted small">or</span>
         <button class="btn pri" data-act="upPick" data-slot="file" ${off}>Browse files</button>`}<span class="muted small">Excel (.xlsx, .xls), CSV (.csv) or Text (.txt) · Max 2 MB</span></div>
       <div class="upor"><span>OR</span></div>
-      <div class="upman"><b>Enter formula manually</b><textarea id="upText" class="upta" rows="5" placeholder="e.g.\nCorn 55.0%\nSoybean meal 30.0%\nWheat bran 10.0%\n…" ${off||u.file?'disabled':''}>${esc(u.file?'':u.text)}</textarea>${u.file?'<span class="muted small">A file is attached – remove it to type instead.</span>':''}</div>
+      <div class="upman"><b>Enter formula manually</b><textarea id="upText" class="upta" rows="5" placeholder="e.g.\nCorn 55.0%\nSoybean meal 30.0%\nWheat bran 10.0%\n…" ${off||u.file?'disabled':''}>${esc(u.file?'':u.text)}</textarea>${u.file?'<span class="muted small">A file is attached – remove it to type instead.</span>':`<div id="upPrev" class="small muted">${upPreview(u.text)}</div>`}</div>
     </div>
     <input type="file" id="upFile" accept=".xlsx,.xls,.csv,.txt" hidden>
     ${u.level==='L2'?`<div class="upmx" data-drop="matrix"><b>${svgI('bars')} Nutrient matrix</b> ${u.matrix?chip(u.matrix,'matrix'):`<button class="btn sm" data-act="upPick" data-slot="matrix">${svgI('filePlus')} Choose matrix file…</button>`}
@@ -4945,7 +4947,7 @@ function upTryModal0(T){
   mOk=null; modal(`<div class="upamh"><h3>Try in formula</h3><span class="muted small">${esc(T.name)} · trial, not saved${T.memNote?' · prices: '+esc(T.memNote):''}</span><span class="sp"></span><button class="btn sm" data-act="upTryBack" title="Close without saving">✕</button></div>
     ${T.hasSent?'':`<div class="upna">${UP_NA_TXT}</div>`}
     <div class="uptry"><div><table class="uptryt nomark"><thead><tr><th>Ingredient</th><th class="num upu" title="The formula as uploaded">${T.hasSent?'Uploaded':'Uploaded <i>(N/A)</i>'}</th><th class="num" title="Our proposal">Proposed</th><th class="num" title="Proposed − Uploaded">Diff</th><th class="num">Trial %</th></tr></thead><tbody>
-      ${T.rows.map((w,k)=>`<tr class="${(w.sent||0)>0&&!(w.ans>0)?'gone':''}"><td>${esc(w.name)}${w.ref?upRefTag(w,k):w.key?'':` <span class="neg small">${T.refBusy?'looking up defaults…':'not in your list'}</span>`}${w.key&&!w.ref&&upIsFixed(ing(w.key))?' <span class="muted small">fixed</span>':''}</td>
+      ${T.rows.map((w,k)=>`<tr class="${(w.sent||0)>0&&!(w.ans>0)?'gone':''}"><td>${esc(w.name)}${w.ref?upRefTag(w,k):w.key?'':` <span class="neg small">${T.refBusy?'looking up defaults…':psSess.role==='admin'?"not in the member's list":'not in your list'}</span>`}${w.key&&!w.ref&&upIsFixed(ing(w.key))?' <span class="muted small">fixed</span>':''}</td>
         <td class="num upu${T.hasSent?'':' muted'}">${T.hasSent?(w.sent!=null?PCTs(w.sent):'–'):'N/A'}</td><td class="num">${w.ans!=null?PCTs(w.ans):'–'}</td>${T.hasSent?upDiffCell(w):'<td class="num muted">–</td>'}
         <td class="num"><input class="uptryi" type="number" step="any" min="0" max="100" data-k="${k}" value="${pctInS(w.t)}"></td></tr>`).join('')}</tbody></table>
       ${T.refNote?`<p class="small muted">${esc(T.refNote)}</p>`:''}
@@ -5020,7 +5022,7 @@ function upAdmForm(x){
       <input data-f="label" maxlength="60" value="${esc(r.label)}" placeholder="Starter"><input data-f="cost" maxlength="120" value="${esc(r.cost)}" placeholder="52.4 → 49.8 Tk/kg">
       <input data-f="fixed" maxlength="200" value="${esc(r.fixed)}" placeholder="Lys, Met below std"><input data-f="changes" maxlength="200" value="${esc(r.changes)}" placeholder="Soya +3%, DDGS −2%">
       <input data-f="notes" maxlength="200" value="${esc(r.notes)}" placeholder="optional"><button class="btn sm" data-act="upResDel" data-id="${esc(x.id)}" data-i="${i}" title="Remove" ${d.res.length<2?'disabled':''}>✕</button></div>`).join('')}</div>
-    <div class="acts">${d.res.length<8?`<button class="btn sm" data-act="upResAdd" data-id="${esc(x.id)}">+ Add result formula</button>`:''}<span class="sp"></span>${x.memberEmail?`<span class="muted small">Member email: ${esc(x.memberEmail)}</span>`:''}<button class="btn pri" data-act="upAnswer" data-id="${esc(x.id)}">Save answer</button></div></div>`;
+    <div class="acts">${d.res.length<8?`<button class="btn sm" data-act="upResAdd" data-id="${esc(x.id)}">+ Add result formula</button>`:''}<span class="sp"></span>${x.memberEmail?`<span class="muted small">Member email: ${esc(x.memberEmail)}</span>`:''}<button class="btn pri" data-act="upAnswer" data-id="${esc(x.id)}" title="Publishes this answer to the member${has?' and replaces the result formulas sent before':''}">Publish my answer</button></div></div>`;
 }
 function upDetail(x,admin){
   const meta=[x.animal,x.stage,x.target].filter(Boolean).join(' · ');
@@ -5028,9 +5030,9 @@ function upDetail(x,admin){
     return `<div class="updet">${meta?`<p class="small muted">${esc(meta)}</p>`:''}${x.note?`<p class="small upclamp"><b>Note:</b> ${esc(x.note)}</p>`:''}
       ${ans?`<p class="small">${x.answeredAt?`Answered ${dtm(x.answeredAt)}`:'Answered'}${n?` · <b>${n}</b> result formula${n>1?'s':''}`:''}${n&&k?` · chosen ${k}/${n}`:''}</p>
         <button class="btn sm pri upvw" data-act="upView" data-id="${esc(x.id)}">View answer</button>`:upWhyHtml(x,false)||'<p class="muted small">No answer yet.</p>'}</div>`; }
-  const rv=/review/i.test(x.status), stb=`<div class="acts upstb"><span class="muted small">Status:</span> ${upStatus(x)}${rv?`<button class="btn sm" data-act="upStatusSet" data-id="${esc(x.id)}" data-st="${x.answer||x.hasFormula?'Answered':'Received'}">${x.answer||x.hasFormula?'Publish the answer':'Back to Received'}</button>`:`<button class="btn sm" data-act="upStatusSet" data-id="${esc(x.id)}" data-st="Needs review" title="Hold the request; the member sees In review and no answer">Needs review</button>`}</div>`;
-  const idl=`<p class="small muted upidl">ID <b class="upid">${esc(x.id)}</b>${x.detected?` · ${x.detected} formula${x.detected>1?'s':''} in the file`:''}${x.handledBy?` · Handled by: <b>${esc(x.handledBy)}</b>${x.handledAt?' '+dtm(x.handledAt):''}`:''}</p>`;   // V4.29: for matching the mail / "[PS Answer] <ID>" drafts
-  const inner=`${stb}${upWhyHtml(x,true)}${idl}${x.auto?`<p class="small upauto"><b>Automatic review:</b> ${esc(x.auto)}</p>`:''}${meta?`<p class="small muted">${esc(meta)}</p>`:''}${x.note?`<p class="small"><b>Note:</b> ${esc(x.note)}</p>`:''}${upAnsHtml(x,true)}${upAdmForm(x)}`;
+  const rv=/review/i.test(x.status), stb=`<div class="acts upstb"><span class="muted small">Status:</span> ${upStatus(x)}${rv?`<button class="btn sm" data-act="upStatusSet" data-id="${esc(x.id)}" data-st="${x.answer||x.hasFormula?'Answered':'Received'}">${x.answer||x.hasFormula?'Publish this answer as it is':'Back to Received'}</button>${x.answer||x.hasFormula?'<span class="muted small">or write your own below and use "Publish my answer"</span>':''}`:`<button class="btn sm" data-act="upStatusSet" data-id="${esc(x.id)}" data-st="Needs review" title="Hold the request; the member sees In review and no answer">Needs review</button>`}</div>`;
+  const idl=`<p class="small muted upidl">ID <b class="upid">${esc(x.id)}</b>${x.detected?` · ${x.detected} formula${x.detected>1?'s':''} in the file`:''}${x.handledBy?` · Handled by: <b>${esc(x.handledBy)}</b>${x.handledAt?' '+dtm(x.handledAt):''}`:''}${x.uploadUrl&&String(x.uploadUrl).startsWith('https://drive.google.com/')?` · <a href="${esc(x.uploadUrl)}" target="_blank" rel="noopener">View uploaded file</a>`:` · <span title="Requests sent before V4.44 are only in the mail">uploaded file: see the mail</span>`}</p>`;   // V4.29: for matching the mail / "[PS Answer] <ID>" drafts
+  const inner=`${stb}${upWhyHtml(x,true)}${idl}${x.auto?`<p class="small upauto"><b>Automatic review${/^answered/i.test(x.status||'')&&/needs review/i.test(x.auto)?' (before it was published)':''}:</b> ${esc(x.auto)}</p>`:''}${meta?`<p class="small muted">${esc(meta)}</p>`:''}${x.note?`<p class="small"><b>Note:</b> ${esc(x.note)}</p>`:''}${upAnsHtml(x,true)}${upAdmForm(x)}`;
   return `<tr class="updet"><td colspan="6">${inner}</td></tr>`;
 }
 const upFilt=()=>ui.upF||(ui.upF={st:'open',lv:'',sort:'old'});
@@ -5046,7 +5048,7 @@ function upList(){
     <button class="${F.sort==='old'?'on':''}" data-act="upFilt" data-k="sort" data-v="old" title="Process in the order received">Oldest first</button><button class="${F.sort==='new'?'on':''}" data-act="upFilt" data-k="sort" data-v="new">Newest first</button></div>`;
   const body=!L?'<p class="muted">Loading…</p>':upL.err?`<p class="neg">${esc(upL.err)}</p>`:!items.length?`<p class="muted">No requests here${L&&L.items&&L.items.length?` with this filter – ${L.items.length} in all. <button class="linkb" data-act="upFilt" data-k="st" data-v="all">Show all</button>`:'.'}</p>`:
     `<table class="uptab nomark"><thead><tr><th>Received</th>${admin?'<th>Member</th>':''}<th>Type</th><th>File</th><th>Status</th><th></th></tr></thead><tbody>${items.map(x=>{ const on=ui.upOpen===x.id;
-      return `<tr class="uprow ${on?'on':''} ${/^L3/.test(x.level)?'l3':''}" data-act="upOpen" data-id="${esc(x.id)}"><td>${dtm(x.at)}</td>${admin?`<td>${esc(x.memberNo)} <span class="muted">${esc(x.memberName)}</span></td>`:''}<td>${esc(upLvName(x.level))}</td><td class="upfn">${esc(x.file)}</td><td>${upStatus(x)}${upWhyShort(x)?`<div class="upwhyl">${esc(upWhyShort(x))}</div>`:''}</td><td class="muted">${x.hasFormula?svgI('flask')+(upNRes(x)>1?upNRes(x):''):''}${on?'▴':'▾'}</td></tr>${on?upDetail(x,admin):''}`; }).join('')}</tbody></table>`;
+      return `<tr class="uprow ${on?'on':''} ${/^L3/.test(x.level)?'l3':''}" data-act="upOpen" data-id="${esc(x.id)}"><td>${dtm(x.at)}</td>${admin?`<td>${x.test?'<span class="upst no" title="Sent by the administrator to test; not in the member statistics">TEST</span> ':''}${esc(x.memberNo)} <span class="muted">${esc(x.memberName)}</span></td>`:''}<td>${esc(upLvName(x.level))}</td><td class="upfn">${esc(x.file)}</td><td>${upStatus(x)}${upWhyShort(x)?`<div class="upwhyl">${esc(upWhyShort(x))}</div>`:''}</td><td class="muted">${x.hasFormula?svgI('flask')+(upNRes(x)>1?upNRes(x):''):''}${on?'▴':'▾'}</td></tr>${on?upDetail(x,admin):''}`; }).join('')}</tbody></table>`;
   return `<section class="card uplist"><div class="upsec"><h3>${admin?'All requests':'My requests'}</h3>${admin?'<span class="muted small">Set "Needs review" while you check one; the member then sees "In review" and no answer.</span>':''}<span class="sp"></span><button class="btn sm" data-act="upRefresh" title="Load the newest">↻ Refresh</button></div>${admin?chips:''}${body}</section>`;
 }
 /* V4.22: My requests – the member's requests as a board; a row opens the whole answer. The administrator sees every request here, with filters. */
@@ -5054,7 +5056,7 @@ function upList(){
    answered by the administrator, still waiting for review */
 function upWeek(){
   const L=upL.list&&upL.list.items; if(!L) return '';
-  const since=Date.now()-7*864e5, W=L.filter(x=>x.at>=since), by=k=>W.filter(x=>x.handledBy===k).length;
+  const since=Date.now()-7*864e5, W=L.filter(x=>x.at>=since&&!x.test), by=k=>W.filter(x=>x.handledBy===k).length;
   const auto=by('Auto'), cl=by('Claude draft'), ad=by('Admin'), wait=W.filter(x=>/^needs review/i.test(x.status||'')).length;
   return `<div class="upwk" title="Requests received in the last 7 days and who answered them"><b>Last 7 days</b><span>${W.length} received</span><span>Auto ${auto}${W.length?` (${Math.round(auto/W.length*100)}%)`:''}</span><span>Claude draft ${cl}</span><span>Admin ${ad}</span><span class="${wait?'neg':''}">Needs review ${wait}</span></div>`;
 }
@@ -5070,7 +5072,7 @@ function viewMyReq(){
     <section class="card upbw">${body}</section></div>`;
 }
 function viewUpload(){
-  const head=`<div class="uphd"><h2>${svgI('ai')} AI Review</h2><span class="muted">AI-assisted review of your formula · answers in <a href="#" data-view="myreq">My requests</a></span></div>`;
+  const head=`<div class="uphd"><h2>${svgI('ai')} AI Review</h2><span class="muted">AI-assisted review of your formula · answers in <a href="#" data-view="myreq">My requests</a></span>${psSess.role==='admin'?'<span class="upst no" title="Sent with Master data (0000), handled like a member\'s request, marked TEST and left out of the statistics and limits">Admin: sent as TEST</span>':''}</div>`;
   if(!psSess.token) return `<div class="card upw">${head}<p class="muted">Please sign in to send a file.</p></div>`;
   return `<div class="upg upsolo">${head}<section class="card upw ${upS().done?'updone':''}">${upForm()}</section></div>`;
 }
@@ -5146,13 +5148,22 @@ function upGridFormulas(G,sheet){
     const h=head.join(' ');
     if(/price|cost|rate|\btk\b|taka|bdt|usd|amount|value|\$/i.test(h)) continue;
     // a serial-number column (No., #, S/N, Sl …, or just 1, 2, 3 …) is not a formula
-    if(/^(no\.?|#|s\.?\s*\/?\s*n\.?|sl\.?(\s*no\.?)?|sr\.?(\s*no\.?)?|serial(\s*no\.?)?|sn)$/i.test(h)) continue;
+    // V4.44: the header nearest to the numbers counts (a title above "No." no longer hides it), and any run of whole numbers
+    // that only goes up (1, 2, 3, 5, 6 … with gaps or a later start) is a serial number too
+    const SER=/^(no\.?|no\s*:|#|s\.?\s*\/?\s*n\.?|sl\.?(\s*no\.?)?|sr\.?(\s*no\.?)?|serial(\s*no\.?)?|sn|item\s*no\.?|code|id)$/i;
+    if(head.some(x=>SER.test(x.replace(/\s+/g,' ').trim()))) continue;
     const all=rows.map(x=>upNum(x.r[c])).filter(v=>v!=null);
-    if(all.length>=3&&all.every((v,k)=>v===k+1||v===k)) continue;
+    if(all.length>=3&&all.every(v=>Number.isInteger(v))&&all.every((v,k)=>!k||v>all[k-1])&&all[all.length-1]-all[0]<=all.length+3) continue;
     out.push({label:(h||sheet||'Formula').slice(0,60),sheet:sheet||'',rows:vals});
   }
   return out;
 }
+/* V4.44: what the pasted text is read as, shown before Submit */
+function upPreview(t){ if(!String(t||'').trim()) return '';
+  let F=[]; try{ F=upGridFormulas(upTextGrid(t),''); }catch(e){ F=[]; }
+  if(!F.length) return '<span class="neg">No formula recognised yet – one ingredient per line with its % or kg.</span>';
+  const names=[...new Set(F.flatMap(f=>f.rows.map(r=>r.name)))], unk=names.filter(n=>!upMatchIng(n));
+  return `Recognised: <b>${F.length}</b> formula${F.length>1?'s':''} (${F.map(f=>esc(f.label)+' '+fmt(f.rows.reduce((a,r)=>a+r.v,0),2)).join(', ')}) · ${names.length-unk.length} of ${names.length} ingredients found in your RM Matrix${unk.length?` · <span class="neg">not found: ${unk.slice(0,6).map(esc).join(', ')}</span>`:''}`; }
 function upTextGrid(t){
   const L=String(t||'').split(/\r?\n/).map(l=>l.replace(/^ +| +$/g,'')).filter(l=>l.trim()), isN=x=>upNum(x)!=null;   // tabs kept: an empty first cell keeps the columns in line
   const G=L.map(l=>{
@@ -5280,7 +5291,7 @@ async function upAuto0(u){
     A.results.push({label:fx.label.slice(0,60),summary:{cost:`${money(before,'cost')} → ${money(after,'cost')} ${SYM()}/kg (${d>0?'+':''}${money(d,'cost')})`,
       fixed:lowBefore.length?lowBefore.join(', ')+' brought within '+std.name.replace(/^BD std ·\s*/,'BD std '):'Already met '+std.name.replace(/^BD std ·\s*/,'BD std '),
       changes:ch.length?ch.map(c=>`${c.n} ${c.d>0?'+':'−'}${PCTs(Math.abs(c.d))}%`).join(', '):'No change needed',
-      notes:[`Grains and oils moved ±${band} points at most`,fixedN.length?'kept as sent: '+fixedN.slice(0,5).join(', '):'',libUsed.length?'Library limits: '+libUsed.slice(0,4).join(', '):'',`other minerals and amino acids kept at least half of what was sent; Na, Cl and DEB checked`,defs.length?`≈ ${defs.map(g=>g.name).join(', ')}: ${UP_REF_LBL.toLowerCase()} (±5%), kept as sent`:''].filter(Boolean).join('; ')},formula:snap,sent,check:{sum:Math.round(sum*100)/100,outside:lowAfter.length,dropped:dropped.length,moved:moved.length,defaults:defs.length}});
+      notes:[`Grains and oils moved ±${band} points at most`,fixedN.length?'kept as sent: '+fixedN.slice(0,5).join(', '):'',libUsed.length?'Library limits: '+libUsed.slice(0,4).join(', '):'',`other minerals and amino acids kept at least half of what was sent; `+(f0.items.some(i=>+((valOf(ing(i.ing),null).nut||{}).Cl)>0)?'Na, Cl and DEB checked':'Na checked; Cl and DEB not checked – no Cl values in the RM Matrix'),defs.length?`≈ ${defs.map(g=>g.name).join(', ')}: ${UP_REF_LBL.toLowerCase()} (±5%), kept as sent`:''].filter(Boolean).join('; ')},formula:snap,sent,check:{sum:Math.round(sum*100)/100,outside:lowAfter.length,dropped:dropped.length,moved:moved.length,defaults:defs.length}});
   }
   const bad=A.checks.filter(c=>c.problems.length);
   if(A._pf) A.pkg=upPackage(animal,A._pf);   // V4.34: always – the server keeps it whenever the request waits for review (also when auto-publish is off)
@@ -5300,10 +5311,16 @@ async function upAct(a,b){
     const seen=upSeen(), nw=(upL.list&&upL.list.items||[]).filter(x=>upIsNew(x,seen)); if(nw.length===1) upViewModal(nw[0].id); return; }
   if(a==='upBanX'){ const b0=document.getElementById('upBan'); if(b0) b0.remove(); return; }
   if(a==='upFilt'){ ui.upF=Object.assign(upFilt(),{[b.dataset.k]:b.dataset.v}); render(); return; }
-  if(a==='upStatusSet'){ if(upL.busy) return; const id=b.dataset.id; upL.busy=true;
-    try{ const d=await gas('psUploadSetStatus',{id,status:b.dataset.st}); upL.det[id]=d; const L=upL.list.items, k=L.findIndex(y=>y.id===id); if(k>=0) L[k]=Object.assign({},L[k],d,{formula:undefined,results:undefined}); toast('Status: '+d.status); }
-    catch(e){ infoBox('Could not change the status',esc(/Unknown request/i.test(e.message)?'Paste the new Board.gs and Code.gs into Apps Script and deploy a new version first.':e.message)); }
-    upL.busy=false; render(); return; }
+  if(a==='upStatusSet'){ if(upL.busy) return; const id=b.dataset.id, st=b.dataset.st, pub=st==='Answered';
+    const go=async()=>{ upL.busy=true;
+      try{ const d=await gas('psUploadSetStatus',{id,status:st}); upL.det[id]=d; const L=upL.list.items, k=L.findIndex(y=>y.id===id); if(k>=0) L[k]=Object.assign({},L[k],d,{formula:undefined,results:undefined});
+        // V4.44: the request stays in view after publishing (filter moves to its new status)
+        const F=upFilt(); if(F.st!=='all') F.st=pub?'answered':/review/i.test(st)?'review':'open'; ui.upOpen=id;
+        toast(pub?'Published – the member now sees the answer':'Status: '+d.status); }
+      catch(e){ infoBox('Could not change the status',esc(/Unknown request/i.test(e.message)?'Paste the new Board.gs and Code.gs into Apps Script and deploy a new version first.':e.message)); }
+      upL.busy=false; render(); };
+    if(pub){ confirmBox('Publish this answer?','The member will see the answer and its result formulas as they are now. You can set it back to Needs review later.','Publish',go,false); return; }
+    go(); return; }
   if(a==='upRefresh'){ upL.list=null; upL.det={}; render(); return; }
   if(a==='upOpen'){ const id=b.dataset.id; ui.upOpen=ui.upOpen===id?null:id; const x=ui.upOpen&&upL.list.items.find(y=>y.id===id);
     if(x&&x.hasFormula&&!upL.det[id]&&psSess.role==='admin') upLoadDet(id);
@@ -5383,7 +5400,7 @@ async function upAct(a,b){
     render();
   }
 }
-main.addEventListener('input',e=>{ const t=e.target; if(t.id==='upText') upS().text=t.value; else if(t.id==='upNote') upS().note=t.value; },true);
+main.addEventListener('input',e=>{ const t=e.target; if(t.id==='upText'){ upS().text=t.value; const pv=document.getElementById('upPrev'); if(pv){ clearTimeout(upPreview.t); upPreview.t=setTimeout(()=>{ pv.innerHTML=upPreview(t.value); },250); } } else if(t.id==='upNote') upS().note=t.value; },true);
 function upTake(f,slot){ const u=upS();
   if(!upCheck(f)){ infoBox('This file cannot be sent',esc(UP_RULE)); return; }
   const rd=new FileReader();

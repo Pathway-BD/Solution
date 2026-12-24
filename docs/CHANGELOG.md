@@ -1,5 +1,24 @@
 # PathwaySolution changelog
 
+## V4.44 (2026-12-24)
+
+Live persona test (P1 / P2):
+- **Phone (≤ 760 px):** the side menu is a 48 px icon bar; the menu button opens it as a drawer over the page. Lists stack above the page, so labels are no longer cut. Before, the menu took 156 px of 390.
+- **The administrator can send a TEST request** from AI Review (with Master data 0000). It is handled like a member's request (automatic review, Needs review, Try in formula), has no limit, is marked **TEST** in the list and the mail, and is left out of the 7-day statistics. The form shows "Admin: sent as TEST".
+- **Publishing:**
+  - "Publish this answer as it is" asks first and says when it is done.
+  - The list's filter follows the request, so it stays in view (Answered).
+  - The second button is now **"Publish my answer"**, with a note on what it replaces.
+  - After publishing, the old automatic-review text is marked "(before it was published)".
+- **Reading files:** a "No." column under a title row, or a serial number with gaps (1, 2, 3, 5 …) or a later start, is no longer read as a formula. The nearest header counts, and "Item no.", "Code" and "ID" are recognised too.
+- **Cl / DEB:** the notes say "Cl and DEB not checked – no Cl values in the RM Matrix" when no ingredient has Cl, instead of claiming they were checked.
+- **% with 2 decimals everywhere:** the default is now 2, and data still on 1 moves to 2 once. Other decimals set in Settings stay.
+- **The uploaded file is kept in Drive** (in the member's folder), and the team opens it from the request ("View uploaded file"). Older requests: see the mail.
+- **Paste preview:** under "Enter formula manually" the page shows what it read before Submit (formulas, totals, ingredients not found).
+- **Data Input:** "Import customer Excel" is now **"Import filled-in template"**, with a note that a member's own file goes through AI Review.
+- The admin's Try in formula says "not in the member's list".
+- **Server change:** Board.gs (new sheet column "Uploaded file", added by itself).
+
 ## V4.43 (2026-12-24)
 
 Persona walkthrough (small farm owner on a tablet, nutritionist on a desktop, administrator), fixes:

@@ -74,8 +74,9 @@ test('server: psUploadSend mails the file to the owner and logs it; rules and da
     [{ level: 'L1', file: { name: 'big.csv', data: b64(Buffer.alloc(2 * 1024 * 1024 + 10, 65)) } }, /Only Excel and text/],
   ];
   bad.forEach(([p, re]) => assert.throws(() => ctx.psUploadSend('s', p), re));
-  assert.throws(() => ctx.psUploadSend('admin', { level: 'L1', text: 'x' }), /member account/);
   assert.strictEqual(mails.length, 2, 'refused files are not mailed');
+  // V4.44: the administrator may send a TEST request
+  ctx.psUploadSend('admin', { level: 'L1', text: 'Maize 60\nSoya 40' }); assert.match(mails[2].subject, /^\[TEST\]/); mails.pop(); rows.pop();
 
   // daily cap: 5 per member in 24 hours
   for (let i = 0; i < 3; i++) ctx.psUploadSend('s', { level: 'L3', text: 'x' + i });
