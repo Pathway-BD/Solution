@@ -1,5 +1,15 @@
 # PathwaySolution changelog
 
+## V4.16.1 (2026-12-24)
+
+- Ask Pathway, shorter choices under "What would you like to do?":
+  - **Auto Formula**: Formula suggestion & least-cost formula.
+  - **Nutrient Check**: Check nutrient levels and energy of your current formula. A second slot "Nutrient matrix" appears with "Please upload your nutrient matrix too. Without it, we handle this as Auto Formula." Sent without a matrix, the server handles it as Auto Formula (mail subject `[L1]`, body "Nutrient Check asked, no matrix file sent", sheet Level "L1 (from L2, no matrix)").
+  - **Consulting**: Get a consulting proposal. Our team will review it and contact you for an online meeting. Please include details and supporting data.
+- After sending: Auto Formula / Nutrient Check show "Thank you. Your answer will be sent by email in about 30 minutes to 1 hour."; Consulting shows "Thank you. Our team will review your request and contact you about the consulting."
+- File rules, limits and the Gmail/sheet flow are unchanged; the matrix file follows the same rules and is attached to the same mail.
+- **Server change (Board.gs only):** `psUploadSend` takes the matrix file and the new level names; new helper `upFile_`. Paste Board.gs into Apps Script and deploy a new version.
+
 ## V4.16 (2026-12-24)
 
 - **Ask Pathway** (Review → Ask Pathway): a member sends a formula file to Pathway and gets the answer by email.

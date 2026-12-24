@@ -498,12 +498,13 @@ function authorizeV46() {
 }
 
 /* ---------------- V4.16: customer file uploads for review ----------------
- * A member picks the kind of feedback (L1/L2/L3), attaches one Excel or text file (max 2 MB) or pastes text,
+ * A member picks the kind of feedback (L1 Auto Formula / L2 Nutrient Check / L3 Consulting), attaches one Excel or
+ * text file (max 2 MB) or pastes text, and for L2 a nutrient matrix file (L2 without a matrix is handled as L1),
  * and sends it. The file is mailed as an attachment to the script owner's own Gmail (subject starts with
  * "[PS Upload][L1]" so it can be found later) and logged in the "Uploads" sheet of the spreadsheet
  * "PathwaySolution uploads" in the members folder. No third-party service is called.
  */
-const UP_LEVELS = { L1: 'Tidy up my formula', L2: 'Nutrient check vs. standard', L3: 'Improvement suggestions' };
+const UP_LEVELS = { L1: 'Auto Formula', L2: 'Nutrient Check', L3: 'Consulting' };   // V4.16.1: L2 without a matrix file is handled as L1
 const UP_EXT = { xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', xls: 'application/vnd.ms-excel', csv: 'text/csv', txt: 'text/plain' };
 const UP_MAX_BYTES = 2 * 1024 * 1024, UP_PER_DAY = 5, UP_ALL_PER_DAY = 60, UP_MAX_NOTE = 2000, UP_MAX_TEXT = 50000;
 const UP_RULE = 'Only Excel and text (memo) files up to 2 MB are accepted. If your file is larger, contains large images, or is a PDF, please contact us separately.';
@@ -524,33 +525,42 @@ function upLooksOk_(ext, bytes) {
   for (let i = 0; i < n; i++) if (b(i) === 0) return false;    // text files have no NUL bytes
   return !(b(0) === 0x25 && b(1) === 0x50 && b(2) === 0x44 && b(3) === 0x46);   // %PDF
 }
-/** p = {level:'L1'|'L2'|'L3', note, text, file:{name, data(base64)}} → {id, left} */
+/** One attached file {name, data(base64)} → {blob, name, size}; throws UP_RULE for a wrong type or size. */
+function upFile_(f) {
+  const fname = oneLine_(String(f.name || ''), 120).replace(/[\\\/:*?"<>|]+/g, '_');
+  const ext = (fname.match(/\.([A-Za-z0-9]+)$/) || ['', ''])[1].toLowerCase();
+  if (!Object.prototype.hasOwnProperty.call(UP_EXT, ext)) throw new Error(UP_RULE);
+  if (String(f.data).length > Math.ceil(UP_MAX_BYTES / 3) * 4 + 8) throw new Error(UP_RULE);
+  let bytes;
+  try { bytes = Utilities.base64Decode(String(f.data)); } catch (e) { throw new Error('The file could not be read. Please try again.'); }
+  if (!bytes.length) throw new Error('The file is empty.');
+  if (bytes.length > UP_MAX_BYTES || !upLooksOk_(ext, bytes)) throw new Error(UP_RULE);
+  return { blob: Utilities.newBlob(bytes, UP_EXT[ext], fname), name: fname, size: bytes.length };
+}
+/** p = {level:'L1'|'L2'|'L3', note, text, file:{name, data(base64)}, matrix:{name, data}} → {id, left, level, email} */
 function psUploadSend(sess, p) {
   const w = who_(sess);
   if (w.admin) throw new Error('Please sign in with a member account to send a file.');
   p = p || {};
-  const level = String(p.level || '');
-  if (!Object.prototype.hasOwnProperty.call(UP_LEVELS, level)) throw new Error('Please choose what kind of feedback you want.');
+  const asked = String(p.level || '');
+  if (!Object.prototype.hasOwnProperty.call(UP_LEVELS, asked)) throw new Error('Please choose what you would like to do.');
   const note = String(p.note || '').slice(0, UP_MAX_NOTE).trim();
   const text = String(p.text || '');
   if (text.length > UP_MAX_TEXT) throw new Error('The pasted text is too long. Please send it as a file.');
   let blob = null, fname = '', size = 0;
   if (p.file && p.file.data) {
-    fname = oneLine_(String(p.file.name || ''), 120).replace(/[\\\/:*?"<>|]+/g, '_');
-    const ext = (fname.match(/\.([A-Za-z0-9]+)$/) || ['', ''])[1].toLowerCase();
-    if (!Object.prototype.hasOwnProperty.call(UP_EXT, ext)) throw new Error(UP_RULE);
-    if (String(p.file.data).length > Math.ceil(UP_MAX_BYTES / 3) * 4 + 8) throw new Error(UP_RULE);
-    let bytes;
-    try { bytes = Utilities.base64Decode(String(p.file.data)); } catch (e) { throw new Error('The file could not be read. Please try again.'); }
-    size = bytes.length;
-    if (!size) throw new Error('The file is empty.');
-    if (size > UP_MAX_BYTES || !upLooksOk_(ext, bytes)) throw new Error(UP_RULE);
-    blob = Utilities.newBlob(bytes, UP_EXT[ext], fname);
+    const F = upFile_(p.file);
+    blob = F.blob; fname = F.name; size = F.size;
   } else if (text.trim()) {
     fname = 'pasted-formula.txt';
     blob = Utilities.newBlob(text, 'text/plain', fname);
     size = text.length;
   } else throw new Error('Please attach a file or paste your formula.');
+  const mx = asked === 'L2' && p.matrix && p.matrix.data ? upFile_(p.matrix) : null;
+  const level = asked === 'L2' && !mx ? 'L1' : asked;
+  const lvTxt = level + ' – ' + UP_LEVELS[level] + (level !== asked ? ' (Nutrient Check asked, no matrix file sent)' : '');
+  const files = fname + (mx ? ' + matrix: ' + mx.name : '');
+  if (mx) size += mx.size;
   const to = upOwner_();
   if (!to) throw new Error('File uploads are not available right now. Please contact us.');
   const m = memberByNo_(w.no) || {};
@@ -572,16 +582,16 @@ function psUploadSend(sess, p) {
         'Member no.: ' + w.no + '\n' +
         'Member name: ' + (m.name || w.name || '') + '\n' +
         'Member email: ' + (m.email || '(none on file)') + '\n' +
-        'Requested: ' + level + ' – ' + UP_LEVELS[level] + '\n' +
-        'File: ' + fname + ' (' + size + ' bytes)\n' +
+        'Requested: ' + lvTxt + '\n' +
+        'File: ' + files + ' (' + size + ' bytes)\n' +
         'Received: ' + when.toISOString() + '\n\n' +
         'Note from the member:\n' + (note || '(none)') + '\n',
       name: APP_TITLE + ' uploads',
-      attachments: [blob]
+      attachments: mx ? [blob, mx.blob] : [blob]
     };
     if (EMAIL_RE.test(m.email || '')) mail.replyTo = m.email;   // "Reply" in Gmail goes to the member
     MailApp.sendEmail(mail);
-    sh.appendRow([when, id, txt_(w.no), txt_(m.name || w.name || ''), txt_(m.email || ''), level, txt_(fname), size, txt_(note), 'Received']);
-    return { id: id, left: UP_PER_DAY - mine - 1, email: !!m.email };
+    sh.appendRow([when, id, txt_(w.no), txt_(m.name || w.name || ''), txt_(m.email || ''), level !== asked ? level + ' (from L2, no matrix)' : level, txt_(files), size, txt_(note), 'Received']);
+    return { id: id, left: UP_PER_DAY - mine - 1, email: !!m.email, level: level };
   } finally { lock.releaseLock(); }
 }
