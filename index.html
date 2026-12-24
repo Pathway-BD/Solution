@@ -21,7 +21,7 @@ function psMember(no){ try{ if(window.PS_GA&&window.gtag) gtag('set','user_prope
 function psTrack(name,params){ try{ if(window.PS_GA&&window.gtag) gtag('event',name,Object.assign({page_path:location.pathname,send_to:PS_GA},params||{})); }catch(e){} }
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PathwaySolution V4.27 · Feed Formulation</title>
+<title>PathwaySolution V4.28 · Feed Formulation</title>
 <link rel="icon" href="favicon.ico?v=3" sizes="any">
 <link rel="icon" type="image/png" href="icons/icon-32.png?v=3">
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=3">
@@ -268,6 +268,30 @@ html.nosess #app{visibility:hidden}
 .upman .upta{flex:1;margin:0;min-height:0;resize:none}
 .upsels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 12px}
 /* narrow form (tablet / phone width): one column, full-width inputs */
+/* V4.28: the whole form on one screen (1366×768 with the sidebar): short service cards, steps 2 and 3 side by side, Submit under them */
+.upg.upsolo{max-width:1100px;gap:10px}
+.upw{padding:12px 18px}
+.upsecn{padding:0 0 10px;margin:0 0 10px}
+.upw .upstep{display:flex;align-items:baseline;gap:8px;margin:0 0 8px}.upw .upstep>div{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.upw .upstep span:not(.upn){display:inline;margin:0}
+.upw .upstep .upn{align-self:center}
+.upg .uplv{gap:10px}
+.upg .uplvb{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:10px;row-gap:2px;padding:8px 34px 8px 10px}
+.upg .uplvb .uplvi{grid-row:1/3;margin:0}
+.upg .uplvb>span:nth-of-type(2){font-size:12px;line-height:1.35}
+.uplvc{top:50%;transform:translateY(-50%)}
+.uprow2{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:0 20px;border-bottom:1px solid #eef1ef;margin:0 0 12px;padding:0 0 12px}
+.uprow2>.upsecn{border:0;margin:0;padding:0;min-width:0}
+.uprow2 .upsec3{border-left:1px solid #eef1ef;padding-left:20px}
+.uprow2 .upin{height:clamp(150px,24vh,176px)}
+.upsec3 .upsels{grid-template-columns:1fr;gap:6px;margin:0 0 8px}
+.upsec3 .upsel{display:grid;grid-template-columns:136px minmax(0,1fr);align-items:center;gap:8px}.upsec3 .upsel>span{white-space:nowrap}
+.upsec3 .upsel select{padding:6px 8px}
+.upsec3 .upta{margin:0}
+.upsec3 .upnl{margin:0 0 3px}
+.updrop{gap:4px;padding:8px}
+.upgo{padding:10px 16px}.upfoot{margin:6px 0 0}
+@container (max-width:760px){.uprow2{grid-template-columns:minmax(0,1fr);gap:12px}.uprow2 .upsec3{border-left:0;padding-left:0;border-top:1px solid #eef1ef;padding-top:12px}}
 @container (max-width:600px){.upg .uplv,.upsels{grid-template-columns:1fr}.upin{grid-template-columns:1fr;height:auto}.upor{height:32px}.upor:before{top:50%;bottom:auto;left:8px;right:8px;border-left:0;border-top:1px solid #e3e9e5}.updrop{min-height:150px}.upman .upta{min-height:110px}}
 .upsel{display:flex;flex-direction:column;gap:4px}
 .upsel>span{font-size:12.5px;font-weight:650;color:#2a352e;display:flex;align-items:center;gap:5px}
@@ -1481,7 +1505,7 @@ const CAT_KO={'곡물·박류':'Grains & meals','미네랄':'Minerals','아미�
 const migrate=d=>{(d.ingredients||[]).forEach(g=>{if(CAT_KO[g.cat])g.cat=CAT_KO[g.cat];if(CAT_KO[g.sub])g.sub=CAT_KO[g.sub]; g.nut=g.nut||{}; if(/^l-?meth/i.test(g.name||'')&&g.nut.Met==null&&g.nut.MC>=90) g.nut.Met=g.nut.MC; if(/^l-?lys/i.test(g.name||'')&&g.nut.Lys==null) g.nut.Lys=78;}); ensureSettings(d); return d;};
 const LSKEY='pathwaysolution.data.v1', OLDKEY='feedFormulation.data.en.v1';
 const TRASH_DAYS=15;
-const APP_VERSION='4.27', APP_BUILD='2026-12-24', DATA_SCHEMA=2;
+const APP_VERSION='4.28', APP_BUILD='2026-12-24', DATA_SCHEMA=2;
 const IS_GAS=(()=>{ try{ return !!(window.google&&google.script&&google.script.run); }catch(e){ return false; } })();
 if(IS_GAS) document.documentElement.classList.add('nosess');
 const psShell=()=>{ document.documentElement.classList.toggle('nosess',IS_GAS&&!psSess.no); if(document.getElementById('saveState')) renderSaveState(); };
@@ -4741,7 +4765,7 @@ function upForm(){
   const off=u.level?'':'disabled', sel=(k,l,ic,ph)=>`<label class="upsel"><span>${svgI(ic)} ${l}</span><select id="up_${k}" ${off}><option value="">${ph}</option>${UP_OPT[k].map(o=>`<option ${u[k]===o?'selected':''}>${esc(o)}</option>`).join('')}</select></label>`;
   return `<div class="upsecn">${step(1,'Select a service','Choose the support you need')}
     <div class="uplv" role="radiogroup">${UP_LEVELS.map(([k,t,d,ic])=>`<button type="button" role="radio" aria-checked="${u.level===k}" class="uplvb ${u.level===k?'on':''}" data-act="upLevel" data-lv="${k}"><span class="uplvi">${svgI(ic)}</span><b>${t}</b><span>${d}</span>${u.level===k?`<span class="uplvc">${svgI('check')}</span>`:''}</button>`).join('')}</div></div>
-    <div class="upsecn">${step(2,'Upload your formula','Submit your current feed formula for analysis')}
+    <div class="uprow2"><div class="upsecn upsec2">${step(2,'Upload your formula','Submit your current feed formula for analysis')}
     <div class="upin">
       <div class="updrop ${u.file?'has':''} ${off?'off':''}" data-drop="file">${u.file?chip(u.file,'file'):`${svgI('upload')}<b>Drag &amp; drop your file here</b><span class="muted small">or</span>
         <button class="btn pri" data-act="upPick" data-slot="file" ${off}>Browse files</button>`}<span class="muted small">Excel (.xlsx, .xls), CSV (.csv) or Text (.txt) · Max 2 MB</span></div>
@@ -4751,10 +4775,10 @@ function upForm(){
     <input type="file" id="upFile" accept=".xlsx,.xls,.csv,.txt" hidden>
     ${u.level==='L2'?`<div class="upmx" data-drop="matrix"><b>${svgI('bars')} Nutrient matrix</b> ${u.matrix?chip(u.matrix,'matrix'):`<button class="btn sm" data-act="upPick" data-slot="matrix">${svgI('filePlus')} Choose matrix file…</button>`}
       ${u.matrix?'':'<span class="muted small">Please upload your nutrient matrix too. Without it, we handle this as Auto Formula.</span>'}</div>`:''}</div>
-    <div class="upsecn">${step(3,'Additional information <i>(optional)</i>','Details help us give more accurate advice')}
+    <div class="upsecn upsec3">${step(3,'Additional information <i>(optional)</i>','Details help us give more accurate advice')}
     <div class="upsels">${sel('animal','Animal','sprout','e.g. Broiler, Layer, Swine')}${sel('stage','Stage','cal','e.g. Starter, Finisher')}${sel('target','Target / concern','target','e.g. FCR, Cost, Growth')}</div>
     <label class="upnl">Note <i>(optional)</i></label>
-    <textarea id="upNote" class="upta" rows="2" maxlength="2000" placeholder="e.g. Target FCR 1.55, reduce feed cost, local ingredient constraints, current problems…" ${off}>${esc(u.note)}</textarea></div>
+    <textarea id="upNote" class="upta" rows="2" maxlength="2000" placeholder="e.g. Target FCR 1.55, reduce feed cost, local ingredient constraints, current problems…" ${off}>${esc(u.note)}</textarea></div></div>
     ${u.err?`<p class="neg uperr" id="upErr">${esc(u.err)}</p>`:''}
     <button class="btn pri upgo" data-act="upSend" ${u.level&&!u.busy?'':'disabled'}>${u.busy?'Submitting…':'Submit request →'}</button>
     <p class="muted small upfoot">Up to 5 requests in 24 hours · ${u.level?'':'Select a service to start · '}Your file goes only to Pathway.</p>`;
