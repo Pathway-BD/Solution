@@ -656,6 +656,8 @@ const UP_WHY = [
   [/not in your RM Matrix|not one of the member's ingredients|no such formula/i, 'Ingredient not in your list', 'Some ingredients are not in your RM Matrix'],
   [/no price/i, 'Missing price', 'Some ingredients have no price in your RM Matrix'],
   [/left out of the result|must stay as sent|must stay at|every ingredient sent is kept/i, 'Ingredient dropped (premix/additive)', 'A premix or additive needs a manual check'],
+  [/DEB|Na\+K/i, 'Salt balance (Na/Cl/DEB)', 'The sodium / chloride balance needs a manual check'],
+  [/Library limit|above \d/i, 'Outside Library limit', 'An ingredient is outside its inclusion limit'],
   [/no standard/i, 'No matching standard', 'No standard was found for this animal or stage'],
   [/standard|above its dose|above \d/i, 'Below standard', 'The standard could not be met automatically'],
   [/add(s)? up to/i, 'Amounts don\'t add up', 'The amounts do not add up to 100%'],
@@ -937,7 +939,7 @@ function upPackage_(pkg, id, no) {
     ingredients: pkg.ingredients.slice(0, 300).filter(function (g) { return g && g.id; }).map(function (g) { const nut = {};
       Object.keys(g.nut || {}).slice(0, 40).forEach(function (k) { if (nk(k) && isFinite(+g.nut[k])) nut[k] = +g.nut[k]; });
       return { id: upLine_(g.id, 40), name: upLine_(g.name, 120), cat: upLine_(g.cat, 40), kind: upLine_(g.kind, 40), fixed: g.fixed === true, price: upN_(g.price), nut: nut,
-        maxPct: g.maxPct != null && isFinite(+g.maxPct) ? +g.maxPct : null, refDoseGt: g.refDoseGt != null && isFinite(+g.refDoseGt) ? +g.refDoseGt : null }; }) };
+        maxPct: g.maxPct != null && isFinite(+g.maxPct) ? +g.maxPct : null, minPct: g.minPct != null && isFinite(+g.minPct) ? +g.minPct : null, refDoseGt: g.refDoseGt != null && isFinite(+g.refDoseGt) ? +g.refDoseGt : null }; }) };
   return JSON.stringify(out).length > UP_PKG_MAX ? null : out;
 }
 /** The nutrients of a mix (pct by ingredient id) from the package's ingredient values; DEB from Na, K and Cl. */
@@ -977,6 +979,7 @@ function upCheckAnswer_(pkg, ans, detected) {
     Object.keys(pct).forEach(function (id) { const g = by[id];
       if (!g.fixed && !(g.price > 0)) bad.push('no price: ' + g.name);
       if (g.maxPct != null && pct[id] > g.maxPct + 1e-6) bad.push(g.name + ' above ' + g.maxPct + '%');
+      if (g.minPct != null && pct[id] < g.minPct - 1e-6) bad.push(g.name + ' below ' + g.minPct + '% (Library limit)');
       if (g.refDoseGt != null && pct[id] * 1e4 > g.refDoseGt * (1 + 1e-6)) bad.push(g.name + ' above its dose');
     });
     // fixed ingredients (premixes, additives, enzymes) stay as sent

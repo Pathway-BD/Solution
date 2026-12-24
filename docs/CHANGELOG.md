@@ -1,5 +1,17 @@
 # PathwaySolution changelog
 
+## V4.35 (2026-12-24)
+
+- **Library limits in the automatic review.** Live check: sodium bicarbonate was cut to half of what was sent (0.34 → 0.17%) and salt rose to make up the sodium.
+  - The Library holds no general inclusion guideline for bicarbonate or salt. The default data has no dose and no saved Usual range for them, and the BD standards have Na but no Cl or DEB.
+  - Now, for minerals, amino acids and additives, a limit in the member's own Library wins: the **dose in the RM Matrix** (kg/t, additives) or a limit **saved in Usual ranges**.
+  - Without one, **sodium bicarbonate stays as sent**. Premixes and additives stay as sent (V4.32), and other minerals and amino acids may still move, but not below half of what was sent.
+  - **Na and Cl** stay within ±10% of the formula sent, unless the standard sets them. A result whose **DEB** (Na+K−Cl) moves more than 10% (at least 15 mEq/kg) goes to review.
+  - The notes of each result list the Library limits used. The review package carries minPct/maxPct from the Library, and draft answers are checked against them.
+  - New headlines: Salt balance (Na/Cl/DEB), Outside Library limit.
+- **Fixed (live): no review package when auto-publish was off.** The page made the package only when its own checks failed, so with PS_AUTO_PUBLISH = off the mail had no ps-review-<ID>.json. The package now always goes with the request, and the server keeps it (Drive and mail) whenever the request waits for review.
+- **Server change:** Board.gs.
+
 ## V4.34 (2026-12-24)
 
 - **Try in formula:** a button on every answer formula, for the member (also on Declined ones) and the team. It opens the result as an unsaved trial, with three columns side by side: **Sent** (the formula as sent; click a value to use it), **Answer**, and **Trial %** (editable).
