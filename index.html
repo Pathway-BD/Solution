@@ -21,7 +21,7 @@ function psMember(no){ try{ if(window.PS_GA&&window.gtag) gtag('set','user_prope
 function psTrack(name,params){ try{ if(window.PS_GA&&window.gtag) gtag('event',name,Object.assign({page_path:location.pathname,send_to:PS_GA},params||{})); }catch(e){} }
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PathwaySolution V4.36 · Feed Formulation</title>
+<title>PathwaySolution V4.37 · Feed Formulation</title>
 <link rel="icon" href="favicon.ico?v=3" sizes="any">
 <link rel="icon" type="image/png" href="icons/icon-32.png?v=3">
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=3">
@@ -1518,7 +1518,7 @@ const CAT_KO={'곡물·박류':'Grains & meals','미네랄':'Minerals','아미�
 const migrate=d=>{(d.ingredients||[]).forEach(g=>{if(CAT_KO[g.cat])g.cat=CAT_KO[g.cat];if(CAT_KO[g.sub])g.sub=CAT_KO[g.sub]; g.nut=g.nut||{}; if(/^l-?meth/i.test(g.name||'')&&g.nut.Met==null&&g.nut.MC>=90) g.nut.Met=g.nut.MC; if(/^l-?lys/i.test(g.name||'')&&g.nut.Lys==null) g.nut.Lys=78;}); ensureSettings(d); return d;};
 const LSKEY='pathwaysolution.data.v1', OLDKEY='feedFormulation.data.en.v1';
 const TRASH_DAYS=15;
-const APP_VERSION='4.36', APP_BUILD='2026-12-24', DATA_SCHEMA=2;
+const APP_VERSION='4.37', APP_BUILD='2026-12-24', DATA_SCHEMA=2;
 const IS_GAS=(()=>{ try{ return !!(window.google&&google.script&&google.script.run); }catch(e){ return false; } })();
 if(IS_GAS) document.documentElement.classList.add('nosess');
 const psShell=()=>{ document.documentElement.classList.toggle('nosess',IS_GAS&&!psSess.no); if(document.getElementById('saveState')) renderSaveState(); };
@@ -4827,6 +4827,17 @@ function upBullets(t){ const L=String(t||'').split(/\n+/).map(l=>l.replace(/^\s*
   return !L.length?'':L.length===1?`<p class="upbl1">${esc(L[0])}</p>`:`<ul class="upbl">${L.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`; }
 /* V4.34: "Try in formula" – a result opened as an unsaved trial: the formula as sent, the answer and your trial side by side,
    with the nutrients against the standard and the cost, worked out as you type. Nothing is saved unless "Save as new formula". */
+/* V4.37: % in AI Review follow Settings → decimals (%); amounts under 1% (premixes, additives) keep at least 2 places so
+   0.23% never shows as 0.2%. Nutrients use their own setting, cost the cost setting. Stored values keep full precision. */
+const upDp=v=>v>0&&v<1?Math.max(DEC('pct'),2):DEC('pct');
+const PCTs=v=>{ if(v==null) return '–'; v=+v; const d=upDp(v); let p=0; while(p<6&&Math.abs(v-+v.toFixed(p))>1e-9) p++; return fmt(v,p<=Math.max(d,2)?Math.max(p,d):d); };   // a value with up to 2 places (as sent) shows as it is
+const pctInS=v=>{ v=+v||0; const d=upDp(v); let p=0; while(p<6&&Math.abs(v-+v.toFixed(p))>1e-9) p++; return decIn(v,p<=Math.max(d,2)?Math.max(p,d):d); };   // the set places; a value already rounded to 2 places (Find lowest cost) shows as it is
+/* round trial amounts to what is shown, fixed and small ones (under 1%) untouched, and put the rest of 100% on the largest */
+function upRoundTo100(rows,dp){ dp=dp==null?DEC('pct'):dp; const free=rows.filter(w=>w.key&&w.t>0&&!optFixed(ing(w.key))), big=free.filter(w=>w.t>=1);
+  free.forEach(w=>{ const d=w.t>=1?dp:Math.max(dp,2), f=Math.pow(10,d), k=optKind(ing(w.key));
+    w.t=['Minerals','Amino acids'].includes(k)?Math.ceil(w.t*f-1e-6)/f:+(+w.t).toFixed(d); });   // minerals and amino acids round up: never just under a minimum
+  const tot=rows.reduce((t,w)=>t+(+w.t||0),0), d=+(100-tot).toFixed(6);
+  if(big.length&&Math.abs(d)>1e-9&&Math.abs(d)<1){ const gr=big.filter(w=>['Grains & meals','Oils & fats'].includes(optKind(ing(w.key)))), m=(gr.length?gr:big).reduce((a,b)=>b.t>a.t?b:a); m.t=+(m.t+d).toFixed(Math.max(dp,2)); } }
 function upTryOpen(id,i){
   const x=upL.list&&upL.list.items.find(y=>y.id===id), rs=upRes(upL.det[id]), r=rs[Math.min(+i||0,rs.length-1)]; if(!x||!r) return;
   const key=it=>{ const g=ing(it.key)?ing(it.key):upFindIng(it); return g?g.id:''; }, rows=[];
@@ -4843,9 +4854,9 @@ function upTryCalc(T){
   const f={id:uid('TRY'),name:'Trial',standard:T.std||'',batchKg:1000,balancer:'',items,cost:{},mmUnit:'%'};
   const r=calcFeed(f,null), sv=std?effVals(f,std):{}, tot=T.rows.reduce((t,w)=>t+(+w.t||0),0); delete cache['f'+f.id+'|own'];   // V4.36: a new id each time – calcFeed caches by id
   const nut=NUTS.filter(n=>sv[n.k]&&(sv[n.k].min!=null||sv[n.k].max!=null)).map(n=>{ const v=r.nut[n.k]||0, s0=sv[n.k];
-    return {l:n.l,u:n.u,v,min:s0.min,max:s0.max,bad:s0.min!=null&&v<s0.min*0.998?'low':s0.max!=null&&v>s0.max*1.002?'high':''}; });
+    return {l:n.l,u:n.u,d:n.d,v,min:s0.min,max:s0.max,bad:s0.min!=null&&v<s0.min*0.998?'low':s0.max!=null&&v>s0.max*1.002?'high':''}; });
   const prob=[];
-  if(Math.abs(tot-100)>0.05) prob.push(`Adds up to ${fmt(tot,2)}%, not 100%`);
+  if(Math.abs(tot-100)>0.05) prob.push(`Adds up to ${PCT(tot)}%, not 100%`);
   const low=nut.filter(n=>n.bad); if(low.length) prob.push('Outside the standard: '+low.map(n=>`${n.l} ${n.bad}`).join(', '));
   const gone=T.rows.filter(w=>(w.sent||0)>0&&!(w.t>0)).map(w=>w.name); if(gone.length) prob.push('Left out (in the formula sent): '+gone.join(', '));
   const fixed=T.rows.filter(w=>w.key&&optFixed(ing(w.key))&&w.sent!=null&&Math.abs((w.t||0)-w.sent)>0.005).map(w=>w.name); if(fixed.length) prob.push('Premix / additive not as sent: '+fixed.join(', '));
@@ -4864,20 +4875,23 @@ function upTryOpt(T){
   let o=null; for(const B of [5,10,20]){ const t=optimizeFeed(upBounded(f0,B,H0,null),{extra:upSaltRows(r0,sv)}); if(!t.err&&t.status==='optimal'){ o=t; break; } }
   if(!o) return {err:'No mix meets the standard with these ingredients and limits.'};
   const got={}; o.V.forEach((v,j)=>{ got[v.g.id]=(got[v.g.id]||0)+o.x[j]*100; });
-  T.rows.forEach(w=>{ if(w.key&&w.key in got) w.t=Math.round(got[w.key]*1e4)/1e4; });
+  // rounded to the decimals shown and back to exactly 100; one more place if that rounding would break the standard
+  const exact=T.rows.map(w=>w.t); T.rows.forEach(w=>{ if(w.key&&w.key in got) w.t=Math.round(got[w.key]*1e6)/1e6; });
+  const precise=T.rows.map(w=>w.t);
+  for(const dp of [DEC('pct'),DEC('pct')+1,DEC('pct')+2]){ T.rows.forEach((w,i)=>{ w.t=precise[i]; }); upRoundTo100(T.rows,dp); if(!upTryCalc(T).prob.length) break; if(dp===DEC('pct')+2) T.rows.forEach((w,i)=>{ w.t=precise[i]; }); }
   return {cost:upTryCalc(T).cost};
 }
 function upTryOut(T){ const c=upTryCalc(T);
-  return `<div class="uptryk"><span>Total <b class="${Math.abs(c.tot-100)>0.05?'neg':''}">${fmt(c.tot,2)}%</b></span><span>Cost <b>${money(c.cost,'cost')} ${SYM()}/kg</b></span><span>${c.std?esc(c.std.name):'No standard found'}</span></div>
+  return `<div class="uptryk"><span>Total <b class="${Math.abs(c.tot-100)>0.05?'neg':''}">${PCT(c.tot)}%</b></span><span>Cost <b>${money(c.cost,'cost')} ${SYM()}/kg</b></span><span>${c.std?esc(c.std.name):'No standard found'}</span></div>
     ${c.prob.length?`<div class="upwhy"><b>Check:</b> ${c.prob.map(p=>`<span class="upwc">${esc(p)}</span>`).join('')}</div>`:'<div class="upwhy ok"><b>OK:</b> <span class="upwc">100%, within the standard, nothing left out</span></div>'}
-    ${c.nut.length?`<table class="uptryn nomark"><thead><tr><th>Nutrient</th><th class="num">Trial</th><th class="num">Min</th><th class="num">Max</th></tr></thead><tbody>${c.nut.map(n=>`<tr class="${n.bad?'bad':''}"><td>${esc(n.l)} <span class="muted">${esc(n.u||'')}</span></td><td class="num">${fmt(n.v,2)}${n.bad?` <i class="neg">${n.bad}</i>`:''}</td><td class="num muted">${n.min??'–'}</td><td class="num muted">${n.max??'–'}</td></tr>`).join('')}</tbody></table>`:''}`; }
+    ${c.nut.length?`<table class="uptryn nomark"><thead><tr><th>Nutrient</th><th class="num">Trial</th><th class="num">Min</th><th class="num">Max</th></tr></thead><tbody>${c.nut.map(n=>`<tr class="${n.bad?'bad':''}"><td>${esc(n.l)} <span class="muted">${esc(n.u||'')}</span></td><td class="num">${fmt(n.v,n.d)}${n.bad?` <i class="neg">${n.bad}</i>`:''}</td><td class="num muted">${n.min!=null?fmt(n.min,n.d):'–'}</td><td class="num muted">${n.max!=null?fmt(n.max,n.d):'–'}</td></tr>`).join('')}</tbody></table>`:''}`; }
 function upTryModal(){ const T=ui.upTry; if(!T) return;
   const opts=S.ingredients.filter(g=>!T.rows.some(w=>w.key===g.id)).sort((p,q)=>p.name.localeCompare(q.name)).map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('');
   mOk=null; modal(`<div class="upamh"><h3>Try in formula</h3><span class="muted small">${esc(T.name)} · trial, not saved</span><span class="sp"></span><button class="btn sm" data-act="upTryBack" title="Close without saving">✕</button></div>
     <div class="uptry"><div><table class="uptryt nomark"><thead><tr><th>Ingredient</th>${T.hasSent?'<th class="num" title="As you sent it – click to use">Sent</th>':''}<th class="num">Answer</th><th class="num">Trial %</th></tr></thead><tbody>
       ${T.rows.map((w,k)=>`<tr class="${(w.sent||0)>0&&!(w.ans>0)?'gone':''}"><td>${esc(w.name)}${w.key?'':' <span class="neg small">not in your list</span>'}${w.key&&optFixed(ing(w.key))?' <span class="muted small">fixed</span>':''}</td>
-        ${T.hasSent?`<td class="num">${w.sent!=null?`<button class="linkb" data-act="upTrySent" data-k="${k}">${fmt(w.sent,2)}</button>`:'–'}</td>`:''}<td class="num">${w.ans!=null?fmt(w.ans,2):'–'}</td>
-        <td class="num"><input class="uptryi" type="number" step="0.01" min="0" max="100" data-k="${k}" value="${Math.round((w.t||0)*1e4)/1e4}"></td></tr>`).join('')}</tbody></table>
+        ${T.hasSent?`<td class="num">${w.sent!=null?`<button class="linkb" data-act="upTrySent" data-k="${k}">${PCTs(w.sent)}</button>`:'–'}</td>`:''}<td class="num">${w.ans!=null?PCTs(w.ans):'–'}</td>
+        <td class="num"><input class="uptryi" type="number" step="any" min="0" max="100" data-k="${k}" value="${pctInS(w.t)}"></td></tr>`).join('')}</tbody></table>
       <div class="acts"><button class="btn sm pri" data-act="upTryOpt" title="Lowest cost for the trial ingredients, with the same safeguards as the automatic review: premixes and additives stay, Library limits, Na/Cl kept, the standard met">${svgI('sparkle')} Find lowest cost</button><select id="upTryIng"><option value="">+ Add an ingredient…</option>${opts}</select><button class="btn sm" data-act="upTryAdd">Add</button><button class="btn sm" data-act="upTryRes" title="Back to the answer's %">Reset</button></div></div>
       <div id="upTryOut">${upTryOut(T)}</div></div>
     <div class="acts"><span class="muted small">Closing changes nothing.</span><span class="sp"></span><button class="btn" data-act="upTryBack">Close</button><button class="btn pri" data-act="upTrySave">${svgI('save')} Save as new formula</button></div>`,true);
@@ -4896,7 +4910,7 @@ function upResHtml(x,r,i,admin){
   return `<div class="upres">${dec==='Declined'?`<div class="upwhy no"><b>Declined${dw?': '+esc(dw.c):''}</b>${dw&&dw.n?` <span>– ${esc(dw.n)}</span>`:''}</div>`:''}<div class="upresh"><b>${svgI('flask')} ${esc(admin?F.name:upNoId(F.name))}</b><span class="muted small">${esc([F.stage,F.type,F.standard].filter(Boolean).join(' · '))}</span>
       ${admin?'':dec?`<span class="upst ${dec==='Applied'?'ok':'no'}">${esc(dec)}</span>`:`<span class="sp"></span><button class="btn sm pri" data-act="upApply" data-id="${esc(x.id)}" data-i="${i}">${svgI('check')} Apply</button><button class="btn sm" data-act="upDecline" data-id="${esc(x.id)}" data-i="${i}">Decline</button>`}${admin&&dec?`<span class="upst ${dec==='Applied'?'ok':'no'}">${esc(dec)}</span>`:''}<button class="btn sm" data-act="upTry" data-id="${esc(x.id)}" data-i="${i}" title="Open this result as a trial: change the % and see the nutrients and cost. Nothing is saved unless you choose to.">${svgI('calc')} Try in formula</button></div>
     <div class="upresb">${pts.length?`<ul class="upsum">${pts.map(([k,l])=>`<li><b>${l}:</b> ${esc(sm[k])}</li>`).join('')}</ul>`:''}
-      <table class="upfxt nomark"><thead><tr><th>Ingredient</th><th class="num">%</th></tr></thead><tbody>${F.items.map(it=>`<tr><td>${esc(it.name)}${admin||ing(it.key)||upFindIng(it)?'':' <span class="neg small" title="Not in your RM Matrix">not in your list</span>'}</td><td class="num">${fmt(it.pct,2)}</td></tr>`).join('')}</tbody></table></div>
+      <table class="upfxt nomark"><thead><tr><th>Ingredient</th><th class="num">%</th></tr></thead><tbody>${F.items.map(it=>`<tr><td>${esc(it.name)}${admin||ing(it.key)||upFindIng(it)?'':' <span class="neg small" title="Not in your RM Matrix">not in your list</span>'}</td><td class="num">${PCTs(it.pct)}</td></tr>`).join('')}</tbody></table></div>
     ${miss.length?`<p class="neg small">Not in your RM Matrix, left out when applied: ${miss.map(m=>esc(m.name)).join(', ')}</p>`:''}</div>`;
 }
 /* the whole answer: points, then the result formulas as tabs (one at a time) */
@@ -5124,7 +5138,7 @@ function upPackage(animal,pf){
    and oils move ±B points (at most half their amount); premixes and additives are fixed by the optimizer itself */
 function upBounded(f0,B,H0,libUsed){
   return {...f0,id:uid('UPA'),items:f0.items.map(i=>{ const g=ing(i.ing), k=optKind(g), L=libLimit(g,H0), cur=i.kg/10;
-    if(L&&!['Grains & meals','Oils & fats'].includes(k)){ if(libUsed) libUsed.push(`${g.name} ${L.lo!=null?fmt(L.lo,2):'0'}–${L.hi!=null?fmt(L.hi,2):'…'}% (${L.src})`); return {...i,min:L.lo!=null?L.lo:'',max:L.hi!=null?L.hi:''}; }
+    if(L&&!['Grains & meals','Oils & fats'].includes(k)){ if(libUsed) libUsed.push(`${g.name} ${L.lo!=null?PCTs(L.lo):'0'}–${L.hi!=null?PCTs(L.hi):'…'}% (${L.src})`); return {...i,min:L.lo!=null?L.lo:'',max:L.hi!=null?L.hi:''}; }
     if(SODA_RE.test(g.name||'')) return {...i,min:cur,max:cur};
     if(['Minerals','Amino acids'].includes(k)) return {...i,min:Math.round(cur*0.5*1e4)/1e4};
     if(!['Grains & meals','Oils & fats'].includes(k)) return i;
@@ -5143,7 +5157,7 @@ async function upAuto(u){
   for(const fx of F){
     const chk={label:fx.label,problems:[]}; A.checks.push(chk);
     const tot=fx.rows.reduce((t,x)=>t+x.v,0), unit=Math.abs(tot-100)<=5?'%':Math.abs(tot-1000)<=50?'kg':Math.abs(tot-1)<=0.05?'frac':'';
-    if(!unit) chk.problems.push(`amounts add up to ${fmt(tot,2)} – not 100% or 1,000 kg`);
+    if(!unit) chk.problems.push(`amounts add up to ${PCT(tot)} – not 100% or 1,000 kg`);
     const miss=[], items=[];
     fx.rows.forEach(x=>{ const g=upMatchIng(x.name); if(!g){ miss.push(x.name); return; } const e=items.find(i=>i.ing===g.id); const kg=x.v/(tot||1)*1000; if(e) e.kg+=kg; else items.push({ing:g.id,kg,min:'',max:''}); });
     if(miss.length) chk.problems.push('not in your RM Matrix: '+miss.slice(0,6).join(', '));
@@ -5167,7 +5181,7 @@ async function upAuto(u){
     if(!o||o.err||o.status!=='optimal'){ chk.problems.push(o&&o.err?o.err.replace(/<[^>]+>/g,''):'the standard cannot be met within ±10 points of the formula sent ('+((o&&o.short||[]).map(x=>x.k).join(', ')||'no solution')+')'); continue; }
     const f1={...f0,id:uid('UPB'),items:o.V.map((v,j)=>({ing:v.g.id,kg:Math.round(o.x[j]*1e7)/1e4})).filter(i=>i.kg>0)};
     const r1=calcFeed(f1,null), sum=f1.items.reduce((t,i)=>t+i.kg,0), lowAfter=NUTS.filter(n=>{ const s0=sv[n.k]; return s0&&s0.min!=null&&r1.nut[n.k]<s0.min*0.998||s0&&s0.max!=null&&r1.nut[n.k]>s0.max*1.002; }).map(n=>n.l);
-    if(Math.abs(sum-1000)>1) chk.problems.push(`result adds up to ${fmt(sum/10,2)}%`);
+    if(Math.abs(sum-1000)>1) chk.problems.push(`result adds up to ${PCT(sum/10)}%`);
     if(lowAfter.length) chk.problems.push('still outside the standard: '+lowAfter.join(', '));
     // safeguard: nothing that was sent may disappear, and fixed ingredients stay exactly as sent
     const got={}; f1.items.forEach(i=>{ got[i.ing]=(got[i.ing]||0)+i.kg; });
@@ -5180,7 +5194,7 @@ async function upAuto(u){
     const ch=o.V.map((v,j)=>({n:v.g.name,d:o.x[j]*100-(v.cur*100)})).filter(c=>Math.abs(c.d)>=0.05).sort((p,q)=>Math.abs(q.d)-Math.abs(p.d)).slice(0,4);
     // V4.34: the sodium / chloride balance (DEB) may not move far from the formula sent unless the standard sets it
     if(!(sv.DEB&&(sv.DEB.min!=null||sv.DEB.max!=null))&&r0.nut.DEB&&Math.abs((r1.nut.DEB||0)-r0.nut.DEB)>Math.max(15,Math.abs(r0.nut.DEB)*0.1)){ chk.problems.push(`DEB (Na+K−Cl) ${fmt(r0.nut.DEB,0)} → ${fmt(r1.nut.DEB,0)} mEq/kg`); continue; }
-    const fixedN=f0.items.filter(i=>optFixed(ing(i.ing))||SODA_RE.test(ing(i.ing).name||'')&&!libLimit(ing(i.ing),H0)).map(i=>`${ing(i.ing).name} ${fmt(i.kg/10,2)}%`);
+    const fixedN=f0.items.filter(i=>optFixed(ing(i.ing))||SODA_RE.test(ing(i.ing).name||'')&&!libLimit(ing(i.ing),H0)).map(i=>`${ing(i.ing).name} ${PCTs(i.kg/10)}%`);
     const snap=brdSnap({...f1,name:(fx.label+' – least cost').slice(0,80)});
     const sent=f0.items.map(i=>({key:i.ing,name:ing(i.ing).name,pct:Math.round(i.kg/10*1e4)/1e4}));   // V4.34: the formula as sent, for "Try in formula"
     A.results.push({label:fx.label.slice(0,60),summary:{cost:`${money(before,'cost')} → ${money(after,'cost')} ${SYM()}/kg (${d>0?'+':''}${money(d,'cost')})`,
@@ -5235,7 +5249,7 @@ async function upAct(a,b){
     upTryModal(); return; }
   if(a==='upTryOpt'){ const T=ui.upTry; if(!T) return; const r=upTryOpt(T); if(r.err){ toast(r.err); return; } upTryModal(); toast('Lowest cost found: '+money(r.cost,'cost')+' '+SYM()+'/kg'); return; }
   if(a==='upTrySave'){ const T=ui.upTry; if(!T) return; const c=upTryCalc(T);
-    if(Math.abs(c.tot-100)>0.05){ infoBox('Not saved',`The trial adds up to ${fmt(c.tot,2)}%. Make it 100% first.`); return; }
+    if(Math.abs(c.tot-100)>0.05){ infoBox('Not saved',`The trial adds up to ${PCT(c.tot)}%. Make it 100% first.`); return; }
     const F={name:T.name+' (adjusted)',stage:'',type:'Mash',standard:c.std?c.std.name:'',batchKg:1000,items:T.rows.filter(w=>w.key&&w.t>0).map(w=>({key:w.key,name:w.name,pct:w.t}))};
     const x=upL.list&&upL.list.items.find(y=>y.id===T.id), rs=upRes(upL.det[T.id]), r=rs[T.i]||{};
     const out=upApplyFormula(Object.assign({},r.formula,F),T.id,{label:(r.label||'')+' (adjusted)',formula:Object.assign({},r.formula,F)});

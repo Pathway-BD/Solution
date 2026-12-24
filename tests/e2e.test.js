@@ -93,7 +93,10 @@ test('E2E: AI Review from upload to answer, member and administrator', { skip: !
   ok('Try in formula: cost and nutrients follow every change (no cached result)', c1[0] !== c2[0] && c1[1] !== c2[1] && c1[2] !== c2[2], JSON.stringify([c1[0], c2[0]]));
   await page.click('#modalBox [data-act="upTryOpt"]'); await page.waitForTimeout(300);
   const t3 = await page.textContent('#upTryOut');
-  ok('Try in formula: Find lowest cost gives 100% within the standard', /OK:/.test(t3) && /Total 100(\.00)?%/.test(t3), t3.slice(0, 300));
+  const dp = await page.evaluate(() => [DEC('pct'), [...document.querySelectorAll('.uptryi')].map(i => i.value)]);
+  ok('Try in formula: amounts shown with the decimals set in Settings (small ones with 2)', dp[1].every(v => { const n = +v, d = (v.split('.')[1] || '').length; return d <= Math.max(dp[0], 2); }) && dp[1].filter(v => +v >= 1 && (v.split('.')[1] || '').length > dp[0]).length <= 1, JSON.stringify(dp));
+  ok('Try in formula: shown amounts add up to exactly 100', Math.abs(dp[1].reduce((t, v) => t + +v, 0) - 100) < 1e-6, String(dp[1].reduce((t, v) => t + +v, 0)));
+  ok('Try in formula: Find lowest cost gives 100% within the standard', /OK:/.test(t3) && /Total 100(\.0+)?%/.test(t3), t3.slice(0, 300));
   await page.click('#modalBox [data-act="upTryRes"]'); await page.fill(`.uptryi[data-k="${k}"]`, '0');
   const t2 = await page.textContent('#upTryOut');
   if (process.env.QASHOT) await page.screenshot({ path: process.env.QASHOT });
