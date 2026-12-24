@@ -21,7 +21,7 @@ function psMember(no){ try{ if(window.PS_GA&&window.gtag) gtag('set','user_prope
 function psTrack(name,params){ try{ if(window.PS_GA&&window.gtag) gtag('event',name,Object.assign({page_path:location.pathname,send_to:PS_GA},params||{})); }catch(e){} }
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PathwaySolution V4.41 · Feed Formulation</title>
+<title>PathwaySolution V4.42 · Feed Formulation</title>
 <link rel="icon" href="favicon.ico?v=3" sizes="any">
 <link rel="icon" type="image/png" href="icons/icon-32.png?v=3">
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=3">
@@ -1520,7 +1520,7 @@ const CAT_KO={'곡물·박류':'Grains & meals','미네랄':'Minerals','아미�
 const migrate=d=>{(d.ingredients||[]).forEach(g=>{if(CAT_KO[g.cat])g.cat=CAT_KO[g.cat];if(CAT_KO[g.sub])g.sub=CAT_KO[g.sub]; g.nut=g.nut||{}; if(/^l-?meth/i.test(g.name||'')&&g.nut.Met==null&&g.nut.MC>=90) g.nut.Met=g.nut.MC; if(/^l-?lys/i.test(g.name||'')&&g.nut.Lys==null) g.nut.Lys=78;}); ensureSettings(d); return d;};
 const LSKEY='pathwaysolution.data.v1', OLDKEY='feedFormulation.data.en.v1';
 const TRASH_DAYS=15;
-const APP_VERSION='4.41', APP_BUILD='2026-12-24', DATA_SCHEMA=2;
+const APP_VERSION='4.42', APP_BUILD='2026-12-24', DATA_SCHEMA=2;
 const IS_GAS=(()=>{ try{ return !!(window.google&&google.script&&google.script.run); }catch(e){ return false; } })();
 if(IS_GAS) document.documentElement.classList.add('nosess');
 const psShell=()=>{ document.documentElement.classList.toggle('nosess',IS_GAS&&!psSess.no); if(document.getElementById('saveState')) renderSaveState(); };
@@ -4766,7 +4766,7 @@ const UP_LEVELS=[['L1','Auto Formula','Get formula suggestions and least-cost fo
 const UP_OPT={animal:['Broiler','Layer','Breeder','Sonali','Duck','Swine','Dairy cattle','Beef cattle','Goat','Fish','Shrimp','Other'],
   stage:['Pre-starter','Starter','Grower','Finisher','Pre-lay','Layer phase 1','Layer phase 2','Lactation','Other'],
   target:['FCR','Feed cost','Growth / weight gain','Egg production','Nutrient balance','Ingredient change','Other']};
-const UP_EXT=['xlsx','xls','csv','txt'], UP_MAX=2*1024*1024, UP_ACTS=['upRetry','upGoNew','upBanX','upFilt','upStatusSet','upView','upTab','upApplyAll','upResAdd','upResDel','upLevel','upPick','upClear','upSend','upAgain','upRefresh','upOpen','upAnswer','upApply','upDecline','upTry','upTryBack','upTrySave','upTryAdd','upTrySent','upTryRes','upRefAdd','upRefOk','upRefNo','upTryOpt'];
+const UP_EXT=['xlsx','xls','csv','txt'], UP_MAX=2*1024*1024, UP_ACTS=['upRetry','upGoNew','upBanX','upFilt','upStatusSet','upView','upTab','upApplyAll','upResAdd','upResDel','upLevel','upPick','upClear','upSend','upAgain','upRefresh','upOpen','upAnswer','upApply','upDecline','upTry','upTryBack','upTrySave','upTryAdd','upTryRes','upRefAdd','upRefOk','upRefNo','upTryOpt'];
 const UP_DECLINE=['Too expensive','Nutrient concern','Ingredient not available','Not practical','Other'];   // V4.34: same list as the server
 const UP_RULE='Only Excel and text (memo) files up to 2 MB are accepted. If your file is larger, contains large images, or is a PDF, please contact us separately.';
 const upS=()=>ui.up||(ui.up={level:'',file:null,matrix:null,slot:'file',text:'',note:'',animal:'',stage:'',target:'',busy:false,done:null,err:''});
@@ -4977,7 +4977,7 @@ function upResHtml(x,r,i,admin){
       ${admin?'':dec?`<span class="upst ${dec==='Applied'?'ok':'no'}">${esc(dec)}</span>`:`<span class="sp"></span><button class="btn sm pri" data-act="upApply" data-id="${esc(x.id)}" data-i="${i}">${svgI('check')} Apply</button><button class="btn sm" data-act="upDecline" data-id="${esc(x.id)}" data-i="${i}">Decline</button>`}${admin&&dec?`<span class="upst ${dec==='Applied'?'ok':'no'}">${esc(dec)}</span>`:''}<button class="btn sm" data-act="upTry" data-id="${esc(x.id)}" data-i="${i}" title="Open this result as a trial: change the % and see the nutrients and cost. Nothing is saved unless you choose to.">${svgI('calc')} Try in formula</button></div>
     <div class="upresb">${pts.length?`<ul class="upsum">${pts.map(([k,l])=>`<li><b>${l}:</b> ${esc(sm[k])}</li>`).join('')}</ul>`:''}
       ${upCmpTable(r,admin)}</div>
-    ${miss.length?`<p class="neg small">Not in your RM Matrix, left out when applied: ${miss.map(m=>esc(m.name)).join(', ')}</p>`:''}</div>`;
+    ${miss.length?`<p class="small muted">Not in your RM Matrix: ${miss.map(m=>esc(m.name)).join(', ')} – added with ${UP_REF_LBL.toLowerCase()} when you apply.</p>`:''}</div>`;
 }
 /* the whole answer: points, then the result formulas as tabs (one at a time) */
 function upAnsHtml(x,admin){
@@ -5334,8 +5334,7 @@ async function upAct(a,b){
       T.extra=T.extra.filter(x=>x!==g); w.key=n.id; delete w.ref; toast(g.name+' added to your RM Matrix'); }
     upTryModal(); return; }
   if(a==='upRefNo'){ const w=ui.upTry&&ui.upTry.rows[+b.dataset.k]; if(w){ delete w.confirm; upTryModal(); } return; }
-  if(a==='upTrySent'||a==='upTryRes'||a==='upTryAdd'){ const T=ui.upTry; if(!T) return;
-    if(a==='upTrySent'){ const w=T.rows[+b.dataset.k]; if(w) w.t=w.sent||0; }
+  if(a==='upTryRes'||a==='upTryAdd'){ const T=ui.upTry; if(!T) return;
     if(a==='upTryRes') T.rows.forEach(w=>{ w.t=w.ans||0; });
     if(a==='upTryAdd'){ const v=(document.getElementById('upTryIng')||{}).value; if(!v) return; T.rows.push({key:v,name:ing(v).name,sent:null,ans:null,t:0}); }
     upTryModal(); return; }
@@ -5349,20 +5348,25 @@ async function upAct(a,b){
     ui.upTry=null; closeModal(); commit(); toast('Saved as a new formula: '+(nf?nf.name:'')); return; }
   if(a==='upApply'||a==='upDecline'||a==='upApplyAll'){ const id=b.dataset.id, D=upL.det[id], rs=upRes(D); if(!rs.length||upL.busy) return;
     const x=upL.list.items.find(y=>y.id===id), dec=upDecs(x), back=()=>upViewModal(id);
-    const decide=async(choice,index,after,reason)=>{ upL.busy=true; try{ const y=await gas('psUploadDecide',Object.assign(index==null?{id,decision:choice}:{id,decision:choice,index},reason?{reason}:{})); const L=upL.list.items, k=L.findIndex(z=>z.id===id);
+    // V4.42: on Apply, ingredients not in the RM Matrix are added to it with the default values (no price), so the formula stays 100%
+    const addDefaults=async names=>{ if(!names.length) return []; const R=await upRefFetch(names), out=[];
+      Object.values(R).forEach(g=>{ if(S.ingredients.some(x=>x.name.toLowerCase()===g.name.toLowerCase())) return;
+        S.ingredients.push({id:uid('I'),name:g.name,cat:g.cat,supplier:'',price:0,nut:{...g.nut},refSrc:g.refSrc}); out.push(g.name); }); return out; };
+    const decide=async(choice,index,after,reason,defs)=>{ upL.busy=true; try{ if(choice==='applied'&&defs&&defs.length){ const got=await addDefaults(defs); if(got.length) toast('Added to your RM Matrix with default values: '+got.join(', ')); } const y=await gas('psUploadDecide',Object.assign(index==null?{id,decision:choice}:{id,decision:choice,index},reason?{reason}:{})); const L=upL.list.items, k=L.findIndex(z=>z.id===id);
         if(k>=0) L[k]=Object.assign({},L[k],y); if(after) after(); }catch(e){ upL.busy=false; infoBox('Could not save your choice',esc(e.message)); render(); return; } upL.busy=false; render(); back(); };
     const missOf=F=>F.items.filter(i=>i.pct>0&&!ing(i.key)&&!upFindIng(i)).map(i=>esc(i.name));
     if(a==='upApplyAll'){ const idx=dec.map((v,i)=>v?-1:i).filter(i=>i>=0); if(!idx.length) return;
-      confirmBox(`Apply ${idx.length} formulas?`,`Added to your formulas as new formulas:<br>${idx.map(i=>`<b>${esc(upApplyName(x,rs[i]))}</b>`).join('<br>')}<br>Your other formulas do not change.`,'Apply all',
-        ()=>decide('applied',null,()=>{ idx.forEach(i=>upApplyFormula(rs[i].formula,id,rs[i])); commit(); toast(`Added ${idx.length} formulas to your formulas`); }),false); return; }
+      const mAll=[...new Set(idx.flatMap(i=>rs[i].formula.items.filter(it=>it.pct>0&&!ing(it.key)&&!upFindIng(it)).map(it=>String(it.name))))];
+      confirmBox(`Apply ${idx.length} formulas?`,`Added to your formulas as new formulas:<br>${idx.map(i=>`<b>${esc(upApplyName(x,rs[i]))}</b>`).join('<br>')}<br>Your other formulas do not change.${mAll.length?`<br><span class="small">Not in your RM Matrix, added to it with ${UP_REF_LBL.toLowerCase()} where available (no price – enter it in Library): ${mAll.map(esc).join(', ')}</span>`:''}`,'Apply all',
+        ()=>decide('applied',null,()=>{ idx.forEach(i=>upApplyFormula(rs[i].formula,id,rs[i])); commit(); toast(`Added ${idx.length} formulas to your formulas`); },null,mAll),false); return; }
     const i=Math.min(+b.dataset.i||0,rs.length-1), F=rs[i].formula, idx=rs.length>1?i:null;
     if(a==='upDecline'){ confirmBox('Decline this result?',`<b>${esc(upApplyName(x,rs[i]))}</b> is not added to your formulas. You can still read the answer.</p>
         <p class="small"><b>Why?</b> <span class="updecc">${UP_DECLINE.map((c,k)=>`<label><input type="radio" name="upDecC" value="${esc(c)}" ${k===0?'checked':''}> ${esc(c)}</label>`).join('')}</span>
         <input id="upDecN" class="pkq" maxlength="200" placeholder="A short note (optional)" autocomplete="off">`,'Decline',()=>{ const c=(document.querySelector('input[name=upDecC]:checked')||{}).value||'Other', n=(document.getElementById('upDecN')||{}).value||'';
           decide('declined',idx,null,{c,n:n.trim()}); }); return; }
     const miss=missOf(F);
-    confirmBox('Apply to my formulas?',`<b>${esc(upApplyName(x,rs[i]))}</b> is added to your formulas as a new formula with ${F.items.length} ingredients. Your other formulas do not change.${miss.length?`<br><span class="neg">Not in your RM Matrix, left out: ${miss.join(', ')}</span>`:''}`,'Apply',
-      ()=>decide('applied',idx,()=>{ upApplyFormula(F,id,rs[i]); commit(); toast('Added to your formulas: '+upApplyName(x,rs[i])); }),false);
+    confirmBox('Apply to my formulas?',`<b>${esc(upApplyName(x,rs[i]))}</b> is added to your formulas as a new formula with ${F.items.length} ingredients. Your other formulas do not change.${miss.length?`<br><span class="small">Not in your RM Matrix, added to it with ${UP_REF_LBL.toLowerCase()} where available (no price – enter it in Library): ${miss.join(', ')}</span>`:''}`,'Apply',
+      ()=>decide('applied',idx,()=>{ upApplyFormula(F,id,rs[i]); commit(); toast('Added to your formulas: '+upApplyName(x,rs[i])); },null,F.items.filter(it=>it.pct>0&&!ing(it.key)&&!upFindIng(it)).map(it=>String(it.name))),false);
     return; }
   if(a==='upSend'){
     if(u.busy) return;

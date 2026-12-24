@@ -336,6 +336,7 @@ test('UI: Ask Pathway – choose level, file rules, send, confirmation', { skip:
             if (fn === 'psUploadSend') { R.unshift({ id: 'U' + R.length, at: Date.now(), level: a[1].level, file: a[1].file ? a[1].file.name : 'pasted-formula.txt', status: 'Received', hasFormula: false, decision: '' });
               ok({ id: 'UABC', left: 4, email: true, level: a[1].level === 'L2' && !a[1].matrix ? 'L1' : a[1].level }); }
             else if (fn === 'psUploadList') ok({ admin: false, items: R });
+            else if (fn === 'psRefDefaults') ok({ items: a[1].names.map(n => ({ name: n, found: false, nut: {}, missing: [] })), note: '' });
             else if (fn === 'psUploadGet') { const x = R.find(y => y.id === a[1]); ok(Object.assign({}, x, x.formulas > 1 ? { results: window.__res } : { formula: window.__fx })); }
             else if (fn === 'psUploadDecide') { const x = R.find(y => y.id === a[1].id), n = x.formulas || 1, d = a[1].decision === 'applied' ? 'Applied' : 'Declined';
               x.decisions = x.decisions || Array(n).fill(''); if (a[1].index != null) x.decisions[a[1].index] = d; else x.decisions = x.decisions.map(v => v || d);
@@ -436,7 +437,7 @@ test('UI: Ask Pathway – choose level, file rules, send, confirmation', { skip:
     assert.strictEqual(await page.$('#upBan'), null, 'the notice is gone once read');
     assert.match(await page.textContent('#modalBox'), /Try this one\..*Starter AI.*Unobtainium.*not in your list/s);
     await page.click('#modalBox [data-act="upApply"]');
-    assert.match(await page.textContent('#modal'), /Not in your RM Matrix, left out: Unobtainium/);
+    assert.match(await page.textContent('#modal'), /Not in your RM Matrix, added to it with internal data – recommended default values where available.*Unobtainium/);
     await page.click('#modal [data-act="mOk"]');
     await page.waitForFunction(() => S.formulas.length > 0 && / – /.test(S.formulas[0].name));
     const nf = await page.evaluate(() => S.formulas[0]);

@@ -1,5 +1,17 @@
 # PathwaySolution changelog
 
+## V4.42 (2026-12-24)
+
+Review pass after the day's updates:
+- **Apply keeps the formula whole.** An ingredient of the answer that is not in the member's RM Matrix is added to it on Apply, with internal data – recommended default values where available. It has no price, so the price is entered in Library. The confirmation says so. Before, it was left out and the formula no longer added up to 100%.
+- Dead code removed: the old click-to-copy action of the Uploaded column.
+- **Checked, no change needed:**
+  - Every sheet write on the server runs under the script lock (requests, answers, decisions, the Gmail draft check), so the draft trigger and a publish from the app cannot write at the same time.
+  - A choice (Apply / Decline) is blocked while one is being saved.
+  - Members never receive other members' prices, the reference tables or upload IDs (the team's view alone carries the member's package data).
+  - Uploads are checked for type and size (2 MB) in the page and on the server.
+- **Size:** index.html is 696 KB, 214 KB as served (gzip). The largest parts are the breed guides (46 KB) and the start-up data (10 KB). A page load makes no server call before sign-in.
+
 ## V4.41 (2026-12-24)
 
 - **Default values work without a click, with ±5%.** An ingredient missing from the member's RM Matrix gets default values in the automatic review, Try in formula and Find lowest cost.
