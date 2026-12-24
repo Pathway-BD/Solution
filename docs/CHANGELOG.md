@@ -1,5 +1,26 @@
 # PathwaySolution changelog
 
+## V4.41 (2026-12-24)
+
+- **Default values work without a click, with ±5%.** An ingredient missing from the member's RM Matrix gets default values in the automatic review, Try in formula and Find lowest cost.
+  - It stays at the amount sent.
+  - A nutrient outside the standard by no more than 5% of what the default ingredients add is accepted; beyond that the request goes to review as before. Values that rely on defaults show "≈" with ±5% in the tooltip.
+  - If a needed default value is missing, the request goes to review.
+  - The answer text says when defaults were used. "Add to my matrix" stays.
+- **One name for the source:** members see only "Internal data – recommended default values". The team (admin) still sees the actual table and whether the reference file was found.
+- **Reference file location:** the server now finds "…Matrix_reference_….xlsx" or "feedtables_reference_…" in PathwaySolution_V4_members itself (or its folder Reference), newest first.
+  - A Google Sheet is read directly.
+  - An .xlsx is turned into a Google Sheet once (Advanced Drive service), and the result is cached for 6 hours.
+- **Answer card: Uploaded | Proposed | Diff.** The table compares the formula sent with the proposal. The Uploaded column has a light grey shade, also in Try in formula (both tables).
+- **Uploaded formula not available:** the column stays, headed "Uploaded (N/A)" with N/A in each cell, under a clear notice at the top of the card and of Try in formula.
+- **Apply, Decline and Try in formula stay on one line.** On a narrow screen the labels shrink instead of wrapping.
+- **Same rule everywhere:** Try in formula now checks what must stay as sent (premix, additive, default values, soda without a Library limit), and lets minerals and amino acids go down to half, exactly like the automatic review. L-lysine 0.21 → 0.19 is no longer flagged.
+- **Navigation:**
+  - AI Review in the side menu always opens the form, and only the current item is highlighted.
+  - The folder tabs "AI Review | My requests" are gone; the side menu is the one way to switch.
+  - The address shows the page (#upload, #myreq…), so the browser's Back and Forward move between pages.
+- **Server change:** Board.gs.
+
 ## V4.40 (2026-12-24)
 
 - **Try in formula: Uploaded values are display only.** Clicking one no longer copies it into Trial.
