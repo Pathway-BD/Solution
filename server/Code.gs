@@ -971,6 +971,7 @@ function psTrialSignup(p) {
  *    choline chloride and soda are raw materials here (Minerals), priced like the others;
  *  - raw-material prices: the test account's price (or the master's) moved 5–10 % up or down.
  *  Returns {priced, total, noPrice: [names]}. */
+const TRIAL_ONE_OF = [[/sodibicurb|\bsoda\b|bi\s*-?\s*carb|bicarbonate|nahco3/i, 'Sodium Bicarbonate (Soda)'], [/choline/i, 'Choline Chloride']];
 function trialSeed_(m, file) {
   const props = PropertiesService.getScriptProperties(), want = String(props.getProperty('PS_TRIAL_PRICES_FROM') || '').trim().toLowerCase();
   const src = allMembers_().filter(function (x) { return x.no !== MASTER_NO && !x.trial && x.no !== m.no; })
@@ -978,7 +979,9 @@ function trialSeed_(m, file) {
   const base = {};
   if (src) try {
     const se = JSON.parse(readText_(newestJson_(DriveApp.getFolderById(src.folderId)))), sd = se.data || se;
-    (sd.ingredients || []).forEach(function (g) { if (+g.price > 0 && (!isAdditive_(g) || commodity_(g.name)) && (!g.cur || g.cur === 'BDT')) base[normIng_(g.name)] = +g.price; });
+    (sd.ingredients || []).forEach(function (g) { if (+g.price > 0 && (!isAdditive_(g) || commodity_(g.name)) && (!g.cur || g.cur === 'BDT')) {
+      base[normIng_(g.name)] = +g.price;
+      TRIAL_ONE_OF.forEach(function (q) { if (q[0].test(g.name) && base['#' + q[1]] == null) base['#' + q[1]] = +g.price; }); } });
   } catch (e) { Logger.log('Trial price source ' + src.no + ': ' + e); }
   const f = file || newestJson_(DriveApp.getFolderById(m.folderId));
   const env = JSON.parse(readText_(f)), d = env.data || env;
@@ -988,7 +991,18 @@ function trialSeed_(m, file) {
   d.archive = (d.archive || []).filter(function (a) { return bd[a.fid]; });
   // additives: one entry per Pathway product, canonical name, no price; duplicates point to the kept one
   const keep = {}, swap = {};
-  d.ingredients = (d.ingredients || []).filter(function (g) {
+  // V4.48.1: one sodium bicarbonate and one choline chloride (the master has "Sodium Bi carb" next to "Sodibicurb / Soda"):
+  // the one the default formulas use stays, with a clear name; the others point to it
+  const usedIng = {}; d.formulas.forEach(function (x) { (x.items || []).forEach(function (it) { usedIng[it.ing] = true; }); });
+  TRIAL_ONE_OF.forEach(function (q) {
+    const hit = (d.ingredients || []).filter(function (g) { return !g.premixId && q[0].test(g.name || ''); });
+    if (!hit.length) return;
+    const k = hit.filter(function (g) { return usedIng[g.id]; })[0] || hit[0];
+    k.name = q[1]; k.cat = 'Minerals'; delete k.sub;
+    hit.forEach(function (g) { if (g !== k) swap[g.id] = k.id; });
+  });
+  d.ingredients = (d.ingredients || []).filter(function (g) { return !swap[g.id]; });
+  d.ingredients = d.ingredients.filter(function (g) {
     if (!isAdditive_(g)) return true;
     if (commodity_(g.name)) { g.cat = 'Minerals'; delete g.sub; return true; }   // choline chloride, soda: raw materials
     const op = OUR_PRODUCTS.filter(function (q) { return q[0].some(function (k) { return normIng_(g.name).indexOf(k) === 0; }); })[0];
@@ -1004,7 +1018,7 @@ function trialSeed_(m, file) {
   const byId = {}, noPrice = []; let n = 0;
   d.ingredients.forEach(function (g) {
     if (isAdditive_(g) || g.premixId) { g.price = 0; byId[g.id] = 0; return; }
-    const b = base[normIng_(g.name)] != null ? base[normIng_(g.name)] : (!g.cur || g.cur === 'BDT' ? +g.price : 0);
+    const b = base[normIng_(g.name)] != null ? base[normIng_(g.name)] : base['#' + g.name] != null ? base['#' + g.name] : (!g.cur || g.cur === 'BDT' ? +g.price : 0);
     if (!(b > 0)) { g.price = 0; delete g.cur; byId[g.id] = 0; noPrice.push(g.name); return; }
     const r = (0.05 + Math.random() * 0.05) * (Math.random() < 0.5 ? -1 : 1);
     g.price = Math.round(b * (1 + r) * 100) / 100; delete g.cur; delete g.est; g.source = 'Trial – indicative price'; byId[g.id] = g.price; n++;

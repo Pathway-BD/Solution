@@ -95,12 +95,14 @@ function server() {
     { id: 'XEN', name: 'Other Brand Enzyme', cat: 'Enzymes', price: 500, nut: {} },
     { id: 'EP1', name: 'Endopower Plus', cat: 'Enzymes', price: 0, nut: {} }, { id: 'EP2', name: 'Edopower Plus', cat: 'Enzymes', price: 0, nut: {} },
     { id: 'YU', name: 'Yeamuneup', cat: 'Additives', price: 0, nut: {} }, { id: 'LIP2', name: 'Lipidol plus ', cat: 'Additives', price: 0, nut: {} },
-    { id: 'CHO', name: 'Choline Chloride 60%', cat: 'Additives', price: 0, nut: {} }],
+    { id: 'CHO', name: 'Choline Chloride 60%', cat: 'Additives', price: 0, nut: {} },
+    { id: 'SBC', name: 'Sodium Bi carb', cat: 'Minerals', price: 0, nut: { Na: 27 } }],
     [{ id: 'W1', name: 'Layer (working)', items: [{ ing: 'MZ', pct: 60 }, { ing: 'EP2', pct: 0.05 }] }]);
   addMember('ahmed-test', 'Ahmed test', [
     { id: 'MZ', name: 'Maize', cat: 'Grains & meals', price: 40, nut: {} },
     { id: 'SBM', name: 'Soya Meal', cat: 'Grains & meals', price: 70, nut: {} },
-    { id: 'CHO', name: 'Choline Chloride 60%', cat: 'Additives', price: 250, nut: {} }]);
+    { id: 'CHO', name: 'Choline Chloride 60%', cat: 'Additives', price: 250, nut: {} },
+    { id: 'SBC', name: 'Sodium Bi carb', cat: 'Minerals', price: 120, nut: {} }]);
   props.admin = JSON.stringify(Object.assign(ctx.hashPw_('admin-pass', 1), {}));
   return { ctx, props, mails, root, folders, files, uploads, book };
 }
@@ -126,7 +128,14 @@ test('Trial account: made by the administrator with indicative prices, our addit
   assert.strictEqual(new Set(adds).size, adds.length, 'no duplicates: ' + adds.join(', '));
   assert.ok(!adds.some(n => /edopower|yeamuneup|choline/i.test(n)), adds.join(', '));
   assert.ok(adds.includes('Endopower Plus') && adds.includes('Yeamune-Up') && adds.includes('Lipidol Plus'));
-  const ch = g('Choline Chloride 60%'); assert.ok(ch && ch.cat === 'Minerals' && Math.abs(ch.price / 250 - 1) >= 0.0499, JSON.stringify(ch));
+  // one sodium bicarbonate: the one the default formulas use, with a clear name and a test-based price; formulas point to it
+  const soda = d.ingredients.filter(x => /sodibicurb|soda|bi\s*carb|bicarbonate/i.test(x.name));
+  assert.strictEqual(soda.length, 1, soda.map(x => x.name).join(', '));
+  assert.ok(soda[0].name === 'Sodium Bicarbonate (Soda)' && soda[0].cat === 'Minerals' && Math.abs(soda[0].price / 120 - 1) >= 0.0499, JSON.stringify(soda[0]));
+  const ids = new Set(d.ingredients.map(x => x.id));
+  assert.ok(d.formulas.every(f => (f.items || []).every(it => ids.has(it.ing))), 'every formula item points to an ingredient that exists');
+  assert.ok(d.formulas.some(f => (f.items || []).some(it => it.ing === soda[0].id)), 'the default formulas use the one soda');
+  const ch = g('Choline Chloride'); assert.ok(ch && ch.cat === 'Minerals' && Math.abs(ch.price / 250 - 1) >= 0.0499, JSON.stringify(ch));
   assert.ok(r.seed && r.seed.priced >= 3 && Array.isArray(r.seed.noPrice) && r.seed.noPrice.length === r.seed.total - r.seed.priced);
   // re-seed: starts the data again, keeps the old file as a backup
   const tok = { token: adm };
@@ -257,4 +266,16 @@ test('Re-seed: a browser that still holds the old data file gets the new data (T
   const bk = dir.subs.find(x => x.name === 'Backups'); assert.ok(bk && bk.files.length === 2);
   // saving the old data back to the old file is refused (no silent overwrite of the new data)
   assert.throws(() => C.psSave(sess, { id: oldId, baseToken: 'x', force: true, text: JSON.stringify({ app: 'PathwaySolution', data: env.data }) }), /File not found|replaced/);
+});
+
+test('Default values: "Sodibicurb / Soda" and other soda names find sodium bicarbonate (Na 27.37 %)', () => {
+  const S = server(), C = S.ctx;
+  ['Sodibicurb / Soda', 'Sodium Bi carb', 'Sodium Bicarbonate (Soda)', 'Soda', 'sodi bicarb', 'NaHCO3'].forEach(n => assert.strictEqual(C.refAlias_(n), 'sodium bicarbonate', n));
+  assert.strictEqual(C.refAlias_('Soya meal 46%'), 'soybean meal');
+  C.refLab_ = () => ({}); C.refFeedtables_ = () => ({ rows: [] });
+  const adm = C.psLogin('admin', 'admin-pass').token;
+  const r = C.psRefDefaults({ token: adm }, { names: ['Sodibicurb / Soda', 'Salt'] });
+  const [soda, salt] = r.items;
+  assert.ok(soda.found && soda.nut.Na === 27.37 && soda.mineral && soda.missing.length === 0, JSON.stringify(soda));
+  assert.ok(salt.found && salt.nut.Na === 39.34 && salt.nut.Cl === 60.66, JSON.stringify(salt));
 });
