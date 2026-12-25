@@ -143,7 +143,8 @@ function psOpen(sess, p) {
   p = p || {};
   const out = { user: c.admin ? 'admin' : c.member.no, folder: c.member.no + ' · ' + c.member.name, file: null, text: null };
   let f = null;
-  if (p.id) { try { f = fileIn_(c.folder, p.id); if (f.isTrashed()) f = null; } catch (e) { f = null; } }
+  // V4.47.1: a file that is no longer a .json data file (a re-seed backup, a renamed copy) is not opened: the newest data file is
+  if (p.id) { try { f = fileIn_(c.folder, p.id); if (f.isTrashed() || !/\.json$/i.test(f.getName())) f = null; } catch (e) { f = null; } }
   if (f) {
     out.file = metaFast_(f);
     if (out.file.token !== String(p.token || '')) { out.text = readText_(f); out.file = metaOf_(f, out.text); }
@@ -188,6 +189,7 @@ function psSave(sess, req) {
     let f;
     if (req.id) {
       f = fileIn_(c.folder, req.id);
+      if (!/\.json$/i.test(f.getName())) throw new Error('This data was replaced on the server. Please reload the page to open the current data.');   // V4.47.1
       if (!req.force) {
         const cur = metaFast_(f);
         if (cur.token !== req.baseToken) return { ok: false, conflict: true, file: cur };
@@ -892,11 +894,18 @@ function psAdminTrial(sess, p) {
     return { members: adminList_() };
   }
   if (p.op === 'reseed') {   // V4.45.1: start the trial's data again (the old file is kept as a .bak in its folder)
-    const folder = DriveApp.getFolderById(m.folderId), old = newestJson_(folder);
-    if (old) old.setName('data.before-reseed-' + Date.now() + '.bak');
+    // V4.47.1: every data file of the account moves to the subfolder "Backups" (kept, not deleted), so no browser can open
+    // or save an old one again; then one new data.json is made and seeded
+    const folder = DriveApp.getFolderById(m.folderId), bit = folder.getFoldersByName('Backups'), bk = bit.hasNext() ? bit.next() : folder.createFolder('Backups');
+    const old = [], it = folder.getFiles();
+    while (it.hasNext()) { const x = it.next(); if (/\.(json|bak)$/i.test(x.getName()) && !x.isTrashed()) old.push(x); }
+    const stampMs = Date.now();
+    old.forEach(function (x) { x.setName(x.getName().replace(/\.(json|bak)$/i, '') + '.before-reseed-' + stampMs + '.bak'); x.moveTo(bk); });
     const now = Date.now(), text = stamp_(memberStartText_({ from: 'master' }), m.no, 'admin', now);
-    folder.createFile('data.json', text, 'application/json').setDescription(JSON.stringify({ savedBy: 'admin', savedAt: now, size: text.length }));
-    const seed = trialSeed_(m);
+    const nf = folder.createFile('data.json', text, 'application/json');
+    nf.setDescription(JSON.stringify({ savedBy: 'admin', savedAt: now, size: text.length }));
+    const seed = trialSeed_(m, nf);
+    try { CacheService.getScriptCache().remove('ls:' + m.no.toLowerCase()); } catch (e) {}
     return { members: adminList_(), reseeded: m.no, seed: seed };
   }
   if (p.op === 'convert') {
@@ -962,7 +971,7 @@ function psTrialSignup(p) {
  *    choline chloride and soda are raw materials here (Minerals), priced like the others;
  *  - raw-material prices: the test account's price (or the master's) moved 5–10 % up or down.
  *  Returns {priced, total, noPrice: [names]}. */
-function trialSeed_(m) {
+function trialSeed_(m, file) {
   const props = PropertiesService.getScriptProperties(), want = String(props.getProperty('PS_TRIAL_PRICES_FROM') || '').trim().toLowerCase();
   const src = allMembers_().filter(function (x) { return x.no !== MASTER_NO && !x.trial && x.no !== m.no; })
     .filter(function (x) { return want ? (x.no.toLowerCase() === want || x.name.toLowerCase() === want) : /test/i.test(x.no + ' ' + x.name); })[0];
@@ -971,7 +980,7 @@ function trialSeed_(m) {
     const se = JSON.parse(readText_(newestJson_(DriveApp.getFolderById(src.folderId)))), sd = se.data || se;
     (sd.ingredients || []).forEach(function (g) { if (+g.price > 0 && (!isAdditive_(g) || commodity_(g.name)) && (!g.cur || g.cur === 'BDT')) base[normIng_(g.name)] = +g.price; });
   } catch (e) { Logger.log('Trial price source ' + src.no + ': ' + e); }
-  const folder = DriveApp.getFolderById(m.folderId), f = newestJson_(folder);
+  const f = file || newestJson_(DriveApp.getFolderById(m.folderId));
   const env = JSON.parse(readText_(f)), d = env.data || env;
   // formulas: the Bangladesh defaults only
   const bd = {}; BD_DEFAULTS.formulas.forEach(function (x) { bd[x.id] = true; });
