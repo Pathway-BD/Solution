@@ -41,7 +41,8 @@ function server() {
   const mkFile = (name, text, parent) => {
     const f = { id: 'file' + (++seq), name, text: String(text), parent, upd: seq,
       getId: () => f.id, getName: () => f.name, isTrashed: () => false, getLastUpdated: () => new Date(f.upd), getSize: () => f.text.length,
-      getBlob: () => ({ getDataAsString: () => f.text }), setContent: t => { f.text = t; f.upd = ++seq; return f; }, setDescription: () => f, setName: n => { f.name = n; return f; },
+      getBlob: () => ({ getDataAsString: () => f.text }), setContent: t => { f.text = t; f.upd = ++seq; return f; }, setDescription: d => { f.desc = d; return f; }, getDescription: () => f.desc || '', setName: n => { f.name = n; return f; },
+      getParents: () => iter([folders[f.parent]]),
       moveTo: dest => { folders[f.parent].files = folders[f.parent].files.filter(x => x !== f); dest.files.push(f); f.parent = dest.id; return f; } };
     files[f.id] = f; return f;
   };
@@ -131,7 +132,7 @@ test('Trial account: made by the administrator with indicative prices, our addit
   const tok = { token: adm };
   const dir = S.folders[C.memberByNo_(r.no).folderId];
   const rs = C.psAdminTrial(tok, { op: 'reseed', no: r.no });
-  assert.strictEqual(rs.reseeded, r.no); assert.ok(dir.files.some(f => /\.bak$/.test(f.name)));
+  assert.strictEqual(rs.reseeded, r.no); assert.ok(dir.subs.find(x => x.name === 'Backups').files.some(f => /\.bak$/.test(f.name)));
   assert.ok(dataOf(S, r.no).formulas.every(f => /^BD_/.test(f.id)));
   // first sign-in starts the clock
   const L = C.psLogin(r.no, r.password);
@@ -228,4 +229,32 @@ test('Try free for 7 days: a visitor makes a trial account; name, company and em
   assert.match(mail.subject, /^\[PS Trial\] New self-serve trial: TR\d{4} Rahim Feeds/); assert.ok(!mail.body.includes(r.password), 'the password is never mailed');
   assert.throws(() => C.psTrialSignup({ name: 'Rahim again', company: 'Other', email: 'rahim@example.com' }), /already made with this email/);
   const L = C.psLogin(r.no, r.password); assert.strictEqual(L.member.trial.left, 7);
+});
+
+test('Re-seed: a browser that still holds the old data file gets the new data (TR1114: old file opened again)', { timeout: 60000 }, () => {
+  const S = server(), C = S.ctx;
+  const adm = C.psLogin('admin', 'admin-pass').token;
+  const r = C.psAdminTrial({ token: adm }, { op: 'create', name: 'Stale Browser' });
+  const dir = S.folders[C.memberByNo_(r.no).folderId], sess = { token: adm, no: r.no };
+  // the state before the fix: the open data file has extra working formulas, and an earlier re-seed left a .bak in the folder
+  const cur = C.newestJson_(dir), env = JSON.parse(cur.text);
+  env.data.formulas.push({ id: 'W1', name: 'Layer (working)', items: [] }, { id: 'W2', name: 'Deshi Meat', items: [] });
+  cur.setContent(JSON.stringify(env));
+  const oldBak = dir.createFile('data.before-reseed-1.bak', JSON.stringify(env));
+  const oldId = cur.getId();
+  // the page opens the file it had open last: before re-seed that is the old file
+  assert.strictEqual(C.psOpen(sess, { id: oldId, token: 'x' }).file.id, oldId);
+  // a .bak file is never opened, even by its id
+  assert.notStrictEqual(C.psOpen(sess, { id: oldBak.getId(), token: 'x' }).file.id, oldBak.getId());
+  C.psAdminTrial({ token: adm }, { op: 'reseed', no: r.no });
+  const o = C.psOpen(sess, { id: oldId, token: 'x' });
+  assert.notStrictEqual(o.file.id, oldId, 'the old file is not opened any more');
+  const d = JSON.parse(o.text).data;
+  assert.ok(d.formulas.length === 9 && d.formulas.every(f => /^BD_/.test(f.id)), d.formulas.map(f => f.name).join(', '));
+  assert.ok(!d.ingredients.some(g => ['Additives', 'Enzymes'].includes(g.cat) && /choline|soda|bicarb|edopower|yeamuneup/i.test(g.name)));
+  // only one data file is left in the folder; the old ones are kept in Backups
+  assert.deepStrictEqual(dir.files.map(f => f.name), ['data.json']);
+  const bk = dir.subs.find(x => x.name === 'Backups'); assert.ok(bk && bk.files.length === 2);
+  // saving the old data back to the old file is refused (no silent overwrite of the new data)
+  assert.throws(() => C.psSave(sess, { id: oldId, baseToken: 'x', force: true, text: JSON.stringify({ app: 'PathwaySolution', data: env.data }) }), /File not found|replaced/);
 });

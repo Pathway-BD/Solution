@@ -1,5 +1,13 @@
 # PathwaySolution changelog
 
+## V4.48 (2026-12-25)
+
+- **Fix – Re-seed showed the old data (TR1114).** The page opens the data file it had open last, by its id. Re-seed renamed the old file to .bak but left it in the member's folder, so the same old file was opened again (13 formulas, duplicate additives).
+  - The server now never opens a file that is not a .json data file, even by its id; it opens the newest data file instead. Saving to a replaced file is refused, so the old data cannot be written back.
+  - Re-seed moves every old data file of the account (and any .bak from before) to the subfolder "Backups" (kept, not deleted) and seeds the one new data.json directly.
+  - If the administrator has the account open, it reloads at once after Re-seed.
+- **Server change:** Code.gs. TR1114: run Re-seed once more after deploying (its earlier .bak copies go to Backups too).
+
 ## V4.47 (2026-12-25)
 
 - **"Try free for 7 days"** on the sign-in box: a visitor makes a trial account themselves (full name, company / farm and email, all required).
