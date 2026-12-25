@@ -1,5 +1,14 @@
 # PathwaySolution changelog
 
+## V4.47 (2026-12-25)
+
+- **"Try free for 7 days"** on the sign-in box: a visitor makes a trial account themselves (full name, company / farm and email, all required).
+  - The same trial as one the administrator makes: TRnnnn, 7 days from the first sign-in, AI Review up to 3, Bangladesh default formulas, indicative prices, our additives only with no price, "Request full account" at the end.
+  - The member number and password are shown once on the screen ("Copy both", "Sign in now"); they are never emailed.
+  - Limits: one account per email address (also any member who already has it), at most 5 in an hour and 15 in a day for everyone, and a hidden robot field.
+  - The administrator gets a mail "[PS Trial] New self-serve trial: TRnnnn <company>" (no password).
+- **Server change:** Code.gs.
+
 ## V4.46 (2026-12-24)
 
 Trial accounts, as set out (live check of V4.45):
