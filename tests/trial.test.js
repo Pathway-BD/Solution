@@ -213,3 +213,19 @@ test('Default values: plain "Soya" / "Soybean meal" is the regular meal, not the
   assert.strictEqual(C.refFind_(rows, al['soybean meal']).name, 'Soybean meal, oil < 5%, crude protein 46%');
   assert.strictEqual(C.refFind_(rows, al['full fat soya']).name, 'Soybean, full fat, extruded');
 });
+
+test('Try free for 7 days: a visitor makes a trial account; name, company and email required; one per email; the admin gets a mail', { timeout: 60000 }, () => {
+  const S = server(), C = S.ctx;
+  assert.throws(() => C.psTrialSignup({ name: 'Rahim', company: '', email: 'rahim@example.com' }), /company or farm/);
+  assert.throws(() => C.psTrialSignup({ name: 'Rahim', company: 'Rahim Feeds', email: 'not-an-email' }), /valid email/);
+  assert.throws(() => C.psTrialSignup({ name: 'Rahim', company: 'Rahim Feeds', email: 'r@example.com', website: 'x' }), /try again/i);
+  const r = C.psTrialSignup({ name: 'Rahim Uddin', company: 'Rahim Feeds', email: 'Rahim@Example.com' });
+  assert.match(r.no, /^TR\d{4}$/); assert.ok(r.password.length >= 8); assert.strictEqual(r.days, 7); assert.strictEqual(r.uploads, 3);
+  const m = C.memberByNo_(r.no);
+  assert.ok(m.trial && m.trial.self && m.trial.company === 'Rahim Feeds' && m.email === 'rahim@example.com');
+  assert.ok(dataOf(S, r.no).formulas.every(f => /^BD_/.test(f.id)), 'same trial data as one made by the administrator');
+  const mail = S.mails.at(-1);
+  assert.match(mail.subject, /^\[PS Trial\] New self-serve trial: TR\d{4} Rahim Feeds/); assert.ok(!mail.body.includes(r.password), 'the password is never mailed');
+  assert.throws(() => C.psTrialSignup({ name: 'Rahim again', company: 'Other', email: 'rahim@example.com' }), /already made with this email/);
+  const L = C.psLogin(r.no, r.password); assert.strictEqual(L.member.trial.left, 7);
+});

@@ -61,7 +61,7 @@ function doPost(e) {
       psCommentAdd: psCommentAdd, psCommentDelete: psCommentDelete,
       psRevisionAdd: psRevisionAdd,   // V4.10: suggested revision of a formula attached to a Free board post
       psUploadSend: psUploadSend,
-      psUploadList: psUploadList, psUploadGet: psUploadGet, psUploadAnswer: psUploadAnswer, psUploadDecide: psUploadDecide, psUploadSetStatus: psUploadSetStatus, psBdStandards: psBdStandards, psReviewDraftsNow: psReviewDraftsNow, psRefDefaults: psRefDefaults, psAdminTrial: psAdminTrial, psTrialRequest: psTrialRequest };   // V4.45: trial accounts   // V4.17: AI Review   // V4.16 (Board.gs): a member sends a file for review to the owner's Gmail
+      psUploadList: psUploadList, psUploadGet: psUploadGet, psUploadAnswer: psUploadAnswer, psUploadDecide: psUploadDecide, psUploadSetStatus: psUploadSetStatus, psBdStandards: psBdStandards, psReviewDraftsNow: psReviewDraftsNow, psRefDefaults: psRefDefaults, psAdminTrial: psAdminTrial, psTrialRequest: psTrialRequest, psTrialSignup: psTrialSignup };   // V4.45: trial accounts   // V4.17: AI Review   // V4.16 (Board.gs): a member sends a file for review to the owner's Gmail
     if (typeof req.fn !== 'string' || !Object.prototype.hasOwnProperty.call(fns, req.fn)) throw new Error('Unknown request.');
     out = { ok: true, result: fns[req.fn].apply(null, Array.isArray(req.args) ? req.args : []) };
   } catch (err) {
@@ -877,17 +877,8 @@ function psAdminTrial(sess, p) {
   requireAdmin_(sess);
   p = p || {};
   if (p.op === 'create') {
-    let no = '';
-    for (let i = 0; i < 20 && !no; i++) { const c = 'TR' + ('000' + secureInt_(10000)).slice(-4); if (!memberByNo_(c)) no = c; }
-    if (!no) throw new Error('Could not make a free trial number. Please try again.');
-    const name = String(p.name || '').trim().slice(0, 80) || 'Trial ' + no;
-    const password = randomPw_();
-    createMember_({ no: no, name: name, email: p.email, from: 'master' }, hashPw_(password, 1));
-    const m = memberByNo_(no);
-    m.trial = { days: TRIAL_DAYS, created: Date.now() };
-    putMember_(m);
-    let seed = null; try { seed = trialSeed_(m); } catch (e) { Logger.log('Trial seed ' + no + ': ' + e); }
-    return { members: adminList_(), password: password, no: no, trial: true, seed: seed };
+    const t = createTrial_(String(p.name || '').trim(), p.email, {});
+    return { members: adminList_(), password: t.password, no: t.no, trial: true, seed: t.seed };
   }
   const m = memberByNo_(p.no);
   if (!m || !m.trial) throw new Error('Trial account not found.');
@@ -914,6 +905,55 @@ function psAdminTrial(sess, p) {
     return { members: adminList_() };
   }
   throw new Error('Unknown request.');
+}
+
+/** Makes a trial account (number TRnnnn, a new password) with its trial data. extra: kept on the trial record. */
+function createTrial_(name, email, extra) {
+  let no = '';
+  for (let i = 0; i < 20 && !no; i++) { const c = 'TR' + ('000' + secureInt_(10000)).slice(-4); if (!memberByNo_(c)) no = c; }
+  if (!no) throw new Error('Could not make a free trial number. Please try again.');
+  name = String(name || '').trim().slice(0, 80) || 'Trial ' + no;
+  if (allMembers_().some(function (x) { return x.name.toLowerCase() === name.toLowerCase(); })) name = (name.slice(0, 72) + ' ' + no);
+  const password = randomPw_();
+  createMember_({ no: no, name: name, email: email, from: 'master' }, hashPw_(password, 1));
+  const m = memberByNo_(no);
+  m.trial = Object.assign({ days: TRIAL_DAYS, created: Date.now() }, extra || {});
+  putMember_(m);
+  let seed = null; try { seed = trialSeed_(m); } catch (e) { Logger.log('Trial seed ' + no + ': ' + e); }
+  return { no: no, name: name, password: password, seed: seed };
+}
+
+/* V4.47: "Try free for 7 days" on the sign-in box – a visitor makes a trial account. Name, company and email are required;
+ * one trial per email address; at most TRIAL_SELF_PER_HOUR in an hour and TRIAL_SELF_PER_DAY in a day for everyone.
+ * The number and password are shown once on the visitor's screen (not mailed); the administrator gets a mail. */
+const TRIAL_SELF_PER_HOUR = 5, TRIAL_SELF_PER_DAY = 15;
+function psTrialSignup(p) {
+  p = p || {};
+  if (p.website) throw new Error('Please try again.');   // hidden field: only robots fill it in
+  const name = oneLine_(p.name, 60), company = oneLine_(p.company, 60), email = oneLine_(p.email, 120).toLowerCase();
+  if (name.length < 2) throw new Error('Enter your full name.');
+  if (company.length < 2) throw new Error('Enter your company or farm.');
+  if (!EMAIL_RE.test(email)) throw new Error('Enter a valid email address.');
+  const props = PropertiesService.getScriptProperties(), ek = 'te:' + token_(email);
+  const used = props.getProperty(ek) || allMembers_().some(function (x) { return String(x.email || '').toLowerCase() === email; });
+  if (used) throw new Error('A PathwaySolution account was already made with this email address. Please sign in with it, or ask us for a full account.');
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) throw new Error('Busy, please try again.');
+  try {
+    const day = new Date().toISOString().slice(0, 10);
+    let c = {}; try { c = JSON.parse(props.getProperty('PS_TRIAL_SELF') || '{}') || {}; } catch (e) {}
+    if (c.d !== day) c = { d: day, n: 0 };
+    if (c.n >= TRIAL_SELF_PER_DAY) throw new Error('Many trial accounts were made today. Please try again tomorrow.');
+    rate_('trialSelf', TRIAL_SELF_PER_HOUR, 'Many trial accounts were made in the last hour. Please try again later.');
+    const t = createTrial_(company + ' – ' + name, email, { self: true, company: company, person: name });
+    c.n += 1; props.setProperty('PS_TRIAL_SELF', JSON.stringify(c));
+    props.setProperty(ek, t.no);
+    const to = adminEmail_();
+    if (to) try { MailApp.sendEmail({ to: to, subject: '[PS Trial] New self-serve trial: ' + t.no + ' ' + company,
+      body: 'A visitor started a 7-day trial on the sign-in page.\n\nTrial number: ' + t.no + '\nName: ' + name + '\nCompany / farm: ' + company + '\nEmail: ' + email +
+        '\n\nThe 7 days start at the first sign-in. In Members you can extend it, make it a full member, or pause it.\n', name: APP_TITLE }); } catch (e) { Logger.log('Trial signup mail: ' + e); }
+    return { no: t.no, password: t.password, days: TRIAL_DAYS, uploads: TRIAL_UPLOADS };
+  } finally { lock.releaseLock(); }
 }
 
 /** V4.45.1: the data of a trial account, as Ralph set it:

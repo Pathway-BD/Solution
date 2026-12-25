@@ -21,7 +21,7 @@ function psMember(no){ try{ if(window.PS_GA&&window.gtag) gtag('set','user_prope
 function psTrack(name,params){ try{ if(window.PS_GA&&window.gtag) gtag('event',name,Object.assign({page_path:location.pathname,send_to:PS_GA},params||{})); }catch(e){} }
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PathwaySolution V4.46 · Feed Formulation</title>
+<title>PathwaySolution V4.47 · Feed Formulation</title>
 <link rel="icon" href="favicon.ico?v=3" sizes="any">
 <link rel="icon" type="image/png" href="icons/icon-32.png?v=3">
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=3">
@@ -311,7 +311,7 @@ html.nosess #app{visibility:hidden}
 .uptab .upfn{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .uptab td .si{width:14px;height:14px;vertical-align:-2px;margin-right:2px}
 .upst{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:#eef1ef;color:#46514a}
-.trialchip{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:10px;font-size:12px;background:#e8f0fb;color:#1f4f8f;white-space:nowrap}.trialchip.warn{background:#fdecea;color:#b3261e}.trialbar{position:sticky;top:0;z-index:70;display:flex;align-items:center;gap:10px;justify-content:center;padding:6px 12px;background:#fff4d6;color:#5c4400;font-size:13px}.gtrial{margin:4px 0 8px}
+.trialchip{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:10px;font-size:12px;background:#e8f0fb;color:#1f4f8f;white-space:nowrap}.trialchip.warn{background:#fdecea;color:#b3261e}.trialbar{position:sticky;top:0;z-index:70;display:flex;align-items:center;gap:10px;justify-content:center;padding:6px 12px;background:#fff4d6;color:#5c4400;font-size:13px}.gtrial{margin:4px 0 8px}.trkv{margin:0 auto 8px}
 .upst.ans{background:#e3f1e7;color:#17553a}.upst.ok{background:#1d6b45;color:#fff}.upst.no{background:#f6e3e3;color:#8a2c2c}
 .updet td{background:#fbfdfb}
 .updet p{margin:0 0 6px}
@@ -1523,7 +1523,7 @@ const CAT_KO={'곡물·박류':'Grains & meals','미네랄':'Minerals','아미�
 const migrate=d=>{(d.ingredients||[]).forEach(g=>{if(CAT_KO[g.cat])g.cat=CAT_KO[g.cat];if(CAT_KO[g.sub])g.sub=CAT_KO[g.sub]; g.nut=g.nut||{}; if(/^l-?meth/i.test(g.name||'')&&g.nut.Met==null&&g.nut.MC>=90) g.nut.Met=g.nut.MC; if(/^l-?lys/i.test(g.name||'')&&g.nut.Lys==null) g.nut.Lys=78;}); ensureSettings(d); return d;};
 const LSKEY='pathwaysolution.data.v1', OLDKEY='feedFormulation.data.en.v1';
 const TRASH_DAYS=15;
-const APP_VERSION='4.46', APP_BUILD='2026-12-24', DATA_SCHEMA=2;
+const APP_VERSION='4.47', APP_BUILD='2026-12-24', DATA_SCHEMA=2;
 const IS_GAS=(()=>{ try{ return !!(window.google&&google.script&&google.script.run); }catch(e){ return false; } })();
 if(IS_GAS) document.documentElement.classList.add('nosess');
 const psShell=()=>{ document.documentElement.classList.toggle('nosess',IS_GAS&&!psSess.no); if(document.getElementById('saveState')) renderSaveState(); };
@@ -1791,7 +1791,7 @@ function loadData(txt,quiet,onOk){
 /* ---------- shared Google Drive: only when served by the Google Apps Script web app ---------- */
 const drive={loadedFor:'',user:'',folder:'',file:null,dirty:false,n:0,busy:false,again:false,timer:null,conflict:null,err:'',ready:false};
 function persistDrive(){ if(!psSess.no) return; try{ localStorage.setItem(LSKEY+'.drive.'+psSess.user+'.'+psSess.no,JSON.stringify({file:drive.file,dirty:drive.dirty})); }catch(e){} }
-const gas=(fn,...a)=>new Promise((res,rej)=>{ if(!['psLogin','psResetRequest','psResetConfirm','psSignupRequest','psTrialRequest'].includes(fn)) a.unshift({no:psSess.no,token:psSess.token}); google.script.run.withSuccessHandler(res).withFailureHandler(e=>{ const er=e instanceof Error?e:new Error(String((e&&e.message)||e)); if(/session has ended|account is paused|Member not found|trial has ended/i.test(er.message)&&fn!=='psLogout'&&!/^psAdmin/.test(fn)) psSessionEnded(er.message); rej(er); })[fn](...a); });
+const gas=(fn,...a)=>new Promise((res,rej)=>{ if(!['psLogin','psResetRequest','psResetConfirm','psSignupRequest','psTrialRequest','psTrialSignup'].includes(fn)) a.unshift({no:psSess.no,token:psSess.token}); google.script.run.withSuccessHandler(res).withFailureHandler(e=>{ const er=e instanceof Error?e:new Error(String((e&&e.message)||e)); if(/session has ended|account is paused|Member not found|trial has ended/i.test(er.message)&&fn!=='psLogout'&&!/^psAdmin/.test(fn)) psSessionEnded(er.message); rej(er); })[fn](...a); });
 function driveMark(){ if(!IS_GAS) return; drive.n++; if(!drive.dirty){ drive.dirty=true; persistDrive(); } driveSchedule(); renderDrive(); }
 function driveSchedule(){ clearTimeout(drive.timer); drive.timer=null;
   if(!IS_GAS||!drive.ready||!drive.file||!ui.autoDrive||drive.conflict||!drive.dirty) return;
@@ -1998,7 +1998,8 @@ function psGateShow(msg,ok){
    <div class="${ok?'ok':'err'}" id="psErr">${esc(msg||'')}</div>
    <div class="row"><button class="btn pri" type="submit" id="psGo">Continue</button></div></form>
    <p class="sub" style="margin:14px 0 0"><button class="linkbtn" type="button" id="psForgot">Forgot your password?</button></p>
-   <div class="gjoin"><span>Would you like to use PathwaySolution?</span><button class="btn" type="button" id="psSignup">${svgI('user')} Request an account</button></div></div>`;
+   <div class="gjoin"><span>Would you like to use PathwaySolution?</span><button class="btn pri" type="button" id="psTrialGo">Try free for 7 days</button><button class="btn" type="button" id="psSignup">${svgI('user')} Request an account</button></div></div>`;
+  document.getElementById('psTrialGo').onclick=()=>psTrialShow();
   g.onclick=null; document.getElementById('psForgot').onclick=()=>psForgotShow(1);
   const ny=document.getElementById('psNotYou'); if(ny) ny.onclick=()=>{ try{ localStorage.removeItem(PS_LAST); }catch(e){} document.getElementById('psLast').remove(); const i=document.getElementById('psNo'); i.value=''; document.getElementById('psPw').value=''; i.focus(); }; document.getElementById('psSignup').onclick=()=>psSignupShow();
   const f=document.getElementById('psLoginForm');
@@ -4635,6 +4636,40 @@ const CCS=(()=>{ let dn=null; try{ dn=new Intl.DisplayNames(['en'],{type:'region
   const top=CC_TOP.map(c=>all.find(x=>x.c===c)).filter(Boolean); return {all,top,by:c=>all.find(x=>x.c===c)}; })();
 const ccOpts=(fmt,sel)=>`<option value="">Choose…</option><optgroup label="Common">${CCS.top.map(x=>`<option value="${x.c}" ${x.c===sel?'selected':''}>${esc(fmt(x))}</option>`).join('')}</optgroup><optgroup label="All countries">${CCS.all.map(x=>`<option value="${x.c}" ${x.c===sel&&!CC_TOP.includes(sel)?'selected':''}>${esc(fmt(x))}</option>`).join('')}</optgroup>`;
 const SU_ID_RE=/^[A-Za-z0-9-]{3,20}$/, SU_EMAIL_RE=/^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[A-Za-z]{2,}$/;
+/* V4.47: self-serve 7-day trial – name, company, email; the number and password are shown once */
+function psTrialShow(){
+  const g=psGate(); g.classList.add('on'); g.onclick=null;
+  const v=psSess.tr||{}, val=k=>esc(v[k]||'');
+  g.innerHTML=`<div class="gbox su"><h2>Try PathwaySolution free for 7 days</h2>
+   <p class="sub">You get your own trial account at once: Bangladesh broiler and layer formulas, indicative raw-material prices you can change, and up to 3 AI Reviews of your formulas. The 7 days start when you first sign in. All fields are required.</p>
+   <form id="trForm" autocomplete="on" novalidate><div class="sugrid">
+    <div class="suf"><label for="tr_name">Full name</label><input id="tr_name" maxlength="60" autocomplete="name" value="${val('name')}"></div>
+    <div class="suf"><label for="tr_company">Company / farm</label><input id="tr_company" maxlength="60" autocomplete="organization" value="${val('company')}"></div>
+    <div class="suf"><label for="tr_email">Email</label><input id="tr_email" type="email" maxlength="120" autocomplete="email" value="${val('email')}" placeholder="name@company.com"></div></div>
+    <input id="tr_website" class="suhp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div class="err" id="trErr"></div>
+    <div class="row"><button class="btn" type="button" id="trCancel">Cancel</button><button class="btn pri" type="submit" id="trGo">Start my trial</button></div></form></div>`;
+  const $=id=>document.getElementById(id);
+  const keep=()=>{ psSess.tr={name:$('tr_name').value,company:$('tr_company').value,email:$('tr_email').value}; };
+  $('trCancel').onclick=()=>{ psSess.tr=null; psGateShow(); };
+  $('trForm').addEventListener('submit',async e=>{ e.preventDefault(); keep(); const t=psSess.tr, er=$('trErr');
+    const miss=t.name.trim().length<2?'tr_name':t.company.trim().length<2?'tr_company':!SU_EMAIL_RE.test(t.email.trim())?'tr_email':'';
+    if(miss){ er.textContent=miss==='tr_email'&&t.email.trim()?'This email address does not look right.':'Please fill in your name, company or farm, and email.'; $(miss).focus(); return; }
+    const b=$('trGo'); if(b.disabled) return; b.disabled=true; b.textContent='Making your account…'; er.textContent='';
+    try{ const r=await gas('psTrialSignup',{name:t.name.trim(),company:t.company.trim(),email:t.email.trim(),website:$('tr_website').value}); psSess.tr=null; psTrack('trial_signup',{}); psTrialDone(r); }
+    catch(err){ er.textContent=/Unknown request/i.test(err.message)?'Free trials are not open yet. Please try again later.':err.message; b.disabled=false; b.textContent='Start my trial'; } });
+  setTimeout(()=>{ const i=$('tr_name'); if(i) i.focus(); },0);
+}
+function psTrialDone(r){
+  const g=psGate(); g.classList.add('on'); g.onclick=null;
+  g.innerHTML=`<div class="gbox sudone"><div class="sutick">${svgI('check')}</div><h2>Your trial account is ready</h2>
+   <table class="kv trkv"><tr><td>Member number</td><td><code class="pwshow">${esc(r.no)}</code></td></tr><tr><td>Password</td><td><code class="pwshow">${esc(r.password)}</code></td></tr></table>
+   <p class="neg small"><b>Write these down or copy them now – they are shown only once and are not emailed.</b></p>
+   <p class="sub">${r.days||7} days from your first sign-in · up to ${r.uploads||3} AI Reviews. You can change the password under My account.</p>
+   <div class="row"><button class="btn" type="button" id="trCopy">Copy both</button><button class="btn pri" type="button" id="trIn">Sign in now</button></div></div>`;
+  document.getElementById('trCopy').onclick=async()=>{ try{ await navigator.clipboard.writeText('PathwaySolution trial\nMember number: '+r.no+'\nPassword: '+r.password); toast('Copied'); }catch(e){ toast('Select and copy them by hand'); } };
+  document.getElementById('trIn').onclick=()=>{ psGateShow(); const n=document.getElementById('psNo'), p=document.getElementById('psPw'); if(n) n.value=r.no; if(p){ p.value=r.password; } const go=document.getElementById('psGo'); if(go) go.click(); };
+}
 function psSignupShow(){
   const g=psGate(); g.classList.add('on'); g.onclick=null;
   const v=psSess.su||{};
