@@ -1,5 +1,11 @@
 # PathwaySolution changelog
 
+## V4.49 (2026-12-25)
+
+- **Trial accounts: one sodium bicarbonate.** The master has "Sodium Bi carb" next to "Sodibicurb / Soda". A trial now keeps one, the one the default formulas use, named "Sodium Bicarbonate (Soda)" (Minerals), with a test-based price. The same for choline chloride ("Choline Chloride"). Formulas point to the kept one.
+- **Default values for every member:** names such as "Sodibicurb / Soda", "Sodium Bi carb", "Sodium Bicarbonate (Soda)", "bicarb" and "NaHCO3" find sodium bicarbonate (each part of a name such as "A / B" or "A (B)" is tried). When the lab table and Feedtables give nothing, pure chemicals use their composition: sodium bicarbonate Na 27.37 %, salt Na 39.34 % and Cl 60.66 %.
+- **Server change:** Code.gs, Board.gs. TR1114: Re-seed once more.
+
 ## V4.48 (2026-12-25)
 
 - **Fix – Re-seed showed the old data (TR1114).** The page opens the data file it had open last, by its id. Re-seed renamed the old file to .bak but left it in the member's folder, so the same old file was opened again (13 formulas, duplicate additives).

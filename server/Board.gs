@@ -1126,7 +1126,8 @@ function psInstallReviewTrigger() {
 const REF_ALIAS = { 'mcp': 'monocalcium phosphate', 'monocalcium phosphate': 'monocalcium phosphate', 'dcp': 'dicalcium phosphate dihydrate',
   'dicalcium phosphate': 'dicalcium phosphate dihydrate', 'ls': 'limestone', 'lsp': 'limestone', 'limestone': 'limestone', 'limestone powder': 'limestone',
   'soya oil': 'soybean oil', 'soybean oil': 'soybean oil', 'sodium bi carb': 'sodium bicarbonate', 'sodium bicarbonate': 'sodium bicarbonate',
-  'sodibicurb': 'sodium bicarbonate', 'soda': 'sodium bicarbonate', 'salt': 'sodium chloride', 'maize': 'maize', 'corn': 'maize',
+  'sodibicurb': 'sodium bicarbonate', 'soda': 'sodium bicarbonate', 'sodi bicarb': 'sodium bicarbonate', 'sodium bi carbonate': 'sodium bicarbonate',
+  'bicarb': 'sodium bicarbonate', 'baking soda': 'sodium bicarbonate', 'nahco3': 'sodium bicarbonate', 'salt': 'sodium chloride', 'maize': 'maize', 'corn': 'maize',
   'soya meal': 'soybean meal', 'soybean meal': 'soybean meal', 'sbm': 'soybean meal', 'soya': 'soybean meal', 'soy': 'soybean meal',
   'soyabean meal': 'soybean meal', 'soya bean meal': 'soybean meal', 'soymeal': 'soybean meal', 'soya doc': 'soybean meal', 'soybean': 'soybean meal', 'wheat': 'wheat', 'rice bran': 'rice bran',
   'full fat soya': 'soybean full fat', 'full fat soybean': 'soybean full fat', 'ff soya': 'soybean full fat', 'ffsoya': 'soybean full fat',
@@ -1208,6 +1209,20 @@ function refParse_(v, map, src) {
     if (a >= 0 && b >= 0) map.slice(1).forEach(function (r) { if (r[a] && r[b]) m[refNorm_(r[a])] = refNorm_(r[b]); }); }
   return { rows: rows, map: m, src: src };
 }
+/* V4.48.1: the name as the tables know it. "Sodibicurb / Soda", "Sodium Bicarbonate (Soda)", "Soya meal 46%" … : the whole
+   name first, then each part (split at / ( ) , + -), then each word */
+function refAlias_(name) {
+  const n = refNorm_(name);
+  if (REF_ALIAS[n]) return REF_ALIAS[n];
+  const parts = String(name || '').split(/[\/(),+]| - /).map(refNorm_).filter(Boolean);
+  for (let i = 0; i < parts.length; i++) if (REF_ALIAS[parts[i]]) return REF_ALIAS[parts[i]];
+  const words = n.split(' ');
+  for (let i = 0; i < words.length; i++) if (words[i].length >= 4 && REF_ALIAS[words[i]]) return REF_ALIAS[words[i]];
+  for (let i = 0; i < parts.length; i++) if (/^(sodium )?bi ?carb/.test(parts[i])) return 'sodium bicarbonate';
+  return n;
+}
+/* pure chemicals: composition from the formula (NaHCO3: Na 27.37 %; NaCl: Na 39.34 %, Cl 60.66 %), not from any table */
+const REF_CHEM = { 'sodium bicarbonate': { Na: 27.37, Ca: 0, AvP: 0, CP: 0, ME: 0, Cl: 0, K: 0 }, 'sodium chloride': { Na: 39.34, Cl: 60.66, Ca: 0, AvP: 0, CP: 0, ME: 0, K: 0 } };
 function refFind_(rows, key) {
   if (!key) return null;
   const exact = rows.filter(function (r) { return refNorm_(r.name) === key || refNorm_(r.id) === key; })[0];
@@ -1228,7 +1243,7 @@ function psRefDefaults(sess, p) {
   const admin = !!who_(sess).admin, lab = refLab_(), ft = refFeedtables_(), ftRows = ft.rows || [];
   const KEYS = ['ME', 'CP', 'CF', 'EE', 'Ca', 'AvP', 'Na', 'Met', 'MC', 'Lys', 'Thr', 'Val', 'Trp', 'Arg', 'Ile'];
   const items = names.map(function (name) {
-    const n = refNorm_(name), al = REF_ALIAS[n] || n, nut = {}, src = [];
+    const n = refNorm_(name), al = refAlias_(name), nut = {}, src = [];
     const lk = LAB_ALIAS[al] ? refNorm_(LAB_ALIAS[al]) : null, labRow = lk ? lab[lk] : lab[n];
     if (labRow) { ['CP', 'EE', 'CF', 'Ca'].forEach(function (k) { if (labRow[k] != null) nut[k] = labRow[k]; }); src.push('Company lab average (' + labRow.name + ')'); }
     const fk = ft.map && (ft.map[n] || ft.map[al]);
@@ -1237,6 +1252,8 @@ function psRefDefaults(sess, p) {
       KEYS.forEach(function (k) { if (nut[k] != null) return; const x = ['Met', 'MC', 'Lys', 'Thr', 'Val', 'Trp', 'Arg', 'Ile'].indexOf(k) >= 0 ? (aa[k] != null ? aa[k] : null) : fr.nut[k]; if (x != null) { nut[k] = x; used = true; } });
       if (fr.nut.K != null) nut.K = fr.nut.K; if (fr.nut.Cl != null) nut.Cl = fr.nut.Cl;
       if (used) src.push('Feedtables (INRAE-CIRAD-AFZ): ' + fr.name); }
+    const ch = REF_CHEM[al];   // V4.48.1: a pure chemical (soda, salt): its composition when the tables give nothing
+    if (ch && !src.length) { Object.keys(ch).forEach(function (k) { nut[k] = ch[k]; }); src.push('Chemical composition (' + al + ')'); }
     const mineral = REF_MINERAL.test(al);
     const need = mineral ? ['Ca', 'AvP', 'Na'] : ['ME', 'CP', 'Lys', 'Met'];
     // members see only "Internal data – recommended default values"; the team sees the actual source
