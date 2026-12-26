@@ -1,5 +1,13 @@
 # PathwaySolution changelog
 
+## V4.50 (2026-12-26)
+
+- **Members window on smaller laptops** (1280–1440 px, 125 % zoom): the tables stay inside the white card.
+  - The card is wider (up to 1180 px). Each row shows **Open** (and **+7 days** for trials); Make full member, Re-seed data, Edit, New password, Pause / Activate and Archive are under **More ▾**, which opens over the table.
+  - Long emails are cut with "…" (full email on hover). "Last saved" shows the date (who saved it on hover). Numbers and dates do not wrap.
+  - Below 900 px the members, archived-members and account-request tables scroll sideways inside the card instead of spilling out.
+- No server change.
+
 ## V4.49 (2026-12-25)
 
 - **Trial accounts: one sodium bicarbonate.** The master has "Sodium Bi carb" next to "Sodibicurb / Soda". A trial now keeps one, the one the default formulas use, named "Sodium Bicarbonate (Soda)" (Minerals), with a test-based price. The same for choline chloride ("Choline Chloride"). Formulas point to the kept one.

@@ -166,10 +166,15 @@ test('Lists show 10 rows a page: Free board posts and the Members page', { skip:
     assert.deepStrictEqual(await titles(), ['Post 21', 'Post 22', 'Post 23']);
 
     await page.evaluate(() => { psSess.role = 'admin'; psSess.requests = []; psSess.members = Array.from({ length: 12 }, (_, i) => ({ no: String(1001 + i), name: 'M' + i, active: i !== 0, hasPw: true })); psAdminShow(); });
-    assert.strictEqual(await page.locator('#psGate > .gbox > table tbody tr').count(), 10);
+    assert.strictEqual(await page.locator('#psGate > .gbox > .gtw > table tbody tr').count(), 10);
+    // V4.50: the table stays inside the card on a narrow laptop (1280 px at 125 % = 1024 px); rare buttons sit under "More"
+    await page.setViewportSize({ width: 1024, height: 700 });
+    const fit = await page.evaluate(() => { const b = document.querySelector('#psGate .gbox').getBoundingClientRect(), t = document.querySelector('#psGate .gtw table').getBoundingClientRect(); return t.right <= b.right + 1 && document.documentElement.scrollWidth <= innerWidth; });
+    assert.ok(fit, 'members table inside the card at 1024 px');
+    await page.click('#psGate tr:has([data-ps="archive"]) .gmore summary');
     assert.match(await page.getAttribute('[data-ps="archive"]', 'class'), /danger/, 'Archive is red');
     await page.click('#psGate .pgbar [aria-label="Page 2"]');
-    assert.strictEqual(await page.locator('#psGate > .gbox > table tbody tr').count(), 2);
+    assert.strictEqual(await page.locator('#psGate > .gbox > .gtw > table tbody tr').count(), 2);
     assert.deepStrictEqual(errs, []);
   } finally { await browser.close(); }
 });
