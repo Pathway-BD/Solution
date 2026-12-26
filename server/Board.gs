@@ -875,7 +875,9 @@ function psUploadSetStatus(sess, p) {
     if (!f) throw new Error('This request was not found.');
     if (st === 'Answered' && !upStr_(f.v[10]) && !upStr_(f.v[12])) throw new Error('Write an answer or attach a result formula first.');
     const det = +f.v[20] || 0, n = upStr_(f.v[12]) ? (+f.v[18] || 1) : 0;
-    if (st === 'Answered' && det && n < det) throw new Error(det + ' formulas were found in the file but only ' + n + ' have a result. Add the missing ones first.');
+    // V4.51: a text-only answer (no result formula at all, e.g. "please add these ingredients with prices") may be published;
+    // an answer WITH results must still cover every formula found in the file
+    if (st === 'Answered' && det && n > 0 && n < det) throw new Error(det + ' formulas were found in the file but only ' + n + ' have a result. Add the missing ones first.');
     if (st === 'Answered' && !upStr_(f.v[10])) R.sh.getRange(f.row, 11, 1, 2).setValues([['- Reviewed by the Pathway team', new Date()]]);
     else if (st === 'Answered' && !f.v[11]) R.sh.getRange(f.row, 12, 1, 1).setValues([[new Date()]]);
     R.sh.getRange(f.row, 10, 1, 1).setValues([[st]]);
@@ -919,7 +921,8 @@ function psUploadAnswer(sess, p) {
     const no = upStr_(f.v[2]);
     const fileId = res.length ? saveJsonFile_(no, 'AI review ' + upStr_(f.v[1]) + '.json', { v: 2, results: res }) : upStr_(f.v[12]);
     const n = res.length || (fileId ? (+f.v[18] || 1) : 0), det = +f.v[20] || 0;
-    if (det && n < det) throw new Error(det + ' formulas were found in the file but the answer has ' + n + '. Add a result for every formula (or use Needs review).');
+    if (det && n > 0 && n < det) throw new Error(det + ' formulas were found in the file but the answer has ' + n + '. Add a result for every formula, or send the answer text alone (no result formulas).');
+    if (det && !n && answer.length < UP_TEXT_MIN) throw new Error('An answer without result formulas needs a message of at least ' + UP_TEXT_MIN + ' characters (e.g. which ingredients to add, with prices).');
     R.sh.getRange(f.row, 10, 1, 6).setValues([['Answered', txt_(answer), new Date(), fileId, '', '']]);
     R.sh.getRange(f.row, 19, 1, 2).setValues([[n || '', '']]);
     upHandled_(R, f, 'Admin', n);
@@ -996,8 +999,15 @@ function upMix_(pkg, pct) {
 }
 const upR2_ = function (x) { return (Math.round(x * 100) / 100).toFixed(2); };
 /** Checks one answer (the JSON of a draft) against the request's package; returns {ok, results, answer, reasons}. */
+const UP_TEXT_MIN = 20;
 function upCheckAnswer_(pkg, ans, detected) {
   const why = [], results = [];
+  // V4.51: a text-only answer – "results" left out or empty, and a real message – is published as text: the request leaves review
+  if ((!Array.isArray(ans.results) || !ans.results.length)) {
+    const txt = String(ans.answerText || '').slice(0, UP_MAX_ANSWER).trim();
+    if (txt.length >= UP_TEXT_MIN) return { ok: true, results: [], answer: txt, textOnly: true, reasons: [] };
+    return { ok: false, results: [], answer: '', reasons: ['no results and no answerText of at least ' + UP_TEXT_MIN + ' characters'] };
+  }
   const by = {}, byName = {}; pkg.ingredients.forEach(function (g) { by[g.id] = g; byName[String(g.name).toLowerCase().replace(/\s+/g, ' ').trim()] = g; });
   const list = Array.isArray(ans.results) ? ans.results : [];
   const need = Math.max(pkg.formulas.length, detected || 0);
@@ -1074,10 +1084,10 @@ function upApplyDraft_(id, body) {
     log('Draft answer rejected – ' + why[0]); return { ok: false, reasons: why }; }
   const c = upCheckAnswer_(pkg, ans, +f.v[20] || 0);
   if (!c.ok) { log('Draft answer rejected – ' + c.reasons.join('; ').slice(0, 800)); return { ok: false, reasons: c.reasons }; }
-  const no = upStr_(f.v[2]), fileId = saveJsonFile_(no, 'AI review ' + id + '.json', { v: 2, results: c.results, from: 'draft' });
+  const no = upStr_(f.v[2]), fileId = c.textOnly ? '' : saveJsonFile_(no, 'AI review ' + id + '.json', { v: 2, results: c.results, from: 'draft' });
   R.sh.getRange(f.row, 10, 1, 6).setValues([['Answered', txt_(c.answer), new Date(), fileId, '', '']]);
-  R.sh.getRange(f.row, 19, 1, 2).setValues([[c.results.length, '']]);
-  log('Draft answer: Published (' + c.results.length + ' of ' + c.results.length + ')');
+  R.sh.getRange(f.row, 19, 1, 2).setValues([[c.results.length || '', '']]);
+  log(c.textOnly ? 'Draft answer: Published (text only, no result formula)' : 'Draft answer: Published (' + c.results.length + ' of ' + c.results.length + ')');
   upHandled_(R, f, 'Claude draft', c.results.length);
   return { ok: true, n: c.results.length };
 }

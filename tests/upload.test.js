@@ -197,6 +197,16 @@ test('server: V4.23 automatic review – published only when every check holds, 
   assert.throws(() => ctx.psUploadSetStatus('admin', { id: r2.id, status: 'Answered' }), /3 formulas were found in the file but only 2/);
   assert.throws(() => ctx.psUploadAnswer('admin', { id: r2.id, answer: 'x', results: res.slice(0, 1) }), /3 formulas were found in the file but the answer has 1/);
   assert.strictEqual(J(ctx.psUploadAnswer('admin', { id: r2.id, answer: '- Checked', results: res })).status, 'Answered');
+  // V4.51: no result can be made (ingredients missing from the member's list): a text-only answer is published and leaves review
+  const rT = send('s', { level: 'L1', text: 'x', auto: { v: 1, ok: false, detected: 3, results: [], reasons: ['missing ingredients'] } });
+  assert.strictEqual(rows[rows.length - 1][9], 'Needs review');
+  assert.throws(() => ctx.psUploadAnswer('admin', { id: rT.id, answer: 'Add them.' }), /at least 20 characters/);
+  const txt = 'Please add these ingredients with prices to your list: Fish meal, Rice polish. Then send the request again.';
+  const aT = J(ctx.psUploadAnswer('admin', { id: rT.id, answer: txt }));
+  assert.strictEqual(aT.status, 'Answered');
+  const mT = J(ctx.psUploadGet('s', rT.id)); assert.deepStrictEqual([mT.status, mT.results.length, mT.answer], ['Answered', 0, txt]);
+  // results that cover only some formulas are still refused
+  assert.throws(() => ctx.psUploadAnswer('admin', { id: rT.id, answer: txt, results: res.slice(0, 2) }), /3 formulas were found in the file but the answer has 2/);
   // a result outside its standard, a total that is not 100%, reasons from the page, consulting
   const off = JSON.parse(JSON.stringify(res)); off[1].check.outside = 2; off[2].formula.items[0].pct = 70;
   const r3 = send('s', { level: 'L1', text: 'x', auto: { v: 1, ok: true, detected: 3, results: off } });
@@ -281,7 +291,8 @@ test('server: V4.25 review package and answers from Gmail drafts', () => {
     [[{ name: 'Maize', pct: 54 }, { id: 'f8', pct: 41.5 }, { name: 'LSP', pct: 4 }, { name: 'Premix', pct: 0.5 }], /LSP above 3%/],
   ];
   for (const [ings, re] of cases) { const d = draft('[PS Answer] ' + r.id, ans(ings)); ctx.psReviewDrafts(); assert.match(d.body, re); assert.ok(!d.deleted); }
-  const dc = draft('[PS Answer] ' + r.id, JSON.stringify({ results: [] })); ctx.psReviewDrafts(); assert.match(dc.body, /0 results for 1 formulas/);
+  const dc = draft('[PS Answer] ' + r.id, JSON.stringify({ results: [] })); ctx.psReviewDrafts(); assert.match(dc.body, /no results and no answerText of at least 20/);
+  const dt = draft('[PS Answer] ' + r.id, JSON.stringify({ results: [], answerText: 'short' })); ctx.psReviewDrafts(); assert.match(dt.body, /no results and no answerText/);
   const dj = draft('[PS Answer] ' + r.id, 'not json'); ctx.psReviewDrafts(); assert.match(dj.body, /not valid JSON/);
   // a good answer: ME met with oil-free changes (more maize energy is not enough, so relax the standard in this test package)
   files[row[22]].obj.formulas[0].standard.vals.ME = { min: 2800 };

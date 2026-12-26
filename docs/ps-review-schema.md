@@ -66,6 +66,7 @@ The trigger reads only drafts. It never reads mail received from anyone. Other d
 - **results:** one result per formula, in the same order as `formulas`. Each ingredient is given by its `id` or its exact `name` from the package.
 - **summary:** optional. The server fills in `cost` (before → after, Tk/kg), `fixed` and `changes` when they are missing.
 - **answerText:** optional. A standard set of points is used when it is missing.
+- **Text-only answer (V4.51):** when no result can be made (for example the formula uses ingredients that are not in the member's list, which are never substituted), send `"results": []` and an `answerText` of at least 20 characters, such as "Please add these ingredients with prices to your list: …". It is published as text and the request leaves review.
 - Text before the first `{` and after the last `}` is ignored.
 
 ## The checks (all must hold)
