@@ -1,5 +1,10 @@
 # PathwaySolution changelog
 
+## V4.56 (2026-12-26)
+
+- **Profile icons: feed and livestock icons added** – egg, goat, two-hump camel, shrimp and fish (for catfish: there is no catfish emoji). Corn, chicken, duck and camel were already in. 75 icons × 20 colours = 1,500 combinations.
+- **Server change:** Code.gs.
+
 ## V4.55 (2026-12-26)
 
 - **Profile icons: nine more removed** (odd or negative in a business setting): pig, snail, snake, shark, crocodile, bat, fire, lightning, chili. 70 icons × 20 colours remain. Members who had one get a new icon at random the next time they sign in, open My account or appear on the board. Chicken and rooster stay.
