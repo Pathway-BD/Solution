@@ -305,7 +305,8 @@ test('V4.53 profile icons: every new or old member gets a random icon + colour, 
   assert.throws(() => C.psSetAvatar(me, { av: '58.3' }), /Pick an icon/);
   const mu = C.memberByNo_(t.no); mu.av = '58.3'; S.props['m:' + t.no.toLowerCase()] = JSON.stringify(mu);
   const L2 = C.psLogin(t.no, pw); assert.ok(ok(L2.member.av) && !/^58\./.test(L2.member.av), L2.member.av);
-  for (let i = 0; i < 300; i++) assert.ok(!/^58\./.test(C.avPick_({})), 'never given');
+  for (let i = 0; i < 400; i++) assert.ok(!/^(7|22|25|33|34|43|58|61|62|74)\./.test(C.avPick_({})), 'retired icons are never given');
+  ['7.1', '25.0', '74.19'].forEach(v => assert.throws(() => C.psSetAvatar(me, { av: v }), /Pick an icon/));
   C.psSetAvatar(me, { av: '3.7' });
   ['', '999.1', '1.99', 'x', '<b>'].forEach(v => assert.throws(() => C.psSetAvatar(me, { av: v }), /Pick an icon/));
   assert.throws(() => C.psSetAvatar({ token: adm }, { av: '1.1' }), /administrator/);

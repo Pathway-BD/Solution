@@ -1,5 +1,10 @@
 # PathwaySolution changelog
 
+## V4.55 (2026-12-26)
+
+- **Profile icons: nine more removed** (odd or negative in a business setting): pig, snail, snake, shark, crocodile, bat, fire, lightning, chili. 70 icons × 20 colours remain. Members who had one get a new icon at random the next time they sign in, open My account or appear on the board. Chicken and rooster stay.
+- **Server change:** Code.gs.
+
 ## V4.54 (2026-12-26)
 
 - **Profile icons: the mushroom is removed.** It is no longer offered or given (79 icons × 20 colours). A member who had it gets a new icon at random the next time they sign in, open My account or appear on the board; until then the plain person icon shows.
