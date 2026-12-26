@@ -21,7 +21,7 @@ function psMember(no){ try{ if(window.PS_GA&&window.gtag) gtag('set','user_prope
 function psTrack(name,params){ try{ if(window.PS_GA&&window.gtag) gtag('event',name,Object.assign({page_path:location.pathname,send_to:PS_GA},params||{})); }catch(e){} }
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PathwaySolution V4.49 · Feed Formulation</title>
+<title>PathwaySolution V4.50 · Feed Formulation</title>
 <link rel="icon" href="favicon.ico?v=3" sizes="any">
 <link rel="icon" type="image/png" href="icons/icon-32.png?v=3">
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=3">
@@ -399,7 +399,12 @@ nav button.navsub .ni{width:20px}nav button.navsub .ni svg{width:14px;height:14p
 #psGate{position:fixed;inset:0;background:#f4f6f3;display:none;align-items:flex-start;justify-content:center;z-index:80;overflow:auto;padding:8vh 12px 24px}
 #psGate.on{display:flex}
 #psGate .gbox{background:#fff;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.12);padding:26px 28px;width:min(420px,94vw)}
-#psGate .gbox.wide{width:min(980px,96vw)}
+#psGate .gbox.wide{width:min(1180px,96vw);box-sizing:border-box;max-width:100%}
+/* V4.50: the members tables stay inside the card on any laptop / zoom: they scroll sideways inside it if they must; rarely used buttons sit under "More" */
+#psGate .gtw{max-width:100%;margin:8px 0 4px}@media (max-width:900px){#psGate .gtw{overflow-x:auto}}#psGate .gtw>table{margin:0}
+#psGate td.nw,#psGate th.nw{white-space:nowrap}#psGate td.em{max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#psGate .gmore{display:inline-block;vertical-align:middle;text-align:left;position:relative}#psGate .gmore>summary{list-style:none;cursor:pointer}#psGate .gmore>summary::-webkit-details-marker{display:none}
+#psGate .gmore[open]>summary{background:var(--line2,#eef1ef)}#psGate .gmore .gmm{display:flex;flex-direction:column;gap:4px;position:absolute;right:0;top:calc(100% + 4px);z-index:20;background:#fff;border:1px solid var(--line2,#e3e7e4);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.14);padding:6px;min-width:160px}#psGate .gmore .gmm .btn{width:100%;text-align:left}
 #psGate h2{margin:0 0 4px;font-size:20px}
 #psGate .sub{color:var(--ink2);margin:0 0 18px;font-size:13px}
 #psGate label{display:block;font-size:13px;margin:10px 0 4px;color:var(--ink2)}
@@ -1523,7 +1528,7 @@ const CAT_KO={'곡물·박류':'Grains & meals','미네랄':'Minerals','아미�
 const migrate=d=>{(d.ingredients||[]).forEach(g=>{if(CAT_KO[g.cat])g.cat=CAT_KO[g.cat];if(CAT_KO[g.sub])g.sub=CAT_KO[g.sub]; g.nut=g.nut||{}; if(/^l-?meth/i.test(g.name||'')&&g.nut.Met==null&&g.nut.MC>=90) g.nut.Met=g.nut.MC; if(/^l-?lys/i.test(g.name||'')&&g.nut.Lys==null) g.nut.Lys=78;}); ensureSettings(d); return d;};
 const LSKEY='pathwaysolution.data.v1', OLDKEY='feedFormulation.data.en.v1';
 const TRASH_DAYS=15;
-const APP_VERSION='4.49', APP_BUILD='2026-12-24', DATA_SCHEMA=2;
+const APP_VERSION='4.50', APP_BUILD='2026-12-24', DATA_SCHEMA=2;
 const IS_GAS=(()=>{ try{ return !!(window.google&&google.script&&google.script.run); }catch(e){ return false; } })();
 if(IS_GAS) document.documentElement.classList.add('nosess');
 const psShell=()=>{ document.documentElement.classList.toggle('nosess',IS_GAS&&!psSess.no); if(document.getElementById('saveState')) renderSaveState(); };
@@ -2074,12 +2079,13 @@ async function psLeaveCurrent(){
   return true;
 }
 function psAdminRow(m){
-  const last=m.last?dshort(m.last.savedAt)+(m.last.savedBy?' · '+esc(m.last.savedBy):''):'–';
+  const last=m.last?`<span title="${m.last.savedBy?'by '+esc(m.last.savedBy):''}">${dshort(m.last.savedAt)}</span>`:'–';
   const t=m.trial, st=m.master?'<span class="muted">admin only</span>':!m.hasPw?'<span class="paused">No password</span>':t?`<span class="trialchip ${t.ended||t.warn?'warn':''}" title="Trial account">${t.ended?'Trial ended':t.start?'Trial · '+t.left+' day'+(t.left===1?'':'s')+' left':'Trial · not signed in yet'}</span> <span class="small muted" title="AI Review requests used">AI ${t.uploads||0}/${t.max||3}</span>${t.noPrice&&t.noPrice.length?` <span class="small muted" title="No price in the test data: ${esc(t.noPrice.join(', '))}">${t.noPrice.length} no price</span>`:''}${t.requested?' <span class="small neg" title="Asked for a full account">asked for full</span>':''}`:m.active?'Active':'<span class="paused">Paused</span>';
-  const acts=`<button class="btn sm pri" data-ps="open" data-no="${esc(m.no)}">Open</button>`+(m.trial?` <button class="btn sm" data-ps="trialExt" data-no="${esc(m.no)}" title="${m.trial.ended?'Start 7 new days from today':'Add 7 days'}">+7 days</button> <button class="btn sm" data-ps="trialFull" data-no="${esc(m.no)}" title="Make it a full member account; all data is kept">Make full member</button> <button class="btn sm" data-ps="trialReseed" data-no="${esc(m.no)}" title="Start its data again from the trial set-up (the old file is kept as a backup in its folder)">Re-seed data</button>`:'')+(m.master?'':
-   ` <button class="btn sm" data-ps="edit" data-no="${esc(m.no)}">Edit</button> <button class="btn sm" data-ps="resetpw" data-no="${esc(m.no)}">New password</button> <button class="btn sm" data-ps="${m.active?'pause':'resume'}" data-no="${esc(m.no)}">${m.active?'Pause':'Activate'}</button>`+(m.active?'':` <button class="btn sm danger" data-ps="archive" data-no="${esc(m.no)}" title="Move this paused member to the archive. Nothing is deleted.">Archive</button>`));
+  const more=(m.trial?`<button class="btn sm" data-ps="trialFull" data-no="${esc(m.no)}" title="Make it a full member account; all data is kept">Make full member</button><button class="btn sm" data-ps="trialReseed" data-no="${esc(m.no)}" title="Start its data again from the trial set-up (the old file is kept as a backup in its folder)">Re-seed data</button>`:'')+(m.master?'':
+   `<button class="btn sm" data-ps="edit" data-no="${esc(m.no)}">Edit</button><button class="btn sm" data-ps="resetpw" data-no="${esc(m.no)}">New password</button><button class="btn sm" data-ps="${m.active?'pause':'resume'}" data-no="${esc(m.no)}">${m.active?'Pause':'Activate'}</button>`+(m.active?'':`<button class="btn sm danger" data-ps="archive" data-no="${esc(m.no)}" title="Move this paused member to the archive. Nothing is deleted.">Archive</button>`));
+  const acts=`<button class="btn sm pri" data-ps="open" data-no="${esc(m.no)}">Open</button>`+(m.trial?` <button class="btn sm" data-ps="trialExt" data-no="${esc(m.no)}" title="${m.trial.ended?'Start 7 new days from today':'Add 7 days'}">+7 days</button>`:'')+(more?` <details class="gmore"><summary class="btn sm" title="More actions">More ▾</summary><div class="gmm">${more}</div></details>`:'');
   const vi=m.visits||{}, vl=m.master?'':vi.last?dshort(vi.last):'<span class="muted">never</span>', vn=m.master?'':(vi.n||0).toLocaleString('en-US');
-  return `<tr><td><b>${esc(m.no)}</b></td><td>${esc(m.name)}</td><td>${m.master?'':esc(m.email)}</td><td>${st}</td><td class="small">${vl}</td><td class="small" style="text-align:right">${vn}</td><td class="small">${last}</td><td class="acts">${acts}</td></tr>`;
+  return `<tr><td class="nw"><b>${esc(m.no)}</b></td><td>${esc(m.name)}</td><td class="em" title="${m.master?'':esc(m.email)}">${m.master?'':esc(m.email)}</td><td>${st}</td><td class="small nw">${vl}</td><td class="small" style="text-align:right">${vn}</td><td class="small nw">${last}</td><td class="acts">${acts}</td></tr>`;
 }
 /* V4.11: archived members (paused, kept with all data) are listed apart; only they can be deleted */
 function psArchRow(m){
@@ -2092,13 +2098,13 @@ function psArchHtml(arch){
   const P=pgSlice('psA',arch);
   return `<details id="psArch" class="psarch" ${psSess.archOpen?'open':''}><summary>Archived members (${arch.length})</summary>
    <p class="sub" style="margin:6px 0">Paused accounts kept with all their data. They cannot sign in. <b>Restore</b> puts a member back in the list above (still paused). <b>Delete</b> removes the account for good and moves its Drive folder to the Drive trash (restorable there for 30 days).</p>
-   <table><thead><tr><th>No.</th><th>Name</th><th>Email</th><th>Archived</th><th>Last sign-in</th><th>Last saved</th><th></th></tr></thead><tbody>${P.items.map(psArchRow).join('')}</tbody></table>${P.bar}</details>`;
+   <div class="gtw"><table><thead><tr><th>No.</th><th>Name</th><th>Email</th><th>Archived</th><th>Last sign-in</th><th>Last saved</th><th></th></tr></thead><tbody>${P.items.map(psArchRow).join('')}</tbody></table></div>${P.bar}</details>`;
 }
 function psAdminShow(msg){
   const g=psGate(); g.classList.add('on');
   const all=psSess.members||[], ms=all.filter(m=>!m.archived), arch=all.filter(m=>m.archived), PM=pgSlice('psM',ms);
   g.innerHTML=`<div class="gbox wide"><h2>Members</h2><p class="sub">Administrator. Each member sees only their own price list and formulas. Open any member to view or edit their data.</p>
-   <table><thead><tr><th>No.</th><th>Name</th><th>Email</th><th>Status</th><th title="When the member last signed in (counted since V4.8)">Last sign-in</th><th title="Total sign-ins (counted since V4.8)" style="text-align:right">Sign-ins</th><th>Last saved</th><th></th></tr></thead><tbody>${PM.items.map(psAdminRow).join('')||'<tr><td colspan="8" class="muted">No members yet.</td></tr>'}</tbody></table>${PM.bar}
+   <div class="gtw"><table><thead><tr><th>No.</th><th>Name</th><th>Email</th><th>Status</th><th title="When the member last signed in (counted since V4.8)">Last sign-in</th><th title="Total sign-ins (counted since V4.8)" style="text-align:right">Sign-ins</th><th>Last saved</th><th></th></tr></thead><tbody>${PM.items.map(psAdminRow).join('')||'<tr><td colspan="8" class="muted">No members yet.</td></tr>'}</tbody></table></div>${PM.bar}
    ${psArchHtml(arch)}
    <div id="psRq">${psRqHtml()}</div>
    <h3 style="margin:18px 0 0;font-size:15px">Create trial account</h3>
@@ -4755,11 +4761,11 @@ function psRqHtml(){
   if(!rq.length) return `<p class="sub" style="margin:14px 0 0">No account requests waiting.${sheet}</p>`;
   const P=pgSlice('psR',rq);
   return `<h3 class="rqh">Account requests <span class="rqn">${rq.length}</span>${sheet}</h3>
-   <table class="rqt"><thead><tr><th>Sent</th><th>Wanted ID</th><th>Name</th><th>Country</th><th>Email · mobile</th><th>Reason</th><th></th></tr></thead><tbody>${P.items.map(r=>`<tr>
+   <div class="gtw"><table class="rqt"><thead><tr><th>Sent</th><th>Wanted ID</th><th>Name</th><th>Country</th><th>Email · mobile</th><th>Reason</th><th></th></tr></thead><tbody>${P.items.map(r=>`<tr>
     <td class="small">${dtm(r.created)}</td><td><b>${esc(r.id)}</b>${r.taken?'<br><span class="paused small">ID already used</span>':''}</td>
     <td>${esc(r.name)}${r.company?`<br><span class="small muted">${esc(r.company)}</span>`:''}</td><td>${esc(r.country)}</td>
     <td class="small">${esc(r.email)}<br>${esc(r.phone)}</td><td class="small rqr" title="${esc(r.reason)}">${esc(r.reason)}</td>
-    <td class="acts"><button class="btn sm pri" data-ps="rqok" data-rid="${esc(r.rid)}">Approve</button> <button class="btn sm" data-ps="rqno" data-rid="${esc(r.rid)}">Decline</button></td></tr>`).join('')}</tbody></table>${P.bar}`;
+    <td class="acts"><button class="btn sm pri" data-ps="rqok" data-rid="${esc(r.rid)}">Approve</button> <button class="btn sm" data-ps="rqno" data-rid="${esc(r.rid)}">Decline</button></td></tr>`).join('')}</tbody></table></div>${P.bar}`;
 }
 function psRqPaint(){ const el=document.getElementById('psRq'); if(el) el.innerHTML=psRqHtml(); }
 async function psRqLoad(){
