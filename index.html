@@ -21,7 +21,7 @@ function psMember(no){ try{ if(window.PS_GA&&window.gtag) gtag('set','user_prope
 function psTrack(name,params){ try{ if(window.PS_GA&&window.gtag) gtag('event',name,Object.assign({page_path:location.pathname,send_to:PS_GA},params||{})); }catch(e){} }
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PathwaySolution V4.50 · Feed Formulation</title>
+<title>PathwaySolution V4.51 · Feed Formulation</title>
 <link rel="icon" href="favicon.ico?v=3" sizes="any">
 <link rel="icon" type="image/png" href="icons/icon-32.png?v=3">
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=3">
@@ -1528,7 +1528,7 @@ const CAT_KO={'곡물·박류':'Grains & meals','미네랄':'Minerals','아미�
 const migrate=d=>{(d.ingredients||[]).forEach(g=>{if(CAT_KO[g.cat])g.cat=CAT_KO[g.cat];if(CAT_KO[g.sub])g.sub=CAT_KO[g.sub]; g.nut=g.nut||{}; if(/^l-?meth/i.test(g.name||'')&&g.nut.Met==null&&g.nut.MC>=90) g.nut.Met=g.nut.MC; if(/^l-?lys/i.test(g.name||'')&&g.nut.Lys==null) g.nut.Lys=78;}); ensureSettings(d); return d;};
 const LSKEY='pathwaysolution.data.v1', OLDKEY='feedFormulation.data.en.v1';
 const TRASH_DAYS=15;
-const APP_VERSION='4.50', APP_BUILD='2026-12-24', DATA_SCHEMA=2;
+const APP_VERSION='4.51', APP_BUILD='2026-12-24', DATA_SCHEMA=2;
 const IS_GAS=(()=>{ try{ return !!(window.google&&google.script&&google.script.run); }catch(e){ return false; } })();
 if(IS_GAS) document.documentElement.classList.add('nosess');
 const psShell=()=>{ document.documentElement.classList.toggle('nosess',IS_GAS&&!psSess.no); if(document.getElementById('saveState')) renderSaveState(); };
@@ -5095,7 +5095,7 @@ function upAdmForm(x){
   const d=upDraft(x), fs=brdMyFormulas(), has=upNRes(x);
   return `<div class="upadm"><b>Your answer</b> <span class="muted small">one point per line</span>
     <textarea id="upAns" class="upta" rows="3" placeholder="- What you checked&#10;- What you changed and why&#10;- What the member should watch">${esc(d.answer)}</textarea>
-    <b>Result formulas</b> <span class="muted small">sent without prices${has?` · saving new ones replaces the ${has} sent before`:''}${x.detected?` · <b>${x.detected}</b> formula${x.detected>1?'s':''} found in the file – answer every one`:''} · work in Master data (0000) so customers never see your working formulas</span>
+    <b>Result formulas</b> <span class="muted small">sent without prices${has?` · saving new ones replaces the ${has} sent before`:''}${x.detected?` · <b>${x.detected}</b> formula${x.detected>1?'s':''} found in the file – answer every one, or send the answer text alone (e.g. which ingredients to add)`:''} · work in Master data (0000) so customers never see your working formulas</span>
     <div class="upresf"><div class="upresr hd"><span>Formula</span><span>Label</span><span>Cost (before → after)</span><span>Fixed</span><span>Main changes</span><span>Notes</span><span></span></div>
     ${d.res.map((r,i)=>`<div class="upresr" data-upr="${i}"><select data-f="fid"><option value="">— none —</option>${fs.map(f=>`<option value="${esc(f.id)}" ${f.id===r.fid?'selected':''}>${esc(f.name)}</option>`).join('')}</select>
       <input data-f="label" maxlength="60" value="${esc(r.label)}" placeholder="Starter"><input data-f="cost" maxlength="120" value="${esc(r.cost)}" placeholder="52.4 → 49.8 Tk/kg">

@@ -1,5 +1,13 @@
 # PathwaySolution changelog
 
+## V4.51 (2026-12-26)
+
+- **AI Review: text-only answers.** When no result can be made (the formula uses ingredients missing from the member's list; they are never substituted), the team can publish an answer with no result formula, e.g. "Please add these ingredients with prices to your list: …". The request leaves "In review" and the member sees the message.
+  - Admin screen: leave the result formulas out and write at least 20 characters.
+  - Gmail "[PS Answer] <id>" drafts: `"results": []` with an `answerText` of at least 20 characters.
+  - An answer WITH results must still cover every formula found and pass every check, as before.
+- **Server change:** Board.gs.
+
 ## V4.50 (2026-12-26)
 
 - **Members window on smaller laptops** (1280–1440 px, 125 % zoom): the tables stay inside the white card.
