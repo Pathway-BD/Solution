@@ -1,5 +1,16 @@
 # PathwaySolution changelog
 
+## V4.52 (2026-12-26)
+
+- **DORB (de-oiled rice bran) available P corrected: 1.7 % → 0.22 %** in the built-in ingredient list (index.html SEED) and the Bangladesh defaults (BdDefaults.gs, bd_defaults_2026-12.json). 1.7 % is about the total P of rice bran; most of it is phytate P. Reference: NRC (1994) *Nutrient Requirements of Poultry*, Table 9-1, rice bran: non-phytate P about 0.2 %.
+- With the corrected value, two Bangladesh layer default formulas fell short of their AvP minimum and were rebalanced with DCP (limestone lowered to keep Ca):
+  - BD Layer Grower (7–16 wk): DCP 9.35 → 14.7 kg, LSP 16.75 → 13.55 kg, DORB 64.5 → 62.35 kg (AvP 0.403 %, Ca 0.905 %, ME 2752).
+  - BD Layer Pre-layer: DCP 15.65 → 16.15 kg, LSP 19.85 → 19.55 kg (AvP 0.424 %).
+  - All standards are still met; package check values and costs recalculated.
+- Not changed (no clear entry error; to check): DDGS ME 3200 kcal (NRC 1994 lists about 2480 for corn DDGS with solubles), DORB ME 1286 (the same as wheat bran), DDGS Ca 0.10 %.
+- Members' own lists and the master data (0000) are not changed.
+- **Server change:** BdDefaults.gs.
+
 ## V4.51 (2026-12-26)
 
 - **AI Review: text-only answers.** When no result can be made (the formula uses ingredients missing from the member's list; they are never substituted), the team can publish an answer with no result formula, e.g. "Please add these ingredients with prices to your list: …". The request leaves "In review" and the member sees the message.
