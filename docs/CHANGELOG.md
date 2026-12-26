@@ -1,5 +1,15 @@
 # PathwaySolution changelog
 
+## V4.53 (2026-12-26)
+
+- **Profile icons.** Every member has an icon and a colour: 80 icons × 20 colours = 1,600 combinations.
+  - A new member ID (added by the admin, an approved request, a trial, a self-serve trial) gets one at random that no other member has, and a different icon from the others while icons are left.
+  - Members from before get one the next time they sign in, open My account or appear on the board.
+  - Shown next to the author on board posts, comments and formula revisions, and next to the member number at the top. The Pathway team shows a green "P".
+  - Members change it under Settings → My account → **Profile icon** (pick an icon and a colour, or Random, then Save icon).
+  - Stored on the server with the member record ("icon.colour"). Plain emoji: no icon font or outside service.
+- **Server change:** Code.gs (new psSetAvatar), Board.gs.
+
 ## V4.52 (2026-12-26)
 
 - **DORB (de-oiled rice bran) available P corrected: 1.7 % → 0.22 %** in the built-in ingredient list (index.html SEED) and the Bangladesh defaults (BdDefaults.gs, bd_defaults_2026-12.json). 1.7 % is about the total P of rice bran; most of it is phytate P. Reference: NRC (1994) *Nutrient Requirements of Poultry*, Table 9-1, rice bran: non-phytate P about 0.2 %.

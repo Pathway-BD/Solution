@@ -21,7 +21,7 @@ function psMember(no){ try{ if(window.PS_GA&&window.gtag) gtag('set','user_prope
 function psTrack(name,params){ try{ if(window.PS_GA&&window.gtag) gtag('event',name,Object.assign({page_path:location.pathname,send_to:PS_GA},params||{})); }catch(e){} }
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PathwaySolution V4.52 · Feed Formulation</title>
+<title>PathwaySolution V4.53 · Feed Formulation</title>
 <link rel="icon" href="favicon.ico?v=3" sizes="any">
 <link rel="icon" type="image/png" href="icons/icon-32.png?v=3">
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=3">
@@ -994,7 +994,13 @@ th.xlcol{background:#d3ebdc!important;color:#14532d!important;box-shadow:inset 0
 .brdt b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .brdp{color:var(--ink2);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .brdm{color:var(--ink3);font-size:12px;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
-.brdau{display:inline-flex;align-items:center;gap:3px;color:var(--ink2);font-weight:600}
+.brdau{display:inline-flex;align-items:center;gap:4px;color:var(--ink2);font-weight:600}
+.av{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;border:1.5px solid #9aa;font-size:13px;line-height:1;flex:none;vertical-align:middle;box-sizing:border-box}
+.av.big{width:52px;height:52px;font-size:30px;border-width:2px}.av.adm{background:var(--g,#1f6b45);border-color:var(--g,#1f6b45);color:#fff;font-weight:800;font-size:12px;font-family:inherit}.av.big.adm{font-size:26px}
+.avpk{display:flex;flex-direction:column;gap:8px}.avpv{display:flex;gap:10px;align-items:center}.avpv .btn{margin-top:4px}
+.avgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:3px;max-height:150px;overflow:auto;padding:2px}
+.avopt{font-size:19px;line-height:1;padding:5px 0;border:1px solid transparent;border-radius:8px;background:none;cursor:pointer}.avopt:hover{background:var(--line2,#eef1ef)}.avopt.on{border-color:var(--g,#1f6b45);background:#e8f5e9}
+.avcols{display:flex;flex-wrap:wrap;gap:5px}.avc{width:24px;height:24px;border-radius:50%;border:2px solid;cursor:pointer;padding:0}.avc.on{outline:2px solid var(--ink,#222);outline-offset:2px}
 .brdau .si{width:13px;height:13px}
 .brdadm{background:#1d6b45;color:#fff;border-radius:4px;font-size:10px;padding:0 5px;font-weight:600}
 .brdcc{display:inline-flex;align-items:center;gap:2px;color:var(--acc);font-size:12px;flex:none}
@@ -1528,7 +1534,7 @@ const CAT_KO={'곡물·박류':'Grains & meals','미네랄':'Minerals','아미�
 const migrate=d=>{(d.ingredients||[]).forEach(g=>{if(CAT_KO[g.cat])g.cat=CAT_KO[g.cat];if(CAT_KO[g.sub])g.sub=CAT_KO[g.sub]; g.nut=g.nut||{}; if(/^l-?meth/i.test(g.name||'')&&g.nut.Met==null&&g.nut.MC>=90) g.nut.Met=g.nut.MC; if(/^l-?lys/i.test(g.name||'')&&g.nut.Lys==null) g.nut.Lys=78;}); ensureSettings(d); return d;};
 const LSKEY='pathwaysolution.data.v1', OLDKEY='feedFormulation.data.en.v1';
 const TRASH_DAYS=15;
-const APP_VERSION='4.52', APP_BUILD='2026-12-24', DATA_SCHEMA=2;
+const APP_VERSION='4.53', APP_BUILD='2026-12-24', DATA_SCHEMA=2;
 const IS_GAS=(()=>{ try{ return !!(window.google&&google.script&&google.script.run); }catch(e){ return false; } })();
 if(IS_GAS) document.documentElement.classList.add('nosess');
 const psShell=()=>{ document.documentElement.classList.toggle('nosess',IS_GAS&&!psSess.no); if(document.getElementById('saveState')) renderSaveState(); };
@@ -1975,14 +1981,14 @@ const psFileKey=id=>psSess.user+'.'+psSess.no+'.'+id;
 /* V4.12: with "Keep me signed in" (default) the sign-in is kept in localStorage for 12 months, so closing the
    browser does not sign out. Without it, it is kept in sessionStorage (gone when the tab or browser is closed). */
 const PS_SKEY=LSKEY+'.signin';
-function psKeep(){ try{ const keep=psSess.token?JSON.stringify({role:psSess.role,user:psSess.user,no:psSess.no,name:psSess.name,token:psSess.token,rem:!!psSess.rem,trial:psSess.trial||null}):null;
+function psKeep(){ try{ const keep=psSess.token?JSON.stringify({role:psSess.role,user:psSess.user,no:psSess.no,name:psSess.name,token:psSess.token,rem:!!psSess.rem,trial:psSess.trial||null,av:psSess.av||''}):null;
   const [use,other]=psSess.rem?[localStorage,sessionStorage]:[sessionStorage,localStorage];
   other.removeItem(PS_SKEY); if(keep) use.setItem(PS_SKEY,keep); else use.removeItem(PS_SKEY); }catch(e){} }
 async function psResume(){
   let k=null; try{ k=JSON.parse(localStorage.getItem(PS_SKEY)||sessionStorage.getItem(PS_SKEY)||'null'); }catch(e){}
   if(k) psSess.rem=!!k.rem;
   if(!k||!k.token){ psGateShow(); return; }
-  Object.assign(psSess,{role:k.role||'',user:k.user||'',token:k.token,no:'',name:'',trial:k.trial||null});
+  Object.assign(psSess,{role:k.role||'',user:k.user||'',token:k.token,no:'',name:'',trial:k.trial||null,av:k.av||''});
   if(k.no){ if(psSess.role==='admin') afterPaint(()=>gas('psAdminList').then(r=>{ psSess.members=Array.isArray(r)?r:(r&&r.members)||[]; }).catch(()=>{})); await psStart(k.no,k.name); }
   else if(psSess.role==='admin'){ psAdminShow(); psAdminCall('psAdminList'); }
   else psGateShow();
@@ -2016,7 +2022,7 @@ function psGateShow(msg,ok){
       psMember(r.role==='admin'?'admin':r.member.no); psTrack('login',{method:'password',member_no:r.role==='admin'?'admin':String(r.member.no)});   // member number only
       psSess.role=r.role; psSess.user=r.user||''; psSess.token=r.token; psKeep();
       if(r.role==='admin'){ psSess.members=r.members||[]; psAdminShow(); }
-      else { psSess.name=r.member.name; psSess.trial=r.member.trial||null; await psStart(r.member.no,r.member.name); }
+      else { psSess.name=r.member.name; psSess.trial=r.member.trial||null; psSess.av=r.member.av||''; await psStart(r.member.no,r.member.name); }
     }catch(err){ const pe=document.getElementById('psErr'); pe.className='err'; pe.textContent=err.message; b.disabled=false; b.textContent='Continue'; psTrialEndedUi(err.message); } });
   psTrialEndedUi(msg);
   setTimeout(()=>{ const i=document.getElementById(last?'psPw':'psNo'); if(i) i.focus(); },0);
@@ -2068,7 +2074,7 @@ async function bdStdMaster(){
   catch(e){ /* an older server: nothing to add */ } }
 function psWho(){
   const el=document.getElementById('psWho'); if(!el) return;
-  el.innerHTML=(psSess.role==='admin'?'Admin · ':'')+'<b>'+esc(psSess.no)+'</b> '+esc(psSess.name)+psTrialChip()+(psSess.role==='admin'?'<button class="btn sm" id="psMembersBtn" type="button">Members</button>':'')+'<button class="btn sm" id="psOutBtn" type="button">Sign out</button>';
+  el.innerHTML=(psSess.role==='admin'?avHtml('admin')+' Admin · ':(psSess.av?avHtml(psSess.av)+' ':''))+'<b>'+esc(psSess.no)+'</b> '+esc(psSess.name)+psTrialChip()+(psSess.role==='admin'?'<button class="btn sm" id="psMembersBtn" type="button">Members</button>':'')+'<button class="btn sm" id="psOutBtn" type="button">Sign out</button>';
   const b=document.getElementById('psMembersBtn'); if(b) b.onclick=()=>psAdminShow();
   document.getElementById('psOutBtn').onclick=()=>psSignOut();
 }
@@ -4550,7 +4556,7 @@ main.addEventListener('keydown',e=>{
 
 /* ---------- V4.3 My account (change password / email) and forgot-password ---------- */
 function accLoad(){ if(!IS_GAS||!psSess.token) return null; if(psSess.acc&&psSess.accTok===psSess.token) return psSess.acc;
-  if(!psSess.accBusy){ psSess.accBusy=true; gas('psAccount').then(a=>{ psSess.acc=a; if(a&&psSess.role!=='admin'){ psSess.trial=a.trial||null; psKeep(); psWho(); psTrialBar(); } psSess.accTok=psSess.token; psSess.accBusy=false; if(psGate().classList.contains('on')&&document.getElementById('accPanel')) psAccountGate(); else if(ui.view==='settings') render(); })
+  if(!psSess.accBusy){ psSess.accBusy=true; gas('psAccount').then(a=>{ psSess.acc=a; if(a&&psSess.role!=='admin'){ psSess.trial=a.trial||null; if(a.av) psSess.av=a.av; psKeep(); psWho(); psTrialBar(); } psSess.accTok=psSess.token; psSess.accBusy=false; if(psGate().classList.contains('on')&&document.getElementById('accPanel')) psAccountGate(); else if(ui.view==='settings') render(); })
     .catch(e=>{ psSess.accBusy=false; psSess.accErr=e.message; if(ui.view==='settings') render(); }); }
   return null; }
 function accPanel(){
@@ -4559,6 +4565,7 @@ function accPanel(){
   const adm=a.role==='admin';
   return `<div id="accPanel"><div class="acc-info"><span>${adm?'Sign-in name':'Member no.'}</span><b>${esc(a.no)}</b><span>Name</span><span>${esc(a.name)}</span><span>Email</span><span>${a.email?esc(a.email):'<span class="muted">not set</span>'}</span></div>
    <div class="acc-grid">
+    ${adm?'':accSec('av','Profile icon',avPicker(a.av))}
     ${accSec('pw','Change password',`<form data-accf="pw" autocomplete="off">
      <label class="fld">Current password<input id="accOld" type="password" maxlength="100" autocomplete="current-password"></label>
      <label class="fld">New password (at least 8 characters)<input id="accNew" type="password" maxlength="100" autocomplete="new-password"></label>
@@ -4574,8 +4581,33 @@ function accPanel(){
      <div class="small muted">${adm?'With an email here you can reset the admin password yourself: on the sign-in screen, click "Forgot your password?" and type admin.':'If you forget your password, a 6-digit code is sent to this email. Leave it empty to remove it.'}</div></form>`)}
    </div></div>`;
 }
+/* V4.53: profile icons – an icon and a colour per member (80 × 20 = 1600), given at random when the ID is made; shown on the
+   board next to the author. Plain emoji: no icon font or CDN. The order of both lists must never change (the server stores the indexes). */
+const AV_ICONS=['🦊','🐻','🐼','🐨','🐯','🦁','🐮','🐷','🐸','🐵','🐔','🐧','🐦','🦆','🦅','🦉','🐺','🐗','🐴','🦄','🐝','🦋','🐌','🐞','🐢','🐍','🦎','🐙','🦑','🦀','🐠','🐬','🐳','🦈','🐊','🐘','🦒','🦓','🦏','🐪','🦘','🐿️','🦔','🦇','🐓','🦚','🦜','🦩','🐇','🦦',
+ '🌵','🌲','🌴','🍀','🍁','🌻','🌷','🌹','🍄','🌙','⭐','⚡','🔥','❄️','🌈','☀️','🌊','⛰️','🍎','🍋','🍇','🍉','🥕','🌽','🌶️','🥥','⚓','🚀','🎯','🔔'];
+const AV_COLORS=['#e8f5e9','#c8e6c9','#dcedc8','#f0f4c3','#fff9c4','#ffecb3','#ffe0b2','#ffccbc','#ffcdd2','#f8bbd0','#e1bee7','#d1c4e9','#c5cae9','#bbdefb','#b3e5fc','#b2ebf2','#b2dfdb','#d7ccc8','#cfd8dc','#f5f5f5'];
+const AV_RING=['#2e7d32','#2e7d32','#558b2f','#9e9d24','#f9a825','#ff8f00','#ef6c00','#d84315','#c62828','#ad1457','#6a1b9a','#4527a0','#283593','#1565c0','#0277bd','#00838f','#00695c','#4e342e','#37474f','#757575'];
+function avParse(v){ const m=/^(\d+)\.(\d+)$/.exec(String(v||'')); return m&&AV_ICONS[+m[1]]&&AV_COLORS[+m[2]]?[+m[1],+m[2]]:null; }
+function avHtml(v,big){ const cl='av'+(big?' big':'');
+  if(v==='admin') return `<span class="${cl} adm" title="Pathway team" aria-hidden="true">P</span>`;
+  const p=avParse(v); if(!p) return svgI('user');
+  return `<span class="${cl}" style="background:${AV_COLORS[p[1]]};border-color:${AV_RING[p[1]]}" aria-hidden="true">${AV_ICONS[p[0]]}</span>`; }
+function avPicker(cur){ const P=psSess.avPick||avParse(cur)||[0,0], v=P[0]+'.'+P[1];
+  return `<div class="avpk"><div class="avpv">${avHtml(v,true)}<div><div class="small muted">Shown next to your name on the board, so other members can tell you apart.</div>
+    <button class="btn pri sm" type="button" data-avsave="1"${v===cur?' disabled':''}>Save icon</button> <button class="btn sm" type="button" data-avrnd="1">Random</button> <span class="acc-msg" id="accAvMsg"></span></div></div>
+   <div class="avgrid" role="listbox" aria-label="Icon">${AV_ICONS.map((e,i)=>`<button type="button" class="avopt${i===P[0]?' on':''}" data-avi="${i}" aria-selected="${i===P[0]}">${e}</button>`).join('')}</div>
+   <div class="avcols" role="listbox" aria-label="Colour">${AV_COLORS.map((c,i)=>`<button type="button" class="avc${i===P[1]?' on':''}" data-avc="${i}" style="background:${c};border-color:${AV_RING[i]}" aria-label="Colour ${i+1}" aria-selected="${i===P[1]}"></button>`).join('')}</div></div>`; }
+function avRedraw(){ const b=document.getElementById('accBody-av'); if(b) b.innerHTML=avPicker(psSess.av); }
+document.addEventListener('click',async e=>{ const t=e.target.closest&&e.target.closest('[data-avi],[data-avc],[data-avrnd],[data-avsave]'); if(!t) return; e.preventDefault();
+  const P=(psSess.avPick||avParse(psSess.av)||[0,0]).slice();
+  if(t.dataset.avi!=null) P[0]=+t.dataset.avi; else if(t.dataset.avc!=null) P[1]=+t.dataset.avc;
+  else if(t.dataset.avrnd) { P[0]=Math.floor(Math.random()*AV_ICONS.length); P[1]=Math.floor(Math.random()*AV_COLORS.length); }
+  if(!t.dataset.avsave){ psSess.avPick=P; avRedraw(); return; }
+  t.disabled=true;
+  try{ const r=await gas('psSetAvatar',{av:P[0]+'.'+P[1]}); psSess.av=r.av; psSess.avPick=null; if(psSess.acc) psSess.acc.av=r.av; psKeep(); psWho(); avRedraw(); accMsg('accAvMsg','Saved',true); }
+  catch(err){ t.disabled=false; accMsg('accAvMsg',err.message,false); } });
 /* V4.9.1: a folding section – a title button with a chevron; the open state survives re-renders */
-const ACC_MSG={pw:'accPwMsg',email:'accEmMsg'};
+const ACC_MSG={pw:'accPwMsg',email:'accEmMsg',av:'accAvMsg'};
 const accOpen=k=>!!(psSess.accOpen&&psSess.accOpen[k]);
 function accSec(k,title,body){ const o=accOpen(k);
   return `<section class="acc-sec"><button type="button" class="acc-tog" id="accTog-${k}" data-acctog="${k}" aria-expanded="${o}" aria-controls="accBody-${k}"><span class="chev" aria-hidden="true">▸</span>${title}</button>
@@ -4816,7 +4848,7 @@ async function brdOpenPost(id){
   if(BRD[ui.view]) render();
 }
 const brdWhen=(t,u)=>dtm(t)+(u&&u-t>60000?` · edited ${dtm(u)}`:'');
-const brdBy=x=>`<span class="brdau">${svgI('user')} ${esc(x.author||x.authorNo)}${x.authorNo==='admin'?' <span class="brdadm">Admin</span>':''}</span>`;
+const brdBy=x=>`<span class="brdau">${x.av?avHtml(x.av):svgI('user')} ${esc(x.author||x.authorNo)}${x.authorNo==='admin'?' <span class="brdadm">Admin</span>':''}</span>`;
 function viewBoard(kind){
   const B=BRD[kind];
   const head=(btns)=>`<div class="brdhd"><div><h2>${svgI(B.ic)} ${B.t}</h2><p class="muted">${B.d}</p></div><span class="sp"></span>${btns||''}</div>`;

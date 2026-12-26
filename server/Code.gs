@@ -61,7 +61,7 @@ function doPost(e) {
       psCommentAdd: psCommentAdd, psCommentDelete: psCommentDelete,
       psRevisionAdd: psRevisionAdd,   // V4.10: suggested revision of a formula attached to a Free board post
       psUploadSend: psUploadSend,
-      psUploadList: psUploadList, psUploadGet: psUploadGet, psUploadAnswer: psUploadAnswer, psUploadDecide: psUploadDecide, psUploadSetStatus: psUploadSetStatus, psBdStandards: psBdStandards, psReviewDraftsNow: psReviewDraftsNow, psRefDefaults: psRefDefaults, psAdminTrial: psAdminTrial, psTrialRequest: psTrialRequest, psTrialSignup: psTrialSignup };   // V4.45: trial accounts   // V4.17: AI Review   // V4.16 (Board.gs): a member sends a file for review to the owner's Gmail
+      psUploadList: psUploadList, psUploadGet: psUploadGet, psUploadAnswer: psUploadAnswer, psUploadDecide: psUploadDecide, psUploadSetStatus: psUploadSetStatus, psBdStandards: psBdStandards, psReviewDraftsNow: psReviewDraftsNow, psRefDefaults: psRefDefaults, psAdminTrial: psAdminTrial, psTrialRequest: psTrialRequest, psTrialSignup: psTrialSignup, psSetAvatar: psSetAvatar };   // V4.45: trial accounts   // V4.17: AI Review   // V4.16 (Board.gs): a member sends a file for review to the owner's Gmail
     if (typeof req.fn !== 'string' || !Object.prototype.hasOwnProperty.call(fns, req.fn)) throw new Error('Unknown request.');
     out = { ok: true, result: fns[req.fn].apply(null, Array.isArray(req.args) ? req.args : []) };
   } catch (err) {
@@ -102,7 +102,8 @@ function psLogin(input, password, remember) {
   cache.remove('fail:' + key);
   noteVisit_(m.no, Date.now());   // V4.8: last sign-in and sign-in count
   const token = newSession_({ role: 'member', no: m.no, v: m.pw.v }, remember === true);
-  return { role: 'member', user: m.no, token: token, member: { no: m.no, name: m.name, trial: trialInfo_(m) } };
+  if (!avOk_(m.av)) putMember_(m);   // V4.53: members from before profile icons get one now
+  return { role: 'member', user: m.no, token: token, member: { no: m.no, name: m.name, trial: trialInfo_(m), av: m.av } };
 }
 
 function psLogout(sess) {
@@ -343,7 +344,47 @@ function me_(sess) {
 function psAccount(sess) {
   const c = me_(sess);
   if (c.admin) return { role: 'admin', no: ADMIN_LOGIN, name: 'Administrator', email: PropertiesService.getScriptProperties().getProperty('adminEmail') || '' };
-  return { role: 'member', no: c.rec.no, name: c.rec.name, email: c.rec.email || '', trial: trialInfo_(c.rec) };
+  if (!avOk_(c.rec.av)) putMember_(c.rec);
+  return { role: 'member', no: c.rec.no, name: c.rec.name, email: c.rec.email || '', trial: trialInfo_(c.rec), av: c.rec.av };
+}
+/* ---------------- V4.53: profile icons ----------------
+ * Each member has an icon and a colour, stored as "icon.colour" (indexes into the page's lists): AV_ICONS × AV_COLORS
+ * combinations. A new member (any way it is made: admin, request, trial) gets a random one that no other member has, if
+ * there is one left; members from before get theirs the next time their record is saved, they sign in or post. */
+const AV_ICONS = 80, AV_COLORS = 20;
+function avOk_(v) { const m = /^(\d{1,3})\.(\d{1,2})$/.exec(String(v || '')); return !!m && +m[1] < AV_ICONS && +m[2] < AV_COLORS; }
+function avPick_(used) {
+  const free = [];
+  for (let i = 0; i < AV_ICONS; i++) for (let c = 0; c < AV_COLORS; c++) if (!used[i + '.' + c]) free.push(i + '.' + c);
+  // prefer an icon nobody has yet, so two members differ by more than the colour
+  const iu = {}; Object.keys(used).forEach(function (k) { iu[k.split('.')[0]] = 1; });
+  const fresh = free.filter(function (k) { return !iu[k.split('.')[0]]; });
+  const L = fresh.length ? fresh : free;
+  return L.length ? L[Math.floor(Math.random() * L.length)] : Math.floor(Math.random() * AV_ICONS) + '.' + Math.floor(Math.random() * AV_COLORS);
+}
+function avUsed_(exceptNo) {
+  const used = {}, p = PropertiesService.getScriptProperties().getProperties();
+  Object.keys(p).forEach(function (k) { if (k.indexOf('m:') !== 0 || k === 'm:' + String(exceptNo || '').toLowerCase()) return;
+    try { const x = JSON.parse(p[k]); if (x && avOk_(x.av)) used[x.av] = 1; } catch (e) {} });
+  return used;
+}
+/** The icon of a member number for the board ("admin" for the administrator); gives one to a member who has none. */
+function avOfNo_(no, memo) {
+  no = String(no || ''); if (!no) return '';
+  if (no === ADMIN_LOGIN) return 'admin';
+  if (memo && memo[no] != null) return memo[no];
+  let m = memberByNo_(no), v = '';
+  if (m) { if (!avOk_(m.av)) putMember_(m); v = m.av || ''; }
+  if (memo) memo[no] = v;
+  return v;
+}
+/** p = {av:"icon.colour"}: the member's own choice (any combination, also one another member has). */
+function psSetAvatar(sess, p) {
+  const c = me_(sess), v = String(p && p.av || '');
+  if (!avOk_(v)) throw new Error('Pick an icon and a colour.');
+  if (c.admin) throw new Error('The administrator always shows the Pathway mark.');
+  c.rec.av = v; putMember_(c.rec);
+  return { av: v };
 }
 /** Checks the current password the same way as sign-in (counts wrong tries, locks after 5). */
 function checkOwnPw_(c, pw) {
@@ -652,7 +693,10 @@ function memberByNo_(no) {
   const t = PropertiesService.getScriptProperties().getProperty('m:' + String(no).toLowerCase());
   try { return t ? JSON.parse(t) : null; } catch (e) { return null; }
 }
-function putMember_(m) { PropertiesService.getScriptProperties().setProperty('m:' + m.no.toLowerCase(), JSON.stringify(m)); }
+function putMember_(m) {
+  if (m.no !== MASTER_NO && !avOk_(m.av)) m.av = avPick_(avUsed_(m.no));   // V4.53: every member has a profile icon
+  PropertiesService.getScriptProperties().setProperty('m:' + m.no.toLowerCase(), JSON.stringify(m));
+}
 function adminList_() {
   const all = allMembers_();
   let used = {}; if (all.some(function (m) { return m.trial; })) try { used = upCountByMember_(); } catch (e) {}

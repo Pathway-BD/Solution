@@ -224,8 +224,9 @@ function psBoardList(sess, p) {
   const book = boardBook_();
   const n = {};
   rows_(book.getSheetByName('Comments')).forEach(function (c) { if (c[6] !== true) n[String(c[1])] = (n[String(c[1])] || 0) + 1; });
+  const avm = {};   // V4.53: profile icons
   const items = rows_(book.getSheetByName('Posts')).filter(function (r) { return String(r[1]) === board && r[9] !== true && canSee_(w, r); }).map(function (r) {
-    return { id: String(r[0]), title: String(r[2]), preview: String(r[3]).slice(0, 160), authorNo: String(r[4]), author: String(r[5]),
+    return { id: String(r[0]), title: String(r[2]), preview: String(r[3]).slice(0, 160), authorNo: String(r[4]), author: String(r[5]), av: avOfNo_(r[4], avm),
       created: ms_(r[6]), updated: ms_(r[7]), pinned: r[8] === true, comments: n[String(r[0])] || 0, mine: String(r[4]) === w.no,
       private: isPrivate_(r), formula: !!String(r[11] || '') };
   });
@@ -237,17 +238,17 @@ function psBoardList(sess, p) {
 function psBoardGet(sess, id) {
   const w = who_(sess);
   const book = boardBook_();
-  const v = visiblePost_(w, book, id).v;
+  const v = visiblePost_(w, book, id).v, avm = {};
   const comments = rows_(book.getSheetByName('Comments')).filter(function (c) { return String(c[1]) === String(v[0]) && c[6] !== true; })
-    .map(function (c) { return { id: String(c[0]), text: String(c[2]), authorNo: String(c[3]), author: String(c[4]), created: ms_(c[5]),
+    .map(function (c) { return { id: String(c[0]), text: String(c[2]), authorNo: String(c[3]), author: String(c[4]), av: avOfNo_(c[3], avm), created: ms_(c[5]),
       canDelete: w.admin || String(c[3]) === w.no, target: String(c[7] || '') }; })
     .sort(function (a, b) { return a.created - b.created; });
   const formula = v[11] ? readJsonFile_(String(v[11])) : null;
   const revisions = !formula ? [] : rows_(book.getSheetByName('Revisions')).filter(function (x) { return String(x[1]) === String(v[0]) && x[7] !== true; })
     .map(function (x) { const d = readJsonFile_(String(x[5])) || {};
-      return { id: String(x[0]), authorNo: String(x[2]), author: String(x[3]), created: ms_(x[4]), note: String(x[6] || ''), items: d.items || [] }; })
+      return { id: String(x[0]), authorNo: String(x[2]), author: String(x[3]), av: avOfNo_(x[2], avm), created: ms_(x[4]), note: String(x[6] || ''), items: d.items || [] }; })
     .sort(function (a, b) { return a.created - b.created; });
-  return { id: String(v[0]), board: String(v[1]), title: String(v[2]), text: String(v[3]), authorNo: String(v[4]), author: String(v[5]),
+  return { id: String(v[0]), board: String(v[1]), title: String(v[2]), text: String(v[3]), authorNo: String(v[4]), author: String(v[5]), av: avOfNo_(v[4], avm),
     created: ms_(v[6]), updated: ms_(v[7]), pinned: v[8] === true, private: isPrivate_(v), mine: String(v[4]) === w.no,
     canEdit: w.admin || String(v[4]) === w.no, canPin: w.admin, admin: w.admin, comments: comments, formula: formula, revisions: revisions };
 }

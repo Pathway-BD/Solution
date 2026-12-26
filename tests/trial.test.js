@@ -279,3 +279,41 @@ test('Default values: "Sodibicurb / Soda" and other soda names find sodium bicar
   assert.ok(soda.found && soda.nut.Na === 27.37 && soda.mineral && soda.missing.length === 0, JSON.stringify(soda));
   assert.ok(salt.found && salt.nut.Na === 39.34 && salt.nut.Cl === 60.66, JSON.stringify(salt));
 });
+
+test('V4.53 profile icons: every new or old member gets a random icon + colour, different from the others; members can change it; the board shows it', () => {
+  const S = server(), C = S.ctx;
+  const adm = C.psLogin('admin', 'admin-pass').token;
+  const ok = v => /^\d+\.\d+$/.test(v) && C.avOk_(v);
+  // a new trial account has one at once
+  const t = C.psAdminTrial({ token: adm }, { op: 'create', name: 'Icon Feeds' });
+  const tv = C.memberByNo_(t.no).av; assert.ok(ok(tv), 'trial icon ' + tv);
+  // many members: all different, and different icons while there are icons left
+  const avs = [];
+  for (let i = 0; i < 30; i++) { const m = { no: 'X' + (100 + i), name: 'M' + i, active: true }; C.putMember_(m); avs.push(m.av); }
+  assert.strictEqual(new Set(avs).size, 30, 'no two members share icon + colour');
+  assert.strictEqual(new Set(avs.map(v => v.split('.')[0])).size, 30, 'and each has its own icon while icons are left');
+  assert.strictEqual(C.memberByNo_('0000').av, undefined, 'the master data has none');
+  // an old member without one gets it when signing in
+  const old = C.memberByNo_(t.no); delete old.av; S.props['m:' + t.no.toLowerCase()] = JSON.stringify(old);
+  const pw = C.psAdminResetPw({ token: adm }, { no: t.no }).password;
+  const L = C.psLogin(t.no, pw); assert.ok(ok(L.member.av), 'sign-in gives one: ' + JSON.stringify(L.member));
+  // the member changes it; nonsense is refused; the admin keeps the Pathway mark
+  const me = { no: t.no, token: L.token };
+  assert.strictEqual(C.psSetAvatar(me, { av: '3.7' }).av, '3.7');
+  assert.strictEqual(C.memberByNo_(t.no).av, '3.7'); assert.strictEqual(C.psAccount(me).av, '3.7');
+  ['', '999.1', '1.99', 'x', '<b>'].forEach(v => assert.throws(() => C.psSetAvatar(me, { av: v }), /Pick an icon/));
+  assert.throws(() => C.psSetAvatar({ token: adm }, { av: '1.1' }), /administrator/);
+  // the board: post, comment and list carry the author's icon; an author without one gets one
+  const posts = [['P1', 'free', 'Hello', 'text', t.no, 'Icon Feeds', new Date(), new Date(), false, false, 'public', '']];
+  const comments = [['C1', 'P1', 'hi', 'admin', 'Administrator', new Date(), false, ''], ['C2', 'P1', 'yo', 'X100', 'M0', new Date(), false, '']];
+  const shs = { Posts: posts, Comments: comments, Revisions: [] };
+  const mk = rows => ({ getDataRange: () => ({ getValues: () => [['h'], ...rows] }), getLastRow: () => rows.length + 1, getLastColumn: () => 12,
+    getRange: () => ({ getValues: () => rows }) });
+  C.boardBook_ = () => ({ getSheetByName: n => mk(shs[n] || []) });
+  const x0 = C.memberByNo_('X100'); delete x0.av; S.props['m:x100'] = JSON.stringify(x0);
+  const lst = C.psBoardList(me, { board: 'free' });
+  assert.strictEqual(lst.items[0].av, '3.7');
+  const g = C.psBoardGet(me, 'P1');
+  assert.strictEqual(g.av, '3.7'); assert.strictEqual(g.comments[0].av, 'admin'); assert.ok(ok(g.comments[1].av), 'the old author got one');
+  assert.strictEqual(C.memberByNo_('X100').av, g.comments[1].av, 'and it is kept');
+});
