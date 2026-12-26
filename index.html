@@ -21,7 +21,7 @@ function psMember(no){ try{ if(window.PS_GA&&window.gtag) gtag('set','user_prope
 function psTrack(name,params){ try{ if(window.PS_GA&&window.gtag) gtag('event',name,Object.assign({page_path:location.pathname,send_to:PS_GA},params||{})); }catch(e){} }
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PathwaySolution V4.55 · Feed Formulation</title>
+<title>PathwaySolution V4.56 · Feed Formulation</title>
 <link rel="icon" href="favicon.ico?v=3" sizes="any">
 <link rel="icon" type="image/png" href="icons/icon-32.png?v=3">
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=3">
@@ -1534,7 +1534,7 @@ const CAT_KO={'곡물·박류':'Grains & meals','미네랄':'Minerals','아미�
 const migrate=d=>{(d.ingredients||[]).forEach(g=>{if(CAT_KO[g.cat])g.cat=CAT_KO[g.cat];if(CAT_KO[g.sub])g.sub=CAT_KO[g.sub]; g.nut=g.nut||{}; if(/^l-?meth/i.test(g.name||'')&&g.nut.Met==null&&g.nut.MC>=90) g.nut.Met=g.nut.MC; if(/^l-?lys/i.test(g.name||'')&&g.nut.Lys==null) g.nut.Lys=78;}); ensureSettings(d); return d;};
 const LSKEY='pathwaysolution.data.v1', OLDKEY='feedFormulation.data.en.v1';
 const TRASH_DAYS=15;
-const APP_VERSION='4.55', APP_BUILD='2026-12-24', DATA_SCHEMA=2;
+const APP_VERSION='4.56', APP_BUILD='2026-12-24', DATA_SCHEMA=2;
 const IS_GAS=(()=>{ try{ return !!(window.google&&google.script&&google.script.run); }catch(e){ return false; } })();
 if(IS_GAS) document.documentElement.classList.add('nosess');
 const psShell=()=>{ document.documentElement.classList.toggle('nosess',IS_GAS&&!psSess.no); if(document.getElementById('saveState')) renderSaveState(); };
@@ -4584,7 +4584,8 @@ function accPanel(){
 /* V4.53: profile icons – an icon and a colour per member (80 × 20 = 1600), given at random when the ID is made; shown on the
    board next to the author. Plain emoji: no icon font or CDN. The order of both lists must never change (the server stores the indexes). */
 const AV_ICONS=['🦊','🐻','🐼','🐨','🐯','🦁','🐮','🐷','🐸','🐵','🐔','🐧','🐦','🦆','🦅','🦉','🐺','🐗','🐴','🦄','🐝','🦋','🐌','🐞','🐢','🐍','🦎','🐙','🦑','🦀','🐠','🐬','🐳','🦈','🐊','🐘','🦒','🦓','🦏','🐪','🦘','🐿️','🦔','🦇','🐓','🦚','🦜','🦩','🐇','🦦',
- '🌵','🌲','🌴','🍀','🍁','🌻','🌷','🌹','🍄','🌙','⭐','⚡','🔥','❄️','🌈','☀️','🌊','⛰️','🍎','🍋','🍇','🍉','🥕','🌽','🌶️','🥥','⚓','🚀','🎯','🔔'];
+ '🌵','🌲','🌴','🍀','🍁','🌻','🌷','🌹','🍄','🌙','⭐','⚡','🔥','❄️','🌈','☀️','🌊','⛰️','🍎','🍋','🍇','🍉','🥕','🌽','🌶️','🥥','⚓','🚀','🎯','🔔',
+ '🥚','🐐','🐫','🦐','🐟'];   // V4.56: feed and livestock icons (🐟 stands for catfish: there is no catfish emoji)
 const AV_COLORS=['#e8f5e9','#c8e6c9','#dcedc8','#f0f4c3','#fff9c4','#ffecb3','#ffe0b2','#ffccbc','#ffcdd2','#f8bbd0','#e1bee7','#d1c4e9','#c5cae9','#bbdefb','#b3e5fc','#b2ebf2','#b2dfdb','#d7ccc8','#cfd8dc','#f5f5f5'];
 const AV_RING=['#2e7d32','#2e7d32','#558b2f','#9e9d24','#f9a825','#ff8f00','#ef6c00','#d84315','#c62828','#ad1457','#6a1b9a','#4527a0','#283593','#1565c0','#0277bd','#00838f','#00695c','#4e342e','#37474f','#757575'];
 const AV_RETIRED=[7,22,25,33,34,43,58,61,62,74];   // kept in the list so the indexes stay; never shown or offered (pig, snail, snake, shark, crocodile, bat, mushroom, lightning, fire, chili)

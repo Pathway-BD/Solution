@@ -351,7 +351,7 @@ function psAccount(sess) {
  * Each member has an icon and a colour, stored as "icon.colour" (indexes into the page's lists): AV_ICONS × AV_COLORS
  * combinations. A new member (any way it is made: admin, request, trial) gets a random one that no other member has, if
  * there is one left; members from before get theirs the next time their record is saved, they sign in or post. */
-const AV_ICONS = 80, AV_COLORS = 20;
+const AV_ICONS = 85, AV_COLORS = 20;   // V4.56: 85 (egg, goat, two-hump camel, shrimp, fish added at the end)
 const AV_RETIRED = { 7: 1, 22: 1, 25: 1, 33: 1, 34: 1, 43: 1, 58: 1, 61: 1, 62: 1, 74: 1 };   // V4.54/V4.55: retired icons (pig, snail, snake, shark, crocodile, bat, mushroom, lightning, fire, chili); a member who has one gets a new one at random
 function avOk_(v) { const m = /^(\d{1,3})\.(\d{1,2})$/.exec(String(v || '')); return !!m && +m[1] < AV_ICONS && +m[2] < AV_COLORS && !AV_RETIRED[+m[1]]; }
 function avPick_(used) {
