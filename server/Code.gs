@@ -352,15 +352,16 @@ function psAccount(sess) {
  * combinations. A new member (any way it is made: admin, request, trial) gets a random one that no other member has, if
  * there is one left; members from before get theirs the next time their record is saved, they sign in or post. */
 const AV_ICONS = 80, AV_COLORS = 20;
-function avOk_(v) { const m = /^(\d{1,3})\.(\d{1,2})$/.exec(String(v || '')); return !!m && +m[1] < AV_ICONS && +m[2] < AV_COLORS; }
+const AV_RETIRED = { 58: 1 };   // V4.53.1: retired icons (58 = mushroom); a member who has one gets a new one at random
+function avOk_(v) { const m = /^(\d{1,3})\.(\d{1,2})$/.exec(String(v || '')); return !!m && +m[1] < AV_ICONS && +m[2] < AV_COLORS && !AV_RETIRED[+m[1]]; }
 function avPick_(used) {
   const free = [];
-  for (let i = 0; i < AV_ICONS; i++) for (let c = 0; c < AV_COLORS; c++) if (!used[i + '.' + c]) free.push(i + '.' + c);
+  for (let i = 0; i < AV_ICONS; i++) if (!AV_RETIRED[i]) for (let c = 0; c < AV_COLORS; c++) if (!used[i + '.' + c]) free.push(i + '.' + c);
   // prefer an icon nobody has yet, so two members differ by more than the colour
   const iu = {}; Object.keys(used).forEach(function (k) { iu[k.split('.')[0]] = 1; });
   const fresh = free.filter(function (k) { return !iu[k.split('.')[0]]; });
   const L = fresh.length ? fresh : free;
-  return L.length ? L[Math.floor(Math.random() * L.length)] : Math.floor(Math.random() * AV_ICONS) + '.' + Math.floor(Math.random() * AV_COLORS);
+  return L.length ? L[Math.floor(Math.random() * L.length)] : '0.' + Math.floor(Math.random() * AV_COLORS);
 }
 function avUsed_(exceptNo) {
   const used = {}, p = PropertiesService.getScriptProperties().getProperties();

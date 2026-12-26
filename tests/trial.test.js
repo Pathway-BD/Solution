@@ -301,6 +301,12 @@ test('V4.53 profile icons: every new or old member gets a random icon + colour, 
   const me = { no: t.no, token: L.token };
   assert.strictEqual(C.psSetAvatar(me, { av: '3.7' }).av, '3.7');
   assert.strictEqual(C.memberByNo_(t.no).av, '3.7'); assert.strictEqual(C.psAccount(me).av, '3.7');
+  // the mushroom (58) is retired: refused, and a member who has it gets a new one at sign-in
+  assert.throws(() => C.psSetAvatar(me, { av: '58.3' }), /Pick an icon/);
+  const mu = C.memberByNo_(t.no); mu.av = '58.3'; S.props['m:' + t.no.toLowerCase()] = JSON.stringify(mu);
+  const L2 = C.psLogin(t.no, pw); assert.ok(ok(L2.member.av) && !/^58\./.test(L2.member.av), L2.member.av);
+  for (let i = 0; i < 300; i++) assert.ok(!/^58\./.test(C.avPick_({})), 'never given');
+  C.psSetAvatar(me, { av: '3.7' });
   ['', '999.1', '1.99', 'x', '<b>'].forEach(v => assert.throws(() => C.psSetAvatar(me, { av: v }), /Pick an icon/));
   assert.throws(() => C.psSetAvatar({ token: adm }, { av: '1.1' }), /administrator/);
   // the board: post, comment and list carry the author's icon; an author without one gets one

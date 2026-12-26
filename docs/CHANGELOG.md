@@ -1,5 +1,10 @@
 # PathwaySolution changelog
 
+## V4.54 (2026-12-26)
+
+- **Profile icons: the mushroom is removed.** It is no longer offered or given (79 icons × 20 colours). A member who had it gets a new icon at random the next time they sign in, open My account or appear on the board; until then the plain person icon shows.
+- **Server change:** Code.gs.
+
 ## V4.53 (2026-12-26)
 
 - **Profile icons.** Every member has an icon and a colour: 80 icons × 20 colours = 1,600 combinations.
