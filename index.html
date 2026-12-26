@@ -21,7 +21,7 @@ function psMember(no){ try{ if(window.PS_GA&&window.gtag) gtag('set','user_prope
 function psTrack(name,params){ try{ if(window.PS_GA&&window.gtag) gtag('event',name,Object.assign({page_path:location.pathname,send_to:PS_GA},params||{})); }catch(e){} }
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PathwaySolution V4.53 · Feed Formulation</title>
+<title>PathwaySolution V4.54 · Feed Formulation</title>
 <link rel="icon" href="favicon.ico?v=3" sizes="any">
 <link rel="icon" type="image/png" href="icons/icon-32.png?v=3">
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=3">
@@ -1534,7 +1534,7 @@ const CAT_KO={'곡물·박류':'Grains & meals','미네랄':'Minerals','아미�
 const migrate=d=>{(d.ingredients||[]).forEach(g=>{if(CAT_KO[g.cat])g.cat=CAT_KO[g.cat];if(CAT_KO[g.sub])g.sub=CAT_KO[g.sub]; g.nut=g.nut||{}; if(/^l-?meth/i.test(g.name||'')&&g.nut.Met==null&&g.nut.MC>=90) g.nut.Met=g.nut.MC; if(/^l-?lys/i.test(g.name||'')&&g.nut.Lys==null) g.nut.Lys=78;}); ensureSettings(d); return d;};
 const LSKEY='pathwaysolution.data.v1', OLDKEY='feedFormulation.data.en.v1';
 const TRASH_DAYS=15;
-const APP_VERSION='4.53', APP_BUILD='2026-12-24', DATA_SCHEMA=2;
+const APP_VERSION='4.54', APP_BUILD='2026-12-24', DATA_SCHEMA=2;
 const IS_GAS=(()=>{ try{ return !!(window.google&&google.script&&google.script.run); }catch(e){ return false; } })();
 if(IS_GAS) document.documentElement.classList.add('nosess');
 const psShell=()=>{ document.documentElement.classList.toggle('nosess',IS_GAS&&!psSess.no); if(document.getElementById('saveState')) renderSaveState(); };
@@ -4587,7 +4587,8 @@ const AV_ICONS=['🦊','🐻','🐼','🐨','🐯','🦁','🐮','🐷','🐸','
  '🌵','🌲','🌴','🍀','🍁','🌻','🌷','🌹','🍄','🌙','⭐','⚡','🔥','❄️','🌈','☀️','🌊','⛰️','🍎','🍋','🍇','🍉','🥕','🌽','🌶️','🥥','⚓','🚀','🎯','🔔'];
 const AV_COLORS=['#e8f5e9','#c8e6c9','#dcedc8','#f0f4c3','#fff9c4','#ffecb3','#ffe0b2','#ffccbc','#ffcdd2','#f8bbd0','#e1bee7','#d1c4e9','#c5cae9','#bbdefb','#b3e5fc','#b2ebf2','#b2dfdb','#d7ccc8','#cfd8dc','#f5f5f5'];
 const AV_RING=['#2e7d32','#2e7d32','#558b2f','#9e9d24','#f9a825','#ff8f00','#ef6c00','#d84315','#c62828','#ad1457','#6a1b9a','#4527a0','#283593','#1565c0','#0277bd','#00838f','#00695c','#4e342e','#37474f','#757575'];
-function avParse(v){ const m=/^(\d+)\.(\d+)$/.exec(String(v||'')); return m&&AV_ICONS[+m[1]]&&AV_COLORS[+m[2]]?[+m[1],+m[2]]:null; }
+const AV_RETIRED=[58];   // V4.53.1: kept in the list so the indexes stay; never shown or offered (58 = mushroom)
+function avParse(v){ const m=/^(\d+)\.(\d+)$/.exec(String(v||'')); return m&&AV_ICONS[+m[1]]&&AV_COLORS[+m[2]]&&!AV_RETIRED.includes(+m[1])?[+m[1],+m[2]]:null; }
 function avHtml(v,big){ const cl='av'+(big?' big':'');
   if(v==='admin') return `<span class="${cl} adm" title="Pathway team" aria-hidden="true">P</span>`;
   const p=avParse(v); if(!p) return svgI('user');
@@ -4595,13 +4596,13 @@ function avHtml(v,big){ const cl='av'+(big?' big':'');
 function avPicker(cur){ const P=psSess.avPick||avParse(cur)||[0,0], v=P[0]+'.'+P[1];
   return `<div class="avpk"><div class="avpv">${avHtml(v,true)}<div><div class="small muted">Shown next to your name on the board, so other members can tell you apart.</div>
     <button class="btn pri sm" type="button" data-avsave="1"${v===cur?' disabled':''}>Save icon</button> <button class="btn sm" type="button" data-avrnd="1">Random</button> <span class="acc-msg" id="accAvMsg"></span></div></div>
-   <div class="avgrid" role="listbox" aria-label="Icon">${AV_ICONS.map((e,i)=>`<button type="button" class="avopt${i===P[0]?' on':''}" data-avi="${i}" aria-selected="${i===P[0]}">${e}</button>`).join('')}</div>
+   <div class="avgrid" role="listbox" aria-label="Icon">${AV_ICONS.map((e,i)=>AV_RETIRED.includes(i)?'':`<button type="button" class="avopt${i===P[0]?' on':''}" data-avi="${i}" aria-selected="${i===P[0]}">${e}</button>`).join('')}</div>
    <div class="avcols" role="listbox" aria-label="Colour">${AV_COLORS.map((c,i)=>`<button type="button" class="avc${i===P[1]?' on':''}" data-avc="${i}" style="background:${c};border-color:${AV_RING[i]}" aria-label="Colour ${i+1}" aria-selected="${i===P[1]}"></button>`).join('')}</div></div>`; }
 function avRedraw(){ const b=document.getElementById('accBody-av'); if(b) b.innerHTML=avPicker(psSess.av); }
 document.addEventListener('click',async e=>{ const t=e.target.closest&&e.target.closest('[data-avi],[data-avc],[data-avrnd],[data-avsave]'); if(!t) return; e.preventDefault();
   const P=(psSess.avPick||avParse(psSess.av)||[0,0]).slice();
   if(t.dataset.avi!=null) P[0]=+t.dataset.avi; else if(t.dataset.avc!=null) P[1]=+t.dataset.avc;
-  else if(t.dataset.avrnd) { P[0]=Math.floor(Math.random()*AV_ICONS.length); P[1]=Math.floor(Math.random()*AV_COLORS.length); }
+  else if(t.dataset.avrnd) { do P[0]=Math.floor(Math.random()*AV_ICONS.length); while(AV_RETIRED.includes(P[0])); P[1]=Math.floor(Math.random()*AV_COLORS.length); }
   if(!t.dataset.avsave){ psSess.avPick=P; avRedraw(); return; }
   t.disabled=true;
   try{ const r=await gas('psSetAvatar',{av:P[0]+'.'+P[1]}); psSess.av=r.av; psSess.avPick=null; if(psSess.acc) psSess.acc.av=r.av; psKeep(); psWho(); avRedraw(); accMsg('accAvMsg','Saved',true); }
